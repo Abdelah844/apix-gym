@@ -42,7 +42,8 @@ function mensajeErrorNube(datos, status) {
   if (t.indexOf("already registered") >= 0 || t.indexOf("user_already_exists") >= 0) return "Ya existe una cuenta con ese correo. Pulsa «Iniciar sesión».";
   if (t.indexOf("email_not_confirmed") >= 0 || t.indexOf("not confirmed") >= 0) return "Antes tienes que confirmar tu correo: abre el email que te hemos enviado.";
   if (t.indexOf("weak_password") >= 0 || t.indexOf("password should") >= 0) return "La contraseña es muy débil. Usa al menos 8 caracteres.";
-  if (t.indexOf("rate limit") >= 0 || t.indexOf("over_email_send_rate_limit") >= 0 || status === 429) return "Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.";
+  // P0429 = el límite por IP de nuestras funciones de la base de datos (comprobar_limite)
+  if (t.indexOf("rate limit") >= 0 || t.indexOf("over_email_send_rate_limit") >= 0 || t.indexOf("p0429") >= 0 || t.indexOf("demasiadas peticiones") >= 0 || status === 429) return "Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.";
   if (t.indexOf("invalid") >= 0 && t.indexOf("email") >= 0) return "Ese correo no es válido.";
   if (status === 401 || status === 403) return "Tu sesión ha caducado. Vuelve a iniciar sesión.";
   return "No se ha podido conectar con la nube (" + (status || "?") + "). Inténtalo más tarde.";

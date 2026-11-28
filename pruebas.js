@@ -1371,6 +1371,11 @@ const PRUEBAS = [
     for (const c of casos) { const r = decidirSync(c[0], c[1], c[2]); if (r !== c[3]) return "Esperaba " + c[3] + " y salió " + r; }
     return true;
   }],
+  ["2.8 Nube", "El límite de peticiones de la base de datos da un aviso claro", function () {
+    // Así responde Supabase cuando usuario_libre se pasa del límite (comprobar_limite, código P0429)
+    const m = mensajeErrorNube({ code: "P0429", message: "Demasiadas peticiones. Espera un poco." }, 400);
+    return m.indexOf("Espera unos minutos") >= 0 || "Mensaje: " + m;
+  }],
   ["2.8 Nube", "Usar los datos de la nube no borra el entreno que llevas", function () {
     estadoPrueba();
     crearSesionLibre();
