@@ -1174,6 +1174,19 @@ const PRUEBAS = [
     const chulo = estadoMascota().mensaje;
     return BURLAS_APIX.sinEntrenar.includes(chulo) || "En modo chulo con 4 días sin entrenar debería vacilar, dice: " + chulo;
   }],
+  ["Inicio", "Un entreno de un día anterior sin hacer sale como pendiente de ese día", function () {
+    estadoPrueba();
+    estado.rutina = generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 3, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO, prioridad: "", evitar: "" });
+    estado.ajustes.diasEntreno = [0, 2, 4];                       // lunes, miércoles y viernes
+    // Último entreno: día 1 de la rutina, hace 9 días. El siguiente tocaba antes de hoy
+    sesionPrueba(sumarDias(hoy(), -9), [["press-banca", [[60, 10]]]]);
+    const s = estado.sesiones[estado.sesiones.length - 1];
+    const p = diaPendienteRutina();
+    if (!NOMBRES_DIAS_SEMANA.map(function (n) { return n.toLowerCase(); }).includes(p)) return "No sale pendiente: «" + p + "»";
+    // Si el último entreno fue hoy, no hay nada pendiente
+    s.fecha = hoy();
+    return diaPendienteRutina() === "" || "Sale pendiente aunque has entrenado hoy";
+  }],
   ["Apix mensajes", "Usa tu nombre, dice el día que toca y celebra el entreno número 10", function () {
     estadoPrueba({ nombre: "Abde Prueba" });
     if (nombreApix() !== "Abde") return "No coge el primer nombre: " + nombreApix();

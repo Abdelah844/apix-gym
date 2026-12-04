@@ -313,7 +313,15 @@ const PATRONES = [
   ["{x} semanas de racha tiradas a la basura. Bravo. 👏", "{x} weeks of streak thrown in the bin. Bravo. 👏", "{x} semaines de série à la poubelle. Bravo. 👏", "{x} سيمانات ديال السلسلة ف الزبل. برافو. 👏"],
   ["Has perdido {x} semanas de racha. ¿El sofá te tenía secuestrado?", "You lost a {x}-week streak. Was the couch holding you hostage?", "Tu as perdu {x} semaines de série. Le canapé t'a kidnappé ?", "ضيعتي {x} سيمانات ديال السلسلة. واش الكنبة كانت شادّاك؟"],
   ["¿Qué pasa, {x}? ¿Hoy vienes a entrenar o a mirarme?", "What's up, {x}? Here to train today or just to look at me?", "Quoi de neuf, {x} ? Tu viens t'entraîner ou me regarder ?", "شنو كاين، {x}؟ جيتي تتمرن ولا تشوف فيا؟"],
-  ["Soy Apix y tengo más constancia que tú. De momento. 😏", "I'm Apix and I'm more consistent than you. For now. 😏", "Je suis Apix et je suis plus régulier que toi. Pour l'instant. 😏", "أنا Apix وعندي الاستمرارية كثر منك. دابا. 😏"]
+  ["Soy Apix y tengo más constancia que tú. De momento. 😏", "I'm Apix and I'm more consistent than you. For now. 😏", "Je suis Apix et je suis plus régulier que toi. Pour l'instant. 😏", "أنا Apix وعندي الاستمرارية كثر منك. دابا. 😏"],
+  // Inicio: entreno de un día anterior sin hacer
+  ["Pendiente del lunes", "Pending from Monday", "En attente depuis lundi", "باقي ديال نهار الاثنين"],
+  ["Pendiente del martes", "Pending from Tuesday", "En attente depuis mardi", "باقي ديال نهار الثلاثاء"],
+  ["Pendiente del miércoles", "Pending from Wednesday", "En attente depuis mercredi", "باقي ديال نهار الأربعاء"],
+  ["Pendiente del jueves", "Pending from Thursday", "En attente depuis jeudi", "باقي ديال نهار الخميس"],
+  ["Pendiente del viernes", "Pending from Friday", "En attente depuis vendredi", "باقي ديال نهار الجمعة"],
+  ["Pendiente del sábado", "Pending from Saturday", "En attente depuis samedi", "باقي ديال نهار السبت"],
+  ["Pendiente del domingo", "Pending from Sunday", "En attente depuis dimanche", "باقي ديال نهار الأحد"]
 ];
 
 let traductorDicc = null;        // diccionario: clave en español → texto traducido

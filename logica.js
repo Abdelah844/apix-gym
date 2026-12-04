@@ -2004,6 +2004,27 @@ function diasDeEntreno() {
 function semanaCuadraConRutina() {
   return !!estado.rutina && diasDeEntreno().length === estado.rutina.dias.length;
 }
+// Si el siguiente día de la rutina tocaba un día anterior y no se hizo, devuelve ese día
+// de la semana en minúsculas («jueves»). Si no hay nada pendiente, devuelve "".
+function diaPendienteRutina() {
+  if (!estado.rutina || estado.rutina.dias.length === 0) return "";
+  const cal = diasDeEntreno();
+  if (cal.length === 0) return "";
+  const deRutina = sesionesValidas().filter(function (s) { return s.diaIndex !== undefined && s.diaIndex !== null && s.diaIndex < estado.rutina.dias.length; });
+  const ultima = deRutina[deRutina.length - 1];
+  if (!ultima) return "";
+  // Si la semana cuadra con la rutina, el día siguiente tiene su día de la semana fijo
+  const idx = indiceSiguienteDia();
+  const fijo = semanaCuadraConRutina() ? cal[idx] : null;
+  // Primer día de entreno después del último entreno de la rutina
+  for (let k = 1; k <= 7; k++) {
+    const fecha = sumarDias(ultima.fecha, k);
+    const d = (new Date(fecha + "T12:00:00").getDay() + 6) % 7;      // lunes = 0
+    const vale = fijo === null || fijo === undefined ? cal.includes(d) : d === fijo;
+    if (vale) return fecha < hoy() ? NOMBRES_DIAS_SEMANA[d].toLowerCase() : "";
+  }
+  return "";
+}
 function horaDeEntreno(diaSemana) {
   const h = (estado.ajustes.horasEntreno || {})[diaSemana];
   return typeof h === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(h) ? h : "";
