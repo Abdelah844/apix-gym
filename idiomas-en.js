@@ -3383,5 +3383,10 @@ TRADUCCIONES.en = {
 "~{n} min": "~{n} min",
 "pts": "pts",
 "pts ·": "pts ·",
-"{n} pts": "{n} pts"
+"{n} pts": "{n} pts",
+"Llama naranja · a los {n} días se vuelve roja": "Orange flame · turns red at {n} days",
+"Llama roja · a los {n} días se vuelve azul": "Red flame · turns blue at {n} days",
+"Llama azul · a los {n} días se vuelve morada": "Blue flame · turns purple at {n} days",
+"Llama morada · a los {n} días se vuelve dorada": "Purple flame · turns gold at {n} days",
+"Llama dorada · el color máximo": "Gold flame · the top colour"
 };

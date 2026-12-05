@@ -3383,5 +3383,10 @@ TRADUCCIONES.fr = {
 "~{n} min": "~{n} min",
 "pts": "pts",
 "pts ·": "pts ·",
-"{n} pts": "{n} pts"
+"{n} pts": "{n} pts",
+"Llama naranja · a los {n} días se vuelve roja": "Flamme orange · devient rouge à {n} jours",
+"Llama roja · a los {n} días se vuelve azul": "Flamme rouge · devient bleue à {n} jours",
+"Llama azul · a los {n} días se vuelve morada": "Flamme bleue · devient violette à {n} jours",
+"Llama morada · a los {n} días se vuelve dorada": "Flamme violette · devient dorée à {n} jours",
+"Llama dorada · el color máximo": "Flamme dorée · la couleur maximale"
 };

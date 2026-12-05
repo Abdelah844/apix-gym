@@ -3383,5 +3383,10 @@ TRADUCCIONES.ary = {
 "~{n} min": "~{n} دقيقة",
 "pts": "نقطة",
 "pts ·": "نقطة ·",
-"{n} pts": "{n} نقطة"
+"{n} pts": "{n} نقطة",
+"Llama naranja · a los {n} días se vuelve roja": "شعلة ليمونية · ف {n} يوم كتولي حمرا",
+"Llama roja · a los {n} días se vuelve azul": "شعلة حمرا · ف {n} يوم كتولي زرقا",
+"Llama azul · a los {n} días se vuelve morada": "شعلة زرقا · ف {n} يوم كتولي موڤ",
+"Llama morada · a los {n} días se vuelve dorada": "شعلة موڤ · ف {n} يوم كتولي دهبية",
+"Llama dorada · el color máximo": "شعلة دهبية · أعلى لون"
 };

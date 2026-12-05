@@ -552,6 +552,25 @@ function diasDeRacha() {
   return primera ? diasEntre(primera.fecha, hoy()) + 1 : 0;
 }
 
+// Color de la llama según los días de racha. Cada color empieza al llegar a sus días.
+const LLAMAS = [
+  { dias: 0, clase: "", nombre: "naranja" },
+  { dias: 30, clase: "llama-roja", nombre: "roja" },
+  { dias: 100, clase: "llama-azul", nombre: "azul" },
+  { dias: 300, clase: "llama-morada", nombre: "morada" },
+  { dias: 500, clase: "llama-dorada", nombre: "dorada" }
+];
+// La llama que te toca con esos días (la última cuyo mínimo ya has alcanzado)
+function llamaDeRacha(dias) {
+  let llama = LLAMAS[0];
+  LLAMAS.forEach(function (l) { if (dias >= l.dias) llama = l; });
+  return llama;
+}
+// La siguiente llama que puedes conseguir (o null si ya tienes la última)
+function siguienteLlama(dias) {
+  return LLAMAS.find(function (l) { return l.dias > dias; }) || null;
+}
+
 // =====================================================
 // LOGROS
 // Medallas que se consiguen entrenando. Cada logro tiene una meta (un número) y una forma de medirla.

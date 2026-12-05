@@ -766,6 +766,13 @@ nav.tabs button.on svg { color: var(--accent); filter: drop-shadow(0 0 6px var(-
 @media (prefers-reduced-motion: reduce) { .racha-chip.sube { animation: none; } }
 .racha-aviso { color: var(--warn); margin: -8px 0 12px; }
 .racha-grande { font-size: 2.6rem; line-height: 1; }
+/* Color de la llama según los días de racha (30 roja, 100 azul, 300 morada, 500 dorada).
+   Cada nivel cambia el color --fire y le pone un filtro al emoji 🔥 para cambiarle el color. */
+.llama-roja { --fire: #F0443A; --llama-filtro: hue-rotate(-15deg) saturate(1.6); }
+.llama-azul { --fire: #3D8BFF; --llama-filtro: hue-rotate(190deg); }
+.llama-morada { --fire: #A66BFF; --llama-filtro: hue-rotate(245deg); }
+.llama-dorada { --fire: #E5B000; --llama-filtro: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1); }
+.racha-chip.a-salvo span, .racha-grande, .llama-emoji { filter: var(--llama-filtro, none); }
 .perfil-social { display: flex; align-items: center; gap: 14px; }
 .perfil-social .perfil-cifras { margin: 4px 0 0; }
 .rejilla-ent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

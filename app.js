@@ -412,7 +412,7 @@ function pintarInicio() {
   // Una sola tarjeta: racha, anillo de la semana, días y rango global
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
     '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">semanas</span>' +
-      (diasDeRacha() ? '<span class="racha-dias">🔥 <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
+      (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
     '<p class="muted small">Una semana cuenta si entrenas al menos ' + minimoSemanal() + ' días.</p></div>' +
     anilloSemana(semana, p.dias) + '</div>' +
     '<div class="week">' + semanaHtml + '</div>' +
@@ -1788,6 +1788,8 @@ function estadoRacha() {
 function rachaArribaHtml() {
   const r = estadoRacha();
   let clase = "racha-chip";
+  const llama = llamaDeRacha(r.dias).clase;      // color de la llama según los días
+  if (llama) clase += " " + llama;
   if (r.faltan === 0) clase += " a-salvo";
   else if (r.semanas > 0) clase += " peligro";
   // Si el número ha subido desde la última vez que lo viste, hace una pequeña animación
@@ -1823,13 +1825,19 @@ function hojaRacha() {
   let mensaje;
   if (r.faltan === 0) mensaje = "Esta semana ya cuenta. ¡Racha a salvo!";
   else mensaje = "Llevas " + r.hechos + " de " + r.minimo + " entrenos esta semana. Con " + r.faltan + " más, la racha sigue.";
+  // Color de la llama y cuánto falta para el siguiente
+  const llama = llamaDeRacha(r.dias);
+  const siguiente = siguienteLlama(r.dias);
+  let textoLlama = "Llama " + llama.nombre + " · el color máximo";
+  if (siguiente) textoLlama = "Llama " + llama.nombre + " · a los " + siguiente.dias + " días se vuelve " + siguiente.nombre;
   abrirHoja(cabeceraHoja("Tu racha", "Constancia") +
-    '<div class="stack">' +
+    '<div class="stack ' + llama.clase + '">' +
       '<div class="row" style="gap:14px"><span class="racha-grande" aria-hidden="true">🔥</span><div>' +
         '<div class="big-num num" style="color:var(--fire)">' + r.dias + ' <span class="muted" style="font-size:1rem">' + plural(r.dias, "día", "días") + '</span></div>' +
         '<p class="muted small">' + r.semanas + ' ' + plural(r.semanas, "semana seguida", "semanas seguidas") + '</p></div></div>' +
       '<div class="week">' + semana + '</div>' +
       '<div class="card"><p class="small">' + mensaje + '</p></div>' +
+      '<p class="small" style="color:var(--fire)">' + textoLlama + '</p>' +
       '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' días.</p>' +
     '</div>');
 }
