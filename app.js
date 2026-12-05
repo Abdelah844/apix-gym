@@ -801,9 +801,10 @@ function anilloSemana(hechos, meta, minimo) {
   const r = 30, largo = 2 * Math.PI * r;
   const parte = meta > 0 ? Math.min(1, hechos / meta) : 0;
   const aSalvo = hechos >= minimo;
-  // La raya del mínimo (solo si el mínimo es menor que la meta; si no, el anillo lleno ya es el mínimo)
+  // La raya del mínimo: solo mientras no has llegado (cuando el anillo se pone verde ya no hace falta)
+  // y solo si el mínimo es menor que la meta (si no, el anillo lleno ya es el mínimo)
   let raya = "";
-  if (minimo > 0 && minimo < meta) {
+  if (!aSalvo && minimo > 0 && minimo < meta) {
     const angulo = 2 * Math.PI * (minimo / meta) - Math.PI / 2;      // empieza arriba (las 12 en un reloj)
     const x1 = 36 + 24 * Math.cos(angulo), y1 = 36 + 24 * Math.sin(angulo);
     const x2 = 36 + 36 * Math.cos(angulo), y2 = 36 + 36 * Math.sin(angulo);
