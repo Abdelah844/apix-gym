@@ -413,8 +413,8 @@ function pintarInicio() {
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
     '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">semanas</span>' +
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
-    '<p class="muted small">Una semana cuenta si entrenas al menos ' + minimoSemanal() + ' días.</p></div>' +
-    anilloSemana(semana, p.dias) + '</div>' +
+    '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal()) + '</p></div>' +
+    anilloSemana(semana, p.dias, minimoSemanal()) + '</div>' +
     '<div class="week">' + semanaHtml + '</div>' +
     '<button class="row rango-fila" data-tab="rangos" style="text-align:left">' + insignia(rg, "") +
     '<div class="grow stack tight"><div class="row between"><p class="label">Rango global</p><span class="muted small">' +
@@ -795,14 +795,35 @@ function leerHorasSemana() {
 }
 
 // Anillo de la semana: un círculo que se rellena con cada entreno (verde al cumplir la meta)
-function anilloSemana(hechos, meta) {
+// Anillo de la semana: cuenta los entrenos planeados (meta), con una raya blanca en el mínimo para la racha.
+// Al llegar al mínimo se vuelve verde y pone «✓ A salvo», y sigue llenándose hasta la meta.
+function anilloSemana(hechos, meta, minimo) {
   const r = 30, largo = 2 * Math.PI * r;
   const parte = meta > 0 ? Math.min(1, hechos / meta) : 0;
-  const cumplida = parte >= 1;
-  return '<div class="anillo-semana' + (cumplida ? " cumplida" : "") + '" role="img" aria-label="Esta semana: ' + hechos + ' de ' + meta + '">' +
+  const aSalvo = hechos >= minimo;
+  // La raya del mínimo (solo si el mínimo es menor que la meta; si no, el anillo lleno ya es el mínimo)
+  let raya = "";
+  if (minimo > 0 && minimo < meta) {
+    const angulo = 2 * Math.PI * (minimo / meta) - Math.PI / 2;      // empieza arriba (las 12 en un reloj)
+    const x1 = 36 + 24 * Math.cos(angulo), y1 = 36 + 24 * Math.sin(angulo);
+    const x2 = 36 + 36 * Math.cos(angulo), y2 = 36 + 36 * Math.sin(angulo);
+    raya = '<line class="raya-minimo" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+  }
+  return '<div class="anillo-semana' + (aSalvo ? " cumplida" : "") + '" role="img" aria-label="Esta semana: ' + hechos + ' de ' + meta + '">' +
     '<svg viewBox="0 0 72 72" aria-hidden="true"><circle class="fondo" cx="36" cy="36" r="' + r + '"/>' +
-    (parte <= 0 ? "" : '<circle class="avance" cx="36" cy="36" r="' + r + '" stroke-dasharray="' + (largo * parte).toFixed(1) + ' ' + largo.toFixed(1) + '" transform="rotate(-90 36 36)"/>') + '</svg>' +
-    '<div class="anillo-num"><span class="num"><b>' + hechos + '</b><span class="muted">/' + meta + '</span></span><span class="label">' + (cumplida ? "✓" : "Semana") + '</span></div></div>';
+    (parte <= 0 ? "" : '<circle class="avance" cx="36" cy="36" r="' + r + '" stroke-dasharray="' + (largo * parte).toFixed(1) + ' ' + largo.toFixed(1) + '" transform="rotate(-90 36 36)"/>') + raya + '</svg>' +
+    '<div class="anillo-num"><span class="num"><b>' + hechos + '</b><span class="muted">/' + meta + '</span></span><span class="label">' + (aSalvo ? "✓ A salvo" : "Semana") + '</span></div></div>';
+}
+
+// Frase bajo la racha: cuánto falta para salvarla, o que ya está a salvo
+function textoRachaSemana(hechos, meta, minimo) {
+  const faltan = minimo - hechos;
+  const extra = meta - hechos;
+  if (faltan === 1) return "Te falta 1 entreno para salvar la racha.";
+  if (faltan > 1) return "Te faltan " + faltan + " entrenos para salvar la racha.";
+  if (extra === 1) return "Racha a salvo. El otro entreno es extra.";
+  if (extra > 1) return "Racha a salvo. Los otros " + extra + " son extra.";
+  return "Racha a salvo. ¡Semana completa!";
 }
 
 // ---------- Etapas de Apix ----------

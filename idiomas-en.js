@@ -3388,5 +3388,11 @@ TRADUCCIONES.en = {
 "Llama roja · a los {n} días se vuelve azul": "Red flame · turns blue at {n} days",
 "Llama azul · a los {n} días se vuelve morada": "Blue flame · turns purple at {n} days",
 "Llama morada · a los {n} días se vuelve dorada": "Purple flame · turns gold at {n} days",
-"Llama dorada · el color máximo": "Gold flame · the top colour"
+"Llama dorada · el color máximo": "Gold flame · the top colour",
+"✓ A salvo": "✓ Safe",
+"Te falta {n} entreno para salvar la racha.": "You need {n} more workout to save your streak.",
+"Te faltan {n} entrenos para salvar la racha.": "You need {n} more workouts to save your streak.",
+"Racha a salvo. El otro entreno es extra.": "Streak safe. The other workout is extra.",
+"Racha a salvo. Los otros {n} son extra.": "Streak safe. The other {n} are extra.",
+"Racha a salvo. ¡Semana completa!": "Streak safe. Full week done!"
 };

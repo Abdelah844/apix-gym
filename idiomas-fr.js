@@ -3388,5 +3388,11 @@ TRADUCCIONES.fr = {
 "Llama roja · a los {n} días se vuelve azul": "Flamme rouge · devient bleue à {n} jours",
 "Llama azul · a los {n} días se vuelve morada": "Flamme bleue · devient violette à {n} jours",
 "Llama morada · a los {n} días se vuelve dorada": "Flamme violette · devient dorée à {n} jours",
-"Llama dorada · el color máximo": "Flamme dorée · la couleur maximale"
+"Llama dorada · el color máximo": "Flamme dorée · la couleur maximale",
+"✓ A salvo": "✓ Sauvée",
+"Te falta {n} entreno para salvar la racha.": "Il te manque {n} séance pour sauver ta série.",
+"Te faltan {n} entrenos para salvar la racha.": "Il te manque {n} séances pour sauver ta série.",
+"Racha a salvo. El otro entreno es extra.": "Série sauvée. L’autre séance est en bonus.",
+"Racha a salvo. Los otros {n} son extra.": "Série sauvée. Les {n} autres sont en bonus.",
+"Racha a salvo. ¡Semana completa!": "Série sauvée. Semaine complète !"
 };

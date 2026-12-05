@@ -3388,5 +3388,11 @@ TRADUCCIONES.ary = {
 "Llama roja · a los {n} días se vuelve azul": "شعلة حمرا · ف {n} يوم كتولي زرقا",
 "Llama azul · a los {n} días se vuelve morada": "شعلة زرقا · ف {n} يوم كتولي موڤ",
 "Llama morada · a los {n} días se vuelve dorada": "شعلة موڤ · ف {n} يوم كتولي دهبية",
-"Llama dorada · el color máximo": "شعلة دهبية · أعلى لون"
+"Llama dorada · el color máximo": "شعلة دهبية · أعلى لون",
+"✓ A salvo": "✓ مضمونة",
+"Te falta {n} entreno para salvar la racha.": "باقي ليك {n} تمرين باش تنقذ السلسلة.",
+"Te faltan {n} entrenos para salvar la racha.": "باقيين ليك {n} تمارين باش تنقذ السلسلة.",
+"Racha a salvo. El otro entreno es extra.": "السلسلة مضمونة. التمرين الآخر زيادة.",
+"Racha a salvo. Los otros {n} son extra.": "السلسلة مضمونة. {n} الآخرين زيادة.",
+"Racha a salvo. ¡Semana completa!": "السلسلة مضمونة. السيمانة كاملة!"
 };
