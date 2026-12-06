@@ -3394,5 +3394,16 @@ TRADUCCIONES.en = {
 "Te faltan {n} entrenos para salvar la racha.": "You need {n} more workouts to save your streak.",
 "Racha a salvo. El otro entreno es extra.": "Streak safe. The other workout is extra.",
 "Racha a salvo. Los otros {n} son extra.": "Streak safe. The other {n} are extra.",
-"Racha a salvo. ¡Semana completa!": "Streak safe. Full week done!"
+"Racha a salvo. ¡Semana completa!": "Streak safe. Full week done!",
+"¡Llama nueva!": "New flame!",
+"Llama roja": "Red flame",
+"Llama azul": "Blue flame",
+"Llama morada": "Purple flame",
+"Llama dorada": "Gold flame",
+"Llevas {n} días de racha.": "You’re on a {n}-day streak.",
+"Siguiente: azul a los {n} días.": "Next: blue at {n} days.",
+"Siguiente: morada a los {n} días.": "Next: purple at {n} days.",
+"Siguiente: dorada a los {n} días.": "Next: gold at {n} days.",
+"Es el color máximo. Eres una leyenda.": "It’s the top colour. You’re a legend.",
+"¡Mira tu fuego! Cada vez arde más fuerte.": "Look at your fire! It burns stronger every time."
 };

@@ -767,6 +767,9 @@ nav.tabs button.on svg { color: var(--accent); filter: drop-shadow(0 0 6px var(-
 @media (prefers-reduced-motion: reduce) { .racha-chip.sube { animation: none; } }
 .racha-aviso { color: var(--warn); margin: -8px 0 12px; }
 .racha-grande { font-size: 2.6rem; line-height: 1; }
+.llama-celebra { font-size: 5rem; animation: llama-sube .8s ease-out; }
+@keyframes llama-sube { from { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.2); } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .llama-celebra { animation: none; } }
 /* Color de la llama según los días de racha (30 roja, 100 azul, 300 morada, 500 dorada).
    Cada nivel cambia el color --fire y le pone un filtro al emoji 🔥 para cambiarle el color. */
 .llama-roja { --fire: #F0443A; --llama-filtro: hue-rotate(-15deg) saturate(1.6); }

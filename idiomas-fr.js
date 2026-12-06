@@ -3394,5 +3394,16 @@ TRADUCCIONES.fr = {
 "Te faltan {n} entrenos para salvar la racha.": "Il te manque {n} séances pour sauver ta série.",
 "Racha a salvo. El otro entreno es extra.": "Série sauvée. L’autre séance est en bonus.",
 "Racha a salvo. Los otros {n} son extra.": "Série sauvée. Les {n} autres sont en bonus.",
-"Racha a salvo. ¡Semana completa!": "Série sauvée. Semaine complète !"
+"Racha a salvo. ¡Semana completa!": "Série sauvée. Semaine complète !",
+"¡Llama nueva!": "Nouvelle flamme !",
+"Llama roja": "Flamme rouge",
+"Llama azul": "Flamme bleue",
+"Llama morada": "Flamme violette",
+"Llama dorada": "Flamme dorée",
+"Llevas {n} días de racha.": "Tu as une série de {n} jours.",
+"Siguiente: azul a los {n} días.": "Prochaine : bleue à {n} jours.",
+"Siguiente: morada a los {n} días.": "Prochaine : violette à {n} jours.",
+"Siguiente: dorada a los {n} días.": "Prochaine : dorée à {n} jours.",
+"Es el color máximo. Eres una leyenda.": "C’est la couleur maximale. Tu es une légende.",
+"¡Mira tu fuego! Cada vez arde más fuerte.": "Regarde ton feu ! Il brûle de plus en plus fort."
 };

@@ -554,11 +554,11 @@ function diasDeRacha() {
 
 // Color de la llama según los días de racha. Cada color empieza al llegar a sus días.
 const LLAMAS = [
-  { dias: 0, clase: "", nombre: "naranja" },
-  { dias: 30, clase: "llama-roja", nombre: "roja" },
-  { dias: 100, clase: "llama-azul", nombre: "azul" },
-  { dias: 300, clase: "llama-morada", nombre: "morada" },
-  { dias: 500, clase: "llama-dorada", nombre: "dorada" }
+  { dias: 0, clase: "", nombre: "naranja", color: "#FF8A3D" },
+  { dias: 30, clase: "llama-roja", nombre: "roja", color: "#F0443A" },
+  { dias: 100, clase: "llama-azul", nombre: "azul", color: "#3D8BFF" },
+  { dias: 300, clase: "llama-morada", nombre: "morada", color: "#A66BFF" },
+  { dias: 500, clase: "llama-dorada", nombre: "dorada", color: "#E5B000" }
 ];
 // La llama que te toca con esos días (la última cuyo mínimo ya has alcanzado)
 function llamaDeRacha(dias) {

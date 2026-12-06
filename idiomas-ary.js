@@ -3394,5 +3394,16 @@ TRADUCCIONES.ary = {
 "Te faltan {n} entrenos para salvar la racha.": "باقيين ليك {n} تمارين باش تنقذ السلسلة.",
 "Racha a salvo. El otro entreno es extra.": "السلسلة مضمونة. التمرين الآخر زيادة.",
 "Racha a salvo. Los otros {n} son extra.": "السلسلة مضمونة. {n} الآخرين زيادة.",
-"Racha a salvo. ¡Semana completa!": "السلسلة مضمونة. السيمانة كاملة!"
+"Racha a salvo. ¡Semana completa!": "السلسلة مضمونة. السيمانة كاملة!",
+"¡Llama nueva!": "شعلة جديدة!",
+"Llama roja": "شعلة حمرا",
+"Llama azul": "شعلة زرقا",
+"Llama morada": "شعلة موڤ",
+"Llama dorada": "شعلة دهبية",
+"Llevas {n} días de racha.": "عندك {n} يوم ديال السلسلة.",
+"Siguiente: azul a los {n} días.": "الجاية: زرقا ف {n} يوم.",
+"Siguiente: morada a los {n} días.": "الجاية: موڤ ف {n} يوم.",
+"Siguiente: dorada a los {n} días.": "الجاية: دهبية ف {n} يوم.",
+"Es el color máximo. Eres una leyenda.": "هادا أعلى لون. نتا أسطورة.",
+"¡Mira tu fuego! Cada vez arde más fuerte.": "شوف العافية ديالك! كل مرة كتشعل كتر."
 };

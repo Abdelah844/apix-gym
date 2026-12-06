@@ -633,6 +633,7 @@ const ACCIONES = {
     estado.activa = null; pilaDeshacer = []; pararDescanso(); guardar(); pintar();
   },
   "ver-resumen": function () { $("celebra").hidden = true; celebracion = null; hojaResumen(window._resumen); },
+  "cerrar-llama": function () { $("celebra").hidden = true; },
   "celebra-sig": function () { if (celebracion && celebracion.i < celebracion.pasos.length - 1) { celebracion.i++; pintarAscenso(); } },
   "sin-accion": function () { },
   "compartir-sesion": function (id, x, y, boton) {

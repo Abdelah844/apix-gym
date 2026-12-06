@@ -3523,6 +3523,37 @@ function pintarAscenso() {
   if (estado.ajustes.vibracion !== false && navigator.vibrate) setTimeout(function () { navigator.vibrate([40, 60, 90]); }, habia ? 950 : 100);
 }
 
+// ---------- Llama nueva ----------
+// Cuando la racha llega a un color nuevo de llama (30, 100, 300 o 500 días), se celebra una vez.
+// Guardamos en el móvil los días del último color que ya has visto celebrado.
+function revisarLlamaNueva() {
+  if (!$("celebra").hidden) return;                       // ya hay otra celebración en pantalla: lo dejamos para luego
+  const dias = diasDeRacha();
+  const llama = llamaDeRacha(dias);
+  let vista = 0;
+  try {
+    vista = Number(localStorage.getItem("apix-llama-vista")) || 0;
+    localStorage.setItem("apix-llama-vista", llama.dias);
+  } catch (e) { return; }
+  if (llama.dias <= vista) return;                        // es el mismo color (o has bajado al perder la racha)
+  const siguiente = siguienteLlama(dias);
+  let texto = "Es el color máximo. Eres una leyenda.";
+  if (siguiente) texto = "Siguiente: " + siguiente.nombre + " a los " + siguiente.dias + " días.";
+  const conApix = estado.ajustes.mascota !== false;
+  $("celebraMsg").innerHTML =
+    '<span class="racha-grande llama-celebra ' + llama.clase + '" aria-hidden="true">🔥</span>' +
+    '<p class="label" style="color:' + llama.color + '">¡Llama nueva!</p>' +
+    '<h1>Llama ' + llama.nombre + '</h1>' +
+    '<p>Llevas ' + dias + ' días de racha.</p>' +
+    '<p class="muted">' + texto + '</p>' +
+    (conApix ? '<div class="row" style="gap:8px;text-align:left">' + apixSVG("celebra", "sm") + '<p class="small"><b>Apix:</b> ¡Mira tu fuego! Cada vez arde más fuerte.</p></div>' : "") +
+    '<button class="btn" data-act="cerrar-llama" style="margin-top:8px;min-width:200px">¡Vamos!</button>';
+  $("celebra").hidden = false;
+  sonar("racha");
+  if (estado.ajustes.vibracion !== false && navigator.vibrate) navigator.vibrate([40, 60, 90]);
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) destello(llama.color);
+}
+
 // Anillos de luz y chispas dibujados en un canvas
 function destello(color) {
   const c = $("destello"), ctx = c.getContext("2d");
@@ -3760,7 +3791,7 @@ function pintar() {
   if (!estado) { pintarBienvenida(); return; }
   $("tabs").hidden = false;
   for (const b of document.querySelectorAll("nav.tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
-  if (tab === "inicio") pintarInicio();
+  if (tab === "inicio") { pintarInicio(); setTimeout(revisarLlamaNueva, 500); }   // medio segundo después, por si hay llama nueva
   if (tab === "entrenar") pintarEntrenar();
   if (tab === "rangos") pintarRangos();
   if (tab === "progreso") pintarProgreso();
