@@ -3524,7 +3524,8 @@ function pintarAscenso() {
 }
 
 // ---------- Llama nueva ----------
-// Cuando la racha llega a un color nuevo de llama (30, 100, 300 o 500 días), se celebra una vez.
+// Cuando la racha llega a un color nuevo de llama (30, 100, 300 o 500 días), se celebra una vez,
+// con la misma animación que una subida de rango: la llama vieja tiembla y se rompe y sale la nueva.
 // Guardamos en el móvil los días del último color que ya has visto celebrado.
 function revisarLlamaNueva() {
   if (!$("celebra").hidden) return;                       // ya hay otra celebración en pantalla: lo dejamos para luego
@@ -3536,22 +3537,41 @@ function revisarLlamaNueva() {
     localStorage.setItem("apix-llama-vista", llama.dias);
   } catch (e) { return; }
   if (llama.dias <= vista) return;                        // es el mismo color (o has bajado al perder la racha)
+  const pos = LLAMAS.indexOf(llama);
+  const antes = LLAMAS[pos - 1];                          // la llama que tenías justo antes
   const siguiente = siguienteLlama(dias);
   let texto = "Es el color máximo. Eres una leyenda.";
   if (siguiente) texto = "Siguiente: " + siguiente.nombre + " a los " + siguiente.dias + " días.";
+  // El camino de las 5 llamas: las conseguidas, la nueva (más grande) y las que faltan (en gris)
+  let camino = "";
+  LLAMAS.forEach(function (l, i) {
+    let clase = "paso-llama";
+    if (i === pos) clase += " actual";
+    if (i > pos) clase += " bloqueada";
+    camino += '<div class="' + clase + '"><span class="llama-emoji ' + l.clase + '">🔥</span><small class="num">' + l.dias + '</small></div>';
+  });
   const conApix = estado.ajustes.mascota !== false;
-  $("celebraMsg").innerHTML =
-    '<span class="racha-grande llama-celebra ' + llama.clase + '" aria-hidden="true">🔥</span>' +
+  const msg = $("celebraMsg");
+  msg.innerHTML =
     '<p class="label" style="color:' + llama.color + '">¡Llama nueva!</p>' +
-    '<h1>Llama ' + llama.nombre + '</h1>' +
-    '<p>Llevas ' + dias + ' días de racha.</p>' +
-    '<p class="muted">' + texto + '</p>' +
-    (conApix ? '<div class="row" style="gap:8px;text-align:left">' + apixSVG("celebra", "sm") + '<p class="small"><b>Apix:</b> ¡Mira tu fuego! Cada vez arde más fuerte.</p></div>' : "") +
-    '<button class="btn" data-act="cerrar-llama" style="margin-top:8px;min-width:200px">¡Vamos!</button>';
+    '<div class="ascenso-insignias" style="--c:' + llama.color + '"><span class="rayos" aria-hidden="true"></span>' +
+      '<div class="insignia-vieja"><span class="llama-gigante ' + antes.clase + '" aria-hidden="true">🔥</span></div>' +
+      '<div class="insignia-nueva"><span class="llama-gigante ' + llama.clase + '" aria-hidden="true">🔥</span></div></div>' +
+    '<h1 class="ascenso-nombre">Llama ' + llama.nombre + '</h1>' +
+    '<p class="ascenso-cambio">Llevas ' + dias + ' días de racha.</p>' +
+    '<div class="camino-llamas">' + camino + '</div>' +
+    '<p class="muted small camino-texto">' + texto + '</p>' +
+    (conApix ? '<div class="row camino-texto" style="gap:8px;text-align:left">' + apixSVG("celebra", "sm") + '<p class="small"><b>Apix:</b> ¡Mira tu fuego! Cada vez arde más fuerte.</p></div>' : "") +
+    '<button class="btn ascenso-boton" data-act="cerrar-llama" style="margin-top:6px;min-width:200px">¡Vamos!</button>';
+  msg.style.animation = "none"; void msg.offsetWidth; msg.style.animation = "";      // repite la entrada
   $("celebra").hidden = false;
-  sonar("racha");
-  if (estado.ajustes.vibracion !== false && navigator.vibrate) navigator.vibrate([40, 60, 90]);
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) destello(llama.color);
+  // Cuando aparece la llama nueva (a los 0,95 s): sonido, vibración y chispas de su color
+  setTimeout(function () {
+    if ($("celebra").hidden) return;
+    sonar("racha");
+    if (estado.ajustes.vibracion !== false && navigator.vibrate) navigator.vibrate([40, 60, 90]);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) destello(llama.color);
+  }, 950);
 }
 
 // Anillos de luz y chispas dibujados en un canvas

@@ -767,12 +767,19 @@ nav.tabs button.on svg { color: var(--accent); filter: drop-shadow(0 0 6px var(-
 @media (prefers-reduced-motion: reduce) { .racha-chip.sube { animation: none; } }
 .racha-aviso { color: var(--warn); margin: -8px 0 12px; }
 .racha-grande { font-size: 2.6rem; line-height: 1; }
-.llama-celebra { font-size: 5rem; animation: llama-sube .8s ease-out; }
-@keyframes llama-sube { from { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.2); } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .llama-celebra { animation: none; } }
+/* Celebración de llama nueva: llama gigante con brillo, y el camino de los 5 colores */
+.llama-gigante { display: block; font-size: 6.5rem; line-height: 1; filter: var(--llama-filtro, none) drop-shadow(0 0 22px var(--c)); }
+.camino-llamas { display: flex; gap: 14px; align-items: flex-end; margin: 6px 0 2px; opacity: 0; animation: sube-texto .6s ease-out 1.6s forwards; }
+.paso-llama { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 1.5rem; line-height: 1; }
+.paso-llama small { font-size: .65rem; color: var(--muted); }
+.paso-llama.actual { font-size: 2.3rem; }
+.paso-llama.actual small { color: var(--fg); font-weight: 700; }
+.paso-llama.bloqueada { opacity: .35; filter: grayscale(1); }
+.camino-texto { opacity: 0; animation: sube-texto .5s ease-out 1.7s forwards; }
+@media (prefers-reduced-motion: reduce) { .camino-llamas, .camino-texto { animation: none; opacity: 1; } }
 /* Color de la llama según los días de racha (30 roja, 100 azul, 300 morada, 500 dorada).
    Cada nivel cambia el color --fire y le pone un filtro al emoji 🔥 para cambiarle el color. */
-.llama-roja { --fire: #F0443A; --llama-filtro: hue-rotate(-15deg) saturate(1.6); }
+.llama-roja { --fire: #F0443A; --llama-filtro: hue-rotate(-28deg) saturate(2.2) brightness(.95); }
 .llama-azul { --fire: #3D8BFF; --llama-filtro: hue-rotate(190deg); }
 .llama-morada { --fire: #A66BFF; --llama-filtro: hue-rotate(245deg); }
 .llama-dorada { --fire: #E5B000; --llama-filtro: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1); }
