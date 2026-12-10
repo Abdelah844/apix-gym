@@ -842,10 +842,11 @@ nav.tabs button.on svg { color: var(--accent); filter: drop-shadow(0 0 6px var(-
 .apix-boton.salta { animation: apix-salta .5s ease-out; }
 @keyframes apix-salta { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(0) scale(1.1, .9); } 55% { transform: translateY(-14px) scale(.95, 1.05); } 100% { transform: translateY(0) scale(1, 1); } }
 @media (prefers-reduced-motion: reduce) { .apix-boton.salta { animation: none; } }
-.apix-card { display: flex; gap: 10px; align-items: flex-end; }
+.apix-card { display: flex; gap: 10px; align-items: center; }
+.apix-card .apix-boton .apix { width: 100px; height: 100px; }
 .apix { width: 86px; height: 86px; flex: none; }
 .apix.sm { width: 48px; height: 48px; }
-.bocadillo { position: relative; flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--edge); border-radius: 16px 16px 16px 4px; padding: 10px 12px; margin-bottom: 18px; }
+.bocadillo { position: relative; flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; padding: 10px 12px; }
 .bocadillo p:not(.label) { font-size: .92rem; font-weight: 600; }
 .apix-tono-enfadado .bocadillo { border-color: var(--danger); }
 .apix-tono-celebra .bocadillo { border-color: var(--warn); }

@@ -386,7 +386,7 @@ function pintarInicio() {
     if (descanso || hechoHoy) { for (let k = 1; k <= 7; k++) { const d = (hoyN + k) % 7; if (cal.includes(d)) { proximo = NOMBRES_DIAS_SEMANA[d].toLowerCase(); break; } } }
     const titulo = hechoHoy ? "✓ Hoy ya has entrenado" + (proximo ? " · próximo: " + proximo : "") : (descanso ? "Hoy toca descanso · próximo: " + proximo : (pendiente ? "Pendiente del " + pendiente : "Entreno de hoy"));
     h += '<div class="card hero stack tight"><div class="row between"><p class="label" style="color:' + (hechoHoy ? "var(--good)" : "var(--accent)") + '">' + titulo + '</p><span class="muted small">' + dia.ejercicios.length + ' ejercicios</span></div>' +
-      '<h2>' + esc(dia.nombre) + '</h2>' + fotosDelDia(dia) +
+      '<h2>' + esc(tituloSinDiaSemana(dia.nombre)) + '</h2>' + fotosDelDia(dia) +
       '<button class="' + (descanso || hechoHoy ? "btn-sec full" : "btn") + '" data-act="empezar-dia" data-a="' + idx + '">' + (hechoHoy ? "Entrenar otra vez hoy" : (descanso ? "Entrenar igualmente" : "Empezar entrenamiento")) + '</button></div>';
 
     // Siguiente paso recomendado (primer ejercicio del día)
@@ -510,6 +510,7 @@ function pintarEntrenar() {
       // El día de la semana solo se pone si tus días cuadran con los de la rutina; si no, se van turnando
       const diaSemana = semanaCuadraConRutina() && diasDeEntreno()[i] !== undefined ? NOMBRES_DIAS_SEMANA[diasDeEntreno()[i]] + " · " : "";
       const etiqueta = diaSemana + '~' + duracionDia(d, fd) + ' min' + (media ? ' (real: ' + media + ')' : "");
+      const titulo = tituloSinDiaSemana(d.nombre);
       let lista = '<div class="list">';
       for (const o of d.ejercicios) {
         lista += '<div class="item" style="padding:7px 0"><span class="grow small">' + esc(buscarEj(o.id).nombre) + '</span><span class="muted small num">' + o.series + ' × ' + o.repMin + '-' + o.repMax + '</span></div>';
@@ -519,10 +520,10 @@ function pintarEntrenar() {
       const botones = '<div class="grid2"><button class="btn-sec" data-act="editar-dia" data-a="' + i + '">Editar</button><button class="btn' + (i === sig ? "" : "-sec") + '" data-act="empezar-dia" data-a="' + i + '"' + (d.ejercicios.length ? "" : " disabled") + '>Empezar</button></div>';
       if (i === sig) {
         // El día que toca: abierto y destacado
-        h += '<div class="card stack tight hero"><div class="row between"><div><p class="label">' + etiqueta + '</p><h3>' + esc(d.nombre) + '</h3></div><span class="pill up">Siguiente</span></div>' + lista + botones + '</div>';
+        h += '<div class="card stack tight hero"><div class="row between"><div><p class="label">' + etiqueta + '</p><h3>' + esc(titulo) + '</h3></div><span class="pill up">Siguiente</span></div>' + lista + botones + '</div>';
       } else {
         // Los demás días: plegados (se abren al tocarlos) para llegar antes al que toca
-        h += '<details class="card dia-plegado"><summary><div class="grow"><p class="label">' + etiqueta + '</p><h3>' + esc(d.nombre) + '</h3></div><span class="muted small">' + d.ejercicios.length + ' ejercicios</span><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' + lista + botones + '</div></details>';
+        h += '<details class="card dia-plegado"><summary><div class="grow"><p class="label">' + etiqueta + '</p><h3>' + esc(titulo) + '</h3></div><span class="muted small">' + d.ejercicios.length + ' ejercicios</span><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' + lista + botones + '</div></details>';
       }
     });
     h += '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn-txt" data-act="anadir-dia">+ Añadir día</button><button class="btn-txt" data-act="anadir-dia-postura">🧍 + Día de postura</button></div>';
@@ -741,6 +742,17 @@ function fotosDelDia(dia) {
 
 // ---------- Mi semana (Entrenar) ----------
 // Tarjeta con los 7 días: los de entreno resaltados, con su hora si la tiene
+// «Lunes · Pecho y tríceps» → «Pecho y tríceps» (el día de la semana ya sale encima, en la etiqueta)
+// Solo quita la primera parte si es un día de la semana; «Día 1 · Torso» se queda igual.
+function tituloSinDiaSemana(nombre) {
+  const partes = nombre.split("·");
+  if (partes.length < 2) return nombre;
+  const primera = partes[0].trim().toLowerCase();
+  const esDia = NOMBRES_DIAS_SEMANA.some(function (n) { return n.toLowerCase() === primera; });
+  if (!esDia) return nombre;
+  return partes.slice(1).join("·").trim();
+}
+
 function miSemanaHtml() {
   const cal = diasDeEntreno();
   const hoyN = (new Date().getDay() + 6) % 7;
@@ -750,7 +762,7 @@ function miSemanaHtml() {
   NOMBRES_DIAS_SEMANA.forEach(function (n, i) {
     const toca = cal.includes(i);
     h += '<div class="semana-dia' + (toca ? " toca" : "") + (i === hoyN ? " hoy" : "") + '"><span class="letra" data-no-traducir>' + iniciales[i] + '</span>' +
-      '<span class="hora num" data-no-traducir>' + (toca ? (horaDeEntreno(i) || "·") : "") + '</span></div>';
+      '<span class="hora num" data-no-traducir>' + (toca ? (horaDeEntreno(i) || "") : "") + '</span></div>';
   });
   return h + '</div></button>';
 }
