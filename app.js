@@ -502,7 +502,8 @@ function pintarEntrenar() {
     }
     if (mensajeSugerencia) { h += '<div class="card" style="border-color:var(--good)"><p class="small"><b>Cambio aplicado:</b> ' + esc(mensajeSugerencia) + '</p></div>'; mensajeSugerencia = ""; }
     const fd = factorDuracion();
-    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + '</h2><span class="muted small">' + estado.rutina.dias.length + ' días</span></div>';
+    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + '</h2><div class="row" style="gap:10px"><span class="muted small">' + estado.rutina.dias.length + ' días</span>' +
+      '<button class="btn-txt small" data-act="compartir-rutina">📤 Compartir</button></div></div>';
     h += miSemanaHtml();
     estado.rutina.dias.forEach(function (d, i) {
       const reales = sesionesValidas().filter(function (s) { return s.diaIndex === i && s.diaNombre === d.nombre; });
@@ -2494,7 +2495,11 @@ function hojaPropuesta() {
   const obj = objetivoVolumen(r.objetivo, r.nivel);
   const v = volumenSemanal(r);
   const prob = validarRutina(r);
-  let h = cabeceraHoja("Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
+  // Si viene de un enlace de un amigo, Apix lo presenta
+  const deAmigo = r.compartidaPor !== undefined;
+  let h = cabeceraHoja(deAmigo ? esc(r.nombre) : "Tu nueva rutina", deAmigo ? "Te han pasado una rutina" : esc(r.nombre)) + '<div class="stack">' +
+    (deAmigo && estado.ajustes.mascota !== false ? '<div class="apix-card" style="margin:0">' + apixSVG("celebra") + '<div class="bocadillo"><p class="label">Apix</p><p>' +
+      (r.compartidaPor ? '<b>' + esc(r.compartidaPor) + '</b> te ha pasado su rutina. ¿La probamos?' : "Te han pasado una rutina. ¿La probamos?") + '</p></div></div>' : "") +
     (r.famosa && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
@@ -2524,8 +2529,71 @@ function hojaPropuesta() {
   h += '<p class="muted small" style="margin-top:6px">Los músculos secundarios cuentan como media serie. Duración estimada: 45 s por serie + descanso + 1,5 min de cambio entre ejercicios + 5 min de calentamiento + 3 min de aproximación por compuesto.</p></div>' +
     (estado.rutina && confirmar === "usar-propuesta" ? '<p class="small" style="color:var(--warn)"><b>Tu rutina actual «' + esc(estado.rutina.nombre) + '» se sustituirá.</b> Tus entrenos guardados no se borran.</p>' : "") +
     '<button class="btn" data-act="usar-propuesta">' + (estado.rutina ? (confirmar === "usar-propuesta" ? "Sí, sustituir mi rutina" : "Usar esta rutina") : "Usar esta rutina") + '</button>' +
-    (r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
+    (deAmigo ? '<button class="btn-sec full" data-act="cerrar-hoja">Ahora no</button></div>' :
+      r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
   abrirHoja(h);
+}
+
+// ---------- Compartir rutina ----------
+function enlaceRutina() {
+  return location.origin + location.pathname + "#rutina=" + codigoRutina(estado.rutina, nombreApix() === "campeón" ? "" : nombreApix());
+}
+function hojaCompartirRutina() {
+  const r = estado.rutina;
+  let dias = "";
+  r.dias.forEach(function (d, i) {
+    dias += esc(d.nombre) + ' · ' + d.ejercicios.length + ' ' + plural(d.ejercicios.length, "ejercicio", "ejercicios") + (i < r.dias.length - 1 ? "<br>" : "");
+  });
+  abrirHoja(cabeceraHoja("Compartir rutina", "Rutina") + '<div class="stack">' +
+    '<div class="card stack tight"><b>' + esc(r.nombre) + '</b><p class="muted small">' + dias + '</p></div>' +
+    '<button class="btn" data-act="enviar-rutina">Enviar por WhatsApp…</button>' +
+    '<button class="btn-sec full" data-act="copiar-rutina">Copiar enlace</button>' +
+    '<p class="muted small">Solo se comparten los ejercicios, series y repeticiones. Tus pesos y tu historial no.</p></div>');
+}
+
+// Si abriste un enlace de rutina antes de tener perfil, se guarda y se enseña al terminar de crearlo
+function revisarRutinaPendiente() {
+  let codigo = null;
+  try { codigo = localStorage.getItem("apix-rutina-pendiente"); } catch (e) { return false; }
+  if (!codigo || !estado || !estado.perfil || estado.modo === "demo" || !$("hoja").hidden) return false;
+  try { localStorage.removeItem("apix-rutina-pendiente"); } catch (e) { }
+  return abrirRutinaCompartida(codigo);
+}
+function abrirRutinaCompartida(codigo) {
+  const r = leerCodigoRutina(codigo);
+  if (!r) { mensaje("Rutina compartida", "Este enlace de rutina no funciona. Pide que te lo vuelvan a mandar."); return true; }
+  propuesta = r; confirmar = ""; hojaPropuesta();
+  return true;
+}
+
+// ---------- Novedades ----------
+// Al abrir la app después de una actualización con cosas nuevas, Apix las enseña una vez.
+// Para añadir novedades: pon un bloque nuevo ARRIBA del todo con un id nuevo (la fecha).
+const NOVEDADES = [
+  { id: "2026-12-10", cosas: [
+    ["🔥", "La llama cambia de color", "Roja a los 30 días, azul a los 100, morada a los 300 y dorada a los 500."],
+    ["🟢", "Anillo de la semana más claro", "Ahora ves cuándo tu racha está a salvo."],
+    ["💬", "Apix tiene frases nuevas", "Lunes, viernes, día de pierna, Navidad…"],
+    ["📤", "Comparte tu rutina", "En Entrenar, toca «Compartir» y mándasela a un amigo."],
+    ["🗓️", "Entrenos pendientes", "Si te saltas un día, Inicio te lo recuerda."]
+  ] }
+];
+function revisarNovedades() {
+  if (!estado || !estado.perfil || !$("hoja").hidden || !$("celebra").hidden) return false;
+  const ultima = NOVEDADES[0];
+  let vista = null;
+  try { vista = localStorage.getItem("apix-novedades-vistas"); localStorage.setItem("apix-novedades-vistas", ultima.id); } catch (e) { return false; }
+  if (vista === ultima.id) return false;
+  // Si acabas de empezar (aún no has entrenado), todo es nuevo para ti: no hace falta enseñarlo
+  if (vista === null && !sesionesValidas().length) return false;
+  let lista = "";
+  for (const c of ultima.cosas) {
+    lista += '<div class="card row" style="gap:12px;align-items:flex-start"><span style="font-size:1.5rem" aria-hidden="true">' + c[0] + '</span><div><b>' + c[1] + '</b><p class="muted small">' + c[2] + '</p></div></div>';
+  }
+  abrirHoja(cabeceraHoja("Novedades", "Lo nuevo de Apix Gym") + '<div class="stack">' +
+    (estado.ajustes.mascota !== false ? '<div class="apix-card" style="margin:0">' + apixSVG("contento") + '<div class="bocadillo"><p class="label">Apix</p><p>¡He aprendido cosas nuevas! Mira:</p></div></div>' : "") +
+    '<div class="stack tight">' + lista + '</div><button class="btn" data-act="cerrar-hoja">¡Genial!</button></div>');
+  return true;
 }
 
 // ---------- Rutinas famosas ----------
@@ -3528,15 +3596,15 @@ function pintarAscenso() {
 // con la misma animación que una subida de rango: la llama vieja tiembla y se rompe y sale la nueva.
 // Guardamos en el móvil los días del último color que ya has visto celebrado.
 function revisarLlamaNueva() {
-  if (!$("celebra").hidden) return;                       // ya hay otra celebración en pantalla: lo dejamos para luego
+  if (!$("celebra").hidden || !$("hoja").hidden) return false;   // ya hay otra cosa en pantalla: lo dejamos para luego
   const dias = diasDeRacha();
   const llama = llamaDeRacha(dias);
   let vista = 0;
   try {
     vista = Number(localStorage.getItem("apix-llama-vista")) || 0;
     localStorage.setItem("apix-llama-vista", llama.dias);
-  } catch (e) { return; }
-  if (llama.dias <= vista) return;                        // es el mismo color (o has bajado al perder la racha)
+  } catch (e) { return false; }
+  if (llama.dias <= vista) return false;                  // es el mismo color (o has bajado al perder la racha)
   const pos = LLAMAS.indexOf(llama);
   const antes = LLAMAS[pos - 1];                          // la llama que tenías justo antes
   const siguiente = siguienteLlama(dias);
@@ -3572,6 +3640,7 @@ function revisarLlamaNueva() {
     if (estado.ajustes.vibracion !== false && navigator.vibrate) navigator.vibrate([40, 60, 90]);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) destello(llama.color);
   }, 950);
+  return true;
 }
 
 // Anillos de luz y chispas dibujados en un canvas
@@ -3811,7 +3880,17 @@ function pintar() {
   if (!estado) { pintarBienvenida(); return; }
   $("tabs").hidden = false;
   for (const b of document.querySelectorAll("nav.tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
-  if (tab === "inicio") { pintarInicio(); setTimeout(revisarLlamaNueva, 500); }   // medio segundo después, por si hay llama nueva
+  // Medio segundo después de abrir Inicio, enseña UNA cosa pendiente (en este orden):
+  // una rutina que te pasaron, una llama nueva o las novedades de la app
+  if (tab === "inicio") {
+    pintarInicio();
+    setTimeout(function () {
+      if (!estado) return;
+      if (revisarRutinaPendiente()) return;
+      if (revisarLlamaNueva()) return;
+      revisarNovedades();
+    }, 500);
+  }
   if (tab === "entrenar") pintarEntrenar();
   if (tab === "rangos") pintarRangos();
   if (tab === "progreso") pintarProgreso();
