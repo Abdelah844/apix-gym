@@ -3444,5 +3444,7 @@ TRADUCCIONES.en = {
 "Mostrar consejos para tu rutina en Entrenar": "Show routine tips in Train",
 "Las últimas 3 veces no has superado tu mejor marca. Cuando un ejercicio se atasca, cambiarlo unas semanas por uno parecido ayuda a volver a avanzar.": "The last 3 times you didn’t beat your best. When an exercise gets stuck, swapping it for a similar one for a few weeks helps you progress again.",
 "Esta semana estás entrenando muy al límite.": "This week you’re training right at your limit.",
-"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "Try an easier week: same weight, but fewer sets. You don’t need to reach failure on every set."
+"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "Try an easier week: same weight, but fewer sets. You don’t need to reach failure on every set.",
+"{n} consejos": "{n} tips",
+"{n} consejo": "{n} tip"
 };

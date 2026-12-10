@@ -3444,5 +3444,7 @@ TRADUCCIONES.ary = {
 "Mostrar consejos para tu rutina en Entrenar": "بين النصائح ديال الروتين ف تمرن",
 "Las últimas 3 veces no has superado tu mejor marca. Cuando un ejercicio se atasca, cambiarlo unas semanas por uno parecido ayuda a volver a avanzar.": "آخر 3 مرات ما فتيتيش أحسن رقم ديالك. ملي كيتبلوكا شي تمرين، تبدلو بشي واحد بحالو شي سيمانات كيعاونك ترجع تتقدم.",
 "Esta semana estás entrenando muy al límite.": "هاد السيمانة راك كتمرن ف الحد بزاف.",
-"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "جرب سيمانة خفيفة: نفس الوزن ولكن سيريات قل. ما خاصكش توصل للفشل ف كل سيري."
+"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "جرب سيمانة خفيفة: نفس الوزن ولكن سيريات قل. ما خاصكش توصل للفشل ف كل سيري.",
+"{n} consejos": "{n} نصائح",
+"{n} consejo": "{n} نصيحة"
 };

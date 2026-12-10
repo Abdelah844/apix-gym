@@ -363,7 +363,7 @@ function pintarInicio() {
       '</div></div>' + etapaApixHtml();
   }
   h += resumenSemanaApixHtml();
-  h += avisoRangosNuevosHtml();
+  // (El aviso de «los rangos ahora son más exigentes» solo sale en la pestaña Rangos)
 
   // Entreno en curso o entreno de hoy
   if (estado.activa) {
