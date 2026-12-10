@@ -502,8 +502,7 @@ function pintarEntrenar() {
     }
     if (mensajeSugerencia) { h += '<div class="card" style="border-color:var(--good)"><p class="small"><b>Cambio aplicado:</b> ' + esc(mensajeSugerencia) + '</p></div>'; mensajeSugerencia = ""; }
     const fd = factorDuracion();
-    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + '</h2><div class="row" style="gap:10px"><span class="muted small">' + estado.rutina.dias.length + ' días</span>' +
-      '<button class="btn-txt small" data-act="compartir-rutina">📤 Compartir</button></div></div>';
+    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + '</h2><span class="muted small">' + estado.rutina.dias.length + ' días</span></div>';
     h += miSemanaHtml();
     estado.rutina.dias.forEach(function (d, i) {
       const reales = sesionesValidas().filter(function (s) { return s.diaIndex === i && s.diaNombre === d.nombre; });
@@ -2495,11 +2494,7 @@ function hojaPropuesta() {
   const obj = objetivoVolumen(r.objetivo, r.nivel);
   const v = volumenSemanal(r);
   const prob = validarRutina(r);
-  // Si viene de un enlace de un amigo, Apix lo presenta
-  const deAmigo = r.compartidaPor !== undefined;
-  let h = cabeceraHoja(deAmigo ? esc(r.nombre) : "Tu nueva rutina", deAmigo ? "Te han pasado una rutina" : esc(r.nombre)) + '<div class="stack">' +
-    (deAmigo && estado.ajustes.mascota !== false ? '<div class="apix-card" style="margin:0">' + apixSVG("celebra") + '<div class="bocadillo"><p class="label">Apix</p><p>' +
-      (r.compartidaPor ? '<b>' + esc(r.compartidaPor) + '</b> te ha pasado su rutina. ¿La probamos?' : "Te han pasado una rutina. ¿La probamos?") + '</p></div></div>' : "") +
+  let h = cabeceraHoja("Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
     (r.famosa && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
@@ -2529,41 +2524,8 @@ function hojaPropuesta() {
   h += '<p class="muted small" style="margin-top:6px">Los músculos secundarios cuentan como media serie. Duración estimada: 45 s por serie + descanso + 1,5 min de cambio entre ejercicios + 5 min de calentamiento + 3 min de aproximación por compuesto.</p></div>' +
     (estado.rutina && confirmar === "usar-propuesta" ? '<p class="small" style="color:var(--warn)"><b>Tu rutina actual «' + esc(estado.rutina.nombre) + '» se sustituirá.</b> Tus entrenos guardados no se borran.</p>' : "") +
     '<button class="btn" data-act="usar-propuesta">' + (estado.rutina ? (confirmar === "usar-propuesta" ? "Sí, sustituir mi rutina" : "Usar esta rutina") : "Usar esta rutina") + '</button>' +
-    (deAmigo ? '<button class="btn-sec full" data-act="cerrar-hoja">Ahora no</button></div>' :
-      r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
+    (r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
   abrirHoja(h);
-}
-
-// ---------- Compartir rutina ----------
-function enlaceRutina() {
-  return location.origin + location.pathname + "#rutina=" + codigoRutina(estado.rutina, nombreApix() === "campeón" ? "" : nombreApix());
-}
-function hojaCompartirRutina() {
-  const r = estado.rutina;
-  let dias = "";
-  r.dias.forEach(function (d, i) {
-    dias += esc(d.nombre) + ' · ' + d.ejercicios.length + ' ' + plural(d.ejercicios.length, "ejercicio", "ejercicios") + (i < r.dias.length - 1 ? "<br>" : "");
-  });
-  abrirHoja(cabeceraHoja("Compartir rutina", "Rutina") + '<div class="stack">' +
-    '<div class="card stack tight"><b>' + esc(r.nombre) + '</b><p class="muted small">' + dias + '</p></div>' +
-    '<button class="btn" data-act="enviar-rutina">Enviar por WhatsApp…</button>' +
-    '<button class="btn-sec full" data-act="copiar-rutina">Copiar enlace</button>' +
-    '<p class="muted small">Solo se comparten los ejercicios, series y repeticiones. Tus pesos y tu historial no.</p></div>');
-}
-
-// Si abriste un enlace de rutina antes de tener perfil, se guarda y se enseña al terminar de crearlo
-function revisarRutinaPendiente() {
-  let codigo = null;
-  try { codigo = localStorage.getItem("apix-rutina-pendiente"); } catch (e) { return false; }
-  if (!codigo || !estado || !estado.perfil || estado.modo === "demo" || !$("hoja").hidden) return false;
-  try { localStorage.removeItem("apix-rutina-pendiente"); } catch (e) { }
-  return abrirRutinaCompartida(codigo);
-}
-function abrirRutinaCompartida(codigo) {
-  const r = leerCodigoRutina(codigo);
-  if (!r) { mensaje("Rutina compartida", "Este enlace de rutina no funciona. Pide que te lo vuelvan a mandar."); return true; }
-  propuesta = r; confirmar = ""; hojaPropuesta();
-  return true;
 }
 
 // ---------- Novedades ----------
@@ -2574,7 +2536,6 @@ const NOVEDADES = [
     ["🔥", "La llama cambia de color", "Roja a los 30 días, azul a los 100, morada a los 300 y dorada a los 500."],
     ["🟢", "Anillo de la semana más claro", "Ahora ves cuándo tu racha está a salvo."],
     ["💬", "Apix tiene frases nuevas", "Lunes, viernes, día de pierna, Navidad…"],
-    ["📤", "Comparte tu rutina", "En Entrenar, toca «Compartir» y mándasela a un amigo."],
     ["🗓️", "Entrenos pendientes", "Si te saltas un día, Inicio te lo recuerda."]
   ] }
 ];
@@ -3881,12 +3842,11 @@ function pintar() {
   $("tabs").hidden = false;
   for (const b of document.querySelectorAll("nav.tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
   // Medio segundo después de abrir Inicio, enseña UNA cosa pendiente (en este orden):
-  // una rutina que te pasaron, una llama nueva o las novedades de la app
+  // una llama nueva o las novedades de la app
   if (tab === "inicio") {
     pintarInicio();
     setTimeout(function () {
       if (!estado) return;
-      if (revisarRutinaPendiente()) return;
       if (revisarLlamaNueva()) return;
       revisarNovedades();
     }, 500);

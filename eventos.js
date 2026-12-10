@@ -174,7 +174,6 @@ const ACCIONES = {
   },
   "usar-propuesta": function () {
     if (estado.rutina && !pideConfirmar("usar-propuesta", hojaPropuesta)) return;
-    delete propuesta.compartidaPor;                  // quién te la pasó solo se usa para enseñarlo
     estado.rutina = propuesta; propuesta = null; genOp = null;
     estado.perfil.diasSemana = estado.rutina.calendario.slice();
     delete estado.ajustes.diasEntreno;               // rutina nueva con sus días: mandan los que acabas de elegir
@@ -635,9 +634,6 @@ const ACCIONES = {
   },
   "ver-resumen": function () { $("celebra").hidden = true; celebracion = null; hojaResumen(window._resumen); },
   "cerrar-llama": function () { $("celebra").hidden = true; },
-  "compartir-rutina": function () { if (estado.rutina) hojaCompartirRutina(); },
-  "enviar-rutina": function () { compartirTexto("Mi rutina de Apix Gym", "Te paso mi rutina «" + estado.rutina.nombre + "» de Apix Gym. Ábrela aquí:", enlaceRutina()); },
-  "copiar-rutina": function () { copiarTexto(enlaceRutina()); },
   "celebra-sig": function () { if (celebracion && celebracion.i < celebracion.pasos.length - 1) { celebracion.i++; pintarAscenso(); } },
   "sin-accion": function () { },
   "compartir-sesion": function (id, x, y, boton) {
@@ -1580,18 +1576,6 @@ function leerOpcionesAvanzadas() {
 
 // Si la app se abre con un enlace de amigo (…#amigo=código), lo añade
 function abrirEnlaceAmigo() {
-  // Enlace de rutina (…#rutina=código): enseña la rutina para usarla
-  if (location.hash.indexOf("#rutina=") === 0) {
-    const codigo = location.hash.slice(8);
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
-    if (!estado || !estado.perfil || estado.modo === "demo") {
-      try { localStorage.setItem("apix-rutina-pendiente", codigo); } catch (e) { }
-      mensaje("Te han pasado una rutina", "Crea tu perfil y en cuanto termines te la enseño.");
-      return;
-    }
-    abrirRutinaCompartida(codigo);
-    return;
-  }
   if (location.hash.indexOf("#u=") === 0) { abrirInvitacion(decodeURIComponent(location.hash.slice(3))); return; }
   if (location.hash.indexOf("#amigo=") !== 0) return;
   const codigo = location.hash.slice(1);

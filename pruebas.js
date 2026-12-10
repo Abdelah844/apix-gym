@@ -1187,25 +1187,6 @@ const PRUEBAS = [
     s.fecha = hoy();
     return diaPendienteRutina() === "" || "Sale pendiente aunque has entrenado hoy";
   }],
-  ["Compartir rutina", "El enlace guarda la rutina entera (con tildes) y un enlace roto no rompe nada", function () {
-    estadoPrueba({ nombre: "Abde" });
-    estado.rutina = generarRutina({ objetivo: "fuerza", nivel: "avanzado", dias: 4, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO, prioridad: "", evitar: "" });
-    estado.rutina.nombre = "Mi rutina de pecho y tríceps 💪";
-    estado.rutina.dias[0].ejercicios[0].superserie = true;
-    const r = leerCodigoRutina(codigoRutina(estado.rutina, "Abdelah"));
-    if (!r) return "No lee su propio código";
-    if (r.nombre !== estado.rutina.nombre) return "Pierde el nombre: " + r.nombre;
-    if (r.compartidaPor !== "Abdelah") return "Pierde quién la comparte";
-    if (JSON.stringify(r.calendario) !== JSON.stringify(estado.rutina.calendario)) return "Pierde el calendario";
-    if (r.objetivo !== "fuerza" || r.nivel !== "avanzado") return "Pierde objetivo o nivel";
-    for (let i = 0; i < r.dias.length; i++) for (let j = 0; j < r.dias[i].ejercicios.length; j++) {
-      const a = estado.rutina.dias[i].ejercicios[j], b = r.dias[i].ejercicios[j];
-      if (a.id !== b.id || a.series !== b.series || a.repMin !== b.repMin || a.repMax !== b.repMax || a.descanso !== b.descanso || !!a.superserie !== !!b.superserie) return "Ejercicio distinto: " + JSON.stringify([a, b]);
-    }
-    if (leerCodigoRutina("esto-no-es-una-rutina") !== null) return "Un código roto debería dar null";
-    if (leerCodigoRutina("") !== null) return "Un código vacío debería dar null";
-    return true;
-  }],
   ["Apix mensajes", "Después de pierna habla de las agujetas y sabe la hora a la que acabaste", function () {
     estadoPrueba({ nombre: "Abde" });
     estado.ajustes.diasEntreno = [0, 1, 2, 3, 4, 5, 6];

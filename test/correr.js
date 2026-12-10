@@ -14,8 +14,7 @@ class AlmacenFalso {
   removeItem(k) { delete this._datos[k]; }
 }
 
-// btoa y atob (pasar texto a base64 y al revés) existen en el navegador; aquí se los damos desde Node
-const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Math, Date: Date, JSON: JSON, btoa: btoa, atob: atob };
+const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Math, Date: Date, JSON: JSON };
 vm.createContext(contexto);
 
 const raiz = path.join(__dirname, "..");
