@@ -493,12 +493,14 @@ function pintarEntrenar() {
     // Los ajustes recomendados se pueden desactivar en Ajustes (o con «No mostrar más»)
     const sug = estado.ajustes.sugerencias === false ? [] : sugerenciasRutina();
     if (sug.length) {
-      h += '<div class="card stack tight"><p class="label" style="color:var(--accent)">💡 Consejos para tu rutina</p><p class="muted small">Salen de tus entrenos. Tú decides si los usas.</p>';
+      // Plegados: se abren al tocarlos, para que tu rutina se vea antes
+      h += '<details class="card dia-plegado consejos"><summary><div class="grow"><p class="label" style="color:var(--accent)">💡 Consejos para tu rutina</p><h3>' + sug.length + ' ' + plural(sug.length, "consejo", "consejos") + '</h3></div><span class="flecha" aria-hidden="true">▾</span></summary>' +
+        '<div class="stack tight" style="margin-top:6px"><p class="muted small">Salen de tus entrenos. Tú decides si los usas.</p>';
       sug.forEach(function (x, i) {
         h += '<div class="stack tight" style="padding:10px 0;border-top:1px solid var(--line)"><p><b>' + esc(x.texto) + '</b></p><p class="muted small">' + esc(x.motivo) + '</p>' +
           (x.aplicar ? '<button class="btn-sec" data-act="aplicar-sugerencia" data-a="' + i + '">' + esc(x.boton) + '</button>' : "") + '</div>';
       });
-      h += '<button class="btn-txt small" data-act="ocultar-sugerencias">No mostrar más consejos</button></div>';
+      h += '<button class="btn-txt small" data-act="ocultar-sugerencias">No mostrar más consejos</button></div></details>';
     }
     if (mensajeSugerencia) { h += '<div class="card" style="border-color:var(--good)"><p class="small"><b>Cambio aplicado:</b> ' + esc(mensajeSugerencia) + '</p></div>'; mensajeSugerencia = ""; }
     const fd = factorDuracion();
@@ -1909,8 +1911,12 @@ function siluetaSesion(s) {
 function fichaEntreno(s) {
   const partes = s.fecha.split("-");               // "2026-10-28" → "28/10"
   const dibujo = soloCardio(s) ? '<span class="ficha-cardio" aria-hidden="true">🏃</span>' : siluetaSesion(s);
+  // Nombre corto del día («Lunes · Pecho» → «Pecho»; «Día 2 · Pierna» → «Pierna») y 🏆 si hubo récord
+  const trozos = (s.diaNombre || "").split("·");
+  const nombre = trozos[trozos.length - 1].trim();
   return '<button class="ficha-ent" data-act="ver-sesion" data-a="' + esc(s.id) + '">' +
-    '<span class="num small" data-no-traducir>' + partes[2] + '/' + partes[1] + '</span>' + dibujo +
+    '<span class="row between" style="width:100%"><span class="num small" data-no-traducir>' + partes[2] + '/' + partes[1] + '</span>' + (s.prs && s.prs.length ? '<span aria-label="Récord">🏆</span>' : "") + '</span>' + dibujo +
+    (nombre ? '<b class="small ficha-nombre">' + esc(nombre) + '</b>' : "") +
     '<span class="muted small num">' + (s.duracion ? duracionCorta(s.duracion) : "") + '</span></button>';
 }
 

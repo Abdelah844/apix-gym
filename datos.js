@@ -545,7 +545,7 @@ const EJERCICIOS = [
 
 // 9 rangos propios. "min" = puntuación mínima (0-100)
 const RANGOS = [
-  { nombre: "Hierro",    min: 0,  color: "#8A94A3", claro: "#D5DAE1", oscuro: "#3B4250" },
+  { nombre: "Hierro",    min: 0,  color: "#66707E", claro: "#D5DAE1", oscuro: "#3B4250" },
   { nombre: "Bronce",    min: 12, color: "#C47A45", claro: "#F0C29C", oscuro: "#6B3A17" },
   { nombre: "Plata",     min: 24, color: "#B9C4D2", claro: "#FFFFFF", oscuro: "#5F6B7C" },
   { nombre: "Oro",       min: 36, color: "#F2B531", claro: "#FFE9A8", oscuro: "#8C5B00" },
