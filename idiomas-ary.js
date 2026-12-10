@@ -3437,5 +3437,12 @@ TRADUCCIONES.ary = {
 "Apix tiene frases nuevas": "Apix عندو جمل جداد",
 "Lunes, viernes, día de pierna, Navidad…": "الاثنين، الجمعة، نهار الرجلين، الكريسماس…",
 "Entrenos pendientes": "تمارين باقية",
-"Si te saltas un día, Inicio te lo recuerda.": "إلا فوتي شي نهار، الرئيسية كتفكرك."
+"Si te saltas un día, Inicio te lo recuerda.": "إلا فوتي شي نهار، الرئيسية كتفكرك.",
+"💡 Consejos para tu rutina": "💡 نصائح للروتين ديالك",
+"Salen de tus entrenos. Tú decides si los usas.": "كيجيو من التمارين ديالك. نتا اللي كتقرر واش تستعملهم.",
+"No mostrar más consejos": "ما تبينش نصائح أخرى",
+"Mostrar consejos para tu rutina en Entrenar": "بين النصائح ديال الروتين ف تمرن",
+"Las últimas 3 veces no has superado tu mejor marca. Cuando un ejercicio se atasca, cambiarlo unas semanas por uno parecido ayuda a volver a avanzar.": "آخر 3 مرات ما فتيتيش أحسن رقم ديالك. ملي كيتبلوكا شي تمرين، تبدلو بشي واحد بحالو شي سيمانات كيعاونك ترجع تتقدم.",
+"Esta semana estás entrenando muy al límite.": "هاد السيمانة راك كتمرن ف الحد بزاف.",
+"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "جرب سيمانة خفيفة: نفس الوزن ولكن سيريات قل. ما خاصكش توصل للفشل ف كل سيري."
 };

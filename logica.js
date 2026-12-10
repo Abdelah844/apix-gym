@@ -1265,8 +1265,9 @@ function sugerenciasRutina() {
         return disponible(v);
       });
       if (!alternativa) return;
-      lista.push({ texto: ej.nombre + ": 3 sesiones comparables en " + est.dias + " días sin superar tu mejor marca (" + kgTexto(est.mejorAntes) + " de 1RM).",
-        motivo: "Solo se han comparado sesiones sin molestias, sin cambio de máquina, sin semana de fatiga y con un peso corporal parecido. Cambiar a " + alternativa.nombre + " unas semanas suele ayudar.",
+      // (Por dentro solo se comparan entrenos sin molestias, sin cambio de máquina, sin semana de fatiga y con un peso corporal parecido)
+      lista.push({ texto: ej.nombre + ": llevas " + est.dias + " días sin mejorar.",
+        motivo: "Las últimas 3 veces no has superado tu mejor marca. Cuando un ejercicio se atasca, cambiarlo unas semanas por uno parecido ayuda a volver a avanzar.",
         boton: "Cambiar por " + alternativa.nombre, aplicar: { tipo: "sustituir", dia: di, pos: k, id: alternativa.id } });
     });
   });
@@ -1277,14 +1278,14 @@ function sugerenciasRutina() {
     const destino = destinoSerieExtra(r, g);
     if (!destino) continue;
     const o = r.dias[destino.dia].ejercicios[destino.pos];
-    lista.push({ texto: GRUPOS[g] + ": " + String(v[g]).replace(".", ",") + " series por semana (recomendado unas " + objetivo + ").",
-      motivo: "Se añadirá exactamente 1 serie a " + buscarEj(o.id).nombre + " (" + r.dias[destino.dia].nombre + "), que pasará de " + o.series + " a " + (o.series + 1) + " series.",
+    lista.push({ texto: GRUPOS[g] + ": haces pocas series a la semana (" + String(v[g]).replace(".", ",") + " de unas " + objetivo + ").",
+      motivo: "Con 1 serie más en " + buscarEj(o.id).nombre + " (" + r.dias[destino.dia].nombre + ") lo trabajarías mejor. Pasaría de " + o.series + " a " + (o.series + 1) + " series.",
       boton: "Añadir 1 serie a " + buscarEj(o.id).nombre, aplicar: { tipo: "volumen", dia: destino.dia, pos: destino.pos, grupo: g } });
   }
 
   const media = rpeMedio(7);
-  if (media !== null && media >= 9.3) lista.push({ texto: "Tu esfuerzo medio esta semana es muy alto (RPE " + media.toFixed(1).replace(".", ",") + ").",
-    motivo: "Una semana más suave, con menos series y el mismo peso, ayuda a recuperarte. No hace falta llegar al fallo en cada serie.", boton: "", aplicar: null });
+  if (media !== null && media >= 9.3) lista.push({ texto: "Esta semana estás entrenando muy al límite.",
+    motivo: "Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.", boton: "", aplicar: null });
   return lista;
 }
 

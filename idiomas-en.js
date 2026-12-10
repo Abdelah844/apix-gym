@@ -3437,5 +3437,12 @@ TRADUCCIONES.en = {
 "Apix tiene frases nuevas": "Apix has new lines",
 "Lunes, viernes, día de pierna, Navidad…": "Monday, Friday, leg day, Christmas…",
 "Entrenos pendientes": "Pending workouts",
-"Si te saltas un día, Inicio te lo recuerda.": "If you skip a day, Home reminds you."
+"Si te saltas un día, Inicio te lo recuerda.": "If you skip a day, Home reminds you.",
+"💡 Consejos para tu rutina": "💡 Tips for your routine",
+"Salen de tus entrenos. Tú decides si los usas.": "They come from your workouts. You decide whether to use them.",
+"No mostrar más consejos": "Don’t show more tips",
+"Mostrar consejos para tu rutina en Entrenar": "Show routine tips in Train",
+"Las últimas 3 veces no has superado tu mejor marca. Cuando un ejercicio se atasca, cambiarlo unas semanas por uno parecido ayuda a volver a avanzar.": "The last 3 times you didn’t beat your best. When an exercise gets stuck, swapping it for a similar one for a few weeks helps you progress again.",
+"Esta semana estás entrenando muy al límite.": "This week you’re training right at your limit.",
+"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "Try an easier week: same weight, but fewer sets. You don’t need to reach failure on every set."
 };

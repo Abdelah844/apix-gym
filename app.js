@@ -493,12 +493,12 @@ function pintarEntrenar() {
     // Los ajustes recomendados se pueden desactivar en Ajustes (o con «No mostrar más»)
     const sug = estado.ajustes.sugerencias === false ? [] : sugerenciasRutina();
     if (sug.length) {
-      h += '<div class="card stack tight"><p class="label" style="color:var(--accent)">Ajustes recomendados</p><p class="muted small">Basados en tu historial. Tú decides si aplicarlos.</p>';
+      h += '<div class="card stack tight"><p class="label" style="color:var(--accent)">💡 Consejos para tu rutina</p><p class="muted small">Salen de tus entrenos. Tú decides si los usas.</p>';
       sug.forEach(function (x, i) {
         h += '<div class="stack tight" style="padding:10px 0;border-top:1px solid var(--line)"><p><b>' + esc(x.texto) + '</b></p><p class="muted small">' + esc(x.motivo) + '</p>' +
           (x.aplicar ? '<button class="btn-sec" data-act="aplicar-sugerencia" data-a="' + i + '">' + esc(x.boton) + '</button>' : "") + '</div>';
       });
-      h += '<button class="btn-txt small" data-act="ocultar-sugerencias">No mostrar más</button></div>';
+      h += '<button class="btn-txt small" data-act="ocultar-sugerencias">No mostrar más consejos</button></div>';
     }
     if (mensajeSugerencia) { h += '<div class="card" style="border-color:var(--good)"><p class="small"><b>Cambio aplicado:</b> ' + esc(mensajeSugerencia) + '</p></div>'; mensajeSugerencia = ""; }
     const fd = factorDuracion();
@@ -3254,7 +3254,7 @@ function hojaAjustes(seccion) {
       '<div class="card stack tight">' +
         chk("aCalentamiento", a.calentamiento !== false, "Proponer series de calentamiento") +
         '<p class="muted small">En los ejercicios grandes con peso (sentadilla, press banca, peso muerto…). No cuentan para récords ni rangos.</p>' +
-        chk("aSugerencias", a.sugerencias !== false, "Mostrar ajustes recomendados en Entrenar") +
+        chk("aSugerencias", a.sugerencias !== false, "Mostrar consejos para tu rutina en Entrenar") +
         chk("aAvisoAjusteMaq", a.avisoAjusteMaquina !== false, "Mostrar «Apuntar ajustes de la máquina»") +
         '<p class="muted small">Son propuestas para tu rutina según tu historial (por ejemplo, añadir una serie). Nunca se aplican solas.</p>' +
         (("wakeLock" in navigator) ? chk("aPantalla", a.pantallaEncendida !== false, "No apagar la pantalla mientras entreno") : "") +

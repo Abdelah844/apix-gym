@@ -3437,5 +3437,12 @@ TRADUCCIONES.fr = {
 "Apix tiene frases nuevas": "Apix a de nouvelles phrases",
 "Lunes, viernes, día de pierna, Navidad…": "Lundi, vendredi, jour des jambes, Noël…",
 "Entrenos pendientes": "Séances en attente",
-"Si te saltas un día, Inicio te lo recuerda.": "Si tu sautes un jour, l’Accueil te le rappelle."
+"Si te saltas un día, Inicio te lo recuerda.": "Si tu sautes un jour, l’Accueil te le rappelle.",
+"💡 Consejos para tu rutina": "💡 Conseils pour ta routine",
+"Salen de tus entrenos. Tú decides si los usas.": "Ils viennent de tes séances. Tu décides si tu les utilises.",
+"No mostrar más consejos": "Ne plus afficher de conseils",
+"Mostrar consejos para tu rutina en Entrenar": "Afficher les conseils de routine dans S’entraîner",
+"Las últimas 3 veces no has superado tu mejor marca. Cuando un ejercicio se atasca, cambiarlo unas semanas por uno parecido ayuda a volver a avanzar.": "Les 3 dernières fois, tu n’as pas battu ton record. Quand un exercice bloque, le remplacer quelques semaines par un similaire aide à progresser à nouveau.",
+"Esta semana estás entrenando muy al límite.": "Cette semaine, tu t’entraînes vraiment à la limite.",
+"Prueba una semana más suave: mismo peso, pero menos series. No hace falta llegar al fallo en cada serie.": "Essaie une semaine plus douce : même charge, mais moins de séries. Pas besoin d’aller à l’échec à chaque série."
 };
