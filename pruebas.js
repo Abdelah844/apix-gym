@@ -1187,6 +1187,16 @@ const PRUEBAS = [
     s.fecha = hoy();
     return diaPendienteRutina() === "" || "Sale pendiente aunque has entrenado hoy";
   }],
+  ["Apix mensajes", "Después de pierna habla de las agujetas y sabe la hora a la que acabaste", function () {
+    estadoPrueba({ nombre: "Abde" });
+    estado.ajustes.diasEntreno = [0, 1, 2, 3, 4, 5, 6];
+    for (let i = 5; i >= 1; i--) sesionPrueba(sumarDias(hoy(), -i * 2), [["press-banca", [[60, 10]]]]);
+    sesionPrueba(hoy(), [["sentadilla", [[80, 10], [80, 10]]]]);
+    const m = estadoMascota();
+    if (m.mensaje.indexOf("escaleras") < 0) return "No habla de pierna: " + m.mensaje;
+    if (horaFinSesion({ id: "t0-2026-01-01" }) !== -1) return "Con un id sin hora debería dar -1";
+    return horaFinSesion({ id: "s" + new Date("2026-01-01T23:30:00").getTime() }) === 23 || "No saca la hora del id";
+  }],
   ["Apix mensajes", "Usa tu nombre, dice el día que toca y celebra el entreno número 10", function () {
     estadoPrueba({ nombre: "Abde Prueba" });
     if (nombreApix() !== "Abde") return "No coge el primer nombre: " + nombreApix();

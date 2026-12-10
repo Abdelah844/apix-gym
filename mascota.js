@@ -13,7 +13,9 @@ const MENSAJES_APIX = {
     "Un entreno más, un paso más cerca.",
     "Las pesas no se levantan solas.",
     "El sofá te echará de menos. 😏",
-    "¿Vamos, {nombre}? Hoy es un buen día para entrenar."
+    "¿Vamos, {nombre}? Hoy es un buen día para entrenar.",
+    "Hoy no hace falta un entreno perfecto. Hace falta un entreno.",
+    "Cinco minutos de calentamiento y ya estás dentro. ¿Empezamos?"
   ],
   // Día de entreno: dice qué día de tu rutina toca
   animaDia: [
@@ -51,7 +53,8 @@ const MENSAJES_APIX = {
     "¡Nuevo récord en {ejercicio}: {peso}! El trabajo de estas semanas se nota.",
     "¡{nombre}, récord en {ejercicio}! {peso}. Esto hay que celebrarlo.",
     "{peso} en {ejercicio}… ¡Eso es un récord! Hoy has superado a tu yo de ayer.",
-    "¡Récord! {ejercicio} con {peso}. Ahora come bien, que te lo has ganado."
+    "¡Récord! {ejercicio} con {peso}. Ahora come bien, que te lo has ganado.",
+    "¡{peso} en {ejercicio}! Apúntatelo: hoy eres más fuerte que nunca."
   ],
   orgulloso: [
     "Bien por entrenar hoy. Si la próxima vez acabas todas las series, me pondré amarillo.",
@@ -64,7 +67,8 @@ const MENSAJES_APIX = {
     "Todas las series hechas. Así se construye la constancia: ¡estoy que brillo!",
     "¡Entreno completo, {nombre}! Así se hace.",
     "Todo hecho, sin dejar ni una serie. Me encanta este color. 💛",
-    "Entreno completo. Hoy ya has ganado: ahora a descansar."
+    "Entreno completo. Hoy ya has ganado: ahora a descansar.",
+    "Has terminado todo. Ahora proteína, agua y a dormir como un bebé."
   ],
   // Día de entreno con la racha en peligro: Apix habla de eso
   animaRacha: [
@@ -85,7 +89,10 @@ const MENSAJES_APIX = {
     "¡Choca esos cinco! ✋",
     "Hoy tiene pinta de récord.",
     "Si me sigues tocando, me pongo a hacer flexiones.",
-    "Bebe agua, que se te olvida. 💧"
+    "Bebe agua, que se te olvida. 💧",
+    "¡Que me despeinas la cinta!",
+    "¿Sabías que llevo más días sin faltar que tú? Es broma… o no.",
+    "Toc, toc. ¿Quién es? El día de pierna."
   ],
   toqueChulo: [
     "¿Me tocas a mí en vez de tocar la barra? 😏",
@@ -111,7 +118,8 @@ const MENSAJES_APIX = {
     "Descansa bien hoy: mañana vuelves más fuerte.",
     "Hoy toca sofá, pero con permiso. 😴",
     "Hoy descansas, {nombre}. Estira un poco y bebe agua. 💧",
-    "Día libre. Duerme bien esta noche: ahí es donde creces."
+    "Día libre. Duerme bien esta noche: ahí es donde creces.",
+    "Hoy el entreno es dormir bien. Sí, eso también cuenta."
   ],
   // Salen hasta 3 días después de marcar molestias: una frase distinta cada día para que no canse
   cuida: [
@@ -158,7 +166,17 @@ const MENSAJES_APIX = {
   vuelta: [
     "¡Has vuelto! Te echaba de menos. Hoy ya cuenta.",
     "¡Qué alegría verte otra vez, {nombre}! Lo importante es volver."
-  ]
+  ],
+  // Días de la semana (día de entreno y aún sin entrenar)
+  lunes: ["Lunes de empezar fuerte. La semana es tuya."],
+  viernes: ["Último entreno de la semana. Cierra fuerte y disfruta el finde."],
+  // Después del entreno de hoy
+  piernaHecha: ["Si mañana te cuesta bajar escaleras, es que lo hiciste bien. 🦵"],
+  entrenoLargo: ["Buen trabajo, pero no hace falta vivir en el gimnasio. A veces menos es más."],
+  entrenoTarde: ["Entrenar tan tarde puede quitarte sueño. Mañana, si puedes, un poco antes."],
+  // Fechas especiales
+  navidad: ["Hoy turrón con permiso. Mañana lo quemamos juntos. 🎄"],
+  anioNuevo: ["Año nuevo, misma racha. Esta no se rompe. 🎆"]
 };
 
 // Las mismas situaciones con el carácter «Chulo» (vacila, pero sin pasarse).
@@ -168,7 +186,9 @@ const MENSAJES_APIX_CHULO = {
     "Hoy toca entrenar. Y no, mirar vídeos de gimnasio no cuenta. 😏",
     "Las pesas no se levantan solas… ni mirándolas.",
     "¿Entrenamos o seguimos haciendo scroll?",
-    "Venga, {nombre}, que el sofá ya tiene tu forma."
+    "Venga, {nombre}, que el sofá ya tiene tu forma.",
+    "Tu excusa de hoy ya la he oído. Tres veces. 😏",
+    "El gimnasio no se va a mover. Tú sí deberías."
   ],
   animaDia: [
     "Hoy toca {dia}. Ni se te ocurra saltártelo. 😏",
@@ -177,12 +197,14 @@ const MENSAJES_APIX_CHULO = {
   celebra: [
     "Vaya, {peso} en {ejercicio}. Al final no eras tan flojo. 😏",
     "¡Récord en {ejercicio}: {peso}! Vale, lo admito: me has impresionado.",
-    "{peso} en {ejercicio}… ¿Seguro que no te ayudó nadie? 😏 ¡Récord!"
+    "{peso} en {ejercicio}… ¿Seguro que no te ayudó nadie? 😏 ¡Récord!",
+    "{peso} en {ejercicio}. Vale, ahora ya puedes presumir… un poquito."
   ],
   campeon: [
     "Entreno completo. Ni yo me lo esperaba. 😏",
     "Todas las series. Hoy no te puedo vacilar… y eso me fastidia.",
-    "Completo. Vale, hoy te has ganado el color amarillo."
+    "Completo. Vale, hoy te has ganado el color amarillo.",
+    "Entreno completo. Me voy a tener que buscar otra cosa de la que quejarme."
   ],
   orgulloso: [
     "Has entrenado, pero te has dejado series. Medio aplauso. 👏",
@@ -191,7 +213,8 @@ const MENSAJES_APIX_CHULO = {
   descanso: [
     "Hoy toca descanso. No te acostumbres. 😏",
     "Día libre. Disfruta del sofá, que mañana te quiero ver sudar.",
-    "Descansa, campeón. Bueno, campeón… ya veremos."
+    "Descansa, campeón. Bueno, campeón… ya veremos.",
+    "Día de descanso. Intenta no descansar también de comer bien. 😏"
   ],
   enfadado: [
     "{racha} semanas de racha tiradas a la basura. Bravo. 👏",
@@ -200,7 +223,9 @@ const MENSAJES_APIX_CHULO = {
   contento: [
     "¿Qué pasa, {nombre}? ¿Hoy vienes a entrenar o a mirarme?",
     "Soy Apix y tengo más constancia que tú. De momento. 😏"
-  ]
+  ],
+  lunes: ["Lunes. El día favorito del press de banca… y de nadie más."],
+  piernaHecha: ["Mañana andarás como un pingüino. Merecido."]
 };
 
 // ---------- Apix chulo ----------
@@ -319,6 +344,14 @@ function mensajeDelDia(lista, fecha) {
   const inicioAnio = new Date(d.getFullYear() + "-01-01T12:00:00");
   const dia = Math.round((d - inicioAnio) / 86400000);
   return lista[dia % lista.length];
+}
+
+// Hora a la que terminaste un entreno (el id del entreno guarda el momento en que lo terminaste: "s" + milisegundos).
+// Devuelve -1 si no se sabe (por ejemplo, entrenos importados).
+function horaFinSesion(s) {
+  const ms = Number(String(s.id).slice(1));
+  if (!ms) return -1;
+  return new Date(ms).getHours();
 }
 
 // Entrenos que faltan esta semana para no perder la racha (0 si ya está a salvo o si no tienes racha)
@@ -443,6 +476,19 @@ function estadoMascotaBase() {
     const estaSemana = sesionesPorSemana()[lunesDe(hoyF)] || 0;
     if (HITOS_RACHA.includes(semanas) && estaSemana === minimoSemanal()) return { humor: humorHoy, mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.hitoRacha, hoyF), { n: semanas }) };
   }
+  // 1a-bis. Fechas especiales: Nochebuena y Navidad, Nochevieja y Año Nuevo
+  const mesDia = hoyF.slice(5);                       // "2026-12-25" → "12-25"
+  if (mesDia === "12-24" || mesDia === "12-25") return { humor: "contento", mensaje: mensajeDelDia(MENSAJES_APIX.navidad, hoyF) };
+  if (mesDia === "12-31" || mesDia === "01-01") return { humor: "contento", mensaje: mensajeDelDia(MENSAJES_APIX.anioNuevo, hoyF) };
+  // 1a-ter. Cómo fue el entreno de hoy (si no hubo récord, que eso es más importante):
+  //         muy tarde por la noche, muy largo o de pierna
+  if (ultima && ultima.fecha === hoyF && !ultima.prs.length) {
+    const humorHoy = sesionCompleta(ultima) ? "campeon" : "orgulloso";
+    const hora = horaFinSesion(ultima);
+    if (hora >= 23 || (hora >= 0 && hora < 4)) return { humor: humorHoy, mensaje: mensajeDelDia(MENSAJES_APIX.entrenoTarde, hoyF) };
+    if (ultima.duracion > 90 && ultima.duracion < 180) return { humor: humorHoy, mensaje: mensajeDelDia(MENSAJES_APIX.entrenoLargo, hoyF) };
+    if (["cuadriceps", "isquios", "gluteos"].includes(grupoPrincipal(ultima))) return { humor: humorHoy, mensaje: mensajeDelDia(frasesApix("piernaHecha"), hoyF) };
+  }
   // 1b. Hoy has acabado el entreno completo: Apix se pone amarillo (es el premio)
   if (ultima && ultima.fecha === hoyF && sesionCompleta(ultima)) {
     return { humor: "campeon", mensaje: mensajeDelDia(frasesApix("campeon"), hoyF) };
@@ -505,6 +551,9 @@ function estadoMascotaBase() {
     if (apixChulo() && dias !== null && dias >= 3) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinEntrenar, hoyF) };
     if (apixChulo() && sinPiernaUltimamente()) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinPierna, hoyF) };
     if (dias !== null && dias >= 3) return { humor: "anima", mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.animaFuerte, hoyF), { dias: dias }) };
+    // Lunes, y viernes si es tu último día de entreno de la semana (no entrenas sábado ni domingo)
+    if (hoyN === 0) return { humor: "anima", mensaje: mensajeDelDia(frasesApix("lunes"), hoyF) };
+    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6)) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.viernes, hoyF) };
     // Por la mañana temprano o por la noche, habla de la hora
     const hora = new Date().getHours();
     if (hora < 10) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.animaManana, hoyF) };
