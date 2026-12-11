@@ -127,6 +127,8 @@ function insignia(i, tam) {
   return s + '</svg>';
 }
 
+// Color para escribir el nombre de un rango. El gris de Hierro del mapa es oscuro y como texto se leía mal.
+function colorTextoRango(i) { return i === 0 ? "var(--hierro-texto)" : RANGOS[i].color; }
 function nombreRango(i) { return i === null || i === undefined ? "Sin rango" : RANGOS[i].nombre; }
 
 // ---------- Gráficas ----------
@@ -365,11 +367,12 @@ function pintarInicio() {
   // Apix, la mascota
   const apix = estadoMascota();
   if (apix) {
-    h += '<div class="apix-card apix-tono-' + apix.humor + '"><button class="apix-boton" data-act="tocar-apix" data-a="' + apix.humor + '" aria-label="Tocar a Apix">' + apixSVG(apix.humor) + '</button>' +
+    // A la izquierda Apix y, debajo, su etapa (antes era una barra aparte): así el botón «Empezar» sube
+    h += '<div class="apix-card apix-tono-' + apix.humor + '"><div class="apix-col"><button class="apix-boton" data-act="tocar-apix" data-a="' + apix.humor + '" aria-label="Tocar a Apix">' + apixSVG(apix.humor) + '</button>' + etapaApixMini() + '</div>' +
       '<div class="bocadillo"><p class="label">Apix</p><p>' + esc(apix.mensaje) + '</p>' +
       (apix.accion === "ver-retos" ? '<button class="btn-txt small" data-act="ir-retos">Ver mi reto →</button>' : (apix.accion === "nuevo-reto" ? '<button class="btn-txt small" data-act="nuevo-reto">Crear un reto →</button>' : "")) +
       ((apix.humor === "anima" || apix.humor === "enfadado") && estado.rutina && !estado.activa ? '<button class="btn-txt small" data-act="empezar-dia" data-a="' + indiceSiguienteDia() + '">Vamos a entrenar →</button>' : "") +
-      '</div></div>' + etapaApixHtml();
+      '</div></div>';
   }
   h += resumenSemanaApixHtml();
   // (El aviso de «los rangos ahora son más exigentes» solo sale en la pestaña Rangos)
@@ -434,7 +437,7 @@ function pintarInicio() {
   const prox = proximoAscenso();
   if (prox) {
     h += '<button class="card row" data-act="ver-rango-ej" data-a="' + prox.id + '" style="text-align:left">' + insignia(prox.rango, "sm") +
-      '<div class="grow stack tight"><p class="label" style="color:' + RANGOS[prox.rango].color + '">Próximo ascenso · ' + RANGOS[prox.rango].nombre + '</p>' +
+      '<div class="grow stack tight"><p class="label" style="color:' + colorTextoRango(prox.rango) + '">Próximo ascenso · ' + RANGOS[prox.rango].nombre + '</p>' +
       '<p><b>' + esc(buscarEj(prox.id).nombre) + '</b>: ' + (prox.peso > 0 ? kg(prox.peso) + ' × ' + prox.reps : prox.reps + ' reps') + '</p>' +
       '<p class="muted small">Te falta un ' + Math.max(1, Math.round(prox.falta * 100)) + ' % de fuerza en este ejercicio.</p></div></button>';
   }
@@ -707,14 +710,12 @@ let pasoGuia = -1;
 function pasosGuia() {
   const a = estado.activa;
   const ej = buscarEj(a.ejercicios[ejercicioActual()].id);
+  // 4 pasos (antes eran 7): la tabla, qué apuntar, la ayuda para apuntar rápido y completar la serie
   return [
     { sel: ".tabla-series", titulo: "Tu tabla de series", texto: "Cada fila es una serie. Apuntas lo que haces de verdad, serie a serie." },
-    { sel: ".ts-fila.foco input[data-in='peso']", titulo: "Kg: el peso", texto: comoApuntar(ej).largo },
-    { sel: ".ts-fila.foco input[data-in='reps']", titulo: "Reps: las repeticiones", texto: "Escribe las que has hecho bien, con buena técnica. Si te salen menos de las planeadas, apunta las reales: así la app te propone el peso justo." },
-    { sel: ".ts-fila.foco .previa", titulo: "Previa: la última vez", texto: "Lo que hiciste en esta serie el último día. Tócalo para copiarlo y después intenta superarlo." },
-    { sel: ".ajuste-rapido", titulo: "Ajuste rápido", texto: "Botones grandes para subir o bajar el peso y las reps sin escribir (útil con las manos sudadas)." },
-    { sel: ".ts-fila.foco .tick", titulo: "✓ Completar la serie", texto: "Púlsalo al acabar la serie. Se guarda, empieza el descanso y la app pasa sola a la siguiente." },
-    { sel: ".anadir-serie", titulo: "¿Haces una serie más?", texto: "Añádela aquí. Al terminar todo el entreno, pulsa «Terminar» arriba." }
+    { sel: ".ts-fila.foco", titulo: "Kg y reps", texto: comoApuntar(ej).largo, texto2: "En reps, las que te salgan con buena técnica. Si te salen menos de las planeadas, apunta las reales." },
+    { sel: ".ts-fila.foco .previa", titulo: "Previa y ajuste rápido", texto: "Previa es lo que hiciste el último día: tócalo para copiarlo. Debajo tienes botones para subir o bajar el peso y las reps sin escribir." },
+    { sel: ".ts-fila.foco .tick", titulo: "✓ Completar la serie", texto: "Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente. Cuando acabes todo, pulsa «Terminar» arriba." }
   ];
 }
 // Quita la guía de la pantalla (sin marcarla como vista)
@@ -731,7 +732,7 @@ function mostrarGuia(paso) {
   const p = pasos[paso];
   const el = document.querySelector(p.sel);
   if (el) { el.classList.add("guia-resalta"); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
-  $("guia").innerHTML = '<div class="guia-caja"><p class="label">Cómo registrar · ' + (paso + 1) + ' de ' + pasos.length + '</p><h3>' + p.titulo + '</h3><p class="small">' + esc(p.texto) + '</p>' +
+  $("guia").innerHTML = '<div class="guia-caja"><p class="label">Cómo registrar · ' + (paso + 1) + ' de ' + pasos.length + '</p><h3>' + p.titulo + '</h3><p class="small">' + esc(p.texto) + '</p>' + (p.texto2 ? '<p class="small" style="margin-top:4px">' + esc(p.texto2) + '</p>' : "") +
     '<div class="row between" style="margin-top:10px"><button class="btn-txt small" data-act="guia-saltar">Saltar guía</button>' +
     '<button class="btn auto" data-act="guia-siguiente">' + (paso === pasos.length - 1 ? "¡Entendido!" : "Siguiente →") + '</button></div></div>';
   $("guia").hidden = false;
@@ -852,6 +853,17 @@ function textoRachaSemana(hechos, meta, minimo) {
 
 // ---------- Etapas de Apix ----------
 // Línea bajo la tarjeta de Apix: en qué etapa está y cuánto falta para la siguiente
+// Versión pequeña para debajo de Apix: el nombre de la etapa y cuánto falta para la siguiente
+function etapaApixMini() {
+  const e = etapaApix(), d = datosEtapa(), sig = ETAPAS_APIX[e + 1];
+  let pct = 100;
+  if (sig) {
+    const partes = requisitosEtapa(e + 1, d);
+    pct = Math.round(partes.reduce(function (t, x) { return t + x.parte; }, 0) / partes.length * 100);
+  }
+  return '<button class="etapa-mini" data-act="ver-etapas" aria-label="Ver etapas de Apix"><span class="label">' + ETAPAS_APIX[e].nombre + '</span>' +
+    '<span class="barra-logro"><i style="width:' + pct + '%"></i></span></button>';
+}
 function etapaApixHtml() {
   const e = etapaApix(), d = datosEtapa(), sig = ETAPAS_APIX[e + 1];
   if (!sig) return '<button class="etapa-apix" data-act="ver-etapas"><span class="label">Apix ' + ETAPAS_APIX[e].nombre + '</span><span class="barra-logro grow"><i style="width:100%"></i></span><span class="muted small">¡Etapa máxima!</span></button>';
@@ -1217,7 +1229,7 @@ function pintarRangos() {
   ordenados.forEach(function (d, pos) {
     const ri = d.p === null ? null : rangoDePuntos(d.p);
     h += '<button class="item ranking-fila" data-act="ver-grupo" data-a="' + d.g + '"><span class="pos num">' + (d.p === null ? "–" : pos + 1) + '</span>' + insignia(ri, "sm") +
-      '<div class="grow stack tight" style="gap:4px"><div class="row between"><span class="name">' + GRUPOS[d.g] + '</span><span class="small" style="color:' + (ri === null ? "var(--muted)" : RANGOS[ri].color) + ';font-weight:800">' + nombreRango(ri) + '</span></div>' +
+      '<div class="grow stack tight" style="gap:4px"><div class="row between"><span class="name">' + GRUPOS[d.g] + '</span><span class="small" style="color:' + (ri === null ? "var(--muted)" : colorTextoRango(ri)) + ';font-weight:800">' + nombreRango(ri) + '</span></div>' +
       (d.p === null ? '<span class="muted small">Sin datos todavía</span>'
         : '<div class="bar"><i style="width:' + (ri < RANGOS.length - 1 ? progresoRango(d.p) : 100) + '%;background:' + RANGOS[ri].color + '"></i></div>' +
           '<span class="muted small">' + (ri < RANGOS.length - 1 ? progresoRango(d.p) + '% hacia ' + RANGOS[ri + 1].nombre : "Rango máximo") + '</span>') + '</div></button>';
@@ -1228,7 +1240,7 @@ function pintarRangos() {
   h += '<div class="card stack"><div class="row between"><h3>Los 9 rangos</h3><span class="muted small">De principiante a élite</span></div><div class="escala">';
   RANGOS.forEach(function (r, i) {
     const clase = rg === i ? "actual" : (rg !== null && i < rg ? "logrado" : "bloqueado");
-    h += '<div class="escalon ' + clase + '">' + insignia(i, "md") + '<b style="color:' + r.color + '">' + r.nombre + '</b>' + (rg === i ? '<span class="pill up">Tú</span>' : "") + '</div>';
+    h += '<div class="escalon ' + clase + '">' + insignia(i, "md") + '<b style="color:' + colorTextoRango(i) + '">' + r.nombre + '</b>' + (rg === i ? '<span class="pill up">Tú</span>' : "") + '</div>';
   });
   h += '</div></div>';
 
@@ -1456,12 +1468,12 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
   for (const g in cuenta) if (cuenta[g] > 0) hayDatos = true;
   // Sin entrenos en el periodo, el muñeco sale gris (no en rojo, que desanima)
   if (!hayDatos) {
-    return '<div class="card stack"><h3>Mapa del cuerpo</h3>' + mapaCorporal(function () { return "var(--surface3)"; }, "grupo-progreso") +
+    return '<div class="card stack"><h3>Músculos trabajados</h3>' + mapaCorporal(function () { return "var(--surface3)"; }, "grupo-progreso") +
       '<p class="muted small">Cuando entrenes, cada músculo se pintará de un color según lo que lo trabajas.</p></div>';
   }
   function colorDe(g) { return COLOR_NIVEL[nivelMusculo(g, cuenta[g] / semanas)]; }
   // Las explicaciones van plegadas en «¿Qué significa?» para que el mapa ocupe menos
-  let h = '<div class="card stack"><h3>Mapa del cuerpo</h3>' +
+  let h = '<div class="card stack"><h3>Músculos trabajados</h3>' +
     mapaCorporal(colorDe, "grupo-progreso") +
     '<div class="row wrap leyenda"><span><i style="background:var(--danger)"></i>Poco</span><span><i style="background:var(--good)"></i>Bien</span><span><i style="background:var(--accent)"></i>Mucho</span></div>' +
     '<details><summary class="small">¿Qué significa?</summary>' +
@@ -2456,7 +2468,8 @@ function retosHtml() {
 // HOJAS (ventanas que suben desde abajo)
 // =====================================================
 
-function abrirHoja(html) { $("hojaContenido").innerHTML = html; $("hoja").hidden = false; $("hojaContenido").scrollTop = 0; }
+function abrirHoja(html) { if (pasoGuia >= 0) ocultarGuia();   // la guía no se queda encima de la ventana
+  $("hojaContenido").innerHTML = html; $("hoja").hidden = false; $("hojaContenido").scrollTop = 0; }
 function cerrarHoja() { $("hoja").hidden = true; $("hojaContenido").innerHTML = ""; }
 function cabeceraHoja(titulo, sub) {
   return '<div class="row between" style="margin-bottom:14px"><div class="grow">' + (sub ? '<p class="label">' + sub + '</p>' : "") + '<h2>' + titulo + '</h2></div><button class="icon-btn" data-act="cerrar-hoja" aria-label="Cerrar">' + I.cerrar + '</button></div>';

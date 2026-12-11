@@ -3479,5 +3479,15 @@ TRADUCCIONES.en = {
 "referencia = {n} × (peso ÷ {n})": "reference = {n} × (weight ÷ {n})",
 "Racha de {n} semanas seguidas": "{n} weeks in a row streak",
 "Avisos de logros: récords, ascensos y resumen semanal": "Achievement alerts: records, rank-ups and weekly summary",
-"{n} récord nuevo": "{n} new record"
+"{n} récord nuevo": "{n} new record",
+"Músculos trabajados": "Muscles worked",
+"Ver etapas de Apix": "See Apix stages",
+"Kg y reps": "Kg and reps",
+"En reps, las que te salgan con buena técnica.": "In reps, the ones you do with good form.",
+"Si te salen menos de las planeadas, apunta las reales.": "If you do fewer than planned, write down the real ones.",
+"Previa y ajuste rápido": "Previous and quick adjust",
+"Previa es lo que hiciste el último día: tócalo para copiarlo.": "Previous is what you did last time: tap it to copy it.",
+"Debajo tienes botones para subir o bajar el peso y las reps sin escribir.": "Below you have buttons to raise or lower the weight and reps without typing.",
+"Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente.": "Tap it when you finish each set: the rest starts and it moves on to the next one.",
+"Cuando acabes todo, pulsa «Terminar» arriba.": "When you finish everything, tap “Finish” at the top."
 };

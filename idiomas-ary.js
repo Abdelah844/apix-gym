@@ -3479,5 +3479,15 @@ TRADUCCIONES.ary = {
 "referencia = {n} × (peso ÷ {n})": "المرجع = {n} × (الوزن ÷ {n})",
 "Racha de {n} semanas seguidas": "سلسلة ديال {n} سيمانات متتابعين",
 "Avisos de logros: récords, ascensos y resumen semanal": "تنبيهات الإنجازات: الريكوردات، الطلوع ف الرتبة والملخص ديال السيمانة",
-"{n} récord nuevo": "{n} ريكورد جديد"
+"{n} récord nuevo": "{n} ريكورد جديد",
+"Músculos trabajados": "العضلات اللي خدمتي",
+"Ver etapas de Apix": "شوف المراحل ديال Apix",
+"Kg y reps": "الكيلو والتكرارات",
+"En reps, las que te salgan con buena técnica.": "ف التكرارات، اللي كيخرجو ليك بتقنية مزيانة.",
+"Si te salen menos de las planeadas, apunta las reales.": "إلا خرجو ليك قل من المخطط، كتب اللي درتي بصح.",
+"Previa y ajuste rápido": "اللي قبل والتعديل السريع",
+"Previa es lo que hiciste el último día: tócalo para copiarlo.": "اللي قبل هو اللي درتي آخر نهار: كليكي عليه باش تنقلو.",
+"Debajo tienes botones para subir o bajar el peso y las reps sin escribir.": "لتحت عندك بوطونات باش تطلع ولا تنقص الوزن والتكرارات بلا ما تكتب.",
+"Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente.": "كليكي عليه ملي تسالي كل سيري: كيبدا الراحة وكيدوز بوحدو للجاية.",
+"Cuando acabes todo, pulsa «Terminar» arriba.": "ملي تسالي كلشي، كليكي على «سالي» لفوق."
 };

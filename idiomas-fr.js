@@ -3479,5 +3479,15 @@ TRADUCCIONES.fr = {
 "referencia = {n} × (peso ÷ {n})": "référence = {n} × (poids ÷ {n})",
 "Racha de {n} semanas seguidas": "Série de {n} semaines d’affilée",
 "Avisos de logros: récords, ascensos y resumen semanal": "Alertes de réussites : records, montées de rang et résumé hebdomadaire",
-"{n} récord nuevo": "{n} nouveau record"
+"{n} récord nuevo": "{n} nouveau record",
+"Músculos trabajados": "Muscles travaillés",
+"Ver etapas de Apix": "Voir les étapes d’Apix",
+"Kg y reps": "Kg et reps",
+"En reps, las que te salgan con buena técnica.": "En reps, celles que tu fais avec une bonne technique.",
+"Si te salen menos de las planeadas, apunta las reales.": "Si tu en fais moins que prévu, note les vraies.",
+"Previa y ajuste rápido": "Précédent et réglage rapide",
+"Previa es lo que hiciste el último día: tócalo para copiarlo.": "Précédent, c’est ce que tu as fait la dernière fois : touche-le pour le copier.",
+"Debajo tienes botones para subir o bajar el peso y las reps sin escribir.": "En dessous, tu as des boutons pour monter ou baisser le poids et les reps sans écrire.",
+"Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente.": "Appuie dessus à la fin de chaque série : le repos commence et ça passe tout seul à la suivante.",
+"Cuando acabes todo, pulsa «Terminar» arriba.": "Quand tu as tout fini, appuie sur « Terminer » en haut."
 };
