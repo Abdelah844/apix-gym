@@ -2181,6 +2181,27 @@ function primerDiaConRango(calcularPuntos, rango) {
   return hoy();
 }
 
+// Al crear el perfil desde el modo invitado se conservan sus entrenos y su progreso.
+// Lo de ejemplo (amigos y publicaciones ficticios de Social) se queda fuera.
+// "estado" ya es el perfil nuevo; "antes" es lo que tenía como invitado.
+function pasarDatosDeInvitado(antes) {
+  const NO_COPIAR = ["perfil", "modo", "social", "version", "pesoCorporal", "rutina", "ajustes", "bienvenidaApix"];
+  for (const k in antes) if (NO_COPIAR.indexOf(k) < 0) estado[k] = antes[k];
+  // Peso: el historial del invitado + el que acaba de escribir hoy en el formulario
+  const pesoHoy = estado.pesoCorporal;
+  estado.pesoCorporal = (antes.pesoCorporal || []).filter(function (x) { return x.fecha !== hoy(); }).concat(pesoHoy);
+  // Retos que creó él (los de ejemplo llevan demo: true)
+  estado.social.retos = ((antes.social && antes.social.retos) || []).filter(function (r) { return !r.demo; });
+  // Ajustes de la app (tema, descanso, unidades…), menos la privacidad que acaba de aceptar
+  estado.ajustes = Object.assign({}, estado.ajustes, antes.ajustes, { privacidadAceptada: estado.ajustes.privacidadAceptada });
+  // Si ya ha entrenado, sigue con su rutina de siempre
+  if (antes.rutina && estado.sesiones.length) {
+    estado.rutina = antes.rutina;
+    if (antes.perfil && Array.isArray(antes.perfil.diasSemana)) estado.perfil.diasSemana = antes.perfil.diasSemana;
+  }
+  recalcularHistorial();
+}
+
 function crearDemo() {
   estado = estadoVacio({
     nombre: "Alex", usuario: "alex.demo", sexo: "hombre", edad: 22, altura: 178, peso: 74, experiencia: "intermedio",

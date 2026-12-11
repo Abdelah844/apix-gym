@@ -1197,6 +1197,38 @@ const PRUEBAS = [
     if (horaFinSesion({ id: "t0-2026-01-01" }) !== -1) return "Con un id sin hora debería dar -1";
     return horaFinSesion({ id: "s" + new Date("2026-01-01T23:30:00").getTime() }) === 23 || "No saca la hora del id";
   }],
+  ["Datos", "Al crear el perfil desde invitado se conservan los entrenos (y no los amigos de ejemplo)", function () {
+    crearDemo();
+    estado.sesiones = []; estado.social.retos = []; recalcularHistorial();
+    sesionPrueba(sumarDias(hoy(), -2), [["press-banca", [[50, 8]]]]);
+    sesionPrueba(hoy(), [["sentadilla", [[60, 8]]]]);
+    const rutina = estado.rutina;
+    const antes = estado;
+    estado = estadoVacio({ nombre: "Abde", usuario: "abde", sexo: "hombre", edad: 18, altura: 175, peso: 68, experiencia: "principiante",
+      objetivo: "masa", dias: 3, duracion: 60, lugar: "gimnasio", equipo: ["barra"], evitar: "", lesiones: "" });
+    pasarDatosDeInvitado(antes);
+    if (estado.sesiones.length !== 2) return "Se han perdido entrenos: " + estado.sesiones.length;
+    if (estado.modo === "demo") return "Sigue en modo invitado";
+    if (estado.social.amigos.length) return "Se han copiado los amigos de ejemplo";
+    if (estado.rutina !== rutina) return "No sigue con su rutina";
+    return pesoCorporalActual() === 68 || "No usa el peso que acaba de escribir: " + pesoCorporalActual();
+  }],
+  ["Apix mensajes", "El viernes no dice «último entreno de la semana» si esta semana aún no has entrenado", function () {
+    const hoyReal = hoy;
+    hoy = function () { return "2026-12-11"; };          // un viernes
+    try {
+      estadoPrueba({ nombre: "Abde" });
+      estado.ajustes.diasEntreno = [0, 2, 4];
+      estado.perfil.diasSemana = [0, 2, 4];
+      sesionPrueba("2026-11-27", [["press-banca", [[50, 8]]]]);   // entrenó hace dos semanas, esta no
+      const sin = estadoMascota().mensaje;
+      if (sin.indexOf("Último entreno de la semana") >= 0) return "Sale la frase del viernes sin haber entrenado esta semana";
+      sesionPrueba("2026-12-09", [["press-banca", [[50, 8]]]]);   // ahora sí ha entrenado el miércoles
+      sesionPrueba("2026-12-07", [["press-banca", [[50, 8]]]]);
+      const con = estadoMascota().mensaje;
+      return con.indexOf("Último entreno de la semana") >= 0 || "Con entrenos esta semana debería salir: " + con;
+    } finally { hoy = hoyReal; }
+  }],
   ["Apix mensajes", "Usa tu nombre, dice el día que toca y celebra el entreno número 10", function () {
     estadoPrueba({ nombre: "Abde Prueba" });
     if (nombreApix() !== "Abde") return "No coge el primer nombre: " + nombreApix();

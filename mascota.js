@@ -557,8 +557,9 @@ function estadoMascotaBase() {
     if (apixChulo() && sinPiernaUltimamente()) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinPierna, hoyF) };
     if (dias !== null && dias >= 3) return { humor: "anima", mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.animaFuerte, hoyF), { dias: dias }) };
     // Lunes, y viernes si es tu último día de entreno de la semana (no entrenas sábado ni domingo)
+    // y ya has entrenado algún día esta semana (si no, «cierra fuerte la semana» no tiene sentido)
     if (hoyN === 0) return { humor: "anima", mensaje: mensajeDelDia(frasesApix("lunes"), hoyF) };
-    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6)) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.viernes, hoyF) };
+    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.viernes, hoyF) };
     // Por la mañana temprano o por la noche, habla de la hora
     const hora = new Date().getHours();
     if (hora < 10) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.animaManana, hoyF) };

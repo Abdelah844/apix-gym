@@ -310,8 +310,17 @@ function pintarRegistro() {
   $("tabs").hidden = true;
   const vacio = { nombre: "", usuario: "", sexo: "", edad: "", altura: "", peso: "", experiencia: "principiante", objetivo: "masa",
     dias: 3, duracion: 60, lugar: "gimnasio", equipo: ["barra", "mancuernas", "maquina", "polea", "corporal"], evitar: "", lesiones: "" };
+  // Desde el modo invitado: se rellenan los datos que ya escribió (la edad y la altura, no: eran de ejemplo)
+  const invitado = estado && estado.modo === "demo";
+  if (invitado) {
+    const g = estado.perfil;
+    vacio.nombre = g.nombre === tr("Invitado") ? "" : g.nombre;
+    vacio.usuario = g.usuario === "invitado" ? "" : g.usuario;
+    vacio.sexo = g.sexo || ""; vacio.peso = pesoCorporalActual() || "";
+  }
   $("app").innerHTML = '<div class="stack" style="padding-top:8px">' +
     '<div><p class="label">Paso 1 de 1</p><h1>Tu perfil</h1><p class="muted" style="margin-top:6px">Con estos datos creamos tu primera rutina. Puedes cambiarlos cuando quieras.</p></div>' +
+    (invitado && estado.sesiones.length ? '<div class="card" style="border-color:var(--good)"><p class="small"><b>Tus entrenos se quedan.</b> Todo lo que has hecho como invitado pasa a tu perfil, y sigues con tu rutina.</p></div>' : "") +
     '<div class="card stack tight"><label class="f">🌐 Idioma · Language · Langue<select id="fIdioma" data-no-traducir>' +
       Object.keys(IDIOMAS).map(function (k) { return '<option value="' + k + '"' + (k === IDIOMA_ACTUAL ? " selected" : "") + '>' + IDIOMAS[k] + '</option>'; }).join("") +
       '</select></label><p class="muted small">Puedes cambiarlo cuando quieras en Ajustes.</p></div>' +
@@ -319,7 +328,7 @@ function pintarRegistro() {
     '<label class="check priv-ok"><input type="checkbox" id="fPrivacidad"><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y las condiciones</a>. Tengo 14 años o más.</span></label>' +
     '<p class="err" id="fPrivError"></p>' +
     '<button class="btn" data-act="crear-perfil">Crear perfil y rutina</button>' +
-    '<button class="btn-txt" data-act="volver-bienvenida">Volver</button></div>';
+    '<button class="btn-txt" data-act="' + (invitado ? "volver-a-entrar" : "volver-bienvenida") + '">Volver</button></div>';
 }
 
 // =====================================================
@@ -871,7 +880,7 @@ function hojaEtapas() {
       '<div class="grow stack tight"><h3>' + x.nombre + (i === e ? ' <span class="pill up">Tu Apix</span>' : '') + '</h3>';
     if (i === 0) h += '<p class="muted small">Al empezar</p>';
     else h += '<div class="requisitos">' + requisitosEtapa(i, d).map(function (r) {
-      return '<p class="small' + (r.ok || tiene ? " ok" : "") + '">' + (r.ok || tiene ? "✓ " : "🔒 ") + r.texto + (r.ok || tiene ? "" : ' <span class="muted">· ' + r.llevas + '</span>') + '</p>';
+      return '<p class="small' + (r.ok || tiene ? " ok" : "") + '"><span aria-hidden="true">' + (r.ok || tiene ? "✓ " : "🔒 ") + '</span>' + r.texto + (r.ok || tiene ? "" : ' <span class="muted"><span aria-hidden="true">· </span>' + r.llevas + '</span>') + '</p>';
     }).join("") + '</div>';
     h += '</div></div>';
   });
@@ -2899,7 +2908,7 @@ function hojaSesion(id) {
   for (const e of s.ejercicios) {
     h += '<div class="card stack tight"><div class="row between"><h3>' + esc(buscarEj(e.id).nombre) + '</h3>' + (s.prs.includes(e.id) ? '<span class="pill pr">Récord</span>' : "") + '</div>';
     e.series.forEach(function (x, i) {
-      h += '<div class="row between small' + (x.hecha ? "" : " muted") + '"><span>Serie ' + (i + 1) + (x.hecha ? "" : " (no hecha)") + '</span><span class="num">' + x.peso + ' kg × ' + x.reps + (x.rpe ? ' · RPE ' + String(x.rpe).replace(".", ",") : "") + '</span></div>';
+      h += '<div class="row between small' + (x.hecha ? "" : " muted") + '"><span>Serie ' + (i + 1) + (x.hecha ? "" : " (no hecha)") + '</span><span class="num">' + numero(x.peso) + ' kg × ' + x.reps + (x.rpe ? ' · RPE ' + String(x.rpe).replace(".", ",") : "") + '</span></div>';
       if (x.hecha && !serieValida(x)) h += '<div class="row small" style="color:var(--warn)"><span class="grow">⚠ En revisión: ' + esc(x.aviso || "") + '</span><button class="btn-txt small" data-act="confirmar-historial" data-a="' + s.id + '" data-b="' + e.id + '" data-c="' + i + '">Es correcto</button></div>';
     });
     if (e.nota) h += '<p class="muted small">Nota: ' + esc(e.nota) + '</p>';
@@ -3179,7 +3188,7 @@ function hojaComoRangos() {
       '<p class="small"><b>Fuerza estimada:</b> 1RM = peso × (1 + reps ÷ 30), hasta 12 repeticiones.</p>' +
       '<p class="small"><b>Peso corporal:</b> referencia = 75 × (peso ÷ 75)<sup>0,67</sup>. Se usa tu peso del día de cada serie.</p>' +
       '<p class="small"><b>Puntos de una serie:</b> ' + ESCALA_RANGOS + ' × 1RM ÷ (factor del ejercicio × referencia), máximo 100. Para mujeres, el factor baja: tren superior × 0,6 y tren inferior × 0,75.</p>' +
-      '<p class="small"><b>Puntos por rango:</b> ' + RANGOS.map(function (r) { return r.nombre + " " + r.min; }).join(" · ") + '.</p>' +
+      '<p class="small"><b>Puntos por rango:</b> ' + RANGOS.map(function (r) { return '<span>' + r.nombre + '</span> ' + r.min; }).join(" · ") + '.</p>' +
       '<p class="small"><b>Topes por pocas sesiones:</b> con 1 sesión de un ejercicio, máximo ' + RANGOS[rangoDePuntos(35)].nombre + '; con 2-3, ' + RANGOS[rangoDePuntos(57)].nombre + '; con 4-5, ' + RANGOS[rangoDePuntos(77)].nombre + '. Global: menos de 5 entrenos, ' + RANGOS[rangoDePuntos(35)].nombre + '; menos de 15, ' + RANGOS[rangoDePuntos(67)].nombre + '.</p>' +
       '<p class="small"><b>Datos fiables:</b> los pesos imposibles se bloquean y los raros quedan en revisión hasta que los confirmas.</p>' +
       '<p class="muted small">Factores de dificultad: ' + FACTORES_VERSION + '. Mismos registros = mismo rango, siempre.</p></div></details></div>');

@@ -50,12 +50,25 @@ const ACCIONES = {
   "usar-demo": function () {
     abrirHoja(cabeceraHoja("Entrar como invitado", "") + '<div class="stack">' +
       '<label class="f">¿Cómo te llamas?<input id="fInvitado" maxlength="30" placeholder="Invitado" autocomplete="given-name"></label>' +
+      // El sexo y el peso hacen falta para calcular bien tus rangos (si no, se usarían datos de ejemplo)
+      '<div class="grid2"><label class="f">Sexo<select id="fInvSexo">' + opciones(OP_SEXO, "") + '</select></label>' +
+      '<label class="f">Peso (kg)<input id="fInvPeso" type="number" inputmode="decimal" step="0.1"></label></div>' +
+      '<p class="muted small">El sexo y el peso solo se usan para calcular tus rangos.</p>' +
       '<p class="muted small">Empiezas de cero, como cualquier usuario nuevo. Puedes cambiar tu nombre cuando quieras en Ajustes → Perfil.</p>' +
+      '<p class="err" id="fInvError"></p>' +
       '<button class="btn full" data-act="entrar-invitado">Entrar</button></div>');
   },
   "entrar-invitado": function () {
     const nombre = $("fInvitado") ? $("fInvitado").value.trim() : "";
+    const sexo = $("fInvSexo") ? $("fInvSexo").value : "";
+    const peso = $("fInvPeso") ? parseFloat(String($("fInvPeso").value).replace(",", ".")) : NaN;
+    let error = "";
+    if (!sexo) error = "Elige una opción en Sexo (puedes elegir «Prefiero no decirlo»).";
+    else if (!(peso >= 35 && peso <= 250)) error = "El peso debe estar entre 35 y 250 kg.";
+    if (error) { $("fInvError").textContent = error; return; }
     crearDemo();
+    estado.perfil.sexo = sexo;           // tus datos, no los del ejemplo (chico de 74 kg)
+    estado.perfil.peso = peso;
     // El progreso empieza de cero, como cualquier usuario nuevo: sin entrenos, sin racha, sin rangos ni retos.
     // (De la demo solo quedan los amigos ficticios de Social, para ver cómo funciona.)
     estado.sesiones = [];
@@ -68,6 +81,7 @@ const ACCIONES = {
       equipo: estado.perfil.equipo, prioridad: "", evitar: "" });
     recalcularHistorial();
     estado.perfil.nombre = nombre || (typeof tr === "function" ? tr("Invitado") : "Invitado");
+    estado.bienvenidaApix = hoy();          // Apix se presenta también al invitado
     // El @usuario sale del nombre (sin tildes ni espacios), para que Social no muestre «@alex.demo» junto a otro nombre
     const usuario = nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".").replace(/[^a-z0-9._]/g, "").slice(0, 20);
     estado.perfil.usuario = usuario.length >= 3 ? usuario : "invitado";
@@ -80,15 +94,18 @@ const ACCIONES = {
     const acepta = $("fPrivacidad").checked;
     $("fPrivError").textContent = acepta ? "" : "Para continuar, marca la casilla de la política de privacidad.";
     if (!acepta) return;
+    const invitado = (estado && estado.modo === "demo") ? estado : null;   // ¿viene del modo invitado?
     estado = estadoVacio(p);
     estado.ajustes.privacidadAceptada = hoy() + " v" + VERSION_PRIVACIDAD;
     estado.bienvenidaApix = hoy();          // Apix se presenta solo el día que creas tu perfil
     estado.rutina = generarRutina({ objetivo: p.objetivo, nivel: p.experiencia, dias: Math.min(6, p.dias), duracion: p.duracion,
       tipo: "auto", equipo: p.equipo, prioridad: "", evitar: p.evitar });
+    if (invitado) pasarDatosDeInvitado(invitado);   // sus entrenos, su rutina y su progreso se quedan
     guardar(); tab = "inicio"; pintar();
-    mostrarTutorial(0);                     // la primera vez, Apix enseña la app
+    if (!invitado || !estado.sesiones.length) mostrarTutorial(0);   // la primera vez, Apix enseña la app
   },
-  "salir-demo": function () { estado = null; borrarAlmacenamiento(); pintarRegistro(); },
+  // Invitado → «Crear mi perfil»: NO se borra nada. Sus entrenos pasan al perfil nuevo al crearlo.
+  "salir-demo": function () { cerrarHoja(); pintarRegistro(); },
   "reintentar-guardado": function () { if (!guardar()) mensaje("No se ha podido guardar", "El almacenamiento del navegador está lleno o bloqueado. Exporta tus datos desde Ajustes para no perderlos."); },
 
   // ---------- Hojas ----------

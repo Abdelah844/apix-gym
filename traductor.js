@@ -39,6 +39,8 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["Esta semana: {x} de {x}", "This week: {x} of {x}", "Cette semaine : {x} sur {x}", "هاد السيمانة: {x} من {x}"],
+  ["con {x} sesión de un ejercicio, máximo {x}; con {x}, {x}; con {x}, {x}. Global: menos de {x} entrenos, {x}; menos de {x}, {x}.", "with {x} session of an exercise, maximum {x}; with {x}, {x}; with {x}, {x}. Overall: fewer than {x} workouts, {x}; fewer than {x}, {x}.", "avec {x} séance d’un exercice, maximum {x} ; avec {x}, {x} ; avec {x}, {x}. Global : moins de {x} séances, {x} ; moins de {x}, {x}.", "ب {x} حصة ديال شي تمرين، الماكسيموم {x}؛ ب {x}، {x}؛ ب {x}، {x}. العام: أقل من {x} تمارين، {x}؛ أقل من {x}، {x}."],
   // ---- Generales ----
   ["Hola, {x}", "Hi, {x}", "Salut, {x}", "سلام، {x}"],
   ["Hoy has marcado molestias en {x}. Descansa esa zona y, el próximo día, menos peso. Si sigue doliendo, consulta a un profesional.", "Today you marked discomfort in {x}. Rest that area and use less weight next time. If it keeps hurting, see a professional.", "Aujourd'hui tu as signalé une gêne sur {x}. Repose cette zone et la prochaine fois, moins de poids. Si ça continue à faire mal, consulte un professionnel.", "اليوم علمتي على وجع ف {x}. ريّح هاد البلاصة، والمرة الجاية نقص من الوزن. إلا بقا كيوجعك، شوف شي مختص."],
@@ -408,14 +410,21 @@ function traducirFrase(frase) {
     const trad = frases.map(traducirFrase);
     if (trad.every(function (t) { return t !== null; })) return trad.join(" ");
   }
-  // 5. Partes separadas por " · " o por ", " (listas): cada parte por su cuenta
-  // Con " · " basta con que se conozca alguna parte; con ", " y " / " tienen que conocerse todas
-  for (const sep of [" · ", ", ", " / "]) {
+  // 5. Partes separadas por " · ", ", ", " / " o " y " (listas): cada parte por su cuenta
+  // Con " · " basta con que se conozca alguna parte; con los demás tienen que conocerse todas.
+  // La " y " de las listas («Glúteos y Isquiotibiales») se cambia por la del idioma («and», «et»…)
+  const Y = { en: " and ", fr: " et ", ary: " و " }[IDIOMA_ACTUAL] || " y ";
+  for (const sep of [" · ", ", ", " / ", " y "]) {
     if (frase.indexOf(sep) < 0) continue;
     const partes = frase.split(sep);
     let conocidas = 0;
     const trad = partes.map(function (p) { const t = traducirFrase(p); if (t !== null) conocidas++; return t === null ? p : t; });
-    if (sep === " · " ? conocidas > 0 : conocidas === partes.length) return trad.join(sep);
+    if (sep === " · " ? conocidas > 0 : conocidas === partes.length) return trad.join(sep === " y " ? Y : sep);
+  }
+  // 6. Con un punto al final (por ejemplo, el último elemento de una lista): se prueba sin él
+  if (frase.length > 1 && frase.charAt(frase.length - 1) === ".") {
+    const t = traducirFrase(frase.slice(0, -1));
+    if (t !== null) return t + ".";
   }
   return null;
 }
