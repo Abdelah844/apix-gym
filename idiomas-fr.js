@@ -3481,7 +3481,6 @@ TRADUCCIONES.fr = {
 "Avisos de logros: récords, ascensos y resumen semanal": "Alertes de réussites : records, montées de rang et résumé hebdomadaire",
 "{n} récord nuevo": "{n} nouveau record",
 "Músculos trabajados": "Muscles travaillés",
-"Ver etapas de Apix": "Voir les étapes d’Apix",
 "Kg y reps": "Kg et reps",
 "En reps, las que te salgan con buena técnica.": "En reps, celles que tu fais avec une bonne technique.",
 "Si te salen menos de las planeadas, apunta las reales.": "Si tu en fais moins que prévu, note les vraies.",

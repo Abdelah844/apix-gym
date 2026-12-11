@@ -3481,7 +3481,6 @@ TRADUCCIONES.en = {
 "Avisos de logros: récords, ascensos y resumen semanal": "Achievement alerts: records, rank-ups and weekly summary",
 "{n} récord nuevo": "{n} new record",
 "Músculos trabajados": "Muscles worked",
-"Ver etapas de Apix": "See Apix stages",
 "Kg y reps": "Kg and reps",
 "En reps, las que te salgan con buena técnica.": "In reps, the ones you do with good form.",
 "Si te salen menos de las planeadas, apunta las reales.": "If you do fewer than planned, write down the real ones.",

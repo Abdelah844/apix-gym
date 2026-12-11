@@ -3481,7 +3481,6 @@ TRADUCCIONES.ary = {
 "Avisos de logros: récords, ascensos y resumen semanal": "تنبيهات الإنجازات: الريكوردات، الطلوع ف الرتبة والملخص ديال السيمانة",
 "{n} récord nuevo": "{n} ريكورد جديد",
 "Músculos trabajados": "العضلات اللي خدمتي",
-"Ver etapas de Apix": "شوف المراحل ديال Apix",
 "Kg y reps": "الكيلو والتكرارات",
 "En reps, las que te salgan con buena técnica.": "ف التكرارات، اللي كيخرجو ليك بتقنية مزيانة.",
 "Si te salen menos de las planeadas, apunta las reales.": "إلا خرجو ليك قل من المخطط، كتب اللي درتي بصح.",

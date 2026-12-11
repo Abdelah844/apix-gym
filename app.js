@@ -367,12 +367,11 @@ function pintarInicio() {
   // Apix, la mascota
   const apix = estadoMascota();
   if (apix) {
-    // A la izquierda Apix y, debajo, su etapa (antes era una barra aparte): así el botón «Empezar» sube
-    h += '<div class="apix-card apix-tono-' + apix.humor + '"><div class="apix-col"><button class="apix-boton" data-act="tocar-apix" data-a="' + apix.humor + '" aria-label="Tocar a Apix">' + apixSVG(apix.humor) + '</button>' + etapaApixMini() + '</div>' +
+    h += '<div class="apix-card apix-tono-' + apix.humor + '"><button class="apix-boton" data-act="tocar-apix" data-a="' + apix.humor + '" aria-label="Tocar a Apix">' + apixSVG(apix.humor) + '</button>' +
       '<div class="bocadillo"><p class="label">Apix</p><p>' + esc(apix.mensaje) + '</p>' +
       (apix.accion === "ver-retos" ? '<button class="btn-txt small" data-act="ir-retos">Ver mi reto →</button>' : (apix.accion === "nuevo-reto" ? '<button class="btn-txt small" data-act="nuevo-reto">Crear un reto →</button>' : "")) +
       ((apix.humor === "anima" || apix.humor === "enfadado") && estado.rutina && !estado.activa ? '<button class="btn-txt small" data-act="empezar-dia" data-a="' + indiceSiguienteDia() + '">Vamos a entrenar →</button>' : "") +
-      '</div></div>';
+      '</div></div>' + etapaApixHtml();
   }
   h += resumenSemanaApixHtml();
   // (El aviso de «los rangos ahora son más exigentes» solo sale en la pestaña Rangos)
@@ -853,17 +852,6 @@ function textoRachaSemana(hechos, meta, minimo) {
 
 // ---------- Etapas de Apix ----------
 // Línea bajo la tarjeta de Apix: en qué etapa está y cuánto falta para la siguiente
-// Versión pequeña para debajo de Apix: el nombre de la etapa y cuánto falta para la siguiente
-function etapaApixMini() {
-  const e = etapaApix(), d = datosEtapa(), sig = ETAPAS_APIX[e + 1];
-  let pct = 100;
-  if (sig) {
-    const partes = requisitosEtapa(e + 1, d);
-    pct = Math.round(partes.reduce(function (t, x) { return t + x.parte; }, 0) / partes.length * 100);
-  }
-  return '<button class="etapa-mini" data-act="ver-etapas" aria-label="Ver etapas de Apix"><span class="label">' + ETAPAS_APIX[e].nombre + '</span>' +
-    '<span class="barra-logro"><i style="width:' + pct + '%"></i></span></button>';
-}
 function etapaApixHtml() {
   const e = etapaApix(), d = datosEtapa(), sig = ETAPAS_APIX[e + 1];
   if (!sig) return '<button class="etapa-apix" data-act="ver-etapas"><span class="label">Apix ' + ETAPAS_APIX[e].nombre + '</span><span class="barra-logro grow"><i style="width:100%"></i></span><span class="muted small">¡Etapa máxima!</span></button>';
