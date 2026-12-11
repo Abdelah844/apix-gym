@@ -732,7 +732,8 @@ function ocultarGuia() {
 }
 function mostrarGuia(paso) {
   document.querySelectorAll(".guia-resalta").forEach(function (x) { x.classList.remove("guia-resalta"); });
-  const pasos = pasosGuia();
+  // Sin entreno abierto no hay guía que enseñar (por ejemplo, si se cancela el entreno justo al empezarlo)
+  const pasos = estado.activa ? pasosGuia() : [];
   if (paso < 0 || paso >= pasos.length) { $("guia").hidden = true; pasoGuia = -1; return; }
   pasoGuia = paso;
   const p = pasos[paso];
