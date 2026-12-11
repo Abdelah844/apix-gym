@@ -3497,5 +3497,11 @@ TRADUCCIONES.ary = {
 "Ahora mismo tu peso va en la dirección contraria.": "دابا الوزن ديالك ماشي ف الاتجاه المعاكس.",
 "Pésate un par de veces por semana y te diré cuándo llegarías.": "توزن جوج مرات ف السيمانة ونقوليك فوقاش توصل.",
 "¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "شحال من وزن بغيتي توصل؟ نقوليك شحال باقي ليك وفوقاش توصل بالريتم ديالك.",
-"Quitar objetivo": "حيد الهدف"
+"Quitar objetivo": "حيد الهدف",
+"Entrena con tus amigos": "ترينا مع صحابك",
+"Con una cuenta gratis puedes añadir amigos, ver quién ha entrenado hoy y competir en un ranking cada semana.": "بكونط فابور تقدر تزيد صحابك، تشوف شكون ترينا اليوم وتنافس فترتيب كل سيمانة.",
+"De momento compites contigo mismo: elige una meta y aquí verás cuánto te falta.": "دابا كتنافس مع راسك: ختار هدف وهنا غادي تشوف شحال باقي ليك.",
+"Mis entrenos ›": "الحصص ديالي ›",
+"👥 Añadir y ver amigos": "👥 زيد وشوف صحابك",
+"👥 Añadir y ver amigos ({n})": "👥 زيد وشوف صحابك ({n})"
 };

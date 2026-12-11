@@ -3497,5 +3497,11 @@ TRADUCCIONES.fr = {
 "Ahora mismo tu peso va en la dirección contraria.": "Pour l’instant, ton poids va dans l’autre sens.",
 "Pésate un par de veces por semana y te diré cuándo llegarías.": "Pèse-toi deux fois par semaine et je te dirai quand tu y arriverais.",
 "¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "Quel poids veux-tu atteindre ? Je te dirai combien il te reste et quand tu y arriverais à ton rythme.",
-"Quitar objetivo": "Supprimer l’objectif"
+"Quitar objetivo": "Supprimer l’objectif",
+"Entrena con tus amigos": "Entraîne-toi avec tes amis",
+"Con una cuenta gratis puedes añadir amigos, ver quién ha entrenado hoy y competir en un ranking cada semana.": "Avec un compte gratuit, tu peux ajouter des amis, voir qui s'est entraîné aujourd'hui et participer à un classement chaque semaine.",
+"De momento compites contigo mismo: elige una meta y aquí verás cuánto te falta.": "Pour l'instant, tu te mesures à toi-même : choisis un objectif et tu verras ici ce qu'il te reste.",
+"Mis entrenos ›": "Mes séances ›",
+"👥 Añadir y ver amigos": "👥 Ajouter et voir des amis",
+"👥 Añadir y ver amigos ({n})": "👥 Ajouter et voir des amis ({n})"
 };
