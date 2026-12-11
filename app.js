@@ -1985,14 +1985,6 @@ function cabeceraPerfilHtml(conCuenta) {
     (conCuenta ? '<button class="btn-sec small" data-act="editar-perfil-social">✏️ Editar perfil</button>' : "");
 }
 
-// Tu perfil en una sola fila. Al tocarla se abre «Mis entrenos» (tu perfil grande y la cuadrícula de entrenos).
-function filaPerfilHtml() {
-  const t = miTarjeta();
-  return '<button class="card row fila-perfil" data-act="vista-social" data-a="entrenos">' + avatarColor(estado.perfil.usuario, "", "yo") +
-    '<div class="grow"><b data-no-traducir>' + esc(estado.perfil.nombre || "") + '</b><span class="muted small">' + nombreRango(t.rango) + ' · racha ' + t.racha + ' sem · ' + t.entrenos + ' entrenos</span></div>' +
-    '<span class="muted small">Mis entrenos ›</span></button>';
-}
-
 // Pestaña «Mis entrenos»: cuadrícula de 3 columnas, del más nuevo al más antiguo
 function misEntrenosHtml() {
   const lista = sesionesValidas().slice().reverse();
@@ -2014,28 +2006,25 @@ function pintarSocial() {
   const nube_ = !demo && conectado();
   if (vistaSocial === "perfil" && !nube_) vistaSocial = "feed";
   const pendientes = nube_ ? socialNube.recibidas.length : 0;
-  // Pantalla principal (pestañas Amigos y Retos): tu @usuario, tu perfil en una fila y las dos pestañas.
-  // Las demás (Mis entrenos, gestionar amigos, perfil de un amigo) tienen un botón para volver.
+  // Cabecera: en el feed, el título y tres iconos (amigos, retos y tu perfil); en lo demás, un botón para volver
   let h;
-  const principal = vistaSocial === "feed" || vistaSocial === "retos";
-  if (principal) {
-    h = '<div class="head head-social"><div><p class="label">Social</p><h1 data-no-traducir>@' + esc(estado.perfil.usuario || "") + '</h1></div>' +
-      (demo ? '<div class="social-iconos"><span class="demo-tag">Demo</span></div>' : "") + '</div><div class="stack">';
-    h += filaPerfilHtml();
-    h += '<div class="seg pestanas">' +
-      '<button data-act="vista-social" data-a="feed" class="' + (vistaSocial === "feed" ? "on" : "") + '">Amigos' + (pendientes ? ' <span class="punto-pestana num">' + pendientes + '</span>' : "") + '</button>' +
-      '<button data-act="vista-social" data-a="retos" class="' + (vistaSocial === "retos" ? "on" : "") + '">Retos</button></div>';
+  if (vistaSocial === "feed") {
+    // Arriba: tu @usuario y los iconos de amigos y retos. Debajo, tu perfil y dos pestañas.
+    h = '<div class="head head-social"><div><p class="label">Social</p><h1 data-no-traducir>@' + esc(estado.perfil.usuario || "") + '</h1></div><div class="social-iconos">' + (demo ? '<span class="demo-tag">Demo</span>' : "") +
+      '<button class="icono-social" data-act="vista-social" data-a="amigos" aria-label="Amigos">👥' + (pendientes ? '<span class="punto num">' + pendientes + '</span>' : "") + '</button>' +
+      '<button class="icono-social" data-act="vista-social" data-a="retos" aria-label="Retos">🎯</button></div></div><div class="stack">';
+    h += cabeceraPerfilHtml(nube_);
   } else {
-    const titulos = { amigos: "Amigos", entrenos: "Mis entrenos", perfil: "Perfil" };
+    const titulos = { amigos: "Amigos", retos: "Retos", perfil: "Perfil" };
     h = '<div class="head"><div><button class="btn-txt small volver" data-act="vista-social" data-a="feed">← Social</button><h1>' + titulos[vistaSocial] + '</h1></div></div><div class="stack">';
   }
-  if (vistaSocial === "entrenos") h += cabeceraPerfilHtml(nube_) + misEntrenosHtml();
+  // Social es tu perfil con tus entrenos (la pestaña «Actividad» se quitó)
+  if (vistaSocial === "feed") h += misEntrenosHtml();
   else if (vistaSocial === "retos") h += retosHtml();
-  else if (demo) h += amigosHtml();
+  else if (demo) h += vistaSocial === "feed" ? feedHtml() : amigosHtml();
   else if (!conectado()) h += socialSinCuentaHtml();
   else if (vistaSocial === "perfil") h += perfilSocialHtml(perfilSocial);
-  else if (vistaSocial === "amigos") h += amigosNubeHtml();
-  else h += '<button class="btn-sec full" data-act="vista-social" data-a="amigos">👥 Añadir y ver amigos' + (pendientes ? ' (' + pendientes + ')' : "") + '</button>' + actividadNubeHtml();
+  else h += vistaSocial === "feed" ? actividadNubeHtml() : amigosNubeHtml();
   $("app").innerHTML = h + '</div>';
   // Con cuenta, se leen los amigos y la actividad de la nube (y se vuelve a pintar al llegar)
   if (!demo && conectado() && vistaSocial !== "retos" && !socialNube.cargado && !socialNube.cargando && !socialNube.error) {
@@ -2045,11 +2034,10 @@ function pintarSocial() {
 
 // ---------- Social con cuenta en la nube ----------
 function socialSinCuentaHtml() {
-  return '<div class="card stack tight social-invitar" style="text-align:center;padding:24px 18px">' + apixSVG("anima", "s") +
-    '<h3>Entrena con tus amigos</h3>' +
-    '<p class="muted small">Con una cuenta gratis puedes añadir amigos, ver quién ha entrenado hoy y competir en un ranking cada semana.</p>' +
+  return '<div class="card stack tight"><h3>☁️ Crea tu cuenta para tener amigos</h3>' +
+    '<p class="small">Con una cuenta gratis puedes añadir a tus amigos por su nombre de usuario, ver su rango, su racha y sus entrenos, y competir en un ranking.</p>' +
     '<button class="btn full" data-act="abrir-cuenta" data-a="crear">Crear cuenta</button>' +
-    '<button class="btn-txt small" data-act="abrir-cuenta" data-a="entrar">Ya tengo cuenta: iniciar sesión</button></div>';
+    '<button class="btn-sec full" data-act="abrir-cuenta" data-a="entrar">Ya tengo cuenta: iniciar sesión</button></div>';
 }
 
 function estadoCargaSocial() {
@@ -2488,7 +2476,7 @@ function resultadosUsuarios(texto) {
 // Retos personales: meta propia y progreso calculado solo con tus entrenos registrados
 function retosHtml() {
   let h = '<button class="btn full" data-act="nuevo-reto">Crear reto personal</button>' +
-    '<p class="muted small">De momento compites contigo mismo: elige una meta y aquí verás cuánto te falta.</p>';
+    '<p class="muted small">Los retos entre amigos necesitan cuentas reales en servidor, para que cada resultado venga de entrenos verificables. Hasta entonces, compites contigo.</p>';
   if (estado.social.retos.length === 0) h += '<div class="card"><p class="muted">No tienes retos activos.</p></div>';
   for (const r of estado.social.retos) {
     if (!TIPOS_RETO[r.tipo] || !r.meta) continue;    // retos antiguos con datos inventados se ignoran

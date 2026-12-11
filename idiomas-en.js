@@ -3497,11 +3497,5 @@ TRADUCCIONES.en = {
 "Ahora mismo tu peso va en la dirección contraria.": "Right now your weight is going the other way.",
 "Pésate un par de veces por semana y te diré cuándo llegarías.": "Weigh yourself a couple of times a week and I'll tell you when you'd get there.",
 "¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "What weight do you want to reach? I'll tell you how much is left and when you'd get there at your pace.",
-"Quitar objetivo": "Remove goal",
-"Entrena con tus amigos": "Train with your friends",
-"Con una cuenta gratis puedes añadir amigos, ver quién ha entrenado hoy y competir en un ranking cada semana.": "With a free account you can add friends, see who trained today and compete in a ranking every week.",
-"De momento compites contigo mismo: elige una meta y aquí verás cuánto te falta.": "For now you compete against yourself: pick a goal and see here how far you have left.",
-"Mis entrenos ›": "My workouts ›",
-"👥 Añadir y ver amigos": "👥 Add and see friends",
-"👥 Añadir y ver amigos ({n})": "👥 Add and see friends ({n})"
+"Quitar objetivo": "Remove goal"
 };
