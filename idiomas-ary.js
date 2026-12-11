@@ -3497,5 +3497,12 @@ TRADUCCIONES.ary = {
 "Ahora mismo tu peso va en la dirección contraria.": "دابا الوزن ديالك ماشي ف الاتجاه المعاكس.",
 "Pésate un par de veces por semana y te diré cuándo llegarías.": "توزن جوج مرات ف السيمانة ونقوليك فوقاش توصل.",
 "¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "شحال من وزن بغيتي توصل؟ نقوليك شحال باقي ليك وفوقاش توصل بالريتم ديالك.",
-"Quitar objetivo": "حيد الهدف"
+"Quitar objetivo": "حيد الهدف",
+"Publicidad y colaboraciones": "الإشهار والتعاون",
+"¿Quieres trabajar con Apix Gym? Elige qué eres y se abrirá tu correo con un mensaje ya empezado.": "بغيتي تخدم مع Apix Gym؟ ختار شنو نتا وغادي يتحل ليك الإيمايل بميساج بادي.",
+"Soy una marca": "أنا ماركة",
+"Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.": "صالات، محلات المكملات، حوايج الرياضة… اللي بغاو يديرو الإشهار ف Apix Gym.",
+"Soy creador": "أنا صانع محتوى",
+"Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.": "دير فيديوهات ولا بوستات على Apix Gym ف TikTok ولا Instagram ولا YouTube.",
+"Te responderemos desde apixgymsoporte@gmail.com.": "غادي نجاوبوك من apixgymsoporte@gmail.com."
 };

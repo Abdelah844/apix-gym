@@ -723,7 +723,9 @@ const ACCIONES = {
       error: ["Error en Apix Gym", "Cuéntame qué ha pasado:"],
       idea: ["Idea para Apix Gym", "¿Qué te gustaría que tuviera la app?"],
       ejercicio: ["Ejercicio para el catálogo", "¿Qué ejercicio falta? Dime su nombre y, si puedes, la máquina o un enlace con un vídeo:"],
-      opinion: ["Mi opinión sobre Apix Gym", "¿Qué te parece la app? ¿Qué es lo que más te gusta y qué cambiarías?"]
+      opinion: ["Mi opinión sobre Apix Gym", "¿Qué te parece la app? ¿Qué es lo que más te gusta y qué cambiarías?"],
+      marca: ["Publicidad en Apix Gym", "Hola, soy de (nombre de la empresa) y me interesa anunciarme en Apix Gym.\n\nQué vendemos:\nQué tipo de anuncio buscamos:"],
+      creador: ["Colaboración como creador", "Hola, hago contenido en (TikTok / Instagram / YouTube) y me gustaría colaborar con Apix Gym.\n\nMi cuenta:\nSeguidores aproximados:"]
     };
     const t = textos[tipo] || textos.error;
     let cuerpo = t[1] + "\n\n\n";

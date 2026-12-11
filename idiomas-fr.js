@@ -3497,5 +3497,12 @@ TRADUCCIONES.fr = {
 "Ahora mismo tu peso va en la dirección contraria.": "Pour l’instant, ton poids va dans l’autre sens.",
 "Pésate un par de veces por semana y te diré cuándo llegarías.": "Pèse-toi deux fois par semaine et je te dirai quand tu y arriverais.",
 "¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "Quel poids veux-tu atteindre ? Je te dirai combien il te reste et quand tu y arriverais à ton rythme.",
-"Quitar objetivo": "Supprimer l’objectif"
+"Quitar objetivo": "Supprimer l’objectif",
+"Publicidad y colaboraciones": "Publicité et collaborations",
+"¿Quieres trabajar con Apix Gym? Elige qué eres y se abrirá tu correo con un mensaje ya empezado.": "Tu veux travailler avec Apix Gym ? Choisis ce que tu es et ton e-mail s'ouvrira avec un message déjà commencé.",
+"Soy una marca": "Je suis une marque",
+"Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.": "Salles de sport, boutiques de compléments, vêtements de sport… qui veulent faire de la pub sur Apix Gym.",
+"Soy creador": "Je suis créateur",
+"Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.": "Fais des vidéos ou des publications sur Apix Gym sur TikTok, Instagram ou YouTube.",
+"Te responderemos desde apixgymsoporte@gmail.com.": "Nous te répondrons depuis apixgymsoporte@gmail.com."
 };

@@ -3364,6 +3364,17 @@ function hojaAjustes(seccion) {
       '<label class="f">Quién ve tu perfil<select id="aPrivacidad">' + opciones([["publico", "Todo el mundo"], ["amigos", "Solo amigos"], ["privado", "Solo yo"]], a.privacidad) + '</select></label>' +
       chk("aCompartir", a.compartir, "Mostrar mis entrenos a mis amigos") + '</div>' +
       '<button class="btn-sec full" data-act="abrir-privacidad">Privacidad y condiciones de uso</button>' + guardado + '</div>';
+  } else if (seccionAjustes === "publicidad") {
+    // Dos opciones: cada una abre el correo de soporte con un mensaje ya empezado (acción "contactar")
+    const opcion = function (tipo, ico, titulo, texto) {
+      return '<button class="card row opcion-publi" data-act="contactar" data-a="' + tipo + '"><span class="ico-publi" aria-hidden="true">' + ico + '</span>' +
+        '<span class="grow"><b>' + titulo + '</b><span class="muted small">' + texto + '</span></span><span class="flecha" aria-hidden="true">›</span></button>';
+    };
+    h = cabeza("Publicidad y colaboraciones") + '<div class="stack">' +
+      '<div class="card row" style="gap:12px">' + apixSVG("contento", "s") + '<p class="small grow">¿Quieres trabajar con Apix Gym? Elige qué eres y se abrirá tu correo con un mensaje ya empezado.</p></div>' +
+      opcion("marca", "🏢", "Soy una marca", "Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.") +
+      opcion("creador", "🎬", "Soy creador", "Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.") +
+      '<p class="muted small">Te responderemos desde apixgymsoporte@gmail.com.</p></div>';
   } else if (seccionAjustes === "instalar") {
     // Se llega desde Soporte. Solo sale si aún no la tienes instalada (si ya lo está, no aporta nada)
     h = cabeza("Instalar en el móvil") + '<div class="stack">' +
@@ -3389,6 +3400,7 @@ function hojaAjustes(seccion) {
       ["Guías", [["ver-tutorial", "", "info", "Guía de inicio"], ["como-rangos", "", "copa", "Cómo funcionan los rangos"]]],
       ["Ayuda", [["contactar", "error", "aviso", "Informa de un error"], ["contactar", "idea", "bombilla", "Sugiere una funcionalidad"],
         ["contactar", "ejercicio", "mas", "Sugerir un ejercicio al catálogo"], ["contactar", "opinion", "estrella", "Déjanos una reseña"],
+        ["ajustes-seccion", "publicidad", "perfil", "Publicidad y colaboraciones"],
         ["abrir-privacidad", "", "documento", "Privacidad y condiciones de uso"]]]
     ];
     if (!appInstalada()) grupos[2][1].push(["ajustes-seccion", "instalar", "movil", "Instalar en el móvil"]);

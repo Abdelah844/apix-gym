@@ -3497,5 +3497,12 @@ TRADUCCIONES.en = {
 "Ahora mismo tu peso va en la dirección contraria.": "Right now your weight is going the other way.",
 "Pésate un par de veces por semana y te diré cuándo llegarías.": "Weigh yourself a couple of times a week and I'll tell you when you'd get there.",
 "¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "What weight do you want to reach? I'll tell you how much is left and when you'd get there at your pace.",
-"Quitar objetivo": "Remove goal"
+"Quitar objetivo": "Remove goal",
+"Publicidad y colaboraciones": "Advertising and partnerships",
+"¿Quieres trabajar con Apix Gym? Elige qué eres y se abrirá tu correo con un mensaje ya empezado.": "Want to work with Apix Gym? Choose what you are and your email will open with a message already started.",
+"Soy una marca": "I'm a brand",
+"Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.": "Gyms, supplement shops, sportswear… that want to advertise on Apix Gym.",
+"Soy creador": "I'm a creator",
+"Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.": "Make videos or posts about Apix Gym on TikTok, Instagram or YouTube.",
+"Te responderemos desde apixgymsoporte@gmail.com.": "We'll reply from apixgymsoporte@gmail.com."
 };
