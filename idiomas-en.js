@@ -3488,5 +3488,14 @@ TRADUCCIONES.en = {
 "Previa es lo que hiciste el último día: tócalo para copiarlo.": "Previous is what you did last time: tap it to copy it.",
 "Debajo tienes botones para subir o bajar el peso y las reps sin escribir.": "Below you have buttons to raise or lower the weight and reps without typing.",
 "Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente.": "Tap it when you finish each set: the rest starts and it moves on to the next one.",
-"Cuando acabes todo, pulsa «Terminar» arriba.": "When you finish everything, tap “Finish” at the top."
+"Cuando acabes todo, pulsa «Terminar» arriba.": "When you finish everything, tap “Finish” at the top.",
+"🎯 Ponerte un peso objetivo": "🎯 Set a goal weight",
+"Peso objetivo": "Goal weight",
+"¡Lo has conseguido!": "You did it!",
+"Puedes ponerte otro objetivo.": "You can set a new goal.",
+"Vas hacia tu objetivo, aunque a este ritmo tardarías más de {n} años.": "You're heading towards your goal, but at this pace it would take more than {n} years.",
+"Ahora mismo tu peso va en la dirección contraria.": "Right now your weight is going the other way.",
+"Pésate un par de veces por semana y te diré cuándo llegarías.": "Weigh yourself a couple of times a week and I'll tell you when you'd get there.",
+"¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "What weight do you want to reach? I'll tell you how much is left and when you'd get there at your pace.",
+"Quitar objetivo": "Remove goal"
 };

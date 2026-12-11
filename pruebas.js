@@ -1229,6 +1229,22 @@ const PRUEBAS = [
       return con.indexOf("Último entreno de la semana") >= 0 || "Con entrenos esta semana debería salir: " + con;
     } finally { hoy = hoyReal; }
   }],
+  ["Peso", "Peso objetivo: cuánto falta, la barra y cuándo llegarías", function () {
+    estadoPrueba({ nombre: "Abde" });
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 68 }];
+    estado.ajustes.pesoObjetivo = { kg: 72, desde: 66, fecha: hoy() };
+    const d = datosPesoObjetivo(1.5);
+    if (d.falta !== 4) return "Falta mal: " + d.falta;
+    if (d.pct !== 33) return "Barra mal: " + d.pct;
+    if (d.sentido !== "bien" || d.fecha !== sumarDias(hoy(), 80)) return "Fecha mal: " + d.fecha;
+    if (datosPesoObjetivo(-1).sentido !== "contrario") return "No avisa de que va al revés";
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 72.5 }];
+    if (!datosPesoObjetivo(1).conseguido) return "No ve que lo ha conseguido";
+    estado.ajustes.pesoObjetivo = { kg: 60, desde: 70, fecha: hoy() };   // bajar de peso
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 65 }];
+    const b = datosPesoObjetivo(-1);
+    return (b.pct === 50 && b.falta === 5 && b.sentido === "bien") || "Bajar de peso mal: " + JSON.stringify(b);
+  }],
   ["Apix mensajes", "Usa tu nombre, dice el día que toca y celebra el entreno número 10", function () {
     estadoPrueba({ nombre: "Abde Prueba" });
     if (nombreApix() !== "Abde") return "No coge el primer nombre: " + nombreApix();

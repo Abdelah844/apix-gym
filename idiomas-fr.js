@@ -3488,5 +3488,14 @@ TRADUCCIONES.fr = {
 "Previa es lo que hiciste el último día: tócalo para copiarlo.": "Précédent, c’est ce que tu as fait la dernière fois : touche-le pour le copier.",
 "Debajo tienes botones para subir o bajar el peso y las reps sin escribir.": "En dessous, tu as des boutons pour monter ou baisser le poids et les reps sans écrire.",
 "Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente.": "Appuie dessus à la fin de chaque série : le repos commence et ça passe tout seul à la suivante.",
-"Cuando acabes todo, pulsa «Terminar» arriba.": "Quand tu as tout fini, appuie sur « Terminer » en haut."
+"Cuando acabes todo, pulsa «Terminar» arriba.": "Quand tu as tout fini, appuie sur « Terminer » en haut.",
+"🎯 Ponerte un peso objetivo": "🎯 Te fixer un poids objectif",
+"Peso objetivo": "Poids objectif",
+"¡Lo has conseguido!": "Tu l’as fait !",
+"Puedes ponerte otro objetivo.": "Tu peux te fixer un autre objectif.",
+"Vas hacia tu objetivo, aunque a este ritmo tardarías más de {n} años.": "Tu vas vers ton objectif, mais à ce rythme il te faudrait plus de {n} ans.",
+"Ahora mismo tu peso va en la dirección contraria.": "Pour l’instant, ton poids va dans l’autre sens.",
+"Pésate un par de veces por semana y te diré cuándo llegarías.": "Pèse-toi deux fois par semaine et je te dirai quand tu y arriverais.",
+"¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "Quel poids veux-tu atteindre ? Je te dirai combien il te reste et quand tu y arriverais à ton rythme.",
+"Quitar objetivo": "Supprimer l’objectif"
 };

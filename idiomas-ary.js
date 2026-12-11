@@ -3488,5 +3488,14 @@ TRADUCCIONES.ary = {
 "Previa es lo que hiciste el último día: tócalo para copiarlo.": "اللي قبل هو اللي درتي آخر نهار: كليكي عليه باش تنقلو.",
 "Debajo tienes botones para subir o bajar el peso y las reps sin escribir.": "لتحت عندك بوطونات باش تطلع ولا تنقص الوزن والتكرارات بلا ما تكتب.",
 "Púlsalo al acabar cada serie: empieza el descanso y pasa sola a la siguiente.": "كليكي عليه ملي تسالي كل سيري: كيبدا الراحة وكيدوز بوحدو للجاية.",
-"Cuando acabes todo, pulsa «Terminar» arriba.": "ملي تسالي كلشي، كليكي على «سالي» لفوق."
+"Cuando acabes todo, pulsa «Terminar» arriba.": "ملي تسالي كلشي، كليكي على «سالي» لفوق.",
+"🎯 Ponerte un peso objetivo": "🎯 حط وزن تبغي توصل ليه",
+"Peso objetivo": "الوزن المطلوب",
+"¡Lo has conseguido!": "وصلتي ليه!",
+"Puedes ponerte otro objetivo.": "تقدر تحط هدف آخر.",
+"Vas hacia tu objetivo, aunque a este ritmo tardarías más de {n} años.": "راك ماشي للهدف ديالك، ولكن بهاد الريتم غادي تبقى كثر من {n} سنين.",
+"Ahora mismo tu peso va en la dirección contraria.": "دابا الوزن ديالك ماشي ف الاتجاه المعاكس.",
+"Pésate un par de veces por semana y te diré cuándo llegarías.": "توزن جوج مرات ف السيمانة ونقوليك فوقاش توصل.",
+"¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.": "شحال من وزن بغيتي توصل؟ نقوليك شحال باقي ليك وفوقاش توصل بالريتم ديالك.",
+"Quitar objetivo": "حيد الهدف"
 };

@@ -1640,7 +1640,7 @@ function pintarProgreso() {
 
   // ----- Pestaña Cuerpo: peso y medidas -----
   if (subProgreso === "cuerpo") {
-    $("app").innerHTML = h + htmlPesoCorporal() + htmlFotosProgreso() + htmlMedidas() + '</div>';
+    $("app").innerHTML = h + htmlPesoObjetivo() + htmlPesoCorporal() + htmlFotosProgreso() + htmlMedidas() + '</div>';
     pintarFotos();
     return;
   }
@@ -1752,6 +1752,41 @@ function hojaSeriesMusculo() {
 }
 
 // Tarjeta de peso corporal (pestaña Cuerpo)
+// «Principios / mediados / finales de marzo»: una fecha aproximada, sin prometer un día exacto
+function cuandoAproximado(fecha) {
+  const d = new Date(fecha + "T12:00:00");
+  const mes = d.getFullYear() !== new Date().getFullYear() ? d.toLocaleDateString(localeApp(), { month: "long", year: "numeric" }) : d.toLocaleDateString(localeApp(), { month: "long" });
+  const parte = d.getDate() <= 10 ? "principios" : (d.getDate() <= 20 ? "mediados" : "finales");
+  return parte + " de " + mes;
+}
+
+// Tarjeta «Peso objetivo» (arriba de Progreso → Cuerpo)
+function htmlPesoObjetivo() {
+  const d = datosPesoObjetivo(cambioPesoMensual());
+  if (!d) return '<button class="btn-sec small full" data-act="abrir-peso-objetivo">🎯 Ponerte un peso objetivo</button>';
+  const u = unidadPeso();
+  let texto;
+  if (d.conseguido) texto = '🎉 <b>¡Lo has conseguido!</b> Puedes ponerte otro objetivo.';
+  else if (d.sentido === "bien" && d.fecha) texto = 'A tu ritmo llegarías a ' + cuandoAproximado(d.fecha) + '.';
+  else if (d.sentido === "bien") texto = 'Vas hacia tu objetivo, aunque a este ritmo tardarías más de 2 años.';
+  else if (d.sentido === "contrario") texto = 'Ahora mismo tu peso va en la dirección contraria.';
+  else texto = 'Pésate un par de veces por semana y te diré cuándo llegarías.';
+  return '<div class="card stack"><div class="row between"><p class="label">Peso objetivo</p><button class="btn-txt small" data-act="abrir-peso-objetivo">Cambiar</button></div>' +
+    '<div class="row between" style="align-items:baseline"><span><b class="num" style="font-size:1.6rem">' + numero(pesoVista(d.actual)) + '</b> <span class="muted">→ ' + numero(pesoVista(d.meta)) + ' ' + u + '</span></span>' +
+    (d.conseguido ? "" : '<span class="muted small">Te faltan ' + numero(pesoVista(d.falta)) + ' ' + u + '</span>') + '</div>' +
+    '<span class="barra-logro"><i style="width:' + d.pct + '%"></i></span><p class="small">' + texto + '</p></div>';
+}
+
+function hojaPesoObjetivo() {
+  const o = estado.ajustes.pesoObjetivo;
+  abrirHoja(cabeceraHoja("Peso objetivo", "") + '<div class="stack">' +
+    '<p class="muted small">¿Qué peso quieres alcanzar? Te diré cuánto te falta y cuándo llegarías a tu ritmo.</p>' +
+    '<label class="f">Tu peso objetivo (' + unidadPeso() + ')<input id="fPesoObjetivo" type="text" inputmode="decimal" autocomplete="off" value="' + (o ? numero(pesoVista(o.kg)) : "") + '"></label>' +
+    '<p class="err" id="errPesoObjetivo"></p>' +
+    '<button class="btn full" data-act="guardar-peso-objetivo">Guardar</button>' +
+    (o ? '<button class="btn-txt" data-act="quitar-peso-objetivo">Quitar objetivo</button>' : "") + '</div>');
+}
+
 function htmlPesoCorporal() {
   let h = '';
   const pc = estado.pesoCorporal.filter(function (x) { return enPeriodo(x.fecha, periodo); });

@@ -694,6 +694,14 @@ const ACCIONES = {
   // Músculo tocado en el mapa: se enseñan sus series por semana
   "grupo-progreso": function (g) { grupoVolumen = g; hojaSeriesMusculo(); },
   "metrica": function (m) { metrica = m; hojaEvolucion(); },
+  "abrir-peso-objetivo": function () { hojaPesoObjetivo(); },
+  "guardar-peso-objetivo": function () {
+    const v = pesoDesdeVista(leerNumero($("fPesoObjetivo").value));
+    if (!(v >= 35 && v <= 250)) { $("errPesoObjetivo").textContent = "Escribe un peso entre 35 y 250 kg."; return; }
+    estado.ajustes.pesoObjetivo = { kg: v, desde: pesoCorporalActual(), fecha: hoy() };   // «desde»: para la barra de lo que llevas
+    guardar(); cerrarHoja(); pintarProgreso();
+  },
+  "quitar-peso-objetivo": function () { delete estado.ajustes.pesoObjetivo; guardar(); cerrarHoja(); pintarProgreso(); },
   "guardar-peso": function () {
     const v = pesoDesdeVista(leerNumero($("nuevoPeso").value));
     if (!(v >= 35 && v <= 250)) { $("errPeso").textContent = "Escribe un peso entre 35 y 250 kg."; return; }

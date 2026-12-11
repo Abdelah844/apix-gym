@@ -39,6 +39,11 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["A tu ritmo llegarías a principios de {x}.", "At your pace you'd get there in early {x}.", "À ton rythme, tu y arriverais début {x}.", "بالريتم ديالك توصل ف اللول ديال {x}."],
+  ["A tu ritmo llegarías a mediados de {x}.", "At your pace you'd get there in mid {x}.", "À ton rythme, tu y arriverais mi-{x}.", "بالريتم ديالك توصل ف النص ديال {x}."],
+  ["A tu ritmo llegarías a finales de {x}.", "At your pace you'd get there in late {x}.", "À ton rythme, tu y arriverais fin {x}.", "بالريتم ديالك توصل ف اللخر ديال {x}."],
+  ["Tu peso objetivo ({x})", "Your goal weight ({x})", "Ton poids objectif ({x})", "الوزن اللي بغيتي ({x})"],
+  ["Te faltan {x}", "{x} to go", "Il te reste {x}", "باقي ليك {x}"],
   ["Esta semana: {x} de {x}", "This week: {x} of {x}", "Cette semaine : {x} sur {x}", "هاد السيمانة: {x} من {x}"],
   ["con {x} sesión de un ejercicio, máximo {x}; con {x}, {x}; con {x}, {x}. Global: menos de {x} entrenos, {x}; menos de {x}, {x}.", "with {x} session of an exercise, maximum {x}; with {x}, {x}; with {x}, {x}. Overall: fewer than {x} workouts, {x}; fewer than {x}, {x}.", "avec {x} séance d’un exercice, maximum {x} ; avec {x}, {x} ; avec {x}, {x}. Global : moins de {x} séances, {x} ; moins de {x}, {x}.", "ب {x} حصة ديال شي تمرين، الماكسيموم {x}؛ ب {x}، {x}؛ ب {x}، {x}. العام: أقل من {x} تمارين، {x}؛ أقل من {x}، {x}."],
   // ---- Generales ----

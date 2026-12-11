@@ -2202,6 +2202,30 @@ function pasarDatosDeInvitado(antes) {
   recalcularHistorial();
 }
 
+// ---------- Peso objetivo ----------
+// Se guarda en estado.ajustes.pesoObjetivo = { kg: meta, desde: peso al ponerlo, fecha }
+// ritmo: kg al mes (positivo si subes). Devuelve null si no hay objetivo.
+function datosPesoObjetivo(ritmo) {
+  const o = estado.ajustes.pesoObjetivo;
+  if (!o || !o.kg) return null;
+  const actual = pesoCorporalActual();
+  const subir = o.kg > o.desde;
+  const falta = Math.round(Math.abs(o.kg - actual) * 10) / 10;
+  const conseguido = subir ? actual >= o.kg : actual <= o.kg;
+  const total = Math.abs(o.kg - o.desde) || 1;
+  const pct = Math.max(0, Math.min(100, Math.round(Math.abs(actual - o.desde) / total * 100 * (subir === (actual >= o.desde) ? 1 : 0))));
+  // ¿Cuándo llegarías? Solo si tu peso va hacia la meta
+  let fecha = null, sentido = "nada";
+  if (!conseguido && typeof ritmo === "number") {
+    if ((subir && ritmo > 0.05) || (!subir && ritmo < -0.05)) {
+      sentido = "bien";
+      const dias = Math.round(falta / Math.abs(ritmo) * 30);
+      if (dias <= 730) fecha = sumarDias(hoy(), dias);
+    } else sentido = "contrario";
+  }
+  return { meta: o.kg, actual: actual, subir: subir, falta: falta, pct: conseguido ? 100 : pct, conseguido: conseguido, fecha: fecha, sentido: sentido };
+}
+
 function crearDemo() {
   estado = estadoVacio({
     nombre: "Alex", usuario: "alex.demo", sexo: "hombre", edad: 22, altura: 178, peso: 74, experiencia: "intermedio",
