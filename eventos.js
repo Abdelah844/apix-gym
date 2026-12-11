@@ -712,8 +712,9 @@ const ACCIONES = {
   },
 
   // ---------- Social ----------
-  "ir-amigos": function () { vistaSocial = "amigos"; irA("social"); },
-  "ir-retos": function () { vistaSocial = "retos"; irA("social"); },
+  // Primero se cambia de pestaña (eso abre Social en su pantalla principal) y luego se abre Amigos o Retos
+  "ir-amigos": function () { irA("social"); ACCIONES["vista-social"]("amigos"); },
+  "ir-retos": function () { irA("social"); ACCIONES["vista-social"]("retos"); },
   // Botón del descanso: pide permiso de notificaciones para oír el final con la app cerrada
   // Soporte (Ajustes): abre el correo con el asunto ya escrito.
   // tipo: "error", "idea", "ejercicio" u "opinion". En los errores se añaden la versión y el móvil para poder arreglarlo.
