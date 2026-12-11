@@ -92,13 +92,18 @@ const MENSAJES_APIX = {
     "Bebe agua, que se te olvida. 💧",
     "¡Que me despeinas la cinta!",
     "¿Sabías que llevo más días sin faltar que tú? Es broma… o no.",
-    "Toc, toc. ¿Quién es? El día de pierna."
+    "Toc, toc. ¿Quién es? El día de pierna.",
+    "¿Otra vez tú? Me caes bien.",
+    "Si tocarme diera puntos, ya serías Apex.",
+    "Una serie más y te cuento un secreto.",
+    "Mi ejercicio favorito: verte entrenar."
   ],
   toqueChulo: [
     "¿Me tocas a mí en vez de tocar la barra? 😏",
     "Menos tocarme y más series.",
     "Tocar a Apix no cuenta como entreno, ¿eh?",
-    "Vale, ya me has saludado. Ahora, a sudar."
+    "Vale, ya me has saludado. Ahora, a sudar.",
+    "Con ese dedo podrías hacer dominadas."
   ],
   // Día de descanso, pero esta semana aún faltan entrenos para no perder la racha
   descansoPeligro: [
