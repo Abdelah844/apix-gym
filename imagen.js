@@ -21,6 +21,13 @@ function rectRedondo(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
+// Título de la tarjeta: solo el nombre de la rutina («Martes · Espalda y bíceps» → «Espalda y bíceps»).
+// Se quita el día de la rutina porque puede no coincidir con el día real; la fecha ya sale arriba.
+function tituloTarjeta(s) {
+  const trozos = (s.diaNombre || "").split("·");
+  return tr(trozos[trozos.length - 1].trim());
+}
+
 async function crearImagenEntreno(s) {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const W = 1080, H = 1350;
@@ -47,9 +54,9 @@ async function crearImagenEntreno(s) {
   const apix = await svgAImagen(apixSVG(humorResumen(s)), 300, 300);
   ctx.drawImage(apix, W - 380, 60, 300, 300);
 
-  // 4. Nombre del día de entreno (en dos líneas si es largo)
+  // 4. Título: el nombre de la rutina (en dos líneas si es largo)
   ctx.fillStyle = "#FFFFFF"; ctx.font = "700 84px " + TITULO;
-  const palabras = tr(s.diaNombre).toUpperCase().split(" ");
+  const palabras = tituloTarjeta(s).toUpperCase().split(" ");
   let linea = "", y = 400; const lineas = [];
   for (const p of palabras) { const prueba = linea ? linea + " " + p : p; if (ctx.measureText(prueba).width > W - 160 && linea) { lineas.push(linea); linea = p; } else linea = prueba; }
   lineas.push(linea);
@@ -74,7 +81,9 @@ async function crearImagenEntreno(s) {
     ctx.fillStyle = "#FFD23F"; ctx.font = "700 40px " + TITULO;
     ctx.fillText("🏆 " + tr("Récords") + " (" + s.prs.length + ")", 80, y); y += 64;
     ctx.fillStyle = "#FFFFFF"; ctx.font = "600 38px " + TEXTO;
-    for (const id of s.prs.slice(0, 3)) { const ej = buscarEj(id); ctx.fillText("• " + tr(ej ? ej.nombre : id), 80, y); y += 54; }
+    // Si el título ocupa dos líneas, solo caben 2 récords (si no, el tercero se monta encima del rango)
+    const maxRecords = lineas.length > 1 ? 2 : 3;
+    for (const id of s.prs.slice(0, maxRecords)) { const ej = buscarEj(id); ctx.fillText("• " + tr(ej ? ej.nombre : id), 80, y); y += 54; }
     y += 20;
   }
 
