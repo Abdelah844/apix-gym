@@ -524,7 +524,14 @@ function pintarEntrenar() {
       const diaSemana = semanaCuadraConRutina() && diasDeEntreno()[i] !== undefined ? NOMBRES_DIAS_SEMANA[diasDeEntreno()[i]] + " · " : "";
       const etiqueta = diaSemana + '~' + duracionDia(d, fd) + ' min' + (media ? ' (real: ' + media + ')' : "");
       const titulo = tituloSinDiaSemana(d.nombre);
-      let lista = '<div class="list">';
+      // Una fila de fotos pequeñas (como en Inicio) encima de la lista; tocar una abre «Cómo se hace»
+      let lista = '<div class="fotos-dia fotos-entrenar">';
+      d.ejercicios.forEach(function (o, i) {
+        const f = miniaturaDe(o.id);
+        lista += '<button class="foto-dia" data-act="info-ej" data-a="' + o.id + '" aria-label="' + esc(buscarEj(o.id).nombre) + '">' +
+          (f ? '<img src="' + f + '" alt="" loading="lazy" decoding="async">' : '<span class="num">' + (i + 1) + '</span>') + '</button>';
+      });
+      lista += '</div><div class="list">';
       for (const o of d.ejercicios) {
         lista += '<div class="item" style="padding:7px 0"><span class="grow small">' + esc(buscarEj(o.id).nombre) + '</span><span class="muted small num">' + o.series + ' × ' + o.repMin + '-' + o.repMax + '</span></div>';
       }
