@@ -1490,6 +1490,12 @@ function pantallaEncendida() {
   }
 }
 document.addEventListener("visibilitychange", pantallaEncendida);
+// Si una foto de ejercicio no se puede cargar (sin internet y aún no guardada), se oculta en vez de
+// enseñar el icono de imagen rota con su texto: queda el hueco oscuro con «Posición 1/2»
+document.addEventListener("error", function (e) {
+  const img = e.target;
+  if (img && img.tagName === "IMG" && img.src.indexOf("/fotos/") >= 0) img.classList.add("foto-fallida");
+}, true);
 
 // Si sales de la app con el teclado abierto, el número que escribías aún no se ha guardado
 // (se guarda al salir del campo). Al ocultarse la app se quita el foco y así se guarda.
