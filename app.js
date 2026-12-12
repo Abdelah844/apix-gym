@@ -3364,7 +3364,13 @@ function hojaAjustes(seccion) {
     h = cabeza("Idioma") + '<div class="stack" data-ajustes><div class="card stack tight"><h3>🌐 Idioma · Language · Langue</h3>' + selectorIdioma() + '</div>' + guardado + '</div>';
   } else if (seccionAjustes === "modo") {
     h = cabeza("Modo") + '<div class="stack"><div class="card stack tight"><p class="small">Elige si la app se ve oscura, clara o como tenga el móvil.</p><div class="seg">' +
-      [["oscuro", "Oscuro"], ["claro", "Claro"], ["sistema", "Sistema"]].map(function (o) { return '<button data-act="tema" data-a="' + o[0] + '" class="' + (a.tema === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div></div></div>';
+      [["oscuro", "Oscuro"], ["claro", "Claro"], ["sistema", "Sistema"]].map(function (o) { return '<button data-act="tema" data-a="' + o[0] + '" class="' + (a.tema === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div></div>' +
+      '<div class="card stack tight"><h3>Estilo</h3><p class="small muted">Color principal de la app.</p><div class="estilos">' +
+      ESTILOS_APP.map(function (o) {
+        const elegido = (a.estilo || "violeta") === o[0];
+        return '<button data-act="estilo" data-a="' + o[0] + '" class="estilo-op' + (elegido ? " on" : "") + '" aria-pressed="' + elegido + '">' +
+          '<span class="muestra" style="background:' + o[2] + '"></span><span>' + o[1] + '</span></button>';
+      }).join("") + '</div></div></div>';
   } else if (seccionAjustes === "sonido") {
     h = cabeza("Sonido y vibración") + '<div class="stack" data-ajustes><div class="card stack tight">' + chk("aSonido", a.sonido !== false, "Efectos de sonido") +
       '<label class="f">Estilo de sonido<select id="aEstiloSonido">' + opciones([["clasico", "Clásico"], ["metal", "Metal de gimnasio"]], a.estiloSonido === "metal" ? "metal" : "clasico") + '</select></label>' +
@@ -3833,11 +3839,17 @@ function pararDescanso() {
 // NAVEGACIÓN Y PINTADO GENERAL
 // =====================================================
 
+// Estilos de color: [clave, nombre, color de la muestra]. Los que no son «violeta» tienen además esquinas más rectas.
+const ESTILOS_APP = [["violeta", "Violeta", "#9B7EFF"], ["rojo", "Acero y rojo", "#E63B2E"], ["naranja", "Negro y naranja", "#FF6B1A"], ["lima", "Grafito y lima", "#B8F135"]];
 function aplicarTema() {
   const t = estado ? estado.ajustes.tema : "oscuro";
   if (t === "oscuro") document.documentElement.dataset.theme = "dark";
   else if (t === "claro") document.documentElement.dataset.theme = "light";
   else delete document.documentElement.dataset.theme;
+  // Estilo de color (Ajustes → Modo). «violeta» es el de siempre: no lleva marca.
+  const e = estado ? estado.ajustes.estilo : "";
+  if (ESTILOS_APP.some(function (x) { return x[0] === e; }) && e !== "violeta") document.documentElement.dataset.estilo = e;
+  else delete document.documentElement.dataset.estilo;
 }
 
 function avisoGuardado() {

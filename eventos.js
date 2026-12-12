@@ -961,6 +961,7 @@ const ACCIONES = {
 
   // ---------- Ajustes ----------
   "tema": function (t) { estado.ajustes.tema = t; guardar(); aplicarTema(); hojaAjustes(); },
+  "estilo": function (x) { estado.ajustes.estilo = x; guardar(); aplicarTema(); pintar(); hojaAjustes(); },
   // Pantalla «Editar perfil» de Ajustes (lo demás de Ajustes se guarda solo al cambiarlo)
   "guardar-perfil": async function () {
     const p = leerPerfil();

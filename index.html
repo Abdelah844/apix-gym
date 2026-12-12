@@ -49,6 +49,41 @@
   --pr: #FF4D8D; --oro: #FFC93C; --fire: #FF8A3D; --good: #3CE0A0; --warn: #FFC94D; --danger: #FF5C6E;
   --glow: rgba(155,126,255,.35); --on-good: #04140C; --hierro-texto: #8A94A3; color-scheme: dark }
 
+/* ---------- Estilos de color (Ajustes → Modo → Estilo) ----------
+   En tema claro solo cambia el color principal. En tema oscuro también el fondo, que pasa a negro.
+   Los selectores con [data-theme="dark"] pesan más que los de tema claro: por eso van en dos bloques. */
+:root[data-estilo="rojo"]    { --accent: #C62D22; --accent-soft: rgba(198,45,34,.12); --on-accent: #FFFFFF; --edge: rgba(198,45,34,.14); }
+:root[data-estilo="naranja"] { --accent: #C94E05; --accent-soft: rgba(201,78,5,.12); --on-accent: #FFFFFF; --edge: rgba(201,78,5,.14); }
+:root[data-estilo="lima"]    { --accent: #4D7A00; --accent-soft: rgba(77,122,0,.12); --on-accent: #FFFFFF; --edge: rgba(77,122,0,.16); }
+:root[data-theme="dark"][data-estilo="rojo"] {
+  --bg:#0A0A0B; --surface:#141416; --surface2:#1C1C1F; --surface3:#26262A; --fg:#F2F2F2; --muted:#8E8E95; --line:#222226;
+  --edge:rgba(255,255,255,.06); --accent:#E63B2E; --accent-soft:rgba(230,59,46,.14); --on-accent:#FFFFFF; --glow:rgba(230,59,46,.35); }
+:root[data-theme="dark"][data-estilo="naranja"] {
+  --bg:#0B0A09; --surface:#151311; --surface2:#1E1B18; --surface3:#29251F; --fg:#F5F1EC; --muted:#958D84; --line:#24201C;
+  --edge:rgba(255,255,255,.06); --accent:#FF6B1A; --accent-soft:rgba(255,107,26,.14); --on-accent:#140800; --glow:rgba(255,107,26,.35); }
+:root[data-theme="dark"][data-estilo="lima"] {
+  --bg:#0B0C0C; --surface:#141616; --surface2:#1B1E1E; --surface3:#252929; --fg:#EEF2EE; --muted:#8B938D; --line:#202424;
+  --edge:rgba(255,255,255,.06); --accent:#B8F135; --accent-soft:rgba(184,241,53,.13); --on-accent:#0D1400; --glow:rgba(184,241,53,.30); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-estilo="rojo"] {
+    --bg:#0A0A0B; --surface:#141416; --surface2:#1C1C1F; --surface3:#26262A; --fg:#F2F2F2; --muted:#8E8E95; --line:#222226;
+    --edge:rgba(255,255,255,.06); --accent:#E63B2E; --accent-soft:rgba(230,59,46,.14); --on-accent:#FFFFFF; --glow:rgba(230,59,46,.35); }
+  :root:not([data-theme="light"])[data-estilo="naranja"] {
+    --bg:#0B0A09; --surface:#151311; --surface2:#1E1B18; --surface3:#29251F; --fg:#F5F1EC; --muted:#958D84; --line:#24201C;
+    --edge:rgba(255,255,255,.06); --accent:#FF6B1A; --accent-soft:rgba(255,107,26,.14); --on-accent:#140800; --glow:rgba(255,107,26,.35); }
+  :root:not([data-theme="light"])[data-estilo="lima"] {
+    --bg:#0B0C0C; --surface:#141616; --surface2:#1B1E1E; --surface3:#252929; --fg:#EEF2EE; --muted:#8B938D; --line:#202424;
+    --edge:rgba(255,255,255,.06); --accent:#B8F135; --accent-soft:rgba(184,241,53,.13); --on-accent:#0D1400; --glow:rgba(184,241,53,.30); }
+}
+/* Esquinas más rectas en los estilos nuevos (más duro y deportivo) */
+:root[data-estilo] .card { border-radius: 6px !important; }
+:root[data-estilo] .btn, :root[data-estilo] .btn-sec, :root[data-estilo] button.item, :root[data-estilo] .seg, :root[data-estilo] .seg button { border-radius: 4px !important; }
+/* Selector de estilo */
+.estilos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.estilo-op { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-weight: 700; text-align: left; min-height: 48px; }
+.estilo-op.on { border-color: var(--accent); }
+.estilo-op .muestra { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(0,0,0,.25) inset; }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45;
   background-image: radial-gradient(ellipse 90% 35% at 50% -8%, var(--accent-soft), transparent 70%); background-attachment: fixed; }

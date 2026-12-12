@@ -3600,5 +3600,11 @@ TRADUCCIONES.en = {
 "Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "With your elbow against your body and bent at {n} degrees, grab the handle with the far hand.",
 "No se ha importado nada": "Nothing was imported",
 "No había series válidas en el archivo o ya tenías esos entrenos.": "There were no valid sets in the file, or you already had those workouts.",
-"Notas del ejercicio": "Exercise notes"
+"Notas del ejercicio": "Exercise notes",
+"Estilo": "Style",
+"Color principal de la app.": "Main colour of the app.",
+"Violeta": "Violet",
+"Acero y rojo": "Steel and red",
+"Negro y naranja": "Black and orange",
+"Grafito y lima": "Graphite and lime"
 };
