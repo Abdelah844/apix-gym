@@ -3245,7 +3245,7 @@ function hojaComoRangos() {
     '<details class="card dia-plegado"><summary><h3 class="grow">Ver las reglas exactas</h3><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' +
       '<p class="small"><b>Fuerza estimada:</b> 1RM = peso × (1 + reps ÷ 30), hasta 12 repeticiones.</p>' +
       '<p class="small"><b>Peso corporal:</b> referencia = 75 × (peso ÷ 75)<sup>0,67</sup>. Se usa tu peso del día de cada serie.</p>' +
-      '<p class="small"><b>Puntos de una serie:</b> ' + ESCALA_RANGOS + ' × 1RM ÷ (factor del ejercicio × referencia), máximo 100. Para mujeres, el factor baja: tren superior × 0,6 y tren inferior × 0,75.</p>' +
+      '<p class="small"><b>Puntos de una serie:</b> ' + ESCALA_RANGOS + ' × 1RM ÷ (factor del ejercicio × referencia), máximo 100. Para mujeres, el factor baja: tren superior × 0,65 y tren inferior × 0,75 (el peso muerto cuenta como tren inferior).</p>' +
       '<p class="small"><b>Puntos por rango:</b> ' + RANGOS.map(function (r) { return '<span>' + r.nombre + '</span> ' + r.min; }).join(" · ") + '.</p>' +
       '<p class="small"><b>Topes por pocas sesiones:</b> con 1 sesión de un ejercicio, máximo ' + RANGOS[rangoDePuntos(35)].nombre + '; con 2-3, ' + RANGOS[rangoDePuntos(57)].nombre + '; con 4-5, ' + RANGOS[rangoDePuntos(77)].nombre + '. Global: menos de 5 entrenos, ' + RANGOS[rangoDePuntos(35)].nombre + '; menos de 15, ' + RANGOS[rangoDePuntos(67)].nombre + '.</p>' +
       '<p class="small"><b>Datos fiables:</b> los pesos imposibles se bloquean y los raros quedan en revisión hasta que los confirmas.</p>' +

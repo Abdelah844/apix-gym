@@ -3463,7 +3463,7 @@ TRADUCCIONES.fr = {
 "Peso corporal:": "Poids du corps :",
 ". Se usa tu peso del día de cada serie.": ". On utilise ton poids du jour de chaque série.",
 "Puntos de una serie:": "Points d’une série :",
-"{n} × {n}RM ÷ (factor del ejercicio × referencia), máximo {n}. Para mujeres, el factor baja: tren superior × {n} y tren inferior × {n}.": "{n} × {n}RM ÷ (facteur de l’exercice × référence), maximum {n}. Pour les femmes, le facteur baisse : haut du corps × {n} et bas du corps × {n}.",
+"{n} × {n}RM ÷ (factor del ejercicio × referencia), máximo {n}. Para mujeres, el factor baja: tren superior × {n} y tren inferior × {n} (el peso muerto cuenta como tren inferior).": "{n} × {n}RM ÷ (facteur de l’exercice × référence), maximum {n}. Pour les femmes, le facteur baisse : haut du corps × {n} et bas du corps × {n} (le soulevé de terre compte comme bas du corps).",
 "Puntos por rango:": "Points par rang :",
 "Topes por pocas sesiones:": "Plafonds avec peu de séances :",
 "Datos fiables:": "Données fiables :",

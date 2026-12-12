@@ -12,7 +12,7 @@ let errorGuardado = false;      // el último intento de guardar falló
 let recuperadoDeCopia = false;  // al abrir, el archivo principal estaba dañado y se usó la copia
 
 // Versión de los factores de dificultad. Son estimaciones: se recalibrarán con datos reales.
-const FACTORES_VERSION = "v1 (estimados, pendientes de calibrar con datos reales)";
+const FACTORES_VERSION = "v2 (estimados, pendientes de calibrar con datos reales)";
 
 // ---------- Utilidades de fechas ----------
 
@@ -427,17 +427,22 @@ function cargaSerie(ejercicio, peso, fecha) {
 // ---------- Ajuste por sexo ----------
 // Con el mismo peso corporal, la fuerza media de las mujeres es menor, sobre todo en el tren superior.
 // Por eso el factor de dificultad se multiplica por estos valores (estimados, versión v1):
-//   mujer: tren superior × 0,6 · tren inferior × 0,75
+//   mujer: tren superior × 0,65 · tren inferior × 0,75
 //   prefiero no decirlo: punto intermedio entre ambos
+// (v2, dic. 2026: el superior pasó de 0,6 a 0,65, porque con 0,6 las mujeres salían un rango por encima
+//  de un hombre del mismo nivel según las tablas de fuerza habituales)
 const AJUSTE_SEXO = {
   hombre: { superior: 1, inferior: 1 },
-  mujer: { superior: 0.6, inferior: 0.75 },
-  nd: { superior: 0.8, inferior: 0.875 }
+  mujer: { superior: 0.65, inferior: 0.75 },
+  nd: { superior: 0.825, inferior: 0.875 }
 };
 const GRUPOS_INFERIORES = ["cuadriceps", "isquios", "gluteos", "gemelos", "aductores"];
 
 function ajusteSexo(e) {
   const a = AJUSTE_SEXO[estado.perfil.sexo] || AJUSTE_SEXO.nd;
+  // El peso muerto y los demás ejercicios de bisagra de cadera se hacen sobre todo con piernas y glúteos:
+  // cuentan como tren inferior aunque estén en el grupo «espalda»
+  if (e.patron === "Bisagra de cadera") return a.inferior;
   return GRUPOS_INFERIORES.includes(e.grupo) ? a.inferior : a.superior;
 }
 

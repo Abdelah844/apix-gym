@@ -3463,7 +3463,7 @@ TRADUCCIONES.ary = {
 "Peso corporal:": "وزن الجسم:",
 ". Se usa tu peso del día de cada serie.": ". كيتحسب الوزن ديالك ديال النهار ديال كل سيري.",
 "Puntos de una serie:": "النقط ديال سيري:",
-"{n} × {n}RM ÷ (factor del ejercicio × referencia), máximo {n}. Para mujeres, el factor baja: tren superior × {n} y tren inferior × {n}.": "{n} × {n}RM ÷ (معامل التمرين × المرجع)، الماكسيموم {n}. للعيالات المعامل كينقص: الجزء الفوقاني × {n} والجزء التحتاني × {n}.",
+"{n} × {n}RM ÷ (factor del ejercicio × referencia), máximo {n}. Para mujeres, el factor baja: tren superior × {n} y tren inferior × {n} (el peso muerto cuenta como tren inferior).": "{n} × {n}RM ÷ (معامل التمرين × المرجع)، الماكسيموم {n}. للعيالات المعامل كينقص: الجزء الفوقاني × {n} والجزء التحتاني × {n} (الرفعة الميتة كتحسب من الجزء التحتاني).",
 "Puntos por rango:": "النقط لكل رتبة:",
 "Topes por pocas sesiones:": "الحدود ملي كيكونو حصص قلال:",
 "Datos fiables:": "داتا مضمونة:",

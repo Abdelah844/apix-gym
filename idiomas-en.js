@@ -3463,7 +3463,7 @@ TRADUCCIONES.en = {
 "Peso corporal:": "Body weight:",
 ". Se usa tu peso del día de cada serie.": ". Your body weight on the day of each set is used.",
 "Puntos de una serie:": "Points for a set:",
-"{n} × {n}RM ÷ (factor del ejercicio × referencia), máximo {n}. Para mujeres, el factor baja: tren superior × {n} y tren inferior × {n}.": "{n} × {n}RM ÷ (exercise factor × reference), maximum {n}. For women, the factor is lower: upper body × {n} and lower body × {n}.",
+"{n} × {n}RM ÷ (factor del ejercicio × referencia), máximo {n}. Para mujeres, el factor baja: tren superior × {n} y tren inferior × {n} (el peso muerto cuenta como tren inferior).": "{n} × {n}RM ÷ (exercise factor × reference), maximum {n}. For women, the factor is lower: upper body × {n} and lower body × {n} (the deadlift counts as lower body).",
 "Puntos por rango:": "Points per rank:",
 "Topes por pocas sesiones:": "Limits with few sessions:",
 "Datos fiables:": "Reliable data:",

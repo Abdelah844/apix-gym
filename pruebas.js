@@ -104,7 +104,12 @@ const PRUEBAS = [
     estadoPrueba({ sexo: "mujer" });
     const sup = factorEj(buscarEj("press-banca")) / buscarEj("press-banca").factor;
     const inf = factorEj(buscarEj("sentadilla")) / buscarEj("sentadilla").factor;
-    return (casi(sup, 0.6) && casi(inf, 0.75)) || "Superior " + sup + ", inferior " + inf;
+    return (casi(sup, 0.65) && casi(inf, 0.75)) || "Superior " + sup + ", inferior " + inf;
+  }],
+  ["Rangos", "El peso muerto usa el ajuste del tren inferior aunque sea de espalda", function () {
+    estadoPrueba({ sexo: "mujer" });
+    const pm = factorEj(buscarEj("peso-muerto")) / buscarEj("peso-muerto").factor;
+    return casi(pm, 0.75) || "Peso muerto: " + pm;
   }],
   ["Rangos", "«Prefiero no decirlo» usa un punto intermedio y es el valor por defecto", function () {
     estadoPrueba({ sexo: "nd" });
