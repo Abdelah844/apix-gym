@@ -763,6 +763,18 @@ const PRUEBAS = [
     sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]], { molestias: { "press-banca": true } });
     return estadoMascota().humor === "cuida" || "Presionó con molestias";
   }],
+  ["Mascota", "Apix cambia de frase por la mañana, la tarde y la noche", function () {
+    if (tramoDelDia(6) !== 0 || tramoDelDia(13) !== 0 || tramoDelDia(14) !== 1 || tramoDelDia(19) !== 1 || tramoDelDia(20) !== 2 || tramoDelDia(3) !== 2) return "Tramos mal calculados";
+    estadoPrueba();
+    const hoyN = (new Date().getDay() + 6) % 7;
+    estado.perfil.diasSemana = [(hoyN + 1) % 7, (hoyN + 3) % 7];      // hoy es día de descanso
+    const m = estadoMascota();
+    const lista = MENSAJES_APIX[["descansoManana", "descansoTarde", "descansoNoche"][tramoDelDia()]].map(function (x) { return rellenar(x, { nombre: nombreApix() }); });
+    if (m.humor !== "descanso" || lista.indexOf(m.mensaje) < 0) return "La frase de descanso no es la de este momento del día: " + m.mensaje;
+    // Las tres listas de descanso no comparten frases
+    const todas = MENSAJES_APIX.descansoManana.concat(MENSAJES_APIX.descansoTarde, MENSAJES_APIX.descansoNoche);
+    return new Set(todas).size === todas.length || "Hay frases repetidas entre tramos";
+  }],
   ["Mascota", "Si ya entrenaste hoy, te felicita; y se puede desactivar", function () {
     estadoPrueba();
     sesionPrueba(hoy(), [["press-banca", [[60, 8]]]]);

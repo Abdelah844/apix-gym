@@ -117,6 +117,35 @@ const MENSAJES_APIX = {
   // Lo mismo, pero en domingo: es el último día de la semana
   descansoDomingo: ["Es el último día de la semana y te faltan {n} entrenos para no perder la racha. ¿Un entreno rápido hoy?"],
   descansoDomingo1: ["Es el último día de la semana y te falta 1 entreno para no perder la racha. ¿Un entreno rápido hoy?"],
+  // Día de descanso según el momento del día (Apix amable). Cambia de frase por la mañana, por la tarde y por la noche.
+  descansoManana: [
+    "Buenos días, {nombre}. Hoy descansas: buen desayuno y a disfrutar del día.",
+    "Hoy no hay pesas. Si te apetece, un paseo también suma.",
+    "Hoy toca descanso. Recuperar también es entrenar.",
+    "Descansa bien hoy: mañana vuelves más fuerte."
+  ],
+  descansoTarde: [
+    "Tarde libre. Unos estiramientos de 10 minutos te sentarían genial.",
+    "Día libre. El músculo crece mientras descansas.",
+    "Hoy toca sofá, pero con permiso. 😴",
+    "Hoy descansas, {nombre}. Estira un poco y bebe agua. 💧"
+  ],
+  descansoNoche: [
+    "Buenas noches, {nombre}. Duerme bien: es cuando más creces.",
+    "Se acaba el día de descanso. Mañana, con las pilas cargadas.",
+    "Día libre. Duerme bien esta noche: ahí es donde creces.",
+    "Hoy el entreno es dormir bien. Sí, eso también cuenta."
+  ],
+  // Entreno completo hecho por la mañana o ya de noche (Apix amable)
+  campeonManana: [
+    "Entreno completo y aún es por la mañana. ¡El resto del día es tuyo!",
+    "Has entrenado temprano y sin dejarte nada. Ahora, un buen desayuno."
+  ],
+  campeonNoche: [
+    "Entreno completo. Ahora cena bien y a dormir, que es cuando creces.",
+    "Buen trabajo hoy, {nombre}. Esta noche, a descansar como un campeón.",
+    "Hoy ya has cumplido. Deja el móvil pronto y duerme bien. 😴"
+  ],
   descanso: [
     "Hoy toca descanso. Recuperar también es entrenar.",
     "Día libre. El músculo crece mientras descansas.",
@@ -351,6 +380,29 @@ function mensajeDelDia(lista, fecha) {
   return lista[dia % lista.length];
 }
 
+// Momento del día: 0 = mañana (6:00–13:59), 1 = tarde (14:00–19:59), 2 = noche (20:00–5:59)
+function tramoDelDia(hora) {
+  const h = hora === undefined ? new Date().getHours() : hora;
+  if (h >= 6 && h < 14) return 0;
+  if (h >= 14 && h < 20) return 1;
+  return 2;
+}
+// Como mensajeDelDia, pero la frase cambia también por la mañana, por la tarde y por la noche
+// (así, si abres la app varias veces al día, Apix no repite siempre lo mismo)
+function mensajeDelTramo(lista, fecha) {
+  const i = lista.indexOf(mensajeDelDia(lista, fecha));
+  return lista[(i + tramoDelDia()) % lista.length];
+}
+// Frases de descanso o de entreno completo según el momento del día (solo Apix amable; el chulo tiene las suyas)
+function frasesSegunTramo(clave) {
+  if (apixChulo() && MENSAJES_APIX_CHULO[clave]) return MENSAJES_APIX_CHULO[clave];
+  const tramo = tramoDelDia();
+  if (clave === "descanso") return MENSAJES_APIX[["descansoManana", "descansoTarde", "descansoNoche"][tramo]];
+  if (clave === "campeon" && tramo === 0) return MENSAJES_APIX.campeonManana;
+  if (clave === "campeon" && tramo === 2) return MENSAJES_APIX.campeonNoche;
+  return MENSAJES_APIX[clave];
+}
+
 // Hora a la que terminaste un entreno (el id del entreno guarda el momento en que lo terminaste: "s" + milisegundos).
 // Devuelve -1 si no se sabe (por ejemplo, entrenos importados).
 function horaFinSesion(s) {
@@ -384,7 +436,7 @@ function mensajeDescanso(hoyF) {
   if (domingo && faltan > 1) return rellenar(mensajeDelDia(MENSAJES_APIX.descansoDomingo, hoyF), { n: faltan });
   if (faltan === 1) return mensajeDelDia(MENSAJES_APIX.descansoPeligro1, hoyF);
   if (faltan > 1) return rellenar(mensajeDelDia(MENSAJES_APIX.descansoPeligro, hoyF), { n: faltan });
-  return mensajeDelDia(frasesApix("descanso"), hoyF);
+  return mensajeDelTramo(frasesSegunTramo("descanso"), hoyF);
 }
 
 function rellenar(texto, datos) {
@@ -496,7 +548,7 @@ function estadoMascotaBase() {
   }
   // 1b. Hoy has acabado el entreno completo: Apix se pone amarillo (es el premio)
   if (ultima && ultima.fecha === hoyF && sesionCompleta(ultima)) {
-    return { humor: "campeon", mensaje: mensajeDelDia(frasesApix("campeon"), hoyF) };
+    return { humor: "campeon", mensaje: mensajeDelTramo(frasesSegunTramo("campeon"), hoyF) };
   }
   // ¿Hoy es día de descanso? (no está en «Mi semana» y no has entrenado hoy)
   const cal = diasDeEntreno();
@@ -543,7 +595,7 @@ function estadoMascotaBase() {
   // 3c. Día de descanso: Apix descansa contigo
   if (esDescanso) return { humor: "descanso", mensaje: mensajeDescanso(hoyF) };
   // 4. Hoy ya has entrenado
-  if (ultima && ultima.fecha === hoyF) return { humor: "orgulloso", mensaje: mensajeDelDia(frasesApix("orgulloso"), hoyF) };
+  if (ultima && ultima.fecha === hoyF) return { humor: "orgulloso", mensaje: mensajeDelTramo(frasesApix("orgulloso"), hoyF) };
   // 5. Hoy toca entrenar (según tu calendario) y aún no lo has hecho
   // 4b. Recuerdo (fecha especial o mejora en tu ejercicio favorito)
   const recuerdo = recuerdoApix(hoyF);
@@ -567,15 +619,15 @@ function estadoMascotaBase() {
     // Si tienes rutina, dice qué día toca (2 de cada 3 días, para que no sea siempre igual)
     const toca = diaQueToca();
     const numDia = Math.round((new Date(hoyF + "T12:00:00") - new Date(hoyF.slice(0, 4) + "-01-01T12:00:00")) / 86400000);
-    if (toca && numDia % 3 !== 0) return { humor: "anima", mensaje: rellenar(mensajeDelDia(frasesApix("animaDia"), hoyF), toca) };
-    return { humor: "anima", mensaje: mensajeDelDia(frasesApix("anima"), hoyF) };
+    if (toca && numDia % 3 !== 0) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(frasesApix("animaDia"), hoyF), toca) };
+    return { humor: "anima", mensaje: mensajeDelTramo(frasesApix("anima"), hoyF) };
   }
   // 6. Día de descanso (si llevas unos entrenos y no tienes retos, te propone uno de vez en cuando)
   if (!(estado.social.retos || []).length && validas.length >= 3 && (new Date(hoyF + "T12:00:00").getDate() % 3 === 0)) {
     return { humor: "contento", mensaje: mensajeDelDia(MENSAJES_APIX.sinReto, hoyF), accion: "nuevo-reto" };
   }
   if (cal.length) return { humor: "descanso", mensaje: mensajeDescanso(hoyF) };
-  return { humor: "contento", mensaje: mensajeDelDia(frasesApix("contento"), hoyF) };
+  return { humor: "contento", mensaje: mensajeDelTramo(frasesApix("contento"), hoyF) };
 }
 
 // ---------- Etapas de Apix: crece contigo, pero cuesta ----------
