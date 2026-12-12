@@ -131,7 +131,18 @@ function insignia(i, tam) {
 }
 
 // Color para escribir el nombre de un rango. El gris de Hierro del mapa es oscuro y como texto se leía mal.
-function colorTextoRango(i) { return i === 0 ? "var(--hierro-texto)" : RANGOS[i].color; }
+// ¿Se ve la app en tema claro? (elegido en Ajustes, o el del móvil si está en «Automático»)
+function temaClaroActivo() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t === "light";
+  return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+// Color para escribir el nombre de un rango. En tema claro, colores como Plata u Oro casi no se leen
+// sobre fondo blanco: se usa su tono oscuro.
+function colorTextoRango(i) {
+  if (i === 0) return "var(--hierro-texto)";
+  return temaClaroActivo() ? RANGOS[i].oscuro : RANGOS[i].color;
+}
 function nombreRango(i) { return i === null || i === undefined ? "Sin rango" : RANGOS[i].nombre; }
 
 // ---------- Gráficas ----------
@@ -1151,7 +1162,7 @@ function tarjetaEjercicio(ei) {
     '<button class="icon-btn sm btn-danger" data-act="quitar-ej" data-a="' + ei + '" aria-label="Quitar">' + I.borrar + '</button></div>' +
     '<div class="tools"><label class="check small" style="padding:7px 10px"><input type="checkbox" data-in="molestias" data-e="' + ei + '"' + (e.molestias ? " checked" : "") + '>Molestias</label>' +
     '<label class="check small" style="padding:7px 10px"><input type="checkbox" data-in="cambio" data-e="' + ei + '"' + (e.cambio ? " checked" : "") + '>Otra máquina o técnica</label></div>' +
-    '<textarea data-in="nota" data-e="' + ei + '" placeholder="Notas (opcional)" style="margin-top:10px;min-height:42px">' + esc(e.nota) + '</textarea></details>';
+    '<textarea aria-label="Notas del ejercicio" data-in="nota" data-e="' + ei + '" placeholder="Notas (opcional)" style="margin-top:10px;min-height:42px">' + esc(e.nota) + '</textarea></details>';
   return h + '</div>';
 }
 

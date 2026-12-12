@@ -3599,5 +3599,6 @@ TRADUCCIONES.ary = {
 "Inclina el tronco unos {n} grados con la espalda recta y las rodillas algo dobladas.": "ميّل الصدر تقريبا {n} درجة، الظهر مقاد والركابي مطويين شوية.",
 "Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "والمرفق لاصق مع الجسد ومطوي {n} درجة، شد المقبض باليد اللي بعيدة.",
 "No se ha importado nada": "ما تزاد والو",
-"No había series válidas en el archivo o ya tenías esos entrenos.": "ما كانت حتى سيري صالحة فالملف، ولا ديجا عندك هاد الحصص."
+"No había series válidas en el archivo o ya tenías esos entrenos.": "ما كانت حتى سيري صالحة فالملف، ولا ديجا عندك هاد الحصص.",
+"Notas del ejercicio": "ملاحظات التمرين"
 };

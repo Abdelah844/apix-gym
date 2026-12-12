@@ -3599,5 +3599,6 @@ TRADUCCIONES.fr = {
 "Inclina el tronco unos {n} grados con la espalda recta y las rodillas algo dobladas.": "Penche le buste d'environ {n} degrés, dos droit et genoux légèrement pliés.",
 "Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "Coude collé au corps et plié à {n} degrés, saisis la poignée avec la main la plus éloignée.",
 "No se ha importado nada": "Rien n'a été importé",
-"No había series válidas en el archivo o ya tenías esos entrenos.": "Il n'y avait aucune série valide dans le fichier, ou tu avais déjà ces séances."
+"No había series válidas en el archivo o ya tenías esos entrenos.": "Il n'y avait aucune série valide dans le fichier, ou tu avais déjà ces séances.",
+"Notas del ejercicio": "Notes de l'exercice"
 };
