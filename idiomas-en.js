@@ -3504,5 +3504,13 @@ TRADUCCIONES.en = {
 "Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.": "Gyms, supplement shops, sportswear… that want to advertise on Apix Gym.",
 "Soy creador": "I'm a creator",
 "Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.": "Make videos or posts about Apix Gym on TikTok, Instagram or YouTube.",
-"Te responderemos desde apixgymsoporte@gmail.com.": "We'll reply from apixgymsoporte@gmail.com."
+"Te responderemos desde apixgymsoporte@gmail.com.": "We'll reply from apixgymsoporte@gmail.com.",
+"Sentado o de pie, sujeta una mancuerna con las dos manos sobre la cabeza.": "Seated or standing, hold one dumbbell with both hands above your head.",
+"De pie en un escalón con una mancuerna en cada mano.": "Stand on a step with a dumbbell in each hand.",
+"Peso indicado por mancuerna. Para más dificultad, hazlo a una pierna.": "Weight shown per dumbbell. For more difficulty, do it on one leg.",
+"De espaldas a la polea baja, con el asa en una mano.": "With your back to the low pulley, handle in one hand.",
+"Sube el brazo recto hasta la altura de los ojos.": "Raise your straight arm to eye level.",
+"Siéntate en el borde de un banco e inclina el tronco hacia delante con la espalda recta (también vale de pie).": "Sit on the edge of a bench and lean your torso forward with a straight back (you can also do it standing).",
+"Ajusta el asiento: brazos apoyados en el soporte a la altura de los hombros.": "Adjust the seat: arms resting on the pad at shoulder height.",
+"Bajar los brazos del soporte.": "Lifting your arms off the pad."
 };

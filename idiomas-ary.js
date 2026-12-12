@@ -3504,5 +3504,13 @@ TRADUCCIONES.ary = {
 "Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.": "صالات، محلات المكملات، حوايج الرياضة… اللي بغاو يديرو الإشهار ف Apix Gym.",
 "Soy creador": "أنا صانع محتوى",
 "Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.": "دير فيديوهات ولا بوستات على Apix Gym ف TikTok ولا Instagram ولا YouTube.",
-"Te responderemos desde apixgymsoporte@gmail.com.": "غادي نجاوبوك من apixgymsoporte@gmail.com."
+"Te responderemos desde apixgymsoporte@gmail.com.": "غادي نجاوبوك من apixgymsoporte@gmail.com.",
+"Sentado o de pie, sujeta una mancuerna con las dos manos sobre la cabeza.": "جالس ولا واقف، شد دمبل وحدة بجوج يديك فوق راسك.",
+"De pie en un escalón con una mancuerna en cada mano.": "واقف فوق درجة ودمبل ف كل يد.",
+"Peso indicado por mancuerna. Para más dificultad, hazlo a una pierna.": "الوزن ديال كل دمبل. باش تكون صعيبة كثر، ديرها برجل وحدة.",
+"De espaldas a la polea baja, con el asa en una mano.": "معطي ظهرك للبولي التحتانية، والمقبض ف يد وحدة.",
+"Sube el brazo recto hasta la altura de los ojos.": "طلع الدراع مقاد حتى لعلو العينين.",
+"Siéntate en el borde de un banco e inclina el tronco hacia delante con la espalda recta (también vale de pie).": "گلس ف طرف البنك ومّيل الصدر لقدام بظهر مقاد (تقدر تديرها حتى واقف).",
+"Ajusta el asiento: brazos apoyados en el soporte a la altura de los hombros.": "ظبط الكرسي: الدراعات مسنودين على السند ف علو الكتاف.",
+"Bajar los brazos del soporte.": "تحيد الدراعات من السند."
 };

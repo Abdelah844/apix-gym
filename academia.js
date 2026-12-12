@@ -48,7 +48,7 @@ const TUTORIALES = {
   "curl-mancuernas": { anim: "curl", prep: ["Brazos estirados a los lados, palmas hacia dentro."], err: ["Bajar sin control."], seg: [] },
   "curl-martillo": { anim: "curl", prep: ["Palmas mirándose durante todo el movimiento."], err: ["Balancear el cuerpo."], seg: [] },
   "curl-polea": { anim: "curl", prep: ["Polea baja y un paso atrás para tener tensión."], err: ["Inclinarse hacia atrás."], seg: [] },
-  "curl-maquina": { anim: "curl-predicador", prep: ["Ajusta el asiento: axilas sobre el borde del apoyo."], err: ["No estirar los brazos abajo."], seg: [] },
+  "curl-maquina": { anim: "curl-maquina-alto", prep: ["Ajusta el asiento: brazos apoyados en el soporte a la altura de los hombros."], err: ["Bajar los brazos del soporte."], seg: [] },
   "extension-polea": { anim: "ext-frente-recta", prep: ["Polea alta y tronco un poco inclinado."], err: ["Usar el peso del cuerpo para empujar."], seg: [] },
   "extension-polea-v": { anim: "ext-frente-v", prep: ["Engancha la barra en V a la polea alta.", "Tronco un poco inclinado hacia delante."], err: ["Usar el peso del cuerpo para empujar."], seg: [] },
   "extension-una-mano-polea": { anim: "ext-frente-una-mano", prep: ["Engancha un asa a la polea alta.", "Ponte de lado o de frente, como te sea más cómodo."], err: ["Mover el hombro en vez del codo."], seg: [] },
@@ -264,6 +264,10 @@ const ANIMACIONES = {
     a: { H: [100, 16], S: [100, 29], Hp: [100, 74], K: [100, 112], A: [100, 150], T: [112, 150], E: [126, 30], W: [152, 30] },
     b: { E: [80, 26], W: [104, 16] } },
   // Curl en banco predicador: el brazo apoyado en el cojín
+  // Curl en máquina con los brazos a la altura de los hombros (como en su foto): el brazo se queda quieto en el soporte y el antebrazo sube hacia la cabeza
+  "curl-maquina-alto": { vista: "lado", carga: "W", props: [[80, 106, 112, 106], [96, 106, 96, 150], [104, 66, 140, 66], [140, 66, 140, 106]],
+    a: { H: [96, 46], S: [96, 59], Hp: [96, 104], K: [128, 106], A: [130, 150], T: [142, 150], E: [130, 60], W: [161, 66] },
+    b: { W: [114, 34] } },
   "curl-predicador": { vista: "lado", carga: "W", props: [[80, 106, 112, 106], [96, 106, 96, 150], [102, 64, 126, 86]],
     a: { H: [96, 46], S: [96, 59], Hp: [96, 104], K: [128, 106], A: [130, 150], T: [142, 150], E: [118, 80], W: [138, 98] },
     b: { W: [110, 56] } },

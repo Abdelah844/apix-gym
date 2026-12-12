@@ -3504,5 +3504,13 @@ TRADUCCIONES.fr = {
 "Gimnasios, tiendas de suplementos, ropa deportiva… que quieran anunciarse en Apix Gym.": "Salles de sport, boutiques de compléments, vêtements de sport… qui veulent faire de la pub sur Apix Gym.",
 "Soy creador": "Je suis créateur",
 "Haz vídeos o publicaciones de Apix Gym en TikTok, Instagram o YouTube.": "Fais des vidéos ou des publications sur Apix Gym sur TikTok, Instagram ou YouTube.",
-"Te responderemos desde apixgymsoporte@gmail.com.": "Nous te répondrons depuis apixgymsoporte@gmail.com."
+"Te responderemos desde apixgymsoporte@gmail.com.": "Nous te répondrons depuis apixgymsoporte@gmail.com.",
+"Sentado o de pie, sujeta una mancuerna con las dos manos sobre la cabeza.": "Assis ou debout, tiens un haltère à deux mains au-dessus de la tête.",
+"De pie en un escalón con una mancuerna en cada mano.": "Debout sur une marche, un haltère dans chaque main.",
+"Peso indicado por mancuerna. Para más dificultad, hazlo a una pierna.": "Poids indiqué par haltère. Pour plus de difficulté, fais-le sur une jambe.",
+"De espaldas a la polea baja, con el asa en una mano.": "Dos à la poulie basse, la poignée dans une main.",
+"Sube el brazo recto hasta la altura de los ojos.": "Monte le bras tendu jusqu'à hauteur des yeux.",
+"Siéntate en el borde de un banco e inclina el tronco hacia delante con la espalda recta (también vale de pie).": "Assieds-toi au bord d'un banc et penche le buste en avant, dos droit (debout, ça marche aussi).",
+"Ajusta el asiento: brazos apoyados en el soporte a la altura de los hombros.": "Règle le siège : bras posés sur le support à hauteur des épaules.",
+"Bajar los brazos del soporte.": "Décoller les bras du support."
 };
