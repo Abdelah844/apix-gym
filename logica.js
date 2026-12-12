@@ -1061,6 +1061,8 @@ function generarRutina(op) {
       usadosDia.push(e.id);
       usosSemana[e.id] = (usosSemana[e.id] || 0) + 1;
       const p = parametros(op.objetivo, op.nivel, e.compuesto);
+      // Sin pesas no se puede subir el peso: si el ejercicio pide más repeticiones (sentadilla sin peso: 15-25), se usan las suyas
+      if (e.equipo === "corporal" && e.reps[0] > p.repMax) { p.repMin = e.reps[0]; p.repMax = e.reps[1]; }
       ejercicios.push({ id: e.id, series: p.series, repMin: p.repMin, repMax: p.repMax, descanso: p.descanso });
     });
     return { nombre: "Día " + (numDia + 1) + " · " + NOMBRES_DIA[tipoDia], tipo: tipoDia, ejercicios: ejercicios };

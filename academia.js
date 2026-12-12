@@ -828,7 +828,8 @@ const AGARRE = {
   "curl-barra": "supino", "curl-predicador": "supino", "curl-inverso": "cerrado", "curl-barra-z": "barra-z",
   "curl-martillo": "neutro", "curl-martillo-inclinado": "neutro", "curl-martillo-cruzado": "neutro", "curl-martillo-cuerda": "cuerda",
   "extension-polea": "barra-recta", "extension-polea-v": "barra-v", "extension-cuerda": "cuerda", "extension-cuerda-nuca": "cuerda", "extension-inversa-polea": "supino",
-  "remo-menton-polea": "cerrado", "press-frances": "cerrado"
+  "remo-menton-polea": "cerrado", "press-frances": "cerrado",
+  "remo-barra-t": "triangulo", "fondos-maquina": "neutro"
 };
 
 // Dibujo SVG del agarre (texto). Mano por encima = se ven los nudillos; por debajo = se ve la palma.
