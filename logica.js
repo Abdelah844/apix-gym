@@ -361,9 +361,24 @@ function pesoCorporalActual() {
 }
 
 // Peso corporal que tenías en una fecha (el último registro de ese día o anterior)
+// Lista de pesos ordenada por fecha. Antes se ordenaba en cada serie y, con años de entrenos,
+// Inicio, Rangos y terminar un entreno tardaban varios segundos. Ahora se ordena una vez y se
+// reutiliza mientras la lista no cambie (los pesos se añaden al final o se cambia la lista entera).
+const pesosCache = { lista: null, largo: -1, ultimo: null, ordenada: [] };
+function pesosOrdenados() {
+  const lista = estado.pesoCorporal;
+  const ultimo = lista[lista.length - 1];
+  if (pesosCache.lista !== lista || pesosCache.largo !== lista.length || pesosCache.ultimo !== ultimo) {
+    pesosCache.lista = lista;
+    pesosCache.largo = lista.length;
+    pesosCache.ultimo = ultimo;
+    pesosCache.ordenada = lista.slice().sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+  }
+  return pesosCache.ordenada;
+}
 function pesoEn(fecha) {
   if (!fecha) return pesoCorporalActual();
-  const lista = estado.pesoCorporal.slice().sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+  const lista = pesosOrdenados();
   let peso = lista.length ? lista[0].kg : (estado.perfil.peso || 70);
   for (const r of lista) if (r.fecha <= fecha) peso = r.kg;
   return peso;

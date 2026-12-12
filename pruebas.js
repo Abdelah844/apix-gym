@@ -1488,6 +1488,16 @@ const PRUEBAS = [
   }]
   ,
   // ---------- 2.9: idiomas ----------
+  ["Rangos", "El peso corporal de una fecha se actualiza al apuntar un peso nuevo", function () {
+    estado.pesoCorporal = [{ fecha: "2026-01-10", kg: 70 }];
+    if (pesoEn("2026-02-01") !== 70) return "Debía dar 70";
+    estado.pesoCorporal.push({ fecha: "2026-01-20", kg: 72 });
+    if (pesoEn("2026-02-01") !== 72) return "No ha cogido el peso nuevo (72)";
+    if (pesoEn("2026-01-15") !== 70) return "En una fecha anterior debía seguir siendo 70";
+    estado.pesoCorporal = [{ fecha: "2026-01-10", kg: 65 }];
+    if (pesoEn("2026-02-01") !== 65) return "No ha cogido la lista nueva (65)";
+    return true;
+  }],
   ["2.9 Idiomas", "Traduce textos con números, con nombres y deja igual lo desconocido", function () {
     if (typeof tr !== "function") return true;          // sin traductor (no debería pasar)
     const antes = IDIOMA_ACTUAL;
