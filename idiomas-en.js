@@ -3597,5 +3597,7 @@ TRADUCCIONES.en = {
 "Las repeticiones son por pierna. Escribe {n} kg si no sujetas peso.": "Reps are per leg. Log {n} kg if you hold no weight.",
 "Cuando sea fácil, sube las piernas estiradas. Escribe {n} kg si no usas lastre.": "When it gets easy, raise your legs straight. Log {n} kg if you use no extra weight.",
 "Inclina el tronco unos {n} grados con la espalda recta y las rodillas algo dobladas.": "Lean your torso about {n} degrees with a straight back and knees slightly bent.",
-"Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "With your elbow against your body and bent at {n} degrees, grab the handle with the far hand."
+"Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "With your elbow against your body and bent at {n} degrees, grab the handle with the far hand.",
+"No se ha importado nada": "Nothing was imported",
+"No había series válidas en el archivo o ya tenías esos entrenos.": "There were no valid sets in the file, or you already had those workouts."
 };

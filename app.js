@@ -27,6 +27,9 @@ let mensajeSugerencia = "";       // frase con el último cambio aplicado a la r
 // ---------- Ayudas ----------
 function $(id) { return document.getElementById(id); }
 
+// Delante de cada «@usuario» va \u200E, una marca invisible de «izquierda a derecha»:
+// sin ella, en darija (que se lee de derecha a izquierda) se vería «usuario@».
+
 // Evita que un texto escrito por el usuario se convierta en HTML
 function esc(t) {
   return String(t === undefined || t === null ? "" : t).replace(/[&<>"']/g, function (c) {
@@ -465,13 +468,13 @@ function pintarInicio() {
   h += '<div class="card"><div class="row between"><h3>Amigos</h3><button class="btn-txt small" data-act="ir-amigos">' + (reales.length ? "Ver todos" : "Invitar") + '</button></div>';
   if (reales.length) {
     h += '<div class="list">' + reales.map(function (a) {
-      return '<div class="item">' + insignia(a.rango, "sm") + '<div class="grow"><span class="name small">@' + esc(a.usuario) + '</span><span class="muted small">' + nombreRango(a.rango) + ' · racha ' + a.racha + ' sem</span></div></div>';
+      return '<div class="item">' + insignia(a.rango, "sm") + '<div class="grow"><span class="name small">\u200E@' + esc(a.usuario) + '</span><span class="muted small">' + nombreRango(a.rango) + ' · racha ' + a.racha + ' sem</span></div></div>';
     }).join("") + '</div>';
   }
   if (posts.length === 0 && !reales.length) h += '<p class="muted small" style="padding-top:6px">Invita a tus amigos y compara rango y racha.</p>';
   else if (posts.length) {
     h += '<div class="list">';
-    for (const x of posts) h += '<div class="item"><div class="avatar" style="width:32px;height:32px;font-size:.85rem">' + esc(nombreDe(x.autorId, x.autorNombre)[0]).toUpperCase() + '</div><div class="grow"><span class="name small">@' + esc(nombreDe(x.autorId, x.autorNombre)) + '</span><span class="muted small">' + esc(x.texto) + '</span></div></div>';
+    for (const x of posts) h += '<div class="item"><div class="avatar" style="width:32px;height:32px;font-size:.85rem">' + esc(nombreDe(x.autorId, x.autorNombre)[0]).toUpperCase() + '</div><div class="grow"><span class="name small">\u200E@' + esc(nombreDe(x.autorId, x.autorNombre)) + '</span><span class="muted small">' + esc(x.texto) + '</span></div></div>';
     h += '</div>';
   }
   h += '</div></div>';
@@ -2010,7 +2013,7 @@ function pintarSocial() {
   let h;
   if (vistaSocial === "feed") {
     // Arriba: tu @usuario y los iconos de amigos y retos. Debajo, tu perfil y dos pestañas.
-    h = '<div class="head head-social"><div><p class="label">Social</p><h1 data-no-traducir>@' + esc(estado.perfil.usuario || "") + '</h1></div><div class="social-iconos">' + (demo ? '<span class="demo-tag">Demo</span>' : "") +
+    h = '<div class="head head-social"><div><p class="label">Social</p><h1 data-no-traducir>\u200E@' + esc(estado.perfil.usuario || "") + '</h1></div><div class="social-iconos">' + (demo ? '<span class="demo-tag">Demo</span>' : "") +
       '<button class="icono-social" data-act="vista-social" data-a="amigos" aria-label="Amigos">👥' + (pendientes ? '<span class="punto num">' + pendientes + '</span>' : "") + '</button>' +
       '<button class="icono-social" data-act="vista-social" data-a="retos" aria-label="Retos">🎯</button></div></div><div class="stack">';
     h += cabeceraPerfilHtml(nube_);
@@ -2054,12 +2057,12 @@ function amigosNubeHtml() {
   const carga = estadoCargaSocial();
   let h = '<div class="card stack tight"><h3>Añadir amigo</h3><div class="row"><input id="nombreAmigo" placeholder="Su nombre de usuario" autocapitalize="off" maxlength="21" aria-label="Nombre de usuario de tu amigo"><button class="btn-sec" data-act="social-solicitar">Enviar</button></div>' +
     '<p class="err small" id="amigoError"></p>' +
-    '<p class="muted small">Tu usuario es <b>@' + esc(estado.perfil.usuario) + '</b>. Pásaselo a tus amigos o envíales tu enlace:</p>' +
+    '<p class="muted small">Tu usuario es <b>\u200E@' + esc(estado.perfil.usuario) + '</b>. Pásaselo a tus amigos o envíales tu enlace:</p>' +
     '<button class="btn-sec full" data-act="social-invitar">Invitar a un amigo</button></div>';
   if (carga) return h + carga;
   if (socialNube.recibidas.length) {
     h += '<div class="card"><h3>Solicitudes recibidas (' + socialNube.recibidas.length + ')</h3><div class="list">';
-    for (const s of socialNube.recibidas) h += '<div class="item">' + insignia(s.perfil ? s.perfil.rango : null, "sm") + '<div class="grow"><span class="name">@' + esc(s.usuario || "?") + '</span><span class="muted small">Quiere ser tu amigo</span></div>' +
+    for (const s of socialNube.recibidas) h += '<div class="item">' + insignia(s.perfil ? s.perfil.rango : null, "sm") + '<div class="grow"><span class="name">\u200E@' + esc(s.usuario || "?") + '</span><span class="muted small">Quiere ser tu amigo</span></div>' +
       '<button class="btn-sec small" data-act="social-aceptar" data-a="' + esc(s.id) + '">Aceptar</button><button class="btn-txt small" data-act="social-borrar" data-a="' + esc(s.id) + '">Rechazar</button></div>';
     h += '</div></div>';
   }
@@ -2068,7 +2071,7 @@ function amigosNubeHtml() {
   h += '<div class="card"><h3>Ranking de amigos</h3>' + (ranking.length > 1 ? '<p class="muted small">Toca a un amigo para ver su perfil y sus entrenos.</p>' : "") + '<div class="list">';
   if (ranking.length <= 1) h += '<p class="muted" style="padding-top:8px">Aún no tienes amigos. Añade a alguien por su usuario para competir en el ranking.</p>';
   ranking.forEach(function (a, i) {
-    h += '<div class="item' + (a.yo ? '' : ' tocable') + '" style="align-items:flex-start"' + (a.yo ? '' : ' data-act="ver-amigo" data-a="' + esc(a.id) + '"') + '><span class="num" style="width:22px;font-weight:700">' + (i < 3 && ranking.length > 1 ? ["🥇", "🥈", "🥉"][i] : i + 1) + '</span>' + insignia(a.rango, "sm") + '<div class="grow bloque">' + (a.yo ? '<span class="name">@' + esc(a.usuario || "?") + ' (tú)</span>' : '<button class="link-nombre name" data-act="ver-amigo" data-a="' + esc(a.id) + '">@' + esc(a.usuario || "?") + ' ›</button>') +
+    h += '<div class="item' + (a.yo ? '' : ' tocable') + '" style="align-items:flex-start"' + (a.yo ? '' : ' data-act="ver-amigo" data-a="' + esc(a.id) + '"') + '><span class="num" style="width:22px;font-weight:700">' + (i < 3 && ranking.length > 1 ? ["🥇", "🥈", "🥉"][i] : i + 1) + '</span>' + insignia(a.rango, "sm") + '<div class="grow bloque">' + (a.yo ? '<span class="name">\u200E@' + esc(a.usuario || "?") + ' (tú)</span>' : '<button class="link-nombre name" data-act="ver-amigo" data-a="' + esc(a.id) + '">\u200E@' + esc(a.usuario || "?") + ' ›</button>') +
       '<span class="muted small">' + nombreRango(a.rango) + ' · racha ' + a.racha + ' sem · ' + a.entrenos + ' entrenos</span>' +
       (a.marcas.length ? '<span class="small">' + a.marcas.map(function (r) { return esc(r.n) + ' ' + String(r.p).replace(".", ",") + '×' + r.r; }).join(" · ") + '</span>' : "") + '</div>' +
       (a.yo ? "" : '<button class="btn-txt small btn-danger" data-act="social-quitar" data-a="' + esc(a.id) + '">' + (confirmar === "social-quitar" + a.id ? "¿Seguro?" : "Quitar") + '</button>') + '</div>';
@@ -2076,7 +2079,7 @@ function amigosNubeHtml() {
   h += '</div></div>';
   if (socialNube.enviadas.length) {
     h += '<div class="card"><h3>Solicitudes enviadas</h3><div class="list">';
-    for (const s of socialNube.enviadas) h += '<div class="item"><div class="grow"><span class="name">@' + esc(s.usuario || "…") + '</span><span class="muted small">Esperando a que acepte</span></div><button class="btn-txt small" data-act="social-borrar" data-a="' + esc(s.id) + '">Cancelar</button></div>';
+    for (const s of socialNube.enviadas) h += '<div class="item"><div class="grow"><span class="name">\u200E@' + esc(s.usuario || "…") + '</span><span class="muted small">Esperando a que acepte</span></div><button class="btn-txt small" data-act="social-borrar" data-a="' + esc(s.id) + '">Cancelar</button></div>';
     h += '</div></div>';
   }
   if (estado.ajustes.privacidad === "privado") h += '<p class="muted small">Tu perfil es privado: nadie puede encontrarte ni ver tus datos. Cámbialo en Ajustes.</p>';
@@ -2090,7 +2093,7 @@ function podioHtml(ranking) {
     const a = ranking[pos];
     h += '<div class="podio-puesto p' + (pos + 1) + (a.yo ? '' : ' tocable') + '"' + (a.yo ? '' : ' data-act="ver-amigo" data-a="' + esc(a.id) + '"') + '>' +
       '<span class="podio-apix">' + apixSVG(pos === 0 ? "celebra" : "contento", "", a.yo ? etapaApix() : etapaAmigo(a)) + '</span>' +
-      '<span class="name small podio-nombre">' + (a.yo ? "Tú" : '@' + esc(a.usuario || "?")) + '</span>' +
+      '<span class="name small podio-nombre">' + (a.yo ? "Tú" : '\u200E@' + esc(a.usuario || "?")) + '</span>' +
       '<span class="muted small">' + nombreRango(a.rango) + '</span>' +
       '<div class="escalon-podio"><b class="num">' + (pos + 1) + '</b></div></div>';
   }
@@ -2242,7 +2245,7 @@ function hojaEditarPerfil(nueva) {
   if (nueva || !perfilEd) perfilEd = miPerfilSocial();
   const usuario = estado.perfil.usuario;
   const colorVista = perfilEd.color || colorUsuario(usuario);
-  let h = cabeceraHoja("Editar perfil", "@" + esc(usuario)) + '<div class="stack">' +
+  let h = cabeceraHoja("Editar perfil", "\u200E@" + esc(usuario)) + '<div class="stack">' +
     '<div class="editar-vista">' + (perfilEd.foto ? '<span class="avatar de-color con-foto grande"><img src="' + perfilEd.foto + '" alt=""></span>'
       : '<span class="avatar de-color grande" style="background:' + colorVista + '" data-no-traducir>' + (perfilEd.icono || esc(usuario[0]).toUpperCase()) + '</span>') + '</div>' +
     '<div class="card stack tight"><h3>Foto de perfil</h3><div class="grid2">' +
@@ -2273,7 +2276,7 @@ function perfilSocialHtml(id) {
   const color = p.rango === null || p.rango === undefined ? "#8A5CFF" : RANGOS[p.rango].color;
   const bio = mio ? miPerfilSocial().bio : (typeof p.bio === "string" ? p.bio.slice(0, 80) : "");
   let h = '<div class="card perfil-cab" style="--c:' + color + '"><div class="perfil-apix">' + apixSVG("contento", "", etapa) + '<span class="perfil-avatar">' + avatarColor(usuario, "", mio ? "yo" : id) + '</span></div>' +
-    '<h2 data-no-traducir>@' + esc(usuario) + '</h2><p class="muted small">Apix ' + ETAPAS_APIX[etapa].nombre + '</p>' +
+    '<h2 data-no-traducir>\u200E@' + esc(usuario) + '</h2><p class="muted small">Apix ' + ETAPAS_APIX[etapa].nombre + '</p>' +
     (bio ? '<p class="perfil-bio" data-no-traducir>' + esc(bio) + '</p>' : (mio ? '<p class="muted small">Añade una frase a tu perfil con «Editar perfil».</p>' : "")) +
     '<div class="perfil-cifras"><div><b class="num">' + (p.entrenos || 0) + '</b><span>entrenos</span></div><div><b class="num">' + (p.racha || 0) + '</b><span>sem. de racha</span></div>' +
     '<div>' + insignia(p.rango, "sm") + '<span>' + nombreRango(p.rango) + '</span></div></div>' +
@@ -2319,7 +2322,7 @@ function hojaAmigo(id, mantener) {
   hojaSocial = { tipo: "amigo", id: id };
   const p = a.perfil || {};
   const eA = etapaAmigo(p);
-  let h = cabeceraHoja('@' + esc(a.usuario || "?"), "Perfil de tu amigo") + '<div class="stack">' +
+  let h = cabeceraHoja('\u200E@' + esc(a.usuario || "?"), "Perfil de tu amigo") + '<div class="stack">' +
     '<div class="card row apix-amigo" style="gap:14px">' + apixSVG("contento", "s", eA) + '<div class="grow"><p class="label">Su Apix</p><h3>' + ETAPAS_APIX[eA].nombre + '</h3>' +
     '<p class="muted small">' + (eA === 4 ? "Etapa máxima. ¡Es una leyenda!" : "Etapa " + (eA + 1) + " de 5") + '</p></div></div>' +
     '<div class="card row" style="gap:14px">' + insignia(p.rango, "md") + '<div class="grow"><p class="name">' + nombreRango(p.rango) + '</p>' +
@@ -2355,7 +2358,7 @@ function hojaPost(id, mantener) {
   if (!x || !x.detalle) return;
   hojaSocial = { tipo: "post", id: id };
   const d = x.detalle;
-  let h = cabeceraHoja(esc(d.n), (x.mio ? "Tu entreno" : "@" + esc(x.autor)) + " · " + fechaBonita(x.fecha)) + '<div class="stack"><div class="grid3">' +
+  let h = cabeceraHoja(esc(d.n), (x.mio ? "Tu entreno" : "\u200E@" + esc(x.autor)) + " · " + fechaBonita(x.fecha)) + '<div class="stack"><div class="grid3">' +
     '<div class="card"><p class="label">Duración</p><div class="big-num num">' + d.d + '</div><p class="muted small">min</p></div>' +
     '<div class="card"><p class="label">Ejercicios</p><div class="big-num num">' + d.e.length + '</div></div>' +
     '<div class="card"><p class="label">Tonelaje</p><div class="big-num num">' + miles(pesoVista(d.v)) + '</div><p class="muted small">' + unidadPeso() + '</p></div></div>';
@@ -2404,14 +2407,14 @@ function feedHtml() {
     const autor = nombreDe(x.autorId, x.autorNombre);
     const gusta = x.likes.includes(yo);
     h += '<div class="post' + (x.id === postNuevo ? " nuevo" : "") + '"><div class="row">' + avatarColor(autor) +
-      '<div class="grow"><span class="name small">@' + esc(autor) + (mio ? " (tú)" : "") + '</span><span class="muted small">' + fechaBonita(x.fecha) + (x.demo ? " · ficticio" : "") + '</span></div>' +
+      '<div class="grow"><span class="name small">\u200E@' + esc(autor) + (mio ? " (tú)" : "") + '</span><span class="muted small">' + fechaBonita(x.fecha) + (x.demo ? " · ficticio" : "") + '</span></div>' +
       '<span class="pill ' + (x.tipo === "record" ? "pr" : (x.tipo === "rango" ? "up" : "keep")) + '">' + { record: "Récord", rango: "Rango", entreno: "Entreno" }[x.tipo] + '</span></div>' +
       '<p>' + esc(x.texto) + '</p>' +
       '<div class="acts"><button class="reaccion' + (gusta ? " on" : "") + '" data-act="like" data-a="' + x.id + '"><span class="emoji">' + (gusta ? "♥" : "♡") + '</span><span class="num">' + x.likes.length + '</span></button>' +
       '<span>' + x.comentarios.length + ' ' + plural(x.comentarios.length, 'comentario', 'comentarios') + '</span>' +
       (mio ? '<button data-act="borrar-post" data-a="' + x.id + '">' + (confirmar === "borrar-post" + x.id ? "Pulsa otra vez" : "Eliminar") + '</button>'
            : '<button data-act="denunciar" data-a="' + x.id + '">Denunciar</button>') + '</div>';
-    for (const c of x.comentarios) h += '<p class="comment"><b>@' + esc(nombreDe(c.autorId, c.autorNombre)) + '</b> ' + esc(c.texto) + '</p>';
+    for (const c of x.comentarios) h += '<p class="comment"><b>\u200E@' + esc(nombreDe(c.autorId, c.autorNombre)) + '</b> ' + esc(c.texto) + '</p>';
     h += '<div class="row"><input placeholder="Escribe un comentario" id="com-' + x.id + '" maxlength="200" aria-label="Comentario"><button class="btn-sec" data-act="comentar" data-a="' + x.id + '">Enviar</button></div></div>';
   }
   return h + '</div></div>';
@@ -2421,7 +2424,7 @@ function amigosHtml() {
   const t = miTarjeta();
   const permiso = puedeCompartirTarjeta();
   let h = '<div class="card stack tight"><h3>Tu tarjeta de amigo</h3><div class="item" style="padding:4px 0">' + insignia(t.rango, "sm") +
-    '<div class="grow"><span class="name">@' + esc(t.usuario) + '</span><span class="muted small">' + nombreRango(t.rango) + ' · racha ' + t.racha + ' sem · ' + t.entrenos + ' entrenos</span></div></div>' +
+    '<div class="grow"><span class="name">\u200E@' + esc(t.usuario) + '</span><span class="muted small">' + nombreRango(t.rango) + ' · racha ' + t.racha + ' sem · ' + t.entrenos + ' entrenos</span></div></div>' +
     '<button class="btn" data-act="compartir-tarjeta"' + (permiso.ok ? "" : " disabled") + '>Invitar a un amigo</button>' +
     '<p class="muted small">' + (permiso.ok ? "Le llega un enlace con tu rango, racha y 3 mejores marcas. Vuelve a enviarlo cuando mejores." : esc(permiso.msg)) + '</p></div>';
   h += '<div class="card stack tight"><h3>Añadir amigo</h3><div class="row"><input id="codigoAmigo" placeholder="Pega su enlace o código" aria-label="Enlace o código de tu amigo"><button class="btn-sec" data-act="anadir-amigo-real">Añadir</button></div>' +
@@ -2430,7 +2433,7 @@ function amigosHtml() {
   h += '<div class="card"><h3>Tus amigos' + (reales.length ? ' (' + reales.length + ')' : "") + '</h3><div class="list">';
   if (reales.length === 0) h += '<p class="muted" style="padding-top:8px">Aún no has añadido a nadie.</p>';
   for (const a of reales.slice().sort(function (x, y) { return (y.rango === null ? -1 : y.rango) - (x.rango === null ? -1 : x.rango); })) {
-    h += '<div class="item" style="align-items:flex-start">' + insignia(a.rango, "sm") + '<div class="grow bloque"><span class="name">@' + esc(a.usuario) + '</span>' +
+    h += '<div class="item" style="align-items:flex-start">' + insignia(a.rango, "sm") + '<div class="grow bloque"><span class="name">\u200E@' + esc(a.usuario) + '</span>' +
       '<span class="muted small">' + nombreRango(a.rango) + ' · racha ' + a.racha + ' sem · ' + a.entrenos + ' entrenos</span>' +
       (a.records.length ? '<span class="small">' + a.records.map(function (r) { return esc(r.n) + ' ' + String(r.p).replace(".", ",") + '×' + r.r; }).join(" · ") + '</span>' : "") +
       '<span class="muted small">Actualizado ' + fechaBonita(a.fecha) + '</span></div>' +
@@ -2448,13 +2451,13 @@ function amigosDemoHtml() {
   if (estado.social.amigos.length === 0) h += '<p class="muted" style="padding-top:8px">Todavía no has añadido ninguno.</p>';
   for (const u of estado.social.amigos) {
     const d = usuarioDemo(u);
-    h += '<div class="item">' + insignia(d ? d.rango : null, "sm") + '<div class="grow"><span class="name">@' + esc(d ? d.usuario : u) + '</span><span class="muted small">Ficticio</span></div>' +
+    h += '<div class="item">' + insignia(d ? d.rango : null, "sm") + '<div class="grow"><span class="name">\u200E@' + esc(d ? d.usuario : u) + '</span><span class="muted small">Ficticio</span></div>' +
       '<button class="btn-txt small btn-danger" data-act="quitar-amigo" data-a="' + u + '">Eliminar</button><button class="btn-txt small" data-act="bloquear" data-a="' + u + '" style="color:var(--muted)">Bloquear</button></div>';
   }
   h += '</div></div>';
   if (estado.social.bloqueados.length) {
     h += '<div class="card"><h3>Bloqueados</h3><div class="list">';
-    for (const u of estado.social.bloqueados) h += '<div class="item"><span class="grow">@' + esc(usuarioDemo(u) ? usuarioDemo(u).usuario : u) + '</span><button class="btn-txt small" data-act="desbloquear" data-a="' + u + '">Desbloquear</button></div>';
+    for (const u of estado.social.bloqueados) h += '<div class="item"><span class="grow">\u200E@' + esc(usuarioDemo(u) ? usuarioDemo(u).usuario : u) + '</span><button class="btn-txt small" data-act="desbloquear" data-a="' + u + '">Desbloquear</button></div>';
     h += '</div></div>';
   }
   return h;
@@ -2468,7 +2471,7 @@ function resultadosUsuarios(texto) {
   if (lista.length === 0) { cont.innerHTML = '<p class="muted small" style="padding-top:8px">No hay usuarios con ese nombre.</p>'; return; }
   cont.innerHTML = lista.map(function (u) {
     const ya = estado.social.amigos.includes(u.uid);
-    return '<div class="item">' + insignia(u.rango, "sm") + '<span class="grow name">@' + esc(u.usuario) + '</span>' +
+    return '<div class="item">' + insignia(u.rango, "sm") + '<span class="grow name">\u200E@' + esc(u.usuario) + '</span>' +
       (ya ? '<span class="muted small">Amigos</span>' : '<button class="btn-sec small" data-act="anadir-amigo" data-a="' + u.uid + '">Añadir</button>') + '</div>';
   }).join("");
 }
@@ -3412,7 +3415,7 @@ function hojaAjustes(seccion) {
     h = cabeceraHoja("Ajustes", estado.modo === "demo" ? "Modo demo" : "Perfil y ajustes") + '<div class="stack ajustes-hevy">' +
       // Arriba tu perfil: al tocarlo se edita
       '<button class="card row perfil-aj" data-act="ajustes-seccion" data-a="perfil"><span class="avatar">' + esc(p.nombre[0] || "?").toUpperCase() + '</span>' +
-        '<span class="grow"><b>' + esc(p.nombre) + '</b><span class="muted small" data-no-traducir>@' + esc(p.usuario || "") + '</span></span><span class="flecha" aria-hidden="true">›</span></button>' +
+        '<span class="grow"><b>' + esc(p.nombre) + '</b><span class="muted small" data-no-traducir>\u200E@' + esc(p.usuario || "") + '</span></span><span class="flecha" aria-hidden="true">›</span></button>' +
       grupos.map(function (g) {
         return '<p class="titulo-grupo-aj">' + g[0] + '</p><div class="card menu-aj">' + g[1].map(fila).join("") + '</div>';
       }).join("") +
@@ -3738,7 +3741,13 @@ function empezarDescanso(seg, finGuardado) {
   let ultimoTic = null;
   tIntervalo = setInterval(function () {
     tRest = Math.ceil((tFin - Date.now()) / 1000);
-    if (tRest <= 0) { pararDescanso(); avisoFinDescanso(); return; }
+    if (tRest <= 0) {
+      pararDescanso();
+      // Con el móvil bloqueado, el contador se congela: si al volver el descanso acabó hace rato,
+      // se quita sin sonar (el aviso ya llegó por notificación o ya no sirve de nada)
+      if (Date.now() - tFin < 5000) avisoFinDescanso();
+      return;
+    }
     if (tRest === 10 && tTotal > 15 && ultimoTic !== 10) { ultimoTic = 10; sonar("aviso10"); }   // quedan 10 s: ve cogiendo la barra
     if (tRest <= 3 && tRest !== ultimoTic) { ultimoTic = tRest; sonar("tic"); }     // 3, 2, 1…
     pintarTimer();

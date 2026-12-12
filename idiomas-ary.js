@@ -3597,5 +3597,7 @@ TRADUCCIONES.ary = {
 "Las repeticiones son por pierna. Escribe {n} kg si no sujetas peso.": "التكرارات لكل رجل. كتب {n} kg إلا ما شديتي حتى وزن.",
 "Cuando sea fácil, sube las piernas estiradas. Escribe {n} kg si no usas lastre.": "ملي تولي ساهلة، طلع الرجلين ممدودين. كتب {n} kg إلا ما خدمتيش بوزن زايد.",
 "Inclina el tronco unos {n} grados con la espalda recta y las rodillas algo dobladas.": "ميّل الصدر تقريبا {n} درجة، الظهر مقاد والركابي مطويين شوية.",
-"Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "والمرفق لاصق مع الجسد ومطوي {n} درجة، شد المقبض باليد اللي بعيدة."
+"Con el codo pegado al cuerpo y doblado a {n} grados, agarra el asa con la mano más lejana.": "والمرفق لاصق مع الجسد ومطوي {n} درجة، شد المقبض باليد اللي بعيدة.",
+"No se ha importado nada": "ما تزاد والو",
+"No había series válidas en el archivo o ya tenías esos entrenos.": "ما كانت حتى سيري صالحة فالملف، ولا ديجا عندك هاد الحصص."
 };

@@ -22,6 +22,8 @@ let nube = leerNube();
 let nubeOcupada = false;                 // evita dos sincronizaciones a la vez
 let nubeSilencio = false;                // true mientras guardamos datos que vienen DE la nube (no hay que volver a subirlos)
 let tSubida = null;
+let cambiosNube = 0;                     // cuántas veces han cambiado los datos (para saber si cambiaron MIENTRAS se subían)
+let otraVezNube = false;                 // se pidió sincronizar mientras ya había una en marcha: se repite al acabar
 
 function leerNube() {
   try { return JSON.parse(localStorage.getItem(CLAVE_NUBE)) || null; } catch (e) { return null; }
@@ -57,10 +59,16 @@ async function pedirNube(ruta, metodo, cuerpo, extras, sinSesion) {
   if (!sinSesion && nube && nube.token) cabeceras["Authorization"] = "Bearer " + nube.token;
   if (extras) for (const k in extras) cabeceras[k] = extras[k];
   let r;
+  // Con mala cobertura, una petición se puede quedar colgada minutos y bloquear las siguientes:
+  // se corta y cuenta como «sin conexión». Si envía datos (la copia puede pesar 1 MB) se le da más tiempo.
+  const control = new AbortController();
+  const tCorte = setTimeout(function () { control.abort(); }, cuerpo ? 60000 : 20000);
   try {
-    r = await fetch(NUBE_URL + ruta, { method: metodo || "GET", headers: cabeceras, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    r = await fetch(NUBE_URL + ruta, { method: metodo || "GET", headers: cabeceras, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: control.signal });
   } catch (e) {
     return { ok: false, status: 0, datos: null };
+  } finally {
+    clearTimeout(tCorte);
   }
   let datos = null;
   try { const texto = await r.text(); datos = texto ? JSON.parse(texto) : null; } catch (e) { }
@@ -202,12 +210,15 @@ async function subirCopiaNube() {
   // Se apunta antes de enviar: si sales de la app y se pierde la respuesta, al volver sabremos
   // que la copia de la nube es la nuestra y no preguntaremos «¿Qué datos usamos?»
   nube.subiendo = ahora; guardarNube();
+  const cambiosAlEnviar = cambiosNube;
   const r = await pedirNube("/rest/v1/copias?on_conflict=usuario&select=actualizado", "POST",
     { usuario: nube.id, datos: estado, version: VERSION_DATOS, actualizado: ahora },
     { "Prefer": "resolution=merge-duplicates,return=representation" });
   if (!r.ok) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
   nube.ultimaSync = (r.datos && r.datos[0] && r.datos[0].actualizado) || ahora;
-  nube.pendiente = false; nube.ultimoError = ""; guardarNube();
+  // Si cambiaste algo mientras se subía, esa copia ya no tiene lo último: sigue pendiente
+  nube.pendiente = cambiosNube !== cambiosAlEnviar;
+  nube.ultimoError = ""; guardarNube();
   return { ok: true };
 }
 
@@ -245,8 +256,9 @@ function usarCopiaNube(copia) {
 // Sincroniza. Devuelve { ok, hecho: "subir"|"bajar"|"elegir"|"nada", msg, copia }
 async function sincronizarNube() {
   if (!conectado()) return { ok: false, msg: "No has iniciado sesión." };
-  if (nubeOcupada) return { ok: true, hecho: "nada" };
+  if (nubeOcupada) { otraVezNube = true; return { ok: true, hecho: "nada" }; }
   nubeOcupada = true;
+  let salioBien = false;
   try {
     if (!(await tokenAlDia())) return { ok: false, msg: nube && nube.ultimoError ? nube.ultimoError : "Sin conexión a internet." };
     const leida = await leerCopiaNube();
@@ -263,15 +275,24 @@ async function sincronizarNube() {
       const u = usarCopiaNube(leida.copia);
       if (!u.ok) return { ok: false, msg: u.msg };
     }
+    salioBien = true;
     return { ok: true, hecho: que, copia: leida.copia };
   } finally {
     nubeOcupada = false;
+    // Si mientras tanto hubo cambios (o alguien pidió sincronizar), se vuelve a sincronizar en un momento.
+    // Si ha fallado (por ejemplo, sin internet), no se repite aquí: se reintenta al volver la conexión.
+    if (salioBien && (otraVezNube || (nube && nube.pendiente))) {
+      otraVezNube = false;
+      clearTimeout(tSubida);
+      tSubida = setTimeout(function () { if (typeof sincronizarYAvisar === "function") sincronizarYAvisar(false); }, 2000);
+    }
   }
 }
 
 // La llama guardar() cada vez que cambian los datos: sube la copia unos segundos después
 function nubeCambio() {
   if (nubeSilencio || !conectado() || !estado || estado.modo === "demo") return;
+  cambiosNube++;
   nube.pendiente = true; guardarNube();
   clearTimeout(tSubida);
   tSubida = setTimeout(function () { if (typeof sincronizarYAvisar === "function") sincronizarYAvisar(false); }, 4000);

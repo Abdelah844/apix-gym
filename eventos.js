@@ -1050,6 +1050,12 @@ const ACCIONES = {
   "importar-otra-app": function () {
     if (!otraApp) return;
     const r = sesionesDeOtraApp(otraApp.leido, otraApp.mapa, otraApp.libras);
+    // Si no queda ningún entreno que traer, se avisa en vez de decir «Se han traído 0 entrenos»
+    if (!r.sesiones.length) {
+      otraApp = null; cerrarHoja();
+      mensaje("No se ha importado nada", "No había series válidas en el archivo o ya tenías esos entrenos.");
+      return;
+    }
     estado.sesiones = estado.sesiones.concat(r.sesiones);
     recalcularHistorial(); guardar();
     otraApp = null; cerrarHoja(); tab = "inicio"; pintar();
