@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Regla de seguridad: el navegador solo ejecuta código de esta web y solo se conecta con ella y con Supabase.
+     Si alguien consiguiera colar código, no podría ejecutarse ni enviar tus datos a otro sitio. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bwgukadlvyhogwtszlhl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://bwgukadlvyhogwtszlhl.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apix Gym · Tu entrenador de gimnasio gratis</title>
 <meta name="description" content="App gratis para el gimnasio: rutina hecha para ti, te dice cuándo subir peso, rangos por músculo y técnica de cada ejercicio. Sin anuncios.">
@@ -970,11 +973,7 @@ img.foto-fallida { visibility: hidden; }
 </div>
 
 <script src="traductor.js"></script>
-<script>
-  // Solo se descarga la lista de traducciones del idioma elegido (en español no hace falta ninguna).
-  // document.write la carga aquí mismo, antes que el resto de archivos.
-  if (IDIOMA_ACTUAL !== "es") document.write('<script src="idiomas-' + IDIOMA_ACTUAL + '.js"><\/script>');
-</script>
+<script src="cargar-idioma.js"></script>
 <script src="datos.js"></script>
 <script src="logica.js"></script>
 <script src="importar.js"></script>

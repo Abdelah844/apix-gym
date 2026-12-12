@@ -1574,8 +1574,11 @@ function pantallaDeError() {
   if (!app || app.innerHTML.trim() !== "") return;       // solo si no se ha podido pintar nada
   app.innerHTML = '<div class="welcome"><h1>Algo ha fallado</h1>' +
     '<p class="muted">Tus entrenos están a salvo: siguen guardados en este móvil. Recarga la app para continuar.</p>' +
-    '<button class="btn" onclick="location.reload()">Recargar</button>' +
-    '<button class="btn-sec" style="margin-top:10px" onclick="try { ACCIONES.contactar(\'error\'); } catch (e) { }">Enviar informe del fallo</button></div>';
+    '<button class="btn" id="errRecargar">Recargar</button>' +
+    '<button class="btn-sec" id="errInforme" style="margin-top:10px">Enviar informe del fallo</button></div>';
+  // Los botones se conectan aquí (y no con onclick="…") porque la regla de seguridad CSP bloquea el código dentro del HTML
+  $("errRecargar").addEventListener("click", function () { location.reload(); });
+  $("errInforme").addEventListener("click", function () { try { ACCIONES.contactar("error"); } catch (e) { } });
 }
 
 // ---------- Registro de errores (para «Informa de un error») ----------
