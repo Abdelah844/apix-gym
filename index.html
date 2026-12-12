@@ -31,7 +31,7 @@
   --bg: #F4F3F8; --surface: #FFFFFF; --surface2: #ECEAF3; --surface3: #DEDAEA;
   --fg: #15131C; --muted: #5E5A6D; --line: #E3E0EC; --edge: rgba(124,92,255,.14);
   --accent: #6D4BFF; --accent-soft: rgba(109,75,255,.12); --on-accent: #FFFFFF;
-  --pr: #C2255C; --oro: #B88600; --fire: #E5701F; --good: #0B7A52; --warn: #8A5A0C; --danger: #D63B4E;
+  --pr: #C2255C; --oro: #B88600; --fire: #E5701F; --good: #0B7A52; --warn: #8A5A0C; --danger: #B8283C;
   --glow: rgba(109,75,255,.0); --on-good: #FFFFFF; --hierro-texto: #59626F;
   --display: "Chakra Petch", "Bahnschrift", "Arial Narrow", sans-serif;
   --body: "Manrope", "Segoe UI", system-ui, sans-serif;
@@ -53,11 +53,11 @@
    En tema claro solo cambia el color principal. En tema oscuro también el fondo, que pasa a negro.
    Los selectores con [data-theme="dark"] pesan más que los de tema claro: por eso van en dos bloques. */
 :root[data-estilo="rojo"]    { --accent: #C62D22; --accent-soft: rgba(198,45,34,.12); --on-accent: #FFFFFF; --edge: rgba(198,45,34,.14); }
-:root[data-estilo="naranja"] { --accent: #C94E05; --accent-soft: rgba(201,78,5,.12); --on-accent: #FFFFFF; --edge: rgba(201,78,5,.14); }
-:root[data-estilo="lima"]    { --accent: #4D7A00; --accent-soft: rgba(77,122,0,.12); --on-accent: #FFFFFF; --edge: rgba(77,122,0,.16); }
+:root[data-estilo="naranja"] { --accent: #B54400; --accent-soft: rgba(181,68,0,.12); --on-accent: #FFFFFF; --edge: rgba(181,68,0,.14); }
+:root[data-estilo="lima"]    { --accent: #436B00; --accent-soft: rgba(67,107,0,.12); --on-accent: #FFFFFF; --edge: rgba(67,107,0,.16); }
 :root[data-theme="dark"][data-estilo="rojo"] {
   --bg:#0A0A0B; --surface:#141416; --surface2:#1C1C1F; --surface3:#26262A; --fg:#F2F2F2; --muted:#8E8E95; --line:#222226;
-  --edge:rgba(255,255,255,.06); --accent:#E63B2E; --accent-soft:rgba(230,59,46,.14); --on-accent:#FFFFFF; --glow:rgba(230,59,46,.35); }
+  --edge:rgba(255,255,255,.06); --accent:#F24C3F; --accent-soft:rgba(242,76,63,.14); --on-accent:#1A0503; --glow:rgba(242,76,63,.35); }
 :root[data-theme="dark"][data-estilo="naranja"] {
   --bg:#0B0A09; --surface:#151311; --surface2:#1E1B18; --surface3:#29251F; --fg:#F5F1EC; --muted:#958D84; --line:#24201C;
   --edge:rgba(255,255,255,.06); --accent:#FF6B1A; --accent-soft:rgba(255,107,26,.14); --on-accent:#140800; --glow:rgba(255,107,26,.35); }
@@ -67,7 +67,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])[data-estilo="rojo"] {
     --bg:#0A0A0B; --surface:#141416; --surface2:#1C1C1F; --surface3:#26262A; --fg:#F2F2F2; --muted:#8E8E95; --line:#222226;
-    --edge:rgba(255,255,255,.06); --accent:#E63B2E; --accent-soft:rgba(230,59,46,.14); --on-accent:#FFFFFF; --glow:rgba(230,59,46,.35); }
+    --edge:rgba(255,255,255,.06); --accent:#F24C3F; --accent-soft:rgba(242,76,63,.14); --on-accent:#1A0503; --glow:rgba(242,76,63,.35); }
   :root:not([data-theme="light"])[data-estilo="naranja"] {
     --bg:#0B0A09; --surface:#151311; --surface2:#1E1B18; --surface3:#29251F; --fg:#F5F1EC; --muted:#958D84; --line:#24201C;
     --edge:rgba(255,255,255,.06); --accent:#FF6B1A; --accent-soft:rgba(255,107,26,.14); --on-accent:#140800; --glow:rgba(255,107,26,.35); }
@@ -84,6 +84,10 @@
 .estilo-op.on { border-color: var(--accent); }
 .estilo-op .muestra { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(0,0,0,.25) inset; }
 
+/* Botones de al menos 48 px (lo que recomienda Google para tocar con el dedo) */
+.btn, .btn-sec, .btn-txt, .chip, .icon-btn, .seg button, .tick, .n, .racha-chip, .avatar, .icono-social, .btn-reemplazar, .etapa-apix, .compartir-mes { min-height: 48px; }
+.icon-btn, .icon-btn.sm, .tick, .avatar, .icono-social, .n { min-width: 48px; }
+.btn-txt { display: inline-flex; align-items: center; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45;
   background-image: radial-gradient(ellipse 90% 35% at 50% -8%, var(--accent-soft), transparent 70%); background-attachment: fixed; }
@@ -156,7 +160,7 @@ label.f { display: flex; flex-direction: column; gap: 6px; font-weight: 700; fon
 /* Listas */
 .list { display: flex; flex-direction: column; }
 .fotos-entrenar { margin: 4px 0 2px; }
-.fotos-entrenar .foto-dia { width: 44px; height: 44px; }
+.fotos-entrenar .foto-dia { width: 48px; height: 48px; }
 .item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
 .item:last-child { border-bottom: 0; }
 .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
@@ -481,11 +485,11 @@ input, select, textarea { font-size: 16px; }
 .copia-ajustes { border-color: var(--warn); }
 
 /* Zonas táctiles mínimas (auditoría): al menos 40 px de alto para dedos sudados */
-.ts-fila .previa { min-height: 44px; }
+.ts-fila .previa { min-height: 48px; }
 .post .acts button { min-height: 40px; padding: 8px 10px; }
 .stepper button { width: 32px; height: 32px; }
 .seg.mini button { min-height: 36px; }
-.btn-txt.small { min-height: 36px; }
+.btn-txt.small { min-height: 48px; }
 .btn-reemplazar { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 8px 14px; min-height: 38px; border-radius: 99px;
   background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .85rem; }
 .btn-reemplazar svg { width: 16px; height: 16px; }
@@ -824,6 +828,17 @@ img.foto-fallida { visibility: hidden; }
 .llama-azul { --fire: #3D8BFF; --llama-filtro: hue-rotate(190deg); }
 .llama-morada { --fire: #A66BFF; --llama-filtro: hue-rotate(245deg); }
 .llama-dorada { --fire: #E5B000; --llama-filtro: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1); }
+/* En tema claro, el color de la racha va más oscuro para que el número se lea sobre fondo blanco */
+:root[data-theme="light"] .llama-roja { --fire: #C8281F; }
+:root[data-theme="light"] .llama-azul { --fire: #1F63D6; }
+:root[data-theme="light"] .llama-morada { --fire: #7A3FE0; }
+:root[data-theme="light"] .llama-dorada { --fire: #946F00; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .llama-roja { --fire: #C8281F; }
+  :root:not([data-theme="dark"]) .llama-azul { --fire: #1F63D6; }
+  :root:not([data-theme="dark"]) .llama-morada { --fire: #7A3FE0; }
+  :root:not([data-theme="dark"]) .llama-dorada { --fire: #946F00; }
+}
 .racha-chip.a-salvo span, .racha-grande, .llama-emoji { filter: var(--llama-filtro, none); }
 .perfil-social { display: flex; align-items: center; gap: 14px; }
 .perfil-social .perfil-cifras { margin: 4px 0 0; }

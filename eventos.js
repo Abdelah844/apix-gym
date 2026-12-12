@@ -103,6 +103,7 @@ const ACCIONES = {
     if (invitado) pasarDatosDeInvitado(invitado);   // sus entrenos, su rutina y su progreso se quedan
     guardar(); tab = "inicio"; pintar();
     if (!invitado || !estado.sesiones.length) mostrarTutorial(0);   // la primera vez, Apix enseña la app
+    setTimeout(guardarFotosRutina, 5000);           // fotos de la rutina nueva, para verlas sin internet
   },
   // Invitado → «Crear mi perfil»: NO se borra nada. Sus entrenos pasan al perfil nuevo al crearlo.
   "salir-demo": function () { cerrarHoja(); pintarRegistro(); },
@@ -195,6 +196,7 @@ const ACCIONES = {
     estado.perfil.diasSemana = estado.rutina.calendario.slice();
     delete estado.ajustes.diasEntreno;               // rutina nueva con sus días: mandan los que acabas de elegir
     guardar(); cerrarHoja(); irA("entrenar");
+    setTimeout(guardarFotosRutina, 5000);
     toast("✓ Rutina guardada. ¡A entrenar!", "ok");
   },
   "aplicar-sugerencia": function (i) {
@@ -734,6 +736,10 @@ const ACCIONES = {
       let version = "?";
       try { const claves = await caches.keys(); version = claves.filter(function (k) { return k.indexOf("apix-gym-") === 0; }).join(", ") || "?"; } catch (err) {}
       cuerpo += "---\nVersión: " + version + "\nMóvil: " + navigator.userAgent;
+      const errores = erroresRecientes();
+      if (errores.length) {
+        cuerpo += "\nErrores recientes:\n" + errores.map(function (x) { return x.f + " · " + x.p + " · " + x.m + " (" + x.d + ")"; }).join("\n");
+      }
     }
     location.href = "mailto:" + CORREO_SOPORTE + "?subject=" + encodeURIComponent(t[0]) + "&body=" + encodeURIComponent(cuerpo);
   },
@@ -1491,6 +1497,32 @@ function pantallaEncendida() {
   }
 }
 document.addEventListener("visibilitychange", pantallaEncendida);
+// ---------- Fotos de la rutina para entrenar sin internet ----------
+// En muchos gimnasios no hay cobertura. Con internet, la app descarga en segundo plano las fotos
+// de los ejercicios de tu rutina (el service worker las guarda) y así se ven aunque luego no tengas red.
+// Una a una y con pausas, para no gastar datos de golpe ni ralentizar la app.
+async function guardarFotosRutina() {
+  if (!navigator.onLine || !("caches" in window) || !estado || !estado.rutina) return;
+  if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;   // sin service worker no se guardarían
+  const urls = [];
+  for (const dia of estado.rutina.dias) {
+    for (const x of dia.ejercicios) {
+      const f = fotosDe(x.id);
+      if (f) for (const u of f) if (urls.indexOf(u) < 0) urls.push(u);
+      if (FOTO_AGARRE[x.id]) urls.push("fotos/" + x.id + "-agarre.jpg");
+    }
+  }
+  for (const u of urls) {
+    try {
+      if (await caches.match(u)) continue;          // ya la tienes
+      await fetch(u);                               // al pedirla, el service worker la guarda
+      await new Promise(function (ok) { setTimeout(ok, 300); });
+    } catch (err) { return; }                       // sin red a mitad: se sigue otro día
+  }
+}
+setTimeout(guardarFotosRutina, 8000);                // al abrir la app, cuando ya ha cargado
+window.addEventListener("online", function () { setTimeout(guardarFotosRutina, 3000); });
+
 // Si una foto de ejercicio no se puede cargar (sin internet y aún no guardada), se oculta en vez de
 // enseñar el icono de imagen rota con su texto: queda el hueco oscuro con «Posición 1/2»
 document.addEventListener("error", function (e) {
@@ -1542,10 +1574,44 @@ function pantallaDeError() {
   if (!app || app.innerHTML.trim() !== "") return;       // solo si no se ha podido pintar nada
   app.innerHTML = '<div class="welcome"><h1>Algo ha fallado</h1>' +
     '<p class="muted">Tus entrenos están a salvo: siguen guardados en este móvil. Recarga la app para continuar.</p>' +
-    '<button class="btn" onclick="location.reload()">Recargar</button></div>';
+    '<button class="btn" onclick="location.reload()">Recargar</button>' +
+    '<button class="btn-sec" style="margin-top:10px" onclick="try { ACCIONES.contactar(\'error\'); } catch (e) { }">Enviar informe del fallo</button></div>';
 }
-window.addEventListener("error", function () { setTimeout(pantallaDeError, 0); });
-window.addEventListener("unhandledrejection", function () { setTimeout(pantallaDeError, 0); });
+
+// ---------- Registro de errores (para «Informa de un error») ----------
+// Se guardan en este móvil los 5 últimos errores técnicos. Sin datos personales: solo el mensaje,
+// el archivo y la línea, la pantalla y la fecha. Si informas de un error, se añaden solos al correo,
+// así se sabe qué ha fallado aunque solo escribas «no funciona».
+const CLAVE_ERRORES = "apix-errores";
+function apuntarError(mensaje, donde) {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CLAVE_ERRORES) || "[]");
+    lista.push({
+      m: String(mensaje || "?").slice(0, 200),
+      d: String(donde || "").slice(0, 120),
+      p: typeof tab !== "undefined" ? tab : "",
+      f: fechaHoraAhora()
+    });
+    localStorage.setItem(CLAVE_ERRORES, JSON.stringify(lista.slice(-5)));
+  } catch (e) { }
+}
+// "2026-12-12 18:15" con la hora de tu móvil
+function fechaHoraAhora() {
+  const d = new Date();
+  return aTexto(d) + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function erroresRecientes() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_ERRORES) || "[]"); } catch (e) { return []; }
+}
+window.addEventListener("error", function (ev) {
+  apuntarError(ev.message, (ev.filename || "").split("/").pop() + ":" + ev.lineno);
+  setTimeout(pantallaDeError, 0);
+});
+window.addEventListener("unhandledrejection", function (ev) {
+  const r = ev.reason;
+  apuntarError(r && r.message ? r.message : r, "promesa");
+  setTimeout(pantallaDeError, 0);
+});
 
 // Si el último guardado falló, el navegador avisa antes de cerrar la página
 window.addEventListener("beforeunload", function (ev) {

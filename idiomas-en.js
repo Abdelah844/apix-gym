@@ -3606,5 +3606,6 @@ TRADUCCIONES.en = {
 "Violeta": "Violet",
 "Acero y rojo": "Steel and red",
 "Negro y naranja": "Black and orange",
-"Grafito y lima": "Graphite and lime"
+"Grafito y lima": "Graphite and lime",
+"Enviar informe del fallo": "Send a bug report"
 };

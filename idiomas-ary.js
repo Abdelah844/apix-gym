@@ -3606,5 +3606,6 @@ TRADUCCIONES.ary = {
 "Violeta": "بنفسجي",
 "Acero y rojo": "حديد وحمر",
 "Negro y naranja": "كحل وليموني",
-"Grafito y lima": "رمادي وأخضر فاتح"
+"Grafito y lima": "رمادي وأخضر فاتح",
+"Enviar informe del fallo": "صيفط تقرير على الخطأ"
 };

@@ -3606,5 +3606,6 @@ TRADUCCIONES.fr = {
 "Violeta": "Violet",
 "Acero y rojo": "Acier et rouge",
 "Negro y naranja": "Noir et orange",
-"Grafito y lima": "Graphite et citron vert"
+"Grafito y lima": "Graphite et citron vert",
+"Enviar informe del fallo": "Envoyer un rapport d'erreur"
 };
