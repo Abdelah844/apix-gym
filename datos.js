@@ -541,6 +541,41 @@ const EJERCICIOS = [
   ej("aductor-polea", "Aductores en polea", "aductores", [], "polea", "Aducción de cadera", 2, false, [12, 15], 0.3,
     ["Tobillera en la polea baja, de lado a la máquina.", "Lleva la pierna hacia la otra cruzándola un poco.", "Vuelve despacio."],
     "Girar la cadera.", "Agárrate a la máquina para estar estable.", ["aductores"])
+  // ----- Ejercicios añadidos en dic. 2026: pierna sin pesas (casa y calistenia), isquios con mancuernas y otros habituales -----
+  ,ej("sentadilla-corporal", "Sentadilla sin peso", "cuadriceps", ["gluteos"], "corporal", "Sentadilla", 1, true, [15, 25], 1.2,
+    ["Pies a la anchura de los hombros y brazos al frente.", "Baja como si te sentaras en una silla, con la espalda recta.", "Sube empujando el suelo con los talones."],
+    "Levantar los talones del suelo.", "Cuando te resulte fácil, sujeta una mancuerna o pasa a la sentadilla búlgara.", ["sentadilla-goblet", "zancada-corporal", "sentadilla-bulgara"], 0.7)
+  ,ej("zancada-corporal", "Zancadas sin peso", "cuadriceps", ["gluteos"], "corporal", "Zancada", 1, true, [10, 16], 1.2,
+    ["De pie, da un paso largo hacia delante.", "Baja hasta que la rodilla de atrás casi toque el suelo.", "Empuja con la pierna de delante y cambia de pierna."],
+    "Que la rodilla de delante se vaya hacia dentro.", "Las repeticiones son por pierna. Escribe 0 kg si no sujetas peso.", ["zancadas", "sentadilla-corporal", "sentadilla-bulgara"], 0.7)
+  ,ej("puente-gluteo-suelo", "Puente de glúteo en el suelo", "gluteos", ["isquios"], "corporal", "Extensión de cadera", 1, true, [12, 20], 0.8,
+    ["Túmbate boca arriba con las rodillas dobladas y los pies en el suelo.", "Sube la cadera apretando el glúteo hasta alinear rodillas, cadera y hombros.", "Baja despacio sin apoyar del todo."],
+    "Empujar con la espalda en vez de con el glúteo.", "Para hacerlo más difícil, pon un peso sobre la cadera o hazlo a una pierna.", ["puente-gluteo-una-pierna", "hip-thrust", "puente-gluteo"], 0.4)
+  ,ej("puente-gluteo-una-pierna", "Puente de glúteo a una pierna", "gluteos", ["isquios"], "corporal", "Extensión de cadera", 2, true, [8, 15], 0.8,
+    ["Túmbate boca arriba con una pierna doblada y la otra estirada hacia arriba.", "Sube la cadera empujando con el talón de la pierna apoyada.", "Baja despacio y cambia de pierna al terminar."],
+    "Girar la cadera hacia un lado.", "Las repeticiones son por pierna.", ["puente-gluteo-suelo", "hip-thrust"], 0.5)
+  ,ej("patada-gluteo-suelo", "Patada de glúteo en cuadrupedia", "gluteos", [], "corporal", "Extensión de cadera", 1, false, [12, 20], 0.3,
+    ["Apóyate en el suelo con las manos y las rodillas.", "Sube una pierna hacia atrás y arriba, con la rodilla doblada.", "Baja sin apoyar la rodilla y repite; luego cambia de pierna."],
+    "Arquear la espalda al subir la pierna.", "Las repeticiones son por pierna. Puedes ponerte una tobillera con peso.", ["patada-gluteo", "puente-gluteo-suelo"], 0.15)
+  ,ej("curl-nordico", "Curl nórdico", "isquios", [], "corporal", "Flexión de rodilla", 3, false, [3, 8], 1.0,
+    ["De rodillas, con los talones sujetos bajo un mueble, una barra o un compañero.", "Déjate caer hacia delante muy despacio, con el cuerpo recto desde las rodillas.", "Frena con las manos al llegar abajo y empuja para volver arriba."],
+    "Doblar la cadera en lugar de bajar con el cuerpo recto.", "Es muy duro: al principio haz solo la bajada lenta y ayúdate con las manos para subir.", ["curl-femoral-tumbado", "peso-muerto-rumano-mancuernas", "puente-gluteo-suelo"], 0.6)
+  ,ej("peso-muerto-rumano-mancuernas", "Peso muerto rumano con mancuernas", "isquios", ["gluteos", "espalda"], "mancuernas", "Bisagra de cadera", 1, true, [8, 12], 1.2,
+    ["De pie con una mancuerna en cada mano delante de los muslos.", "Baja las mancuernas pegadas a las piernas echando la cadera atrás, con las rodillas algo dobladas.", "Sube apretando el glúteo hasta estar recto."],
+    "Redondear la espalda al bajar.", "Peso indicado por mancuerna. Baja solo hasta notar el estiramiento detrás del muslo.", ["peso-muerto-rumano", "curl-nordico", "buenos-dias"])
+  ,ej("elevacion-rodillas-paralelas", "Elevación de rodillas en paralelas", "abdominales", [], "corporal", "Flexión de cadera", 1, false, [10, 15], 0.4,
+    ["Apoya los antebrazos en la máquina y la espalda en el respaldo, con las piernas colgando.", "Sube las rodillas hacia el pecho enrollando la cadera.", "Baja despacio sin balancearte."],
+    "Balancear las piernas para subirlas.", "Cuando sea fácil, sube las piernas estiradas. Escribe 0 kg si no usas lastre.", ["elevacion-piernas", "crunch-inverso-declinado"], 0.3)
+  ,ej("remo-barra-t", "Remo en barra T", "espalda", ["biceps"], "barra", "Tirón horizontal", 2, true, [8, 12], 1.0,
+    ["Ponte con la barra entre las piernas y agarra el asa con las dos manos.", "Inclina el tronco unos 45 grados con la espalda recta y las rodillas algo dobladas.", "Tira del asa hacia el pecho y baja controlado."],
+    "Levantar el tronco para subir el peso.", "Apunta solo los discos que cargas en la barra.", ["remo-pecho-apoyado", "remo-barra"])
+  ,ej("fondos-maquina", "Fondos en máquina", "triceps", ["pecho"], "maquina", "Empuje vertical", 1, true, [8, 12], 1.0,
+    ["Siéntate con la espalda en el respaldo y agarra las asas a los lados.", "Empuja las asas hacia abajo hasta estirar los brazos.", "Sube despacio hasta que los codos queden a 90 grados."],
+    "Levantar la espalda del respaldo.", "Mantén los codos pegados al cuerpo para trabajar más el tríceps.", ["fondos-banco", "triceps-maquina", "fondos-asistidos"])
+  ,ej("rotacion-externa-polea", "Rotación externa en polea", "hombros", [], "polea", "Rotación externa", 1, false, [12, 15], 0.1,
+    ["Pon la polea a la altura del codo y colócate de lado a ella.", "Con el codo pegado al cuerpo y doblado a 90 grados, agarra el asa con la mano más lejana.", "Gira el antebrazo hacia fuera sin despegar el codo y vuelve despacio."],
+    "Despegar el codo del cuerpo.", "Usa poco peso: es un ejercicio para proteger el hombro, no para mover mucho.", ["face-pull", "pajaros-polea"])
+
 ];
 
 // 9 rangos propios. "min" = puntuación mínima (0-100)

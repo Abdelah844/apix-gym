@@ -177,7 +177,18 @@ const TUTORIALES = {
   "puente-gluteo": { anim: "puente", prep: ["Almohadilla en la barra.", "Pies cerca de los glúteos."], err: ["Empujar con las puntas."], seg: [] },
   "gemelos-prensa": { anim: "gemelos-prensa", prep: ["Puntas en el borde inferior de la plataforma.", "Seguros puestos."], err: ["Doblar las rodillas."], seg: ["Nunca quites los seguros mientras haces gemelos."] },
   "gemelos-multipower": { anim: "gemelo", prep: ["Disco o escalón bajo las puntas."], err: ["Recorrido corto."], seg: ["Bloquea siempre la barra girándola al terminar."] },
-  "aductor-polea": { anim: "aductor-pie", prep: ["Tobillera en la polea baja."], err: ["Girar la cadera."], seg: [] }
+  "aductor-polea": { anim: "aductor-pie", prep: ["Tobillera en la polea baja."], err: ["Girar la cadera."], seg: [] },
+  "sentadilla-corporal": { anim: "sentadilla", prep: ["Pies a la anchura de los hombros, puntas un poco hacia fuera."], err: ["Juntar las rodillas al subir."], seg: [] },
+  "zancada-corporal": { anim: "zancada", prep: ["Deja sitio delante para dar pasos largos."], err: ["Dar pasos muy cortos."], seg: [] },
+  "puente-gluteo-suelo": { anim: "puente-suelo", prep: ["Túmbate en una esterilla.", "Talones cerca del glúteo."], err: ["Arquear la espalda arriba."], seg: [] },
+  "puente-gluteo-una-pierna": { anim: "puente-suelo", prep: ["Túmbate en una esterilla.", "Talón de la pierna apoyada cerca del glúteo."], err: ["Bajar la cadera de un lado."], seg: [] },
+  "patada-gluteo-suelo": { anim: "patada-cuadrupedia", prep: ["Manos debajo de los hombros y rodillas debajo de la cadera."], err: ["Hacerlo rápido y con impulso."], seg: [] },
+  "curl-nordico": { anim: "nordico", prep: ["Pon algo blando debajo de las rodillas."], err: ["Dejarse caer de golpe al final."], seg: ["Si notas un tirón detrás del muslo, para."] },
+  "peso-muerto-rumano-mancuernas": { anim: "bisagra", prep: ["Pies a la anchura de la cadera."], err: ["Bajar las mancuernas lejos de las piernas."], seg: ["Si tienes molestias lumbares, consulta antes con un profesional."] },
+  "elevacion-rodillas-paralelas": { anim: "rodillas-paralelas", prep: ["Espalda bien pegada al respaldo."], err: ["Subir solo las rodillas sin enrollar la cadera."], seg: [] },
+  "remo-barra-t": { anim: "remo-inclinado", prep: ["Un extremo de la barra sujeto en el suelo o en un soporte."], err: ["Redondear la espalda."], seg: ["Si te molesta la espalda, usa el remo con pecho apoyado."] },
+  "fondos-maquina": { anim: "triceps-sentado", prep: ["Ajusta el asiento: asas a la altura del pecho."], err: ["Encoger los hombros."], seg: [] },
+  "rotacion-externa-polea": { anim: "rotacion-externa", prep: ["Una toalla doblada entre el codo y el cuerpo ayuda a no despegarlo."], err: ["Girar el tronco en vez del brazo."], seg: [] },
 };
 
 // ---------- Animaciones (dibujos propios) ----------
@@ -538,7 +549,27 @@ const ANIMACIONES = {
     b: { E: [126, 30], W: [152, 26] } },
   "pullover": { vista: "lado", carga: "W", cable: [168, 0],
     a: { H: [102, 18], S: [98, 31], E: [120, 18], W: [142, 8], Hp: [92, 76], K: [96, 112], A: [94, 150], T: [106, 150] },
-    b: { E: [108, 58], W: [112, 84] } }
+    b: { E: [108, 58], W: [112, 84] } },
+  // Puente de glúteo tumbado en el suelo: los hombros se quedan apoyados y la cadera sube
+  "puente-suelo": { vista: "lado",
+    a: { H: [40, 140], S: [54, 144], E: [70, 147], W: [86, 147], Hp: [96, 146], K: [124, 118], A: [138, 148], T: [150, 150] },
+    b: { Hp: [98, 116], K: [128, 112] } },
+  // Patada de glúteo a cuatro patas: una pierna sube hacia atrás con la rodilla doblada
+  "patada-cuadrupedia": { vista: "lado",
+    a: { H: [48, 96], S: [62, 104], E: [62, 126], W: [62, 148], Hp: [112, 104], K: [112, 148], A: [140, 148], T: [146, 150], K2: [113, 147], A2: [141, 147], T2: [147, 149] },
+    b: { K2: [140, 92], A2: [150, 62], T2: [158, 58] } },
+  // Curl nórdico: de rodillas, el cuerpo recto se inclina hacia delante desde las rodillas
+  "nordico": { vista: "lado",
+    a: { H: [100, 57], S: [100, 70], E: [94, 88], W: [90, 78], Hp: [100, 110], K: [100, 148], A: [130, 148], T: [136, 150] },
+    b: { H: [30, 90], S: [40, 98], E: [42, 118], W: [38, 136], Hp: [71, 124] } },
+  // Elevación de rodillas en paralelas: antebrazos en los apoyos y las rodillas suben al pecho
+  "rodillas-paralelas": { vista: "lado", props: [[80, 28, 80, 108], [84, 64, 116, 64]],
+    a: { H: [94, 36], S: [92, 48], E: [92, 64], W: [116, 64], Hp: [92, 100], K: [94, 124], A: [96, 146], T: [104, 144] },
+    b: { Hp: [94, 98], K: [124, 86], A: [122, 114], T: [130, 112] } },
+  // Rotación externa (vista de frente): el codo pegado al cuerpo y el antebrazo gira hacia fuera
+  "rotacion-externa": { vista: "frente",
+    a: { H: [100, 22], S1: [86, 40], S2: [114, 40], E1: [82, 64], W1: [82, 88], E2: [118, 64], W2: [98, 70], Hp1: [92, 86], Hp2: [108, 86], K1: [92, 118], K2: [108, 118], A1: [92, 150], A2: [108, 150] },
+    b: { W2: [142, 66] } },
 };
 
 // ---------- Fotos reales (dominio público) ----------
@@ -699,7 +730,18 @@ const FOTOS = {
   "puente-gluteo": "Barbell_Glute_Bridge",
   "gemelos-prensa": "Calf_Press_On_The_Leg_Press_Machine",
   "gemelos-multipower": "Smith_Machine_Calf_Raise",
-  "aductor-polea": "Cable_Hip_Adduction"
+  "aductor-polea": "Cable_Hip_Adduction",
+  "sentadilla-corporal": "Bodyweight_Squat",
+  "zancada-corporal": "Bodyweight_Walking_Lunge",
+  "puente-gluteo-suelo": "Butt_Lift_Bridge",
+  "puente-gluteo-una-pierna": "Single_Leg_Glute_Bridge",
+  "patada-gluteo-suelo": "Glute_Kickback",
+  "curl-nordico": "Natural_Glute_Ham_Raise",
+  "peso-muerto-rumano-mancuernas": "Stiff-Legged_Dumbbell_Deadlift",
+  "elevacion-rodillas-paralelas": "Knee_Hip_Raise_On_Parallel_Bars",
+  "remo-barra-t": "T-Bar_Row_with_Handle",
+  "fondos-maquina": "Dip_Machine",
+  "rotacion-externa-polea": "External_Rotation_with_Cable",
 };
 
 // Ejercicios sin foto y por qué (se muestra solo la animación)
