@@ -139,7 +139,9 @@ const MENSAJES_APIX = {
   // Entreno completo hecho por la mañana o ya de noche (Apix amable)
   campeonManana: [
     "Entreno completo y aún es por la mañana. ¡El resto del día es tuyo!",
-    "Has entrenado temprano y sin dejarte nada. Ahora, un buen desayuno."
+    "Has entrenado temprano y sin dejarte nada. Ahora, un buen desayuno.",
+    "Entreno hecho tan pronto. Eso es disciplina, {nombre}.",
+    "Lo difícil del día ya está hecho. Ahora, a por todo lo demás. 💪"
   ],
   campeonNoche: [
     "Entreno completo. Ahora cena bien y a dormir, que es cuando creces.",
@@ -387,11 +389,11 @@ function tramoDelDia(hora) {
   if (h >= 14 && h < 20) return 1;
   return 2;
 }
-// Como mensajeDelDia, pero la frase cambia también por la mañana, por la tarde y por la noche
+// Como mensajeDelDia, pero la frase cambia cada hora
 // (así, si abres la app varias veces al día, Apix no repite siempre lo mismo)
 function mensajeDelTramo(lista, fecha) {
   const i = lista.indexOf(mensajeDelDia(lista, fecha));
-  return lista[(i + tramoDelDia()) % lista.length];
+  return lista[(i + new Date().getHours()) % lista.length];
 }
 // Frases de descanso o de entreno completo según el momento del día (solo Apix amable; el chulo tiene las suyas)
 function frasesSegunTramo(clave) {
@@ -614,8 +616,8 @@ function estadoMascotaBase() {
     if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.viernes, hoyF) };
     // Por la mañana temprano o por la noche, habla de la hora
     const hora = new Date().getHours();
-    if (hora < 10) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.animaManana, hoyF) };
-    if (hora >= 21) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.animaNoche, hoyF) };
+    if (hora < 10) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaManana, hoyF) };
+    if (hora >= 21) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaNoche, hoyF) };
     // Si tienes rutina, dice qué día toca (2 de cada 3 días, para que no sea siempre igual)
     const toca = diaQueToca();
     const numDia = Math.round((new Date(hoyF + "T12:00:00") - new Date(hoyF.slice(0, 4) + "-01-01T12:00:00")) / 86400000);
