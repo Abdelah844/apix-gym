@@ -1177,7 +1177,9 @@ function fraseApixEntreno(ei, si) {
   const quedanOtros = a.ejercicios.some(function (x, i) { return i !== ei && x.series.some(function (s) { return !s.hecha; }); });
   if (pendientesEj === 1 && !quedanOtros) return "¡Última serie del entreno! Dalo todo.";
   if (pendientesEj === 1 && e.series.length > 1) return "¡Vamos con esa última serie!";
-  if (!quedanOtros && si === 0 && a.ejercicios.length > 1) return "Último ejercicio. ¡Termina fuerte!";
+  if (!quedanOtros && si === 0 && a.ejercicios.length > 1 && !apixEntrenador()) return apixChulo() ? FRASES_CHULO_ENTRENO.ultimo : "Último ejercicio. ¡Termina fuerte!";
+  // (Entrenador) Al empezar un ejercicio: el objetivo de peso y reps de hoy
+  if (apixEntrenador() && si === 0 && !e.series[0].hecha) return entrenadorInicio(e);
   // (Chulo) Al empezar un ejercicio en el que llevas semanas con el mismo peso
   if (apixChulo() && si === 0 && !e.series[0].hecha) {
     const m = semanasMismoPeso(e.id);
@@ -3129,6 +3131,11 @@ function textoResumenApix(s, totalSeries) {
   if (s.prs.length) texto = s.prs.length + (s.prs.length > 1 ? " récords nuevos." : " récord nuevo.") + " ";
   if (!s.ejercicios.length) return totalCardio(s).min + " minutos de cardio. ¡Tu racha te lo agradece!";
   if (apixChulo()) { const burla = burlaResumen(s); if (burla) return texto + '<span>' + burla + '</span>'; }
+  if (apixEntrenador()) {
+    let kg = 0;
+    for (const x of s.ejercicios) kg += volumenSeries(x.series.map(function (y) { return Object.assign({ hecha: true }, y); }));
+    return texto + rellenar(sesionCompleta(s) ? FRASES_ENTRENADOR.resumenCompleto : FRASES_ENTRENADOR.resumenIncompleto, { series: totalSeries, kg: kg });
+  }
   if (sesionCompleta(s)) return texto + "Has hecho todas las series: ¡mira qué color me has puesto!";
   if (s.prs.length) return texto + "¡Eres una máquina!";
   return totalSeries + " series hechas. Si la próxima vez acabas todas, me pondré amarillo.";
@@ -3826,7 +3833,7 @@ function avisoFinDescanso() {
       tBurlaDescanso = setTimeout(function () { if (sigueParado()) apixDice("descanso", BURLAS_APIX.siesta[0], 4500); }, 90000);
     }, 90000);
   }
-  apixDice("anima", "¡Descanso terminado! A por ella." + (textoSiguiente() ? "|Siguiente: " + textoSiguiente() : ""), 3500);
+  apixDice("anima", (apixEntrenador() ? FRASES_ENTRENADOR.finDescanso : (apixChulo() ? FRASES_CHULO_ENTRENO.finDescanso : "¡Descanso terminado! A por ella.")) + (textoSiguiente() ? "|Siguiente: " + textoSiguiente() : ""), 3500);
   document.body.classList.remove("destello-fin"); void document.body.offsetWidth; document.body.classList.add("destello-fin");
   // Si la app está en segundo plano y tienes los avisos activados, llega también una notificación
   // (si ya lo va a mandar el servidor por push, no se repite aquí)

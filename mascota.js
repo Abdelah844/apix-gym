@@ -473,6 +473,63 @@ const MENSAJES_APIX_ENTRENADOR_DATOS = {
   estancado: "Llevas 3 sesiones sin mejorar en {ejercicio}. Prueba 1 serie más o descansa 3 minutos entre series."
 };
 
+// ---------- Entrenador durante el entreno: frases con tus números ----------
+const FRASES_ENTRENADOR = {
+  inicio: "Objetivo de hoy: {peso} kg × {min}–{max} reps.",
+  inicioCorporal: "Objetivo: {min}–{max} reps por serie con buena técnica.",
+  enRango: "Serie {n}: {peso} kg × {reps}. Dentro del objetivo ({min}–{max}).",
+  arriba: "Serie {n}: {reps} reps, el máximo. Si completas todas así, la próxima vez sube peso.",
+  abajo: "Serie {n}: {reps} reps, por debajo de {min}. Descansa bien antes de la siguiente.",
+  ejercicio: "Ejercicio terminado. Volumen: {kg} kg en {series} series.",
+  record: "Récord personal|{peso} kg × {reps}. 1RM estimado: {rm} kg.",
+  finDescanso: "Descanso terminado. Respira y concéntrate en la técnica.",
+  fin: "Entreno registrado. Ahora proteína y descanso.",
+  resumenCompleto: "Plan cumplido: {series} series y {kg} kg de volumen total.",
+  resumenIncompleto: "{series} series y {kg} kg de volumen. La próxima vez, completa todas las series del plan."
+};
+// Volumen (kg × reps) de las series hechas de una lista
+function volumenSeries(series) {
+  let v = 0;
+  for (const s of series) if (s.hecha && !s.tipo) v += (s.peso || 0) * (s.reps || 0);
+  return Math.round(v);
+}
+// Al empezar un ejercicio: el objetivo de hoy según tu última vez (la misma lógica que «subir, mantener o bajar»)
+function entrenadorInicio(e) {
+  const ej = buscarEj(e.id);
+  const o = e.objetivo || { repMin: ej.reps[0], repMax: ej.reps[1] };
+  if (ej.equipo === "corporal") return rellenar(FRASES_ENTRENADOR.inicioCorporal, { min: o.repMin, max: o.repMax });
+  const rec = recomendar(e.id, o);
+  return rellenar(FRASES_ENTRENADOR.inicio, { peso: kgTexto(rec.peso), min: o.repMin, max: o.repMax });
+}
+// Al marcar una serie: cómo ha ido frente al objetivo
+function entrenadorSerie(e, si) {
+  const s = e.series[si];
+  const ej = buscarEj(e.id);
+  const o = e.objetivo || { repMin: ej.reps[0], repMax: ej.reps[1] };
+  const datos = { n: si + 1, peso: kgTexto(s.peso || 0), reps: s.reps, min: o.repMin, max: o.repMax };
+  if (s.reps >= o.repMax) return rellenar(FRASES_ENTRENADOR.arriba, datos);
+  if (s.reps < o.repMin) return rellenar(FRASES_ENTRENADOR.abajo, datos);
+  return rellenar(FRASES_ENTRENADOR.enRango, datos);
+}
+
+// ---------- Chulo durante el entreno: vacila, pero celebra de verdad ----------
+const FRASES_CHULO_ENTRENO = {
+  serie: [
+    "Bueno, eso cuenta. Supongo.",
+    "¿Eso era todo? Venga, otra.",
+    "Ni tan mal… para ser tú. 😏",
+    "Serie hecha. No te acostumbres a los aplausos.",
+    "Mira tú, sí que sabes levantar cosas."
+  ],
+  record: "¿RÉCORD? Vale, vale… lo reconozco: hoy estás fino. 🏆",
+  ejercicio: "Uno menos. Los demás no se van a hacer solos.",
+  finDescanso: "Se acabó el descanso. El banco te echa de menos.",
+  fin: "Entreno hecho. Hoy te has ganado el sofá… un rato.",
+  ultimo: "Último ejercicio. No me hagas pasar vergüenza."
+};
+let fraseChuloN = -1;
+function fraseSerieChulo() { fraseChuloN = (fraseChuloN + 1) % FRASES_CHULO_ENTRENO.serie.length; return FRASES_CHULO_ENTRENO.serie[fraseChuloN]; }
+
 // Entrenos y semanas de racha que se celebran
 const HITOS_ENTRENOS = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 const HITOS_RACHA = [4, 8, 12, 26, 52];

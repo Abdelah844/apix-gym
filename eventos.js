@@ -417,11 +417,15 @@ const ACCIONES = {
     if (record) {
       sonar("record");
       toast("🏆 ¡Récord personal! " + numero(s.peso) + " kg × " + s.reps, "pr");
-      apixDice("celebra", "¡RÉCORD PERSONAL!|" + numero(s.peso) + " kg × " + s.reps + ". Eso antes no lo levantabas.", 3200);
+      if (apixEntrenador()) apixDice("celebra", rellenar(FRASES_ENTRENADOR.record, { peso: kgTexto(s.peso), reps: s.reps, rm: kgTexto(Math.round(unaRM(cargaSerie(buscarEj(e.id), s.peso, hoy()), s.reps))) }), 3200);
+      else if (apixChulo()) apixDice("celebra", FRASES_CHULO_ENTRENO.record + "|" + numero(s.peso) + " kg × " + s.reps, 3200);
+      else apixDice("celebra", "¡RÉCORD PERSONAL!|" + numero(s.peso) + " kg × " + s.reps + ". Eso antes no lo levantabas.", 3200);
       mensajeEntreno = "¡Eso es! Nuevo récord. Sigue así.";
     } else {
       sonar("serie");
-      apixDice(ejercicioAcabado ? "orgulloso" : "contento", ejercicioAcabado ? "¡Ejercicio terminado! ✓|" + buscarEj(e.id).nombre : fraseSerie());
+      if (apixEntrenador()) apixDice(ejercicioAcabado ? "orgulloso" : "contento", ejercicioAcabado ? rellenar(FRASES_ENTRENADOR.ejercicio, { kg: volumenSeries(e.series), series: e.series.filter(function (x) { return x.hecha && !x.tipo; }).length }) : entrenadorSerie(e, si), 3500);
+      else if (apixChulo()) apixDice(ejercicioAcabado ? "orgulloso" : "contento", ejercicioAcabado ? FRASES_CHULO_ENTRENO.ejercicio + "|" + buscarEj(e.id).nombre : fraseSerieChulo());
+      else apixDice(ejercicioAcabado ? "orgulloso" : "contento", ejercicioAcabado ? "¡Ejercicio terminado! ✓|" + buscarEj(e.id).nombre : fraseSerie());
     }
     // Siguiente serie o ejercicio y descanso
     const paso = siguientePaso(ei);
@@ -656,7 +660,7 @@ const ACCIONES = {
     if (r.vacio) { mensaje("Entreno vacío", "No hay ninguna serie completada, así que no se ha guardado."); return; }
     if (r.duplicado) { abrirHoja(cabeceraHoja("Ya estaba guardado", "") + '<p>Este entreno era idéntico al último que guardaste hoy, así que no se ha duplicado.</p>'); return; }
     sonar(r.ascensos.length ? "rango" : (r.sesion.prs.length ? "record" : "fin"));
-    apixDice("celebra", "¡Entreno completado! Hoy has cumplido. 🔥", 3000);
+    apixDice("celebra", apixEntrenador() ? FRASES_ENTRENADOR.fin : (apixChulo() ? FRASES_CHULO_ENTRENO.fin : "¡Entreno completado! Hoy has cumplido. 🔥"), 3000);
     if (!rachaAntes && rachaAhora) setTimeout(function () { sonar("racha"); }, duracionSonido(r.ascensos.length ? "rango" : "record") * 1000 + 300);
     if (r.sesion.prs.length || r.ascensos.length) celebrar(r);
     else hojaResumen(r);
