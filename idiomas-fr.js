@@ -3607,5 +3607,9 @@ TRADUCCIONES.fr = {
 "Acero y rojo": "Acier et rouge",
 "Negro y naranja": "Noir et orange",
 "Grafito y lima": "Graphite et citron vert",
-"Enviar informe del fallo": "Envoyer un rapport d'erreur"
+"Enviar informe del fallo": "Envoyer un rapport d'erreur",
+  "📋 Entrenador (Pro)": "📋 Coach (Pro)",
+  "⭐ Apix Pro (modo de prueba) activado.": "⭐ Apix Pro (mode test) activé.",
+  "Apix Pro activado (modo de prueba)": "Apix Pro activé (mode test)",
+  "Apix Pro desactivado": "Apix Pro désactivé",
 };

@@ -763,6 +763,25 @@ const PRUEBAS = [
     sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]], { molestias: { "press-banca": true } });
     return estadoMascota().humor === "cuida" || "Presionó con molestias";
   }],
+  ["Mascota", "El Entrenador es de Apix Pro: oculto sin Pro y con objetivos de peso reales con Pro", function () {
+    estadoPrueba();
+    estado.ajustes.apixCaracter = "entrenador";
+    estado.ajustes.proPrueba = false;
+    if (caracteresApix().some(function (c) { return c[0] === "entrenador"; })) return "Sin Pro no debería salir la opción";
+    if (apixEntrenador()) return "Sin Pro no debería funcionar aunque esté guardado";
+    estado.ajustes.proPrueba = true;
+    if (!caracteresApix().some(function (c) { return c[0] === "entrenador"; })) return "Con Pro debería salir la opción";
+    if (!apixEntrenador()) return "Con Pro debería estar activo";
+    // Rutina de un día con press de banca y una sesión anterior completa en 8 reps: toca subir
+    estado.rutina = { nombre: "Prueba", dias: [{ nombre: "Pecho", ejercicios: [{ id: "press-banca", series: 3, repMin: 6, repMax: 8, descanso: 120 }] }] };
+    estado.sesiones = [{ id: "s1", fecha: "2026-01-05", dia: "Pecho", duracion: 50, prs: [], ejercicios: [{ id: "press-banca", series: [{ peso: 30, reps: 8, hecha: true, rpe: 7 }, { peso: 30, reps: 8, hecha: true, rpe: 7 }, { peso: 30, reps: 8, hecha: true, rpe: 7 }] }] }];
+    recalcularHistorial();
+    const m = planEntrenador();
+    if (!m || m.indexOf("32,5 kg × 6") < 0) return "El objetivo no es 32,5 kg × 6: " + m;
+    estado.ajustes.proPrueba = false;
+    estado.ajustes.apixCaracter = "amable";
+    return true;
+  }],
   ["Mascota", "Apix cambia de frase por la mañana, la tarde y la noche", function () {
     if (tramoDelDia(6) !== 0 || tramoDelDia(13) !== 0 || tramoDelDia(14) !== 1 || tramoDelDia(19) !== 1 || tramoDelDia(20) !== 2 || tramoDelDia(3) !== 2) return "Tramos mal calculados";
     estadoPrueba();

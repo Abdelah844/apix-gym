@@ -27,6 +27,7 @@ document.addEventListener("click", function (ev) {
 // Cerrar la hoja tocando el fondo oscuro
 $("hoja").addEventListener("click", function (ev) { if (ev.target.id === "hoja") cerrarHoja(); });
 
+let toquesPro = 0, ultimoToquePro = 0;
 const ACCIONES = {
   "tocar-apix": function (humor) {
     sonar(humor === "enfadado" ? "enfadado" : (humor === "celebra" || humor === "campeon" ? "record" : "racha"));
@@ -121,6 +122,20 @@ const ACCIONES = {
   "abrir-ajustes": function () { confirmar = ""; hojaAjustes(""); },
   // Abre una pantalla de Ajustes ("cuenta", "perfil"...) o vuelve al menú (vacío)
   "ajustes-seccion": function (s) { confirmar = ""; hojaAjustes(s || ""); },
+  // Modo de prueba de Apix Pro (oculto): 7 toques seguidos en el texto de Ajustes → Apix
+  "toque-pro": function () {
+    const ahora = Date.now();
+    if (ahora - ultimoToquePro > 2000) toquesPro = 0;
+    ultimoToquePro = ahora;
+    toquesPro++;
+    if (toquesPro < 7) return;
+    toquesPro = 0;
+    estado.ajustes.proPrueba = !esPro();
+    if (!esPro() && estado.ajustes.apixCaracter === "entrenador") estado.ajustes.apixCaracter = "amable";
+    guardar();
+    toast(esPro() ? "Apix Pro activado (modo de prueba)" : "Apix Pro desactivado", "ok");
+    hojaAjustes("apix");
+  },
   "abrir-generador": function () { confirmar = ""; hojaGenerador(!genOp); },
   "gen-elegir": function (campo, valor) {
     leerOpcionesAvanzadas();

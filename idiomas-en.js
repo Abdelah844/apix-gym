@@ -3607,5 +3607,9 @@ TRADUCCIONES.en = {
 "Acero y rojo": "Steel and red",
 "Negro y naranja": "Black and orange",
 "Grafito y lima": "Graphite and lime",
-"Enviar informe del fallo": "Send a bug report"
+"Enviar informe del fallo": "Send a bug report",
+  "📋 Entrenador (Pro)": "📋 Coach (Pro)",
+  "⭐ Apix Pro (modo de prueba) activado.": "⭐ Apix Pro (test mode) on.",
+  "Apix Pro activado (modo de prueba)": "Apix Pro on (test mode)",
+  "Apix Pro desactivado": "Apix Pro off",
 };

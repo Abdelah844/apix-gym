@@ -3607,5 +3607,9 @@ TRADUCCIONES.ary = {
 "Acero y rojo": "حديد وحمر",
 "Negro y naranja": "كحل وليموني",
 "Grafito y lima": "رمادي وأخضر فاتح",
-"Enviar informe del fallo": "صيفط تقرير على الخطأ"
+"Enviar informe del fallo": "صيفط تقرير على الخطأ",
+  "📋 Entrenador (Pro)": "📋 المدرب (Pro)",
+  "⭐ Apix Pro (modo de prueba) activado.": "⭐ Apix Pro (وضع التجربة) مفعّل.",
+  "Apix Pro activado (modo de prueba)": "Apix Pro تفعّل (وضع التجربة)",
+  "Apix Pro desactivado": "Apix Pro تطفى",
 };

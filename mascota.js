@@ -217,6 +217,43 @@ const MENSAJES_APIX = {
 
 // Las mismas situaciones con el carácter «Chulo» (vacila, pero sin pasarse).
 // Si una situación no está aquí, el chulo usa la frase normal (p. ej. con molestias nunca vacila).
+// Frases del carácter Entrenador (Apix Pro): directas, concretas y sin adornos
+const MENSAJES_APIX_ENTRENADOR = {
+  anima: [
+    "Hoy toca entrenar. Calienta 5 minutos y empieza por el ejercicio más pesado.",
+    "Sesión de hoy: técnica limpia y una repetición más que la última vez.",
+    "Hoy se entrena. Descansa entre 1,5 y 3 minutos en los ejercicios grandes.",
+    "Objetivo de hoy: terminar todas las series con 1–2 reps en reserva."
+  ],
+  animaDia: [
+    "Hoy toca {dia}. Empieza por {ejercicio} y apunta cada serie.",
+    "Plan de hoy: {dia}. Primer ejercicio: {ejercicio}. Calienta con 2 series ligeras."
+  ],
+  lunes: [
+    "Lunes, {nombre}: la semana se gana hoy. Empieza por el ejercicio más pesado.",
+    "Semana nueva. Objetivo: cumplir todos los días de tu calendario."
+  ],
+  contento: [
+    "Sin entreno programado hoy. Si te apetece, 20 minutos de cardio suave.",
+    "Hoy no hay sesión. Revisa tu progreso y prepara la de mañana."
+  ],
+  orgulloso: [
+    "Sesión registrada, pero dejaste series sin hacer. La próxima vez, completa el plan.",
+    "Bien por ir. La próxima vez, termina todas las series antes de subir peso."
+  ],
+  campeon: [
+    "Sesión completa. Ahora proteína y 7–9 horas de sueño: así se recupera el músculo.",
+    "Todas las series hechas. Mañana descansa ese grupo muscular.",
+    "Plan cumplido. Si llegaste al máximo de reps, la próxima vez toca subir peso."
+  ],
+  descanso: [
+    "Descanso. Duerme 8 horas y toma unos 1,6–2 g de proteína por kilo de peso.",
+    "Hoy no se entrena: el músculo crece durante el descanso.",
+    "Día libre. 10 minutos de estiramientos suaves ayudan a recuperar.",
+    "Descanso programado. Mañana rendirás más si hoy duermes bien."
+  ]
+};
+
 const MENSAJES_APIX_CHULO = {
   anima: [
     "Hoy toca entrenar. Y no, mirar vídeos de gimnasio no cuenta. 😏",
@@ -278,6 +315,26 @@ const BURLAS_APIX = {
   siesta: ["Si descansas más, esto cuenta como siesta."],
   vuelta: ["Mira quién ha vuelto… pensaba que te había secuestrado el sofá."]
 };
+
+// ¿Tiene Apix Pro? De momento solo se activa a mano (modo de prueba oculto en Ajustes → Apix:
+// toca 7 veces el texto de abajo). Cuando exista la compra en Google Play, aquí se comprobará la compra.
+function esPro() {
+  return estado.ajustes.proPrueba === true;
+}
+// Carácter Entrenador (Apix Pro): serio, concreto y con tus datos
+function apixEntrenador() {
+  return esPro() && estado.ajustes.apixCaracter === "entrenador" && estado.ajustes.mascota !== false;
+}
+// Caracteres de Apix que se pueden elegir. El Entrenador es de Apix Pro: solo sale si está activado.
+function caracteresApix() {
+  const lista = [["amable", "😊 Amable"], ["chulo", "😏 Chulo (te vacila en plan colega)"]];
+  if (esPro()) lista.push(["entrenador", "📋 Entrenador (Pro)"]);
+  return lista;
+}
+function caracterElegido(a) {
+  if (a.apixCaracter === "entrenador" && esPro()) return "entrenador";
+  return a.apixCaracter === "chulo" ? "chulo" : "amable";
+}
 
 function apixChulo() {
   return estado.ajustes.apixCaracter === "chulo" && estado.ajustes.mascota !== false;
@@ -352,6 +409,7 @@ function burlaResumen(s) {
 
 // La lista de frases de una situación: la versión chula si Apix es chulo y existe
 function frasesApix(clave) {
+  if (apixEntrenador() && MENSAJES_APIX_ENTRENADOR[clave]) return MENSAJES_APIX_ENTRENADOR[clave];
   return (apixChulo() && MENSAJES_APIX_CHULO[clave]) || MENSAJES_APIX[clave];
 }
 // Tu nombre (solo el primero) para que Apix te llame por él
@@ -370,6 +428,51 @@ function diaQueToca() {
   const nombre = partes[partes.length - 1].trim() || d.nombre;
   return { dia: nombre, ejercicio: buscarEj(d.ejercicios[0].id).nombre.toLowerCase() };
 }
+// Entrenador: ¿llevas 3 sesiones sin mejorar en este ejercicio? (mismo o peor 1RM estimado)
+function estancado(id) {
+  const e = buscarEj(id);
+  const mejores = [];
+  for (let i = 0; i < 3; i++) {
+    const u = ultimaVez(id, i);
+    if (!u || u.molestias || u.cambio) return false;
+    let m = 0;
+    for (const s of u.series) m = Math.max(m, unaRM(cargaSerie(e, s.peso, u.fecha), s.reps));
+    mejores.push(m);
+  }
+  // mejores[0] es la última sesión y mejores[2] la de hace tres
+  return mejores[0] <= mejores[2] && mejores[1] <= mejores[2];
+}
+function kgTexto(n) { return String(Math.round(n * 100) / 100).replace(".", ","); }
+// Entrenador: frase del día con el objetivo del primer ejercicio que toca, o un aviso si te has estancado
+function planEntrenador() {
+  const r = estado.rutina;
+  if (!r || !r.dias || !r.dias.length) return null;
+  const d = r.dias[indiceSiguienteDia()];
+  if (!d || !d.ejercicios.length) return null;
+  const partes = d.nombre.split("·");
+  const dia = partes[partes.length - 1].trim() || d.nombre;
+  // Primero, si algún ejercicio de hoy lleva 3 sesiones sin mejorar
+  for (const o of d.ejercicios) {
+    if (estancado(o.id)) return rellenar(MENSAJES_APIX_ENTRENADOR_DATOS.estancado, { ejercicio: buscarEj(o.id).nombre.toLowerCase() });
+  }
+  const o = d.ejercicios[0];
+  const e = buscarEj(o.id);
+  const rec = recomendar(o.id, o);
+  const datos = { dia: dia, ejercicio: e.nombre.toLowerCase(), peso: kgTexto(rec.peso), min: o.repMin, max: o.repMax };
+  if (e.equipo === "corporal") return rellenar(MENSAJES_APIX_ENTRENADOR_DATOS.corporal, datos);
+  if (e.asistido) return rellenar(MENSAJES_APIX_ENTRENADOR_DATOS.asistido, datos);
+  return rellenar(MENSAJES_APIX_ENTRENADOR_DATOS[rec.accion] || MENSAJES_APIX_ENTRENADOR_DATOS.mantener, datos);
+}
+const MENSAJES_APIX_ENTRENADOR_DATOS = {
+  empezar: "Hoy toca {dia}. Primera vez en {ejercicio}: empieza con {peso} kg y técnica limpia.",
+  subir: "Hoy toca {dia}. Objetivo en {ejercicio}: {peso} kg × {min}. La última vez completaste todo: toca subir.",
+  mantener: "Hoy toca {dia}. En {ejercicio}, mantén {peso} kg y busca {max} reps en cada serie.",
+  bajar: "Hoy toca {dia}. En {ejercicio}, baja a {peso} kg y vuelve a progresar desde ahí.",
+  corporal: "Hoy toca {dia}. En {ejercicio}, busca {max} reps en cada serie con buena técnica.",
+  asistido: "Hoy toca {dia}. En {ejercicio}, usa {peso} kg de ayuda y busca {max} reps.",
+  estancado: "Llevas 3 sesiones sin mejorar en {ejercicio}. Prueba 1 serie más o descansa 3 minutos entre series."
+};
+
 // Entrenos y semanas de racha que se celebran
 const HITOS_ENTRENOS = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 const HITOS_RACHA = [4, 8, 12, 26, 52];
@@ -397,6 +500,7 @@ function mensajeDelTramo(lista, fecha) {
 }
 // Frases de descanso o de entreno completo según el momento del día (solo Apix amable; el chulo tiene las suyas)
 function frasesSegunTramo(clave) {
+  if (apixEntrenador() && MENSAJES_APIX_ENTRENADOR[clave]) return MENSAJES_APIX_ENTRENADOR[clave];
   if (apixChulo() && MENSAJES_APIX_CHULO[clave]) return MENSAJES_APIX_CHULO[clave];
   const tramo = tramoDelDia();
   if (clave === "descanso") return MENSAJES_APIX[["descansoManana", "descansoTarde", "descansoNoche"][tramo]];
@@ -614,6 +718,11 @@ function estadoMascotaBase() {
     // y ya has entrenado algún día esta semana (si no, «cierra fuerte la semana» no tiene sentido)
     if (hoyN === 0) return { humor: "anima", mensaje: mensajeDelDia(frasesApix("lunes"), hoyF) };
     if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.viernes, hoyF) };
+    // Entrenador (Apix Pro): objetivo concreto con tus datos
+    if (apixEntrenador()) {
+      const plan = planEntrenador();
+      if (plan) return { humor: "anima", mensaje: plan };
+    }
     // Por la mañana temprano o por la noche, habla de la hora
     const hora = new Date().getHours();
     if (hora < 10) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaManana, hoyF) };

@@ -3379,8 +3379,8 @@ function hojaAjustes(seccion) {
       chk("aVibracion", a.vibracion !== false, "Vibración") + '</div>' + guardado + '</div>';
   } else if (seccionAjustes === "apix") {
     h = cabeza("Apix, la mascota") + '<div class="stack" data-ajustes><div class="card stack tight">' + chk("aMascota", a.mascota !== false, "Mostrar a Apix en Inicio") +
-      '<label class="f">Carácter de Apix<select id="aCaracter">' + opciones([["amable", "😊 Amable"], ["chulo", "😏 Chulo (te vacila en plan colega)"]], a.apixCaracter === "chulo" ? "chulo" : "amable") + '</select></label>' +
-      '<p class="muted small">Te anima los días de entreno, se enfada si pierdes la racha y celebra tus récords. Tócalo en Inicio y te contestará.</p></div>' + guardado + '</div>';
+      '<label class="f">Carácter de Apix<select id="aCaracter">' + opciones(caracteresApix(), caracterElegido(a)) + '</select></label>' +
+      '<p class="muted small" data-act="toque-pro">Te anima los días de entreno, se enfada si pierdes la racha y celebra tus récords. Tócalo en Inicio y te contestará.</p>' + (esPro() ? '<p class="muted small">⭐ Apix Pro (modo de prueba) activado.</p>' : '') + '</div>' + guardado + '</div>';
   } else if (seccionAjustes === "privacidad") {
     h = cabeza("Privacidad") + '<div class="stack" data-ajustes><div class="card stack tight">' +
       '<label class="f">Quién ve tu perfil<select id="aPrivacidad">' + opciones([["publico", "Todo el mundo"], ["amigos", "Solo amigos"], ["privado", "Solo yo"]], a.privacidad) + '</select></label>' +
@@ -3465,7 +3465,7 @@ function guardarAjustesPantalla() {
   if (valor("aEstiloSonido") !== null) a.estiloSonido = valor("aEstiloSonido") === "metal" ? "metal" : "clasico";
   if (marcado("aVibracion") !== null) a.vibracion = marcado("aVibracion");
   if (marcado("aMascota") !== null) a.mascota = marcado("aMascota");
-  if (valor("aCaracter") !== null) a.apixCaracter = valor("aCaracter") === "chulo" ? "chulo" : "amable";
+  if (valor("aCaracter") !== null) a.apixCaracter = ["chulo", "entrenador"].includes(valor("aCaracter")) ? valor("aCaracter") : "amable";
   if (valor("aPrivacidad") !== null) a.privacidad = valor("aPrivacidad");
   if (marcado("aCompartir") !== null) a.compartir = marcado("aCompartir");
   if (marcado("nRec") !== null) {
