@@ -5,7 +5,7 @@
 // Si cambias algún archivo, sube el número de VERSION para que los móviles descarguen la nueva.
 // =====================================================
 
-const VERSION = "apix-gym-2.54.81";
+const VERSION = "apix-gym-2.54.82";
 
 // Archivos que se guardan nada más instalar la app
 const ARCHIVOS = [
@@ -51,8 +51,8 @@ function pedirConLimite(peticion, ms) {
 
 // 3. Cada vez que la app pide un archivo:
 //    - Fotos, iconos y letras (no cambian): primero la copia guardada, así cargan al instante.
-//    - Todo lo demás (código y página): primero internet, para tener siempre la última versión.
-//      Si no hay internet o va muy lento (más de 4 segundos), se usa la copia guardada.
+//    - El resto de archivos de la app (código y páginas): también la copia guardada de esta versión
+//      (ver más abajo). Solo si no está guardado se pide a internet.
 self.addEventListener("fetch", function (evento) {
   if (evento.request.method !== "GET") return;
   const url = new URL(evento.request.url);
@@ -65,9 +65,19 @@ self.addEventListener("fetch", function (evento) {
     }));
     return;
   }
-  evento.respondWith(pedirConLimite(evento.request, 4000).catch(function () {
-    return caches.match(evento.request, { ignoreSearch: true }).then(function (g) {
-      return g || fetch(evento.request).catch(function () { return caches.match("./index.html"); });   // sin copia: se espera a internet lo que haga falta
+  // Archivos de la app (código, páginas): primero la copia guardada de ESTA versión, así la app abre al instante
+  // aunque en el gimnasio no haya cobertura. Las versiones nuevas llegan solas: al abrir la app se comprueba
+  // sw.js, y si el número de versión ha cambiado se descarga todo de nuevo y la app se recarga una vez.
+  // (Se usan solo copias de la misma versión, para no mezclar archivos nuevos con viejos.)
+  evento.respondWith(caches.open(VERSION).then(function (cache) {
+    return cache.match(evento.request, { ignoreSearch: true });
+  }).then(function (guardado) {
+    if (guardado) return guardado;
+    // No está guardado (por ejemplo, el archivo de un idioma la primera vez): se pide a internet y se guarda
+    return pedirConLimite(evento.request, 8000).catch(function () {
+      return caches.match(evento.request, { ignoreSearch: true }).then(function (g) {
+        return g || fetch(evento.request).catch(function () { return caches.match("./index.html"); });
+      });
     });
   }));
 });

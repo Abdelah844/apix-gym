@@ -1,6 +1,6 @@
 {
   "name": "apix-gym",
-  "version": "2.54.81",
+  "version": "2.54.82",
   "description": "App de entrenamiento con rangos de fuerza, progresión y rutinas adaptativas",
   "private": true,
   "scripts": {

@@ -369,15 +369,6 @@ function pintarInicio() {
 
   h += '<div class="stack">';
 
-  // Aviso: sin cuenta, los entrenos solo están en este móvil (cada 14 días)
-  if (necesitaCopia()) {
-    const n = sesionesValidas().length;
-    h += '<div class="card copia-aviso stack tight"><div class="row" style="gap:10px"><span style="font-size:1.6rem">☁️</span><div class="grow"><h3>' + (n === 1 ? "Tu entreno solo está en este móvil" : "Tus " + n + " entrenos solo están en este móvil") + '</h3>' +
-      '<p class="muted small">Si pierdes el móvil o se borran los datos del navegador, se pierden. Crea una cuenta gratis y se guardan solos en la nube.</p></div></div>' +
-      '<button class="btn" data-act="abrir-cuenta" data-a="crear">Crear cuenta gratis</button>' +
-      '<div class="grid2"><button class="btn-sec" data-act="posponer-copia">Ahora no</button><button class="btn-sec" data-act="hacer-copia">💾 Solo una copia</button></div></div>';
-  }
-
   // Apix, la mascota
   const apix = estadoMascota();
   if (apix) {
@@ -422,6 +413,17 @@ function pintarInicio() {
         '<div class="grow stack tight"><p class="label">Siguiente paso · ' + esc(buscarEj(o.id).nombre) + '</p><p>' + esc(rec.motivo) + '</p></div></div>';
     }
   }
+
+  // Aviso: sin cuenta, los entrenos solo están en este móvil (cada 14 días).
+  // Va DESPUÉS del entreno de hoy para que el botón «Empezar entrenamiento» se vea sin bajar la pantalla.
+  if (necesitaCopia()) {
+    const n = sesionesValidas().length;
+    h += '<div class="card copia-aviso stack tight"><div class="row" style="gap:10px"><span style="font-size:1.6rem">☁️</span><div class="grow"><h3>' + (n === 1 ? "Tu entreno solo está en este móvil" : "Tus " + n + " entrenos solo están en este móvil") + '</h3>' +
+      '<p class="muted small">Si pierdes el móvil o se borran los datos del navegador, se pierden. Crea una cuenta gratis y se guardan solos en la nube.</p></div></div>' +
+      '<button class="btn" data-act="abrir-cuenta" data-a="crear">Crear cuenta gratis</button>' +
+      '<div class="grid2"><button class="btn-sec" data-act="posponer-copia">Ahora no</button><button class="btn-sec" data-act="hacer-copia">💾 Solo una copia</button></div></div>';
+  }
+
 
   // Racha y rango
   let semanaHtml = "";
