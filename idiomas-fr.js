@@ -2046,6 +2046,7 @@ TRADUCCIONES.fr = {
 "¡Bestia!": "Bête de salle !",
 "¡Calentamiento hecho!|Ahora, a por las series de verdad.": "Échauffement terminé !|Maintenant, place aux vraies séries.",
 "¡Ejercicio terminado! ✓|": "Exercice terminé ! ✓|",
+"¡Ejercicio terminado! ✓": "Exercice terminé ! ✓",
 "¡Entendido!": "Compris !",
 "¡Entreno completado!": "Séance terminée !",
 "¡Entreno completado! Hoy has cumplido. 🔥": "Séance terminée ! Mission accomplie aujourd’hui. 🔥",

@@ -2046,6 +2046,7 @@ TRADUCCIONES.en = {
 "¡Bestia!": "Beast!",
 "¡Calentamiento hecho!|Ahora, a por las series de verdad.": "Warm-up done!|Now for the real sets.",
 "¡Ejercicio terminado! ✓|": "Exercise done! ✓|",
+"¡Ejercicio terminado! ✓": "Exercise done! ✓",
 "¡Entendido!": "Got it!",
 "¡Entreno completado!": "Workout complete!",
 "¡Entreno completado! Hoy has cumplido. 🔥": "Workout complete! You showed up today. 🔥",

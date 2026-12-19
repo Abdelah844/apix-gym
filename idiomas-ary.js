@@ -2046,6 +2046,7 @@ TRADUCCIONES.ary = {
 "¡Bestia!": "وحش!",
 "¡Calentamiento hecho!|Ahora, a por las series de verdad.": "التسخين سالا!|دابا السيريات الحقيقيين.",
 "¡Ejercicio terminado! ✓|": "التمرين سالا! ✓|",
+"¡Ejercicio terminado! ✓": "التمرين سالا! ✓",
 "¡Entendido!": "فهمت!",
 "¡Entreno completado!": "الحصة كاملة!",
 "¡Entreno completado! Hoy has cumplido. 🔥": "الحصة كاملة! جيتي اليوم. 🔥",
