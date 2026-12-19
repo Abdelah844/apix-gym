@@ -136,16 +136,6 @@ const ACCIONES = {
     toast(esPro() ? "Apix Pro activado (modo de prueba)" : "Apix Pro desactivado", "ok");
     hojaAjustes("apix");
   },
-  // Racha de dos (demo del modo de prueba, sin nube)
-  "duo-ver": function (id) { if (duoDemo(id)) hojaDuo(id); },
-  "duo-toque": function (id) { toast("👊 Toque enviado a " + duoDemo(id).nombre + " (demo)", "ok"); },
-  "duo-salvar": function (id) {
-    if (salvavidasDemo() < 1) { toast("No te quedan salvavidas. Se ganan entrenando un día más de tu mínimo.", ""); return; }
-    estado.ajustes.duoSalvado = (estado.ajustes.duoSalvado || []).concat(id);
-    guardar(); pintar(); hojaDuoSalvada(id);
-  },
-  "duo-invitar": function () { toast("En la versión real podrás invitar a un amigo desde aquí.", ""); },
-  "duo-reiniciar": function () { delete estado.ajustes.duoSalvado; guardar(); cerrarHoja(); pintar(); toast("Demo reiniciada", "ok"); },
   "abrir-generador": function () { confirmar = ""; hojaGenerador(!genOp); },
   "gen-elegir": function (campo, valor) {
     leerOpcionesAvanzadas();

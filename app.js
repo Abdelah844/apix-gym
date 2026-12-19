@@ -442,7 +442,7 @@ function pintarInicio() {
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
     '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal()) + '</p></div>' +
     anilloSemana(semana, p.dias, minimoSemanal()) + '</div>' +
-    '<div class="week">' + semanaHtml + '</div>' + (esPro() ? filaDuosDemo() : "") +
+    '<div class="week">' + semanaHtml + '</div>' +
     '<button class="row rango-fila" data-tab="rangos" style="text-align:left">' + insignia(rg, "") +
     '<div class="grow stack tight"><div class="row between"><p class="label">Rango global</p><span class="muted small">' +
       (pg === null ? "" : (rg < RANGOS.length - 1 ? progresoRango(pg) + "% hacia " + RANGOS[rg + 1].nombre : "Rango máximo")) + '</span></div><h3>' + nombreRango(rg) + '</h3>' +
@@ -2516,72 +2516,6 @@ function retosHtml() {
 // =====================================================
 // HOJAS (ventanas que suben desde abajo)
 // =====================================================
-
-// ---------- Racha de dos (DEMO) ----------
-// Solo se ve con el modo de prueba de Apix Pro. Usa amigos de ejemplo y no toca la nube:
-// sirve para probar cómo se ve y se usa antes de hacer la versión de verdad.
-const DUOS_DEMO = [
-  { id: "hugo", nombre: "Hugo", color: "#E0663D", semanas: 9, hechos: 2, meta: 3 },
-  { id: "sara", nombre: "Sara", color: "#2FA37A", semanas: 34, hechos: 4, meta: 4 },
-  { id: "leo", nombre: "Leo", color: "#3D8BE0", semanas: 3, hechos: 3, meta: 3 }
-];
-// Color de la llama según las semanas juntos: mismos números que la racha normal, pero en semanas
-function claseLlamaDuo(s) { return s >= 500 ? "llama-dorada" : s >= 300 ? "llama-morada" : s >= 100 ? "llama-azul" : s >= 30 ? "llama-roja" : ""; }
-function salvavidasDemo() { return Math.max(0, 1 - (estado.ajustes.duoSalvado || []).length); }
-// Devuelve el dúo; si ya lo has salvado, su semana cuenta como cumplida
-function duoDemo(id) {
-  const d = DUOS_DEMO.find(function (x) { return x.id === id; });
-  if (!d) return null;
-  if ((estado.ajustes.duoSalvado || []).includes(id)) return Object.assign({}, d, { hechos: d.meta, semanas: d.semanas + 1, salvado: true });
-  return d;
-}
-function avatarDuo(d) {
-  const r = 27, L = 2 * Math.PI * r, hecho = d.hechos >= d.meta, p = Math.min(1, d.hechos / d.meta);
-  return '<span class="duo-av ' + claseLlamaDuo(d.semanas) + '"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="' + r + '" style="stroke:var(--surface3)"/>' +
-    '<circle cx="31" cy="31" r="' + r + '" style="stroke:' + (hecho ? "var(--good)" : "var(--warn)") + ';stroke-linecap:round" stroke-dasharray="' + (L * p).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg>' +
-    '<span class="ini" style="background:' + d.color + '">' + d.nombre[0] + '</span><span class="duo-llama"><span class="e">🔥</span><b>' + d.semanas + '</b></span></span>';
-}
-function filaDuosDemo() {
-  let h = '<div class="duos"><div class="row between"><p class="label">Rachas de dos</p><span class="muted small">Demo · toca para ver</span></div><div class="duos-fila">';
-  DUOS_DEMO.forEach(function (x) {
-    const d = duoDemo(x.id), hecho = d.hechos >= d.meta;
-    h += '<button class="duo-item" data-act="duo-ver" data-a="' + d.id + '">' + avatarDuo(d) + '<span class="duo-nom">' + d.nombre + '</span>' +
-      (hecho ? '<span class="duo-est ok">✓ cumplido</span>' : '<span class="duo-est pend">falta ' + (d.meta - d.hechos) + '</span>') + '</button>';
-  });
-  return h + '<button class="duo-item duo-mas" data-act="duo-invitar"><span class="duo-av"><span class="ini">+</span></span><span class="duo-nom">Invitar</span></button></div></div>';
-}
-function hojaDuo(id) {
-  const d = duoDemo(id), p = estado.perfil, hecho = d.hechos >= d.meta;
-  const yo = sesionesPorSemana()[lunesDe(hoy())] || 0;
-  const ini = function (t, c) { return '<span class="ini" style="background:' + c + '">' + t + '</span>'; };
-  const siguiente = d.semanas < 30 ? [30, "roja"] : d.semanas < 100 ? [100, "azul"] : d.semanas < 300 ? [300, "morada"] : d.semanas < 500 ? [500, "dorada"] : null;
-  const historial = '<span class="s-ok">✓</span><span class="s-salva">🛟</span><span class="s-ok">✓</span><span class="s-ok">✓</span><span class="s-ok">✓</span><span class="s-ok">✓</span><span class="s-ok">✓</span>' +
-    (hecho ? '<span class="' + (d.salvado ? "s-salva" : "s-ok") + '">' + (d.salvado ? "🛟" : "✓") + '</span>' : '<span class="s-ahora">?</span>');
-  abrirHoja(cabeceraHoja("Racha de dos", "Con " + d.nombre) + '<div class="stack">' +
-    '<div class="duo-hero ' + claseLlamaDuo(d.semanas) + '">' +
-      '<div class="duo-persona">' + ini((p.nombre[0] || "?").toUpperCase(), "var(--accent)") + '<b>Tú</b>' + anilloSemana(yo, p.dias, minimoSemanal()) + '</div>' +
-      '<div class="duo-centro"><span class="e">🔥</span><div class="big-num num">' + d.semanas + '</div><p class="muted small">semanas<br>juntos</p></div>' +
-      '<div class="duo-persona">' + ini(d.nombre[0], d.color) + '<b>' + d.nombre + '</b>' + anilloSemana(d.hechos, d.meta, d.meta) + '</div></div>' +
-    (hecho ? '<div class="duo-ok"><p><b>' + (d.salvado ? "Racha salvada." : "Semana cumplida.") + '</b> ' + (d.salvado ? "La cubriste con tu salvavidas." : "Los dos habéis llegado.") + '</p></div>' :
-      '<div class="duo-aviso"><p><b>Esta semana a ' + d.nombre + ' le falta ' + (d.meta - d.hechos) + ' entreno.</b> Si no llega, perdéis la racha.</p></div>' +
-      '<button class="btn" data-act="duo-toque" data-a="' + id + '">👊 Dar un toque a ' + d.nombre + '</button>' +
-      '<button class="btn-sec full" data-act="duo-salvar" data-a="' + id + '">🛟 Salvar la racha · te queda' + (salvavidasDemo() === 1 ? " 1" : "n " + salvavidasDemo()) + '</button>') +
-    '<div class="card stack tight"><p class="label">Últimas semanas</p><div class="semanas">' + historial + '</div>' +
-      '<div class="leyenda-sem"><span>✓ los dos cumplisteis</span><span>🛟 salvada</span><span>? esta semana</span></div></div>' +
-    (siguiente ? '<div class="card stack tight duo-prox ' + claseLlamaDuo(siguiente[0]) + '"><div class="row between"><p class="label">Próxima llama</p><span class="muted small">' + d.semanas + ' de ' + siguiente[0] + ' semanas</span></div>' +
-      '<p>A las <b>' + siguiente[0] + ' semanas</b>, vuestra llama será <b style="color:var(--fire)">' + siguiente[1] + '</b> <span class="e">🔥</span></p><div class="bar"><i style="width:' + Math.round(d.semanas / siguiente[0] * 100) + '%;background:var(--fire)"></i></div></div>' : "") +
-    '<p class="muted small" style="text-align:center">🔒 ' + d.nombre + ' solo ve si cumples tu semana. Nunca tus pesos ni tus entrenos.</p>' +
-    '<button class="btn-txt small" data-act="duo-reiniciar">Reiniciar la demo</button></div>');
-}
-function hojaDuoSalvada(id) {
-  const d = duoDemo(id), p = estado.perfil;
-  abrirHoja(cabeceraHoja("¡Racha salvada!", "Con " + d.nombre) + '<div class="stack">' +
-    '<div class="apix-resumen ' + claseLlamaDuo(d.semanas) + '">' + apixSVG("celebra") + '<div class="confeti" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>' +
-      '<div class="duo-celebra"><span class="ini" style="background:var(--accent)">' + (p.nombre[0] || "?").toUpperCase() + '</span><span class="e">🔥</span><span class="big-num num" style="color:var(--fire)">' + d.semanas + '</span><span class="ini" style="background:' + d.color + '">' + d.nombre[0] + '</span></div>' +
-      '<p><b>' + d.semanas + ' semanas juntos.</b> Has gastado tu salvavidas para cubrir a ' + d.nombre + '. Esta te la debe. 😏</p></div>' +
-    '<div class="card"><p class="label">A ' + d.nombre + ' le llegará</p><p>«' + esc(p.nombre) + ' ha salvado vuestra racha 🛟»</p></div>' +
-    '<button class="btn" data-act="cerrar-hoja">¡Vamos!</button></div>');
-}
 
 function abrirHoja(html) { if (pasoGuia >= 0) ocultarGuia();   // la guía no se queda encima de la ventana
   $("hojaContenido").innerHTML = html; $("hoja").hidden = false; $("hojaContenido").scrollTop = 0; }
