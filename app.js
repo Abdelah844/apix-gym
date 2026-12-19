@@ -3121,11 +3121,6 @@ function hojaPiloto() {
 
 // ---------- Resumen al terminar ----------
 // Apix al terminar: amarillo (campeón) solo si hiciste todas las series
-function humorResumen(s) {
-  if (sesionCompleta(s)) return "campeon";
-  if (s.prs.length) return "celebra";
-  return "orgulloso";
-}
 function textoResumenApix(s, totalSeries) {
   let texto = "";
   if (s.prs.length) texto = s.prs.length + (s.prs.length > 1 ? " récords nuevos." : " récord nuevo.") + " ";

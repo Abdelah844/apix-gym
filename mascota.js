@@ -708,6 +708,12 @@ function datosReto(r) {
 }
 
 // Un entreno está completo si se hicieron TODAS sus series (al menos una)
+// «Campeón» solo si has hecho todas las series Y has batido algún récord (si no, pierde valor)
+function humorResumen(s) {
+  if (sesionCompleta(s) && s.prs.length) return "campeon";
+  if (sesionCompleta(s) || s.prs.length) return "celebra";
+  return "orgulloso";
+}
 function sesionCompleta(s) {
   let total = 0;
   for (const e of s.ejercicios) {
