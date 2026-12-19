@@ -2522,11 +2522,11 @@ function retosHtml() {
 // sirve para probar cómo se ve y se usa antes de hacer la versión de verdad.
 const DUOS_DEMO = [
   { id: "hugo", nombre: "Hugo", color: "#E0663D", semanas: 9, hechos: 2, meta: 3 },
-  { id: "sara", nombre: "Sara", color: "#2FA37A", semanas: 14, hechos: 4, meta: 4 },
+  { id: "sara", nombre: "Sara", color: "#2FA37A", semanas: 34, hechos: 4, meta: 4 },
   { id: "leo", nombre: "Leo", color: "#3D8BE0", semanas: 3, hechos: 3, meta: 3 }
 ];
-// Color de la llama según las semanas juntos (como la racha normal)
-function claseLlamaDuo(s) { return s >= 52 ? "llama-dorada" : s >= 26 ? "llama-morada" : s >= 12 ? "llama-azul" : s >= 4 ? "llama-roja" : ""; }
+// Color de la llama según las semanas juntos: mismos números que la racha normal, pero en semanas
+function claseLlamaDuo(s) { return s >= 500 ? "llama-dorada" : s >= 300 ? "llama-morada" : s >= 100 ? "llama-azul" : s >= 30 ? "llama-roja" : ""; }
 function salvavidasDemo() { return Math.max(0, 1 - (estado.ajustes.duoSalvado || []).length); }
 // Devuelve el dúo; si ya lo has salvado, su semana cuenta como cumplida
 function duoDemo(id) {
@@ -2554,7 +2554,7 @@ function hojaDuo(id) {
   const d = duoDemo(id), p = estado.perfil, hecho = d.hechos >= d.meta;
   const yo = sesionesPorSemana()[lunesDe(hoy())] || 0;
   const ini = function (t, c) { return '<span class="ini" style="background:' + c + '">' + t + '</span>'; };
-  const siguiente = d.semanas < 4 ? [4, "roja"] : d.semanas < 12 ? [12, "azul"] : d.semanas < 26 ? [26, "morada"] : d.semanas < 52 ? [52, "dorada"] : null;
+  const siguiente = d.semanas < 30 ? [30, "roja"] : d.semanas < 100 ? [100, "azul"] : d.semanas < 300 ? [300, "morada"] : d.semanas < 500 ? [500, "dorada"] : null;
   const historial = '<span class="s-ok">✓</span><span class="s-salva">🛟</span><span class="s-ok">✓</span><span class="s-ok">✓</span><span class="s-ok">✓</span><span class="s-ok">✓</span><span class="s-ok">✓</span>' +
     (hecho ? '<span class="' + (d.salvado ? "s-salva" : "s-ok") + '">' + (d.salvado ? "🛟" : "✓") + '</span>' : '<span class="s-ahora">?</span>');
   abrirHoja(cabeceraHoja("Racha de dos", "Con " + d.nombre) + '<div class="stack">' +
