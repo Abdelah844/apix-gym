@@ -1873,3 +1873,14 @@ document.addEventListener("click", function (ev) {
   setTimeout(function () { s.remove(); }, 900);
   if (estado.ajustes.vibracion !== false && navigator.vibrate) navigator.vibrate(30);
 });
+// Al volver a la app (el móvil la deja abierta en segundo plano), Inicio se vuelve a pintar
+// si ha cambiado la hora: así Apix dice una frase nueva y la fecha y la racha están al día.
+let horaPintada = new Date().getHours() + "-" + hoy();
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState !== "visible") return;
+  const ahora = new Date().getHours() + "-" + hoy();
+  if (ahora === horaPintada) return;
+  horaPintada = ahora;
+  // Solo en Inicio, sin ventanas abiertas y sin entreno en marcha, para no cortarte nada
+  if (tab === "inicio" && $("hoja").hidden && !(estado && estado.activa)) pintar();
+});
