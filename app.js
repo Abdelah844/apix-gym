@@ -1981,11 +1981,11 @@ function siluetaSesion(s) {
 function fichaEntreno(s) {
   const partes = s.fecha.split("-");               // "2026-10-28" → "28/10"
   const dibujo = soloCardio(s) ? '<span class="ficha-cardio" aria-hidden="true">🏃</span>' : siluetaSesion(s);
-  // Nombre corto del día («Lunes · Pecho» → «Pecho»; «Día 2 · Pierna» → «Pierna») y 🏆 si hubo récord
+  // Nombre corto del día («Lunes · Pecho» → «Pecho»; «Día 2 · Pierna» → «Pierna»)
   const trozos = (s.diaNombre || "").split("·");
   const nombre = trozos[trozos.length - 1].trim();
   return '<button class="ficha-ent" data-act="ver-sesion" data-a="' + esc(s.id) + '">' +
-    '<span class="row between" style="width:100%"><span class="num small" data-no-traducir>' + partes[2] + '/' + partes[1] + '</span>' + (s.prs && s.prs.length ? '<span aria-label="Récord">🏆</span>' : "") + '</span>' + dibujo +
+    '<span class="row between" style="width:100%"><span class="num small" data-no-traducir>' + partes[2] + '/' + partes[1] + '</span>' + '</span>' + dibujo +
     (nombre ? '<b class="small ficha-nombre">' + esc(nombre) + '</b>' : "") +
     '<span class="muted small num">' + (s.duracion ? duracionCorta(s.duracion) : "") + '</span></button>';
 }
