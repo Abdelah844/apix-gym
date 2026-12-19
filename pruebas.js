@@ -1229,7 +1229,8 @@ const PRUEBAS = [
     for (let i = 5; i >= 1; i--) sesionPrueba(sumarDias(hoy(), -i * 2), [["press-banca", [[60, 10]]]]);
     sesionPrueba(hoy(), [["sentadilla", [[80, 10], [80, 10]]]]);
     const m = estadoMascota();
-    if (m.mensaje.indexOf("escaleras") < 0) return "No habla de pierna: " + m.mensaje;
+    // Las frases de pierna cambian cada hora: vale cualquiera de ellas
+    if (!frasesApix("piernaHecha").some(function (f) { return rellenar(f, { nombre: nombreApix() }) === m.mensaje || f === m.mensaje; })) return "No habla de pierna: " + m.mensaje;
     if (horaFinSesion({ id: "t0-2026-01-01" }) !== -1) return "Con un id sin hora debería dar -1";
     return horaFinSesion({ id: "s" + new Date("2026-01-01T23:30:00").getTime() }) === 23 || "No saca la hora del id";
   }],
@@ -1257,12 +1258,14 @@ const PRUEBAS = [
       estado.ajustes.diasEntreno = [0, 2, 4];
       estado.perfil.diasSemana = [0, 2, 4];
       sesionPrueba("2026-11-27", [["press-banca", [[50, 8]]]]);   // entrenó hace dos semanas, esta no
+      // Las frases del viernes (cambian cada hora, así que se comprueba si es cualquiera de ellas)
+      const delViernes = function (m) { return MENSAJES_APIX.viernes.some(function (f) { return rellenar(f, { nombre: nombreApix() }) === m || f === m; }); };
       const sin = estadoMascota().mensaje;
-      if (sin.indexOf("Último entreno de la semana") >= 0) return "Sale la frase del viernes sin haber entrenado esta semana";
+      if (delViernes(sin)) return "Sale la frase del viernes sin haber entrenado esta semana";
       sesionPrueba("2026-12-09", [["press-banca", [[50, 8]]]]);   // ahora sí ha entrenado el miércoles
       sesionPrueba("2026-12-07", [["press-banca", [[50, 8]]]]);
       const con = estadoMascota().mensaje;
-      return con.indexOf("Último entreno de la semana") >= 0 || "Con entrenos esta semana debería salir: " + con;
+      return delViernes(con) || "Con entrenos esta semana debería salir una frase del viernes: " + con;
     } finally { hoy = hoyReal; }
   }],
   ["Peso", "Peso objetivo: cuánto falta, la barra y cuándo llegarías", function () {
