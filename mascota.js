@@ -60,7 +60,9 @@ const MENSAJES_APIX = {
     "Bien por entrenar hoy. Si la próxima vez acabas todas las series, me pondré amarillo.",
     "Hoy has entrenado, ¡bien! Termina el entreno completo y verás cómo me pongo.",
     "Entreno hecho, {nombre}. La próxima, todas las series y me pongo amarillo.",
-    "Has venido, que es lo más difícil. La próxima vez, a por todas las series."
+    "Has venido, que es lo más difícil. La próxima vez, a por todas las series.",
+    "Entreno hecho, aunque con series pendientes. La próxima, a por todas.",
+    "Has cumplido hoy. Si acabas todas las series la próxima vez, verás qué color."
   ],
   campeon: [
     "¡Entreno completo! Mira qué color me has puesto. Ahora toca comer bien y dormir.",
@@ -74,12 +76,21 @@ const MENSAJES_APIX = {
   animaRacha: [
     "Hoy toca entrenar y esta semana te faltan {n} entrenos para salvar la racha. ¡Vamos!",
     "Te faltan {n} entrenos esta semana para salvar la racha. El de hoy es uno. ¡Vamos!",
-    "La racha pide {n} entrenos más esta semana. Hoy toca, ¿empezamos?"
+    "La racha pide {n} entrenos más esta semana. Hoy toca, ¿empezamos?",
+    "Esta semana quedan {n} entrenos. Empieza hoy y vas sobrado.",
+    "{n} entrenos para cumplir la semana. El primero es el que más cuesta: hoy.",
+    "La racha necesita {n} entrenos más. Cada uno cuenta, empezando por hoy.",
+    "Quedan {n} entrenos esta semana. Si hoy cumples, mañana será más fácil."
   ],
   animaRacha1: [
     "Hoy toca entrenar: con este entreno salvas la racha de la semana. ¡Vamos!",
     "Solo te falta un entreno para salvar la racha de la semana. ¡Que sea hoy!",
-    "Un entreno más y la racha está a salvo. ¡A por él!"
+    "Un entreno más y la racha está a salvo. ¡A por él!",
+    "Esta semana solo falta uno. Hazlo hoy y te olvidas.",
+    "Un entreno y la semana está cumplida. Fácil, ¿no?",
+    "La racha cuelga de un hilo: un entreno más y queda atada.",
+    "Último entreno que pide la semana. ¿Lo tachamos hoy?",
+    "Un solo entreno te separa de otra semana de racha. 🔥"
   ],
   // Al tocar a Apix (va cambiando en cada toque)
   toque: [
@@ -108,15 +119,29 @@ const MENSAJES_APIX = {
   // Día de descanso, pero esta semana aún faltan entrenos para no perder la racha
   descansoPeligro: [
     "Hoy descansas, pero esta semana te faltan {n} entrenos para no perder la racha. ¡Mañana a por ello!",
-    "Hoy toca descanso, pero ojo: te faltan {n} entrenos esta semana para la racha."
+    "Hoy toca descanso, pero ojo: te faltan {n} entrenos esta semana para la racha.",
+    "Descansa hoy, pero ojo: quedan {n} entrenos esta semana para la racha.",
+    "Día libre, pero la semana todavía pide {n} entrenos. Organízate bien.",
+    "Hoy recarga pilas: esta semana aún tienes {n} entrenos pendientes."
   ],
   descansoPeligro1: [
     "Hoy descansas, pero esta semana te falta 1 entreno para no perder la racha. ¡Mañana a por ello!",
-    "Hoy descansas, pero recuerda: falta un entreno esta semana para la racha."
+    "Hoy descansas, pero recuerda: falta un entreno esta semana para la racha.",
+    "Hoy descansas. Solo queda 1 entreno esta semana para mantener la racha.",
+    "Día libre. Mañana o pasado, 1 entreno y la semana está hecha.",
+    "Recupera hoy: te falta un único entreno para cerrar la semana."
   ],
   // Lo mismo, pero en domingo: es el último día de la semana
-  descansoDomingo: ["Es el último día de la semana y te faltan {n} entrenos para no perder la racha. ¿Un entreno rápido hoy?"],
-  descansoDomingo1: ["Es el último día de la semana y te falta 1 entreno para no perder la racha. ¿Un entreno rápido hoy?"],
+  descansoDomingo: [
+    "Es el último día de la semana y te faltan {n} entrenos para no perder la racha. ¿Un entreno rápido hoy?",
+    "Último día de la semana: faltan {n} entrenos. Un entreno corto hoy cuenta igual.",
+    "Domingo y quedan {n} entrenos para la racha. ¿Salvamos lo que se pueda?"
+  ],
+  descansoDomingo1: [
+    "Es el último día de la semana y te falta 1 entreno para no perder la racha. ¿Un entreno rápido hoy?",
+    "Último día y falta 1 entreno. 20 minutos y la racha sigue viva.",
+    "Domingo, 1 entreno pendiente. Uno rápido y salvas la semana. 🔥"
+  ],
   // Día de descanso según el momento del día (Apix amable). Cambia de frase por la mañana, por la tarde y por la noche.
   descansoManana: [
     "Buenos días, {nombre}. Hoy descansas: buen desayuno y a disfrutar del día.",
@@ -188,7 +213,9 @@ const MENSAJES_APIX = {
     "¡Hola! Soy Apix. Cuando quieras, empezamos.",
     "Cada serie cuenta. ¿Entrenamos?",
     "¡Hola, {nombre}! ¿Qué entrenamos hoy?",
-    "Aquí estoy, listo para la próxima serie."
+    "Aquí estoy, listo para la próxima serie.",
+    "Aquí estoy. Cuando te apetezca, me avisas y entrenamos.",
+    "Hoy no hay nada programado. Tú decides, {nombre}."
   ],
   // Momentos especiales (solo el día que pasan)
   hitoEntrenos: [
@@ -201,15 +228,43 @@ const MENSAJES_APIX = {
   ],
   vuelta: [
     "¡Has vuelto! Te echaba de menos. Hoy ya cuenta.",
-    "¡Qué alegría verte otra vez, {nombre}! Lo importante es volver."
+    "¡Qué alegría verte otra vez, {nombre}! Lo importante es volver.",
+    "¡Mira quién ha vuelto! Lo difícil ya está hecho.",
+    "Volver es lo que importa. Hoy empieza otra racha."
   ],
   // Días de la semana (día de entreno y aún sin entrenar)
-  lunes: ["Lunes de empezar fuerte. La semana es tuya."],
-  viernes: ["Último entreno de la semana. Cierra fuerte y disfruta el finde."],
+  lunes: [
+    "Lunes de empezar fuerte. La semana es tuya.",
+    "Semana nueva, {nombre}. Empezar el lunes hace que el resto vaya solo.",
+    "Lunes: el que entrena hoy tiene media semana ganada.",
+    "Empieza la semana. Hoy toca demostrar que el finde no te ha ablandado.",
+    "Nuevo lunes, nuevos récords por romper. ¿Vamos?"
+  ],
+  viernes: [
+    "Último entreno de la semana. Cierra fuerte y disfruta el finde.",
+    "Viernes: último esfuerzo y el finde es tuyo.",
+    "Cierra la semana entrenando y disfruta el descanso sin culpa.",
+    "Último entreno de la semana, {nombre}. Que sea de los buenos.",
+    "Viernes de entreno: el mejor plan antes del fin de semana."
+  ],
   // Después del entreno de hoy
-  piernaHecha: ["Si mañana te cuesta bajar escaleras, es que lo hiciste bien. 🦵"],
-  entrenoLargo: ["Buen trabajo, pero no hace falta vivir en el gimnasio. A veces menos es más."],
-  entrenoTarde: ["Entrenar tan tarde puede quitarte sueño. Mañana, si puedes, un poco antes."],
+  piernaHecha: [
+    "Si mañana te cuesta bajar escaleras, es que lo hiciste bien. 🦵",
+    "Día de pierna hecho. Hoy subir escaleras será un deporte extremo.",
+    "Pierna completada: lo que muchos se saltan, tú lo has hecho. 🦵",
+    "Piernas fuertes, base fuerte. Hoy te has ganado una buena cena.",
+    "Has hecho pierna. Mañana tus escaleras te van a recordar. 😅"
+  ],
+  entrenoLargo: [
+    "Buen trabajo, pero no hace falta vivir en el gimnasio. A veces menos es más.",
+    "Entreno largo, ¿eh? Recuerda que el músculo crece descansando, no solo entrenando.",
+    "Mucho rato hoy. Si puedes, descansa menos entre series y acabarás antes."
+  ],
+  entrenoTarde: [
+    "Entrenar tan tarde puede quitarte sueño. Mañana, si puedes, un poco antes.",
+    "Entreno nocturno hecho. Ahora cena ligera y a dormir pronto.",
+    "Bien por entrenar, aunque sea tarde. Hoy, a la cama sin pantallas. 😴"
+  ],
   // Fechas especiales
   navidad: ["Hoy turrón con permiso. Mañana lo quemamos juntos. 🎄"],
   anioNuevo: ["Año nuevo, misma racha. Esta no se rompe. 🎆"]
@@ -552,8 +607,10 @@ function tramoDelDia(hora) {
 // Como mensajeDelDia, pero la frase cambia cada hora
 // (así, si abres la app varias veces al día, Apix no repite siempre lo mismo)
 function mensajeDelTramo(lista, fecha) {
-  const i = lista.indexOf(mensajeDelDia(lista, fecha));
-  return lista[(i + new Date().getHours()) % lista.length];
+  const d = new Date((fecha || hoy()) + "T12:00:00");
+  const dia = Math.round((d - new Date(d.getFullYear() + "-01-01T12:00:00")) / 86400000);
+  // ×7: así el día siguiente a la misma hora (o una hora antes) no sale la misma frase
+  return lista[(dia * 7 + new Date().getHours()) % lista.length];
 }
 // Frases de descanso o de entreno completo según el momento del día (solo Apix amable; el chulo tiene las suyas)
 function frasesSegunTramo(clave) {
@@ -595,10 +652,10 @@ function fraseAlTocar() {
 function mensajeDescanso(hoyF) {
   const faltan = faltanParaRacha();
   const domingo = new Date(hoyF + "T12:00:00").getDay() === 0;     // el domingo ya no hay «mañana» esa semana
-  if (domingo && faltan === 1) return mensajeDelDia(MENSAJES_APIX.descansoDomingo1, hoyF);
-  if (domingo && faltan > 1) return rellenar(mensajeDelDia(MENSAJES_APIX.descansoDomingo, hoyF), { n: faltan });
-  if (faltan === 1) return mensajeDelDia(MENSAJES_APIX.descansoPeligro1, hoyF);
-  if (faltan > 1) return rellenar(mensajeDelDia(MENSAJES_APIX.descansoPeligro, hoyF), { n: faltan });
+  if (domingo && faltan === 1) return mensajeDelTramo(MENSAJES_APIX.descansoDomingo1, hoyF);
+  if (domingo && faltan > 1) return rellenar(mensajeDelTramo(MENSAJES_APIX.descansoDomingo, hoyF), { n: faltan });
+  if (faltan === 1) return mensajeDelTramo(MENSAJES_APIX.descansoPeligro1, hoyF);
+  if (faltan > 1) return rellenar(mensajeDelTramo(MENSAJES_APIX.descansoPeligro, hoyF), { n: faltan });
   return mensajeDelTramo(frasesSegunTramo("descanso"), hoyF);
 }
 
@@ -686,7 +743,7 @@ function estadoMascotaBase() {
       const ej = ultima.ejercicios.find(function (e) { return e.molestias; });
       return { humor: "cuida", mensaje: rellenar(MENSAJES_APIX.cuidaHoy[0], { ejercicio: buscarEj(ej.id).nombre.toLowerCase() }) };
     }
-    return { humor: "cuida", mensaje: mensajeDelDia(MENSAJES_APIX.cuida, hoyF) };
+    return { humor: "cuida", mensaje: mensajeDelTramo(MENSAJES_APIX.cuida, hoyF) };
   }
   // 1a. Momentos especiales del entreno de hoy: entreno número 10, 25, 50… o racha redonda
   if (ultima && ultima.fecha === hoyF) {
@@ -705,9 +762,9 @@ function estadoMascotaBase() {
   if (ultima && ultima.fecha === hoyF && !ultima.prs.length) {
     const humorHoy = sesionCompleta(ultima) ? "campeon" : "orgulloso";
     const hora = horaFinSesion(ultima);
-    if (hora >= 23 || (hora >= 0 && hora < 4)) return { humor: humorHoy, mensaje: mensajeDelDia(MENSAJES_APIX.entrenoTarde, hoyF) };
-    if (ultima.duracion > 90 && ultima.duracion < 180) return { humor: humorHoy, mensaje: mensajeDelDia(MENSAJES_APIX.entrenoLargo, hoyF) };
-    if (["cuadriceps", "isquios", "gluteos"].includes(grupoPrincipal(ultima))) return { humor: humorHoy, mensaje: mensajeDelDia(frasesApix("piernaHecha"), hoyF) };
+    if (hora >= 23 || (hora >= 0 && hora < 4)) return { humor: humorHoy, mensaje: mensajeDelTramo(MENSAJES_APIX.entrenoTarde, hoyF) };
+    if (ultima.duracion > 90 && ultima.duracion < 180) return { humor: humorHoy, mensaje: mensajeDelTramo(MENSAJES_APIX.entrenoLargo, hoyF) };
+    if (["cuadriceps", "isquios", "gluteos"].includes(grupoPrincipal(ultima))) return { humor: humorHoy, mensaje: mensajeDelTramo(frasesApix("piernaHecha"), hoyF) };
   }
   // 1b. Hoy has acabado el entreno completo: Apix se pone amarillo (es el premio)
   if (ultima && ultima.fecha === hoyF && sesionCompleta(ultima)) {
@@ -753,7 +810,7 @@ function estadoMascotaBase() {
   const reto = retoUrgente();
   if (reto && !(ultima && ultima.fecha === hoyF) && (!esDescanso || datosReto(reto).dias <= 1)) {
     const d = datosReto(reto);
-    return { humor: "anima", mensaje: rellenar(mensajeDelDia(d.dias <= 1 ? MENSAJES_APIX.retoUltimo : MENSAJES_APIX.reto, hoyF), d), accion: "ver-retos" };
+    return { humor: "anima", mensaje: rellenar(mensajeDelTramo(d.dias <= 1 ? MENSAJES_APIX.retoUltimo : MENSAJES_APIX.reto, hoyF), d), accion: "ver-retos" };
   }
   // 3c. Día de descanso: Apix descansa contigo
   if (esDescanso) return { humor: "descanso", mensaje: mensajeDescanso(hoyF) };
@@ -765,16 +822,16 @@ function estadoMascotaBase() {
   if (recuerdo) return { humor: "orgulloso", mensaje: recuerdo };
   if (cal.includes(hoyN)) {
     const faltan = faltanParaRacha();
-    if (faltan === 1) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.animaRacha1, hoyF) };
-    if (faltan > 1) return { humor: "anima", mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.animaRacha, hoyF), { n: faltan }) };
+    if (faltan === 1) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaRacha1, hoyF) };
+    if (faltan > 1) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(MENSAJES_APIX.animaRacha, hoyF), { n: faltan }) };
     const dias = diasSinEntrenar();
-    if (apixChulo() && dias !== null && dias >= 3) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinEntrenar, hoyF) };
+    if (apixChulo() && dias !== null && dias >= 3) return { humor: "anima", mensaje: mensajeDelTramo(BURLAS_APIX.sinEntrenar, hoyF) };
     if (apixChulo() && sinPiernaUltimamente()) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinPierna, hoyF) };
-    if (dias !== null && dias >= 3) return { humor: "anima", mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.animaFuerte, hoyF), { dias: dias }) };
+    if (dias !== null && dias >= 3) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(MENSAJES_APIX.animaFuerte, hoyF), { dias: dias }) };
     // Lunes, y viernes si es tu último día de entreno de la semana (no entrenas sábado ni domingo)
     // y ya has entrenado algún día esta semana (si no, «cierra fuerte la semana» no tiene sentido)
-    if (hoyN === 0) return { humor: "anima", mensaje: mensajeDelDia(frasesApix("lunes"), hoyF) };
-    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelDia(MENSAJES_APIX.viernes, hoyF) };
+    if (hoyN === 0) return { humor: "anima", mensaje: mensajeDelTramo(frasesApix("lunes"), hoyF) };
+    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.viernes, hoyF) };
     // Entrenador (Apix Pro): objetivo concreto con tus datos
     if (apixEntrenador()) {
       const plan = planEntrenador();
@@ -792,7 +849,7 @@ function estadoMascotaBase() {
   }
   // 6. Día de descanso (si llevas unos entrenos y no tienes retos, te propone uno de vez en cuando)
   if (!(estado.social.retos || []).length && validas.length >= 3 && (new Date(hoyF + "T12:00:00").getDate() % 3 === 0)) {
-    return { humor: "contento", mensaje: mensajeDelDia(MENSAJES_APIX.sinReto, hoyF), accion: "nuevo-reto" };
+    return { humor: "contento", mensaje: mensajeDelTramo(MENSAJES_APIX.sinReto, hoyF), accion: "nuevo-reto" };
   }
   if (cal.length) return { humor: "descanso", mensaje: mensajeDescanso(hoyF) };
   return { humor: "contento", mensaje: mensajeDelTramo(frasesApix("contento"), hoyF) };
