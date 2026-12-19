@@ -962,23 +962,6 @@ const PRUEBAS = [
     e.series[1].peso = 85; e.series[1].reps = 5; e.series[1].hecha = true;
     return esRecordEnVivo(0, 1) || "85×5 debería ser récord";
   }],
-  ["2.6 Entreno", "Una repetición más con el mismo peso no es récord (más kilos sí)", function () {
-    estadoPrueba();
-    sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]]]);
-    sesionPrueba("2026-01-08", [["press-banca", [[60, 9]]]]);   // misma carga, +1 rep
-    sesionPrueba("2026-01-15", [["press-banca", [[55, 12]]]]);  // menos kilos, muchas más reps
-    sesionPrueba("2026-01-22", [["press-banca", [[62.5, 6]]]]); // más kilos
-    recalcularHistorial();
-    if (estado.sesiones[1].prs.length || estado.sesiones[2].prs.length) return "Contó como récord sin subir kilos";
-    return estado.sesiones[3].prs.includes("press-banca") || "Subir kilos debería ser récord";
-  }],
-  ["2.6 Entreno", "En dominadas sin lastre, más repeticiones sí son récord", function () {
-    estadoPrueba();
-    sesionPrueba("2026-01-01", [["dominadas", [[0, 6]]]]);
-    sesionPrueba("2026-01-08", [["dominadas", [[0, 8]]]]);
-    recalcularHistorial();
-    return estado.sesiones[1].prs.includes("dominadas") || "8 dominadas tras 6 debería ser récord";
-  }],
   ["2.6 Entreno", "Apix solo dice «campeón» con el entreno completo y algún récord", function () {
     const completa = { prs: [], ejercicios: [{ id: "press-banca", series: [{ peso: 60, reps: 8, hecha: true }] }] };
     if (humorResumen(completa) === "campeon") return "Sin récord no debería ser campeón";

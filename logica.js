@@ -483,31 +483,6 @@ function seriesDe(id) {
   return lista;
 }
 
-// ---------- Récords ----------
-// Un récord es levantar MÁS KILOS que nunca en ese ejercicio (no basta con una repetición más).
-// En los ejercicios con ayuda (asistidos), menos ayuda es mejor; por eso se cuenta en negativo.
-function kilosMarca(ejercicio, peso) {
-  return ejercicio.asistido ? -peso : peso;
-}
-// Mejor marca de una lista de series: los kilos más altos y, con esos kilos, las repeticiones más altas
-function mejorMarca(ejercicio, series) {
-  let mejor = null;
-  for (const s of series) {
-    const kg = kilosMarca(ejercicio, s.peso);
-    if (!mejor || kg > mejor.kg) mejor = { kg: kg, reps: s.reps };
-    else if (kg === mejor.kg && s.reps > mejor.reps) mejor.reps = s.reps;
-  }
-  return mejor;
-}
-// ¿Esta serie supera la mejor marca? En los de peso corporal sin lastre (dominadas, fondos…)
-// solo se progresa con repeticiones, así que ahí más repeticiones con los mismos kilos sí cuenta.
-function superaMarca(ejercicio, peso, reps, mejor) {
-  if (!mejor) return false;                 // la primera vez que haces un ejercicio no es récord
-  const kg = kilosMarca(ejercicio, peso);
-  if (kg > mejor.kg) return true;
-  return ejercicio.cuerpo > 0 && kg === mejor.kg && reps > mejor.reps;
-}
-
 function mejor1RM(id, hastaFecha) {
   const ejercicio = buscarEj(id);
   let mejor = 0;
@@ -1703,13 +1678,14 @@ function esRecordEnVivo(ei, si) {
   const e = estado.activa.ejercicios[ei];
   const ej = buscarEj(e.id);
   const s = e.series[si];
-  // Se compara con tu historial y con las otras series ya hechas hoy (así no salen dos récords iguales)
-  const anteriores = seriesDe(e.id);
+  const valor = unaRM(cargaSerie(ej, s.peso, hoy()), s.reps);
+  const historico = mejor1RM(e.id);
+  if (historico <= 0 || valor <= historico) return false;
   for (let j = 0; j < e.series.length; j++) {
-    if (j !== si && serieValida(e.series[j])) anteriores.push(e.series[j]);
+    const x = e.series[j];
+    if (j !== si && x.hecha && x.prVivo && unaRM(cargaSerie(ej, x.peso, hoy()), x.reps) >= valor) return false;
   }
-  if (!seriesDe(e.id).length) return false;   // primera vez con este ejercicio
-  return superaMarca(ej, s.peso, s.reps, mejorMarca(ej, anteriores));
+  return true;
 }
 
 // Después de completar una serie: a dónde ir y cuánto descansar
@@ -1782,24 +1758,22 @@ function terminarSesion() {
 // Recalcula volumen, series y récords en orden de fecha (al terminar, editar o borrar)
 function recalcularHistorial() {
   estado.sesiones.sort(function (a, b) { return a.fecha < b.fecha ? -1 : (a.fecha > b.fecha ? 1 : 0); });
-  const mejores = {};   // series válidas anteriores de cada ejercicio
+  const mejores = {};
   for (const s of estado.sesiones) {
     let volumen = 0, hechas = 0, revision = 0;
     s.prs = [];
     for (const e of s.ejercicios) {
       const ej = buscarEj(e.id);
-      const validas = [];
+      let mejorHoy = 0;
       for (const x of e.series) {
         if (!x.hecha) continue;
         if (!ej.asistido) volumen += x.peso * x.reps;   // en asistidos los kg son ayuda, no carga
         hechas++;
-        if (serieValida(x)) validas.push(x);
+        if (serieValida(x)) mejorHoy = Math.max(mejorHoy, unaRM(cargaSerie(ej, x.peso, s.fecha), x.reps));
         else revision++;
       }
-      // Récord: alguna serie de hoy supera la mejor marca de los entrenos anteriores
-      const antes = mejorMarca(ej, mejores[e.id] || []);
-      if (validas.some(function (x) { return superaMarca(ej, x.peso, x.reps, antes); })) s.prs.push(e.id);
-      mejores[e.id] = (mejores[e.id] || []).concat(validas);   // guarda las series para los siguientes entrenos
+      if (mejores[e.id] && mejorHoy > mejores[e.id]) s.prs.push(e.id);
+      if (mejorHoy > 0) mejores[e.id] = Math.max(mejores[e.id] || 0, mejorHoy);
     }
     s.volumen = Math.round(volumen);            // tonelaje externo (kg × reps del peso cargado)
     s.seriesHechas = hechas; s.enRevision = revision;
