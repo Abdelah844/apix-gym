@@ -968,6 +968,28 @@ const PRUEBAS = [
     completa.prs = ["press-banca"];
     return humorResumen(completa) === "campeon" || "Completo y con récord debería ser campeón";
   }],
+  ["2.6 Entreno", "Duelo: la nota cuenta el doble los ejercicios grandes", function () {
+    estadoPrueba();
+    sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]], ["curl-barra", [[30, 10]]]]);
+    const s = estado.sesiones[0];
+    const pb = mejorPuntos(s.ejercicios[0], s.fecha), cb = mejorPuntos(s.ejercicios[1], s.fecha);
+    const esperada = Math.round((pb * 2 + cb) / 3);
+    return notaEntreno(s) === esperada || "Nota " + notaEntreno(s) + ", esperada " + esperada;
+  }],
+  ["2.6 Entreno", "Duelo: cuenta tu próximo entreno, una sola vez, y caduca a los 3 días", function () {
+    estadoPrueba();
+    sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]]);
+    empezarDuelo();
+    const bot = estado.duelo.bot;
+    if (bot < 5 || bot > 100) return "Nota del bot fuera de rango: " + bot;
+    sesionPrueba(hoy(), [["press-banca", [[62.5, 8]]]]);
+    if (!apuntarDuelo(estado.sesiones[1])) return "No contó el entreno";
+    if (apuntarDuelo(estado.sesiones[1])) return "Contó dos veces";
+    const r = estado.duelos;
+    if (r.ganados + r.perdidos + r.empates !== 1) return "Resultado mal apuntado";
+    estado.duelo = { rival: "Bot Apix", inicio: fechaTexto(4), bot: 50, tu: null, sesion: null };
+    return dueloCaducado() || "Debería haber caducado";
+  }],
   ["2.6 Entreno", "El tipo de serie (drop set, rest-pause) se guarda al terminar", function () {
     estadoPrueba();
     estado.activa = { inicio: Date.now(), diaIndex: null, diaNombre: "Libre", ejercicios: [ejercicioParaSesion("curl-barra")] };

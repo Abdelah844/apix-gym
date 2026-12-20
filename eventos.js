@@ -665,7 +665,19 @@ const ACCIONES = {
     if (r.sesion.prs.length || r.ascensos.length) celebrar(r);
     else hojaResumen(r);
     compartirConAmigosAlTerminar(r.sesion);
+    // Duelo de entreno: si había uno esperando, este entreno cuenta
+    if (esPro() && apuntarDuelo(r.sesion)) {
+      guardar(); pintar();
+      const res = estado.duelo;
+      setTimeout(function () { toast("⚔️ Duelo: " + textoResultadoDuelo(res), res.tu >= res.bot ? "ok" : ""); }, 3500);
+    }
   },
+  // Duelo de entreno contra el bot (modo de prueba)
+  "duelo-empezar": function () {
+    empezarDuelo(); guardar(); cerrarHoja(); pintar();
+    toast("⚔️ Duelo lanzado: tu próximo entreno cuenta.", "ok");
+  },
+  "duelo-ver": function () { if (estado.duelo && estado.duelo.tu !== null) hojaDuelo(); },
   "cancelar-sesion": function () {
     if (!pideConfirmar("cancelar-sesion", pintarSesion)) return;
     estado.activa = null; pilaDeshacer = []; pararDescanso(); guardar(); pintar();

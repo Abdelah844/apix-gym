@@ -437,6 +437,7 @@ function pintarInicio() {
     semanaHtml += '<div>' + l + '<i class="' + (on ? "on" : "") + (i === hoyNum ? " today" : "") + '">' + (on ? '<span style="color:var(--on-accent)">' + I.check + '</span>' : "") + '</i></div>';
   });
   // Una sola tarjeta: racha, anillo de la semana, días y rango global
+  if (esPro()) h += tarjetaDuelo();      // duelo de entreno (de momento solo en el modo de prueba)
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
     '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">semanas</span>' +
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
@@ -2516,6 +2517,58 @@ function retosHtml() {
 // =====================================================
 // HOJAS (ventanas que suben desde abajo)
 // =====================================================
+
+// ---------- Duelo de entreno (modo de prueba: contra un bot) ----------
+function textoResultadoDuelo(d) {
+  if (d.tu > d.bot) return "¡Has ganado! " + d.tu + " contra " + d.bot + ".";
+  if (d.tu < d.bot) return "Ha ganado el bot: " + d.bot + " contra " + d.tu + ".";
+  return "Empate a " + d.tu + ".";
+}
+function tarjetaDuelo() {
+  const d = estado.duelo;
+  let h = '<div class="card stack tight"><div class="row between"><p class="label">⚔️ Duelo de entreno</p><span class="muted small">Prueba</span></div>';
+  if (!d) {
+    h += '<p class="muted small">Reta al bot: gana quien saque más nota en su próximo entreno.</p>' +
+      '<button class="btn-sec full" data-act="duelo-empezar">⚔️ Retar al bot</button>';
+  } else if (dueloCaducado()) {
+    h += '<p>El duelo ha caducado: pasaron ' + DIAS_DUELO + ' días sin entrenar.</p>' +
+      '<button class="btn-sec full" data-act="duelo-empezar">Nuevo duelo</button>';
+  } else if (d.tu === null) {
+    h += '<p><b>Tu próximo entreno cuenta.</b> El bot ya ha entrenado: su nota está oculta hasta que termines el tuyo.</p>';
+  } else {
+    h += '<p>' + textoResultadoDuelo(d) + '</p><div class="grid2">' +
+      '<button class="btn-sec small" data-act="duelo-ver">Ver resultado</button>' +
+      '<button class="btn-sec small" data-act="duelo-empezar">⚔️ Revancha</button></div>';
+  }
+  return h + '</div>';
+}
+function hojaDuelo() {
+  const d = estado.duelo;
+  const s = estado.sesiones.find(function (x) { return x.id === d.sesion; });
+  const r = estado.duelos || { ganados: 0, perdidos: 0, empates: 0 };
+  const gano = d.tu > d.bot;
+  const titulo = gano ? "¡Has ganado el duelo!" : (d.tu < d.bot ? "Has perdido el duelo" : "Empate");
+  let h = cabeceraHoja(titulo, "Contra " + d.rival) + '<div class="stack">' +
+    '<div class="apix-resumen">' + apixSVG(gano ? "campeon" : "anima") +
+    (gano ? '<div class="confeti" aria-hidden="true">' + "<i></i>".repeat(14) + '</div>' : "") +
+    '<div class="duelo-marcador"><div><b>Tú</b><span class="num' + (gano ? " gana" : "") + '">' + d.tu + '</span></div>' +
+    '<span class="muted">VS</span><div><b>' + esc(d.rival) + '</b><span class="num' + (d.bot > d.tu ? " gana" : "") + '">' + d.bot + '</span></div></div></div>';
+  if (s) {
+    h += '<div class="card stack tight"><p class="label">Tu entreno</p>';
+    for (const x of s.ejercicios) {
+      const p = mejorPuntos(x, s.fecha);
+      if (p === null) continue;
+      const ej = buscarEj(x.id);
+      h += '<div class="duelo-fila">' + insignia(rangoDePuntos(p), "sm") + '<span>' + esc(ej.nombre) +
+        (ej.compuesto ? ' <span class="muted small">×2</span>' : "") + '</span><b class="num">' + Math.round(p) + '</b></div>';
+    }
+    h += '<p class="muted small">Cuenta tu mejor serie de cada ejercicio. Los ejercicios grandes (×2) valen el doble.</p></div>';
+  }
+  h += '<div class="card"><span class="label">Tus duelos</span><p>' + r.ganados + ' ganados · ' + r.perdidos + ' perdidos' +
+    (r.empates ? ' · ' + r.empates + ' empates' : "") + '</p></div>' +
+    '<button class="btn" data-act="duelo-empezar">⚔️ Revancha</button></div>';
+  abrirHoja(h);
+}
 
 function abrirHoja(html) { if (pasoGuia >= 0) ocultarGuia();   // la guía no se queda encima de la ventana
   $("hojaContenido").innerHTML = html; $("hoja").hidden = false; $("hojaContenido").scrollTop = 0; }

@@ -2316,3 +2316,73 @@ function crearDemo() {
     { id: "r1", tipo: "entrenos", meta: 16, inicio: sumarDias(lunesActual, -42), fin: sumarDias(lunesActual, 6) }
   ];
 }
+
+// =====================================================
+// DUELO DE ENTRENO (de momento contra un bot y solo con el modo de prueba)
+// =====================================================
+// Gana quien saque más nota en su próximo entreno. La nota usa la fórmula de los rangos.
+const DIAS_DUELO = 3;              // si en 3 días no entrenas, el duelo caduca
+
+// Puntos de la mejor serie de un ejercicio del entreno (null si no tiene series válidas)
+function mejorPuntos(x, fecha) {
+  const e = buscarEj(x.id);
+  let mejor = null;
+  for (const serie of x.series) {
+    if (!serieValida(serie)) continue;
+    const p = puntosSerie(e, serie.peso, serie.reps, fecha);
+    if (mejor === null || p > mejor) mejor = p;
+  }
+  return mejor;
+}
+
+// Nota de un entreno de 0 a 100: media de la mejor serie de cada ejercicio.
+// Los ejercicios grandes (compuestos) cuentan el doble, como en los rangos.
+function notaEntreno(s) {
+  let suma = 0, pesos = 0;
+  for (const x of s.ejercicios) {
+    const p = mejorPuntos(x, s.fecha);
+    if (p === null) continue;
+    const w = buscarEj(x.id).compuesto ? 2 : 1;
+    suma += p * w;
+    pesos += w;
+  }
+  if (pesos === 0) return null;    // entreno solo de cardio: no tiene nota
+  return Math.round(suma / pesos);
+}
+
+// El bot entrena a tu nivel: tu nota media de los últimos 5 entrenos, más o menos 10 puntos al azar
+function notaBot() {
+  const notas = [];
+  for (let i = estado.sesiones.length - 1; i >= 0 && notas.length < 5; i--) {
+    const n = notaEntreno(estado.sesiones[i]);
+    if (n !== null) notas.push(n);
+  }
+  let base = 40;                   // sin entrenos todavía
+  if (notas.length) base = notas.reduce(function (a, b) { return a + b; }, 0) / notas.length;
+  const nota = Math.round(base + Math.random() * 20 - 10);
+  return Math.max(5, Math.min(100, nota));
+}
+
+function empezarDuelo() {
+  estado.duelo = { rival: "Bot Apix", inicio: hoy(), bot: notaBot(), tu: null, sesion: null };
+}
+
+// Al terminar un entreno: si el duelo espera tu nota, este entreno cuenta
+function apuntarDuelo(s) {
+  const d = estado.duelo;
+  if (!d || d.tu !== null || dueloCaducado()) return false;
+  const nota = notaEntreno(s);
+  if (nota === null) return false;
+  d.tu = nota;
+  d.sesion = s.id;
+  if (!estado.duelos) estado.duelos = { ganados: 0, perdidos: 0, empates: 0 };
+  if (nota > d.bot) estado.duelos.ganados++;
+  else if (nota < d.bot) estado.duelos.perdidos++;
+  else estado.duelos.empates++;
+  return true;
+}
+
+function dueloCaducado() {
+  const d = estado.duelo;
+  return !!d && d.tu === null && diasEntre(d.inicio, hoy()) > DIAS_DUELO;
+}
