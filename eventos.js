@@ -679,6 +679,7 @@ const ACCIONES = {
   },
   "duelo-ver": function () { if (estado.duelo && estado.duelo.tu !== null) hojaDuelo(); },
   "duelo-rival": function () { if (estado.duelo && estado.duelo.botSesion) hojaRival(); },
+  "duelo-escalera": function () { hojaEscalera(); },
   "cancelar-sesion": function () {
     if (!pideConfirmar("cancelar-sesion", pintarSesion)) return;
     estado.activa = null; pilaDeshacer = []; pararDescanso(); guardar(); pintar();

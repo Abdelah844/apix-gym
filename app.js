@@ -2553,26 +2553,40 @@ function tarjetaEntrenoDuelo(titulo, sesion, oculta) {
 
 function tarjetaDuelo() {
   const d = estado.duelo;
+  const nivel = nivelEscalera();
   let h = '<div class="card stack tight"><div class="row between"><p class="label">⚔️ Duelo de entreno</p><span class="muted small">Prueba</span></div>';
-  if (!d) {
-    h += '<p class="muted small">Reta al bot: gana quien saque más nota en su próximo entreno.</p>' +
-      '<button class="btn-sec full" data-act="duelo-empezar">⚔️ Retar al bot</button>';
-  } else if (dueloCaducado()) {
-    h += '<p>El duelo ha caducado: pasaron ' + DIAS_DUELO + ' días sin entrenar.</p>' +
-      '<button class="btn-sec full" data-act="duelo-empezar">Nuevo duelo</button>';
+  if (!d || dueloCaducado()) {
+    if (d) h += '<p>El duelo ha caducado: pasaron ' + DIAS_DUELO + ' días sin entrenar.</p>';
+    h += '<div class="duelo-escalon">' + insignia(nivel, "sm") + '<span><b>Vas por ' + nombreBot(nivel) + '</b>' +
+      '<span class="muted small" style="display:block">Gana quien saque más nota en su próximo entreno.</span></span></div>' +
+      '<div class="grid2"><button class="btn-sec small" data-act="duelo-empezar">⚔️ Retar</button>' +
+      '<button class="btn-sec small" data-act="duelo-escalera">Ver escalera</button></div>';
   } else if (d.tu === null) {
-    h += '<p><b>Tu próximo entreno cuenta.</b> Su nota está oculta hasta que termines el tuyo.</p>';
+    h += '<p><b>Tu próximo entreno contra ' + esc(d.rival) + '.</b> Su nota está oculta hasta que termines el tuyo.</p>';
     if (d.botSesion) {
-      h += '<p class="muted small">' + esc(d.rival) + ' ya ha entrenado: ' + esc(d.botSesion.nombre) + ' · ' +
-        d.botSesion.ejercicios.length + ' ejercicios · ' + d.botSesion.duracion + ' min</p>' +
+      h += '<p class="muted small">Ya ha entrenado: ' + esc(d.botSesion.nombre) + ' · ' + d.botSesion.ejercicios.length + ' ejercicios · ' + d.botSesion.duracion + ' min</p>' +
         '<button class="btn-sec full" data-act="duelo-rival">👀 Ver su entreno</button>';
     }
   } else {
     h += '<p>' + textoResultadoDuelo(d) + '</p><div class="grid2">' +
       '<button class="btn-sec small" data-act="duelo-ver">Ver resultado</button>' +
-      '<button class="btn-sec small" data-act="duelo-empezar">⚔️ Revancha</button></div>';
+      '<button class="btn-sec small" data-act="duelo-empezar">⚔️ ' + (d.subes ? "Retar a " + esc(nombreBot(nivel)) : "Revancha") + '</button></div>';
   }
   return h + '</div>';
+}
+
+// Escalera: un bot por rango, de Apex (arriba) a Hierro (abajo)
+function hojaEscalera() {
+  const nivel = nivelEscalera();
+  let h = cabeceraHoja("Escalera de duelos", "Vas por " + nombreBot(nivel)) + '<div class="stack">' +
+    '<p class="muted small" style="margin:0">Cada bot es más fuerte que el anterior. Si le ganas, subes un escalón.</p><div class="escalera">';
+  for (let i = RANGOS.length - 1; i >= 0; i--) {
+    let clase = "bloq", derecha = "🔒", texto = "Gana al anterior para desbloquearlo";
+    if (i < nivel || (i === nivel && estado.escaleraCompleta)) { clase = "hecho"; derecha = '<span class="duelo-gana">✓ Ganado</span>'; texto = "Saca una nota de unos " + notaObjetivoBot(i); }
+    else if (i === nivel) { clase = "ahora"; derecha = '<button class="btn-sec small" data-act="duelo-empezar">⚔️ Retar</button>'; texto = "Saca una nota de unos " + notaObjetivoBot(i); }
+    h += '<div class="escalon ' + clase + '">' + insignia(i, "sm") + '<span><b>' + esc(nombreBot(i)) + '</b><span class="muted small" style="display:block">' + texto + '</span></span>' + derecha + '</div>';
+  }
+  return abrirHoja(h + '</div></div>');
 }
 
 // El entreno del rival mientras el duelo sigue abierto: ejercicios y series, con las notas ocultas
@@ -2580,8 +2594,25 @@ function hojaRival() {
   const d = estado.duelo;
   const oculta = d.tu === null;
   abrirHoja(cabeceraHoja("Entreno de " + d.rival, d.botSesion.nombre) + '<div class="stack">' +
+    '<p class="muted small" style="margin:0">Ha hecho el día de tu rutina que te toca: así podréis compararos ejercicio a ejercicio.</p>' +
     tarjetaEntrenoDuelo("Sus ejercicios", d.botSesion, oculta) +
     (oculta ? '<p class="muted small">Sus notas se descubren cuando termines tu próximo entreno.</p>' : "") + '</div>');
+}
+
+// Una fila del cara a cara: tu nota y la del bot en el mismo ejercicio
+function parDuelo(par, rival) {
+  const ej = buscarEj(par.id);
+  let estado = "";
+  if (par.rival !== null) estado = par.tu > par.rival ? '<span class="duelo-gana">GANAS</span>' : (par.tu < par.rival ? '<span class="duelo-pierde">PIERDES</span>' : '<span class="muted small">EMPATE</span>');
+  let h = '<div class="cc-par"><div class="cc-nom"><span>' + esc(ej.nombre) + (ej.compuesto ? ' <span class="muted small">×2</span>' : "") + '</span>' + estado + '</div>' +
+    '<div class="cc-lado"><span class="cc-k">Tú</span><span class="cc-b"><i style="width:' + par.tu + '%;background:var(--accent)"></i></span><span class="cc-n">' + par.tu + '</span></div>';
+  if (par.rival !== null) {
+    const otro = par.rivalId !== par.id ? ' <span class="muted small">(' + esc(buscarEj(par.rivalId).nombre) + ')</span>' : "";
+    h += '<div class="cc-lado"><span class="cc-k">Bot</span><span class="cc-b"><i style="width:' + par.rival + '%;background:#35C8FF"></i></span><span class="cc-n">' + par.rival + '</span></div>' + otro;
+  } else {
+    h += '<p class="muted small" style="margin:4px 0 0">' + esc(rival) + ' no hizo este ejercicio.</p>';
+  }
+  return h + '</div>';
 }
 
 function hojaDuelo() {
@@ -2595,19 +2626,31 @@ function hojaDuelo() {
     (gano ? '<div class="confeti" aria-hidden="true">' + "<i></i>".repeat(14) + '</div>' : "") +
     '<div class="duelo-marcador"><div><b>Tú</b><span class="num' + (gano ? " gana" : "") + '">' + d.tu + '</span></div>' +
     '<span class="muted">VS</span><div><b>' + esc(d.rival) + '</b><span class="num' + (d.bot > d.tu ? " gana" : "") + '">' + d.bot + '</span></div></div></div>';
-  // Por qué has ganado o perdido
+  // Escalera: ¿has subido?
+  if (d.subes) h += '<div class="card duelo-escalon">' + insignia(nivelEscalera(), "sm") + '<span><b>¡Subes un escalón!</b><span class="muted small" style="display:block">Tu siguiente rival es ' + esc(nombreBot(nivelEscalera())) + '.</span></span></div>';
+  else if (gano && estado.escaleraCompleta && d.nivel === RANGOS.length - 1) h += '<div class="card"><b>🏆 ¡Has ganado a Bot Apex! Has completado la escalera.</b></div>';
   if (s) {
+    // Por qué has ganado o perdido
     h += '<div class="card stack tight"><p class="label">' + (d.tu < d.bot ? "Por qué has perdido" : "Por qué has ganado") + '</p><ul class="duelo-motivos">';
     for (const m of motivosDuelo(d, s)) h += '<li>' + esc(m) + '</li>';
     h += '</ul></div>';
+    // Cara a cara, ejercicio a ejercicio
+    if (d.botSesion) {
+      const cc = emparejarDuelo(d, s);
+      const conPareja = cc.pares.filter(function (p) { return p.rival !== null; });
+      const ganados = conPareja.filter(function (p) { return p.tu > p.rival; }).length;
+      h += '<div class="card stack tight"><div class="row between"><p class="label">Cara a cara</p><span class="muted small">Le ganas ' + ganados + ' de ' + conPareja.length + '</span></div>';
+      for (const p of cc.pares) h += parDuelo(p, d.rival);
+      for (const y of cc.sobran) h += '<p class="muted small" style="margin:0">' + esc(d.rival) + ' también hizo ' + esc(buscarEj(y.id).nombre) + ' (' + y.p + ').</p>';
+      h += '<p class="muted small" style="margin:0">Cuenta la mejor serie de cada ejercicio. Los grandes (×2) valen el doble.</p></div>';
+      h += tarjetaEntrenoDuelo("Sus series", d.botSesion, false);
+    }
   }
-  // Los dos entrenos, ejercicio a ejercicio
-  if (s) h += tarjetaEntrenoDuelo("Tu entreno", s, false);
-  if (d.botSesion) h += tarjetaEntrenoDuelo("Entreno de " + d.rival + " · " + d.botSesion.nombre, d.botSesion, false);
-  h += '<p class="muted small">Cuenta la mejor serie de cada ejercicio. Los ejercicios grandes (×2) valen el doble.</p>';
+  const siguiente = d.subes ? "⚔️ Retar a " + esc(nombreBot(nivelEscalera())) : "⚔️ Revancha";
   h += '<div class="card"><span class="label">Tus duelos</span><p>' + r.ganados + (r.ganados === 1 ? ' ganado · ' : ' ganados · ') + r.perdidos + (r.perdidos === 1 ? ' perdido' : ' perdidos') +
     (r.empates ? ' · ' + r.empates + (r.empates === 1 ? ' empate' : ' empates') : "") + '</p></div>' +
-    '<button class="btn" data-act="duelo-empezar">⚔️ Revancha</button></div>';
+    '<button class="btn" data-act="duelo-empezar">' + siguiente + '</button>' +
+    '<button class="btn-sec full" data-act="duelo-escalera">Ver escalera</button></div>';
   abrirHoja(h);
 }
 

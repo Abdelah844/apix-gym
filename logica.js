@@ -2350,20 +2350,13 @@ function notaEntreno(s) {
   return Math.round(suma / pesos);
 }
 
-// El bot entrena a tu nivel: tu nota media de los últimos 5 entrenos, más o menos 10 puntos al azar
-function notaBot() {
-  const notas = [];
-  for (let i = estado.sesiones.length - 1; i >= 0 && notas.length < 5; i--) {
-    const n = notaEntreno(estado.sesiones[i]);
-    if (n !== null) notas.push(n);
-  }
-  let base = 40;                   // sin entrenos todavía
-  if (notas.length) base = notas.reduce(function (a, b) { return a + b; }, 0) / notas.length;
-  const nota = Math.round(base + Math.random() * 20 - 10);
-  return Math.max(5, Math.min(100, nota));
-}
+// ---------- Escalera de bots ----------
+// Hay un bot por cada rango (de Bot Hierro a Bot Apex). Si le ganas, subes al siguiente, que es más fuerte.
+function nivelEscalera() { return estado.escalera || 0; }
+function notaObjetivoBot(nivel) { return RANGOS[nivel].min + 6; }     // Hierro 6, Bronce 18… Apex 94
+function nombreBot(nivel) { return "Bot " + RANGOS[nivel].nombre; }
 
-// Entrenos que puede hacer el bot (nombre del día y 4 ejercicios)
+// Entrenos del bot cuando no tienes rutina (nombre del día y 4 ejercicios)
 const ENTRENOS_BOT = [
   ["Pecho y hombro", ["press-banca", "press-inclinado-mancuernas", "aperturas-mancuernas", "elevaciones-laterales"]],
   ["Pierna", ["sentadilla", "prensa", "zancadas", "hip-thrust"]],
@@ -2371,24 +2364,39 @@ const ENTRENOS_BOT = [
   ["Torso", ["press-militar", "press-banca", "remo-barra", "curl-barra"]]
 ];
 
+// Cara a cara: el bot hace el día de tu rutina que te toca (los mismos ejercicios que tú)
+function ejerciciosParaBot() {
+  const r = estado.rutina;
+  if (r && r.dias && r.dias.length) {
+    const d = r.dias[indiceSiguienteDia()];
+    const ids = d ? d.ejercicios.map(function (x) { return x.id; }).filter(function (id) { const e = buscarEj(id); return e && e.reps; }) : [];
+    if (ids.length) {
+      const partes = d.nombre.split("·");
+      return [partes[partes.length - 1].trim() || d.nombre, ids.slice(0, 6)];
+    }
+  }
+  return ENTRENOS_BOT[Math.floor(Math.random() * ENTRENOS_BOT.length)];
+}
+
 // Kilos que tiene que levantar el bot para sacar esos puntos con esas repeticiones
 // (la fórmula de los rangos al revés). Se redondea a 2,5 kg, como los discos del gimnasio.
 function kilosParaPuntos(e, puntos, reps) {
   const bw = pesoEn(hoy());
   const rm = puntos * factorEj(e) * referenciaCorporal(bw) / ESCALA_RANGOS;
   const carga = rm / (1 + Math.min(reps, REPS_MAX_FORMULA) / 30);
-  const kilos = carga - e.cuerpo * bw;           // en los ejercicios con peso corporal, se resta el cuerpo
+  let kilos = carga - e.cuerpo * bw;                 // con peso corporal se resta el cuerpo
+  if (e.asistido) kilos = e.cuerpo * bw - carga;     // en asistidos los kilos son ayuda
   return Math.max(2.5, Math.round(kilos / 2.5) * 2.5);
 }
 
-// El bot hace un entreno de verdad: 3 series por ejercicio, a tu nivel (más o menos 15 puntos)
-function entrenoBot() {
-  const base = notaBot();
-  const elegido = ENTRENOS_BOT[Math.floor(Math.random() * ENTRENOS_BOT.length)];
+// El bot hace un entreno de verdad: 3 series por ejercicio, cerca de la nota de su escalón (más o menos 8)
+function entrenoBot(nivel) {
+  const base = notaObjetivoBot(nivel);
+  const elegido = ejerciciosParaBot();
   const ejercicios = [];
   for (const id of elegido[1]) {
     const e = buscarEj(id);
-    const puntos = Math.max(5, Math.min(100, base + Math.random() * 30 - 15));
+    const puntos = Math.max(3, Math.min(100, base + Math.random() * 16 - 8));
     const reps = Math.min(e.reps[0] + 2, e.reps[1]);
     const kilos = kilosParaPuntos(e, puntos, reps);
     ejercicios.push({ id: id, series: [
@@ -2401,16 +2409,33 @@ function entrenoBot() {
 }
 
 function empezarDuelo() {
-  const sesionBot = entrenoBot();
-  estado.duelo = { rival: "Bot Apix", inicio: hoy(), botSesion: sesionBot, bot: notaEntreno(sesionBot), tu: null, sesion: null };
+  const nivel = nivelEscalera();
+  const sesionBot = entrenoBot(nivel);
+  estado.duelo = { rival: nombreBot(nivel), nivel: nivel, inicio: hoy(), botSesion: sesionBot,
+    bot: notaEntreno(sesionBot), tu: null, sesion: null, subes: false };
 }
 
 // Puntos del rival en cada ejercicio: [{ id, p }]
 function puntosRival(d) {
-  if (!d.botSesion) return d.botEj || [];        // duelos de la versión anterior
+  if (!d.botSesion) return d.botEj || [];        // duelos de versiones anteriores
   const lista = [];
   for (const x of d.botSesion.ejercicios) lista.push({ id: x.id, p: Math.round(mejorPuntos(x, d.botSesion.fecha)) });
   return lista;
+}
+
+// Cara a cara: junta cada ejercicio tuyo con el mismo del bot (o, si no lo hizo, con uno del mismo músculo)
+function emparejarDuelo(d, s) {
+  const suyos = puntosRival(d).slice();
+  const pares = [];
+  for (const x of s.ejercicios) {
+    const p = mejorPuntos(x, s.fecha);
+    if (p === null) continue;
+    let k = suyos.findIndex(function (y) { return y.id === x.id; });
+    if (k < 0) k = suyos.findIndex(function (y) { return buscarEj(y.id).grupo === buscarEj(x.id).grupo; });
+    const rival = k >= 0 ? suyos.splice(k, 1)[0] : null;
+    pares.push({ id: x.id, tu: Math.round(p), rivalId: rival ? rival.id : null, rival: rival ? rival.p : null });
+  }
+  return { pares: pares, sobran: suyos };          // sobran: ejercicios del bot sin pareja
 }
 
 // Por qué has ganado o perdido: compara vuestros ejercicios grandes y tu ejercicio más flojo o más fuerte
@@ -2449,8 +2474,12 @@ function apuntarDuelo(s) {
   d.tu = nota;
   d.sesion = s.id;
   if (!estado.duelos) estado.duelos = { ganados: 0, perdidos: 0, empates: 0 };
-  if (nota > d.bot) estado.duelos.ganados++;
-  else if (nota < d.bot) estado.duelos.perdidos++;
+  if (nota > d.bot) {
+    estado.duelos.ganados++;
+    // Escalera: si le ganas al bot de tu escalón, subes al siguiente
+    if (d.nivel === nivelEscalera() && d.nivel < RANGOS.length - 1) { estado.escalera = d.nivel + 1; d.subes = true; }
+    if (d.nivel === RANGOS.length - 1) estado.escaleraCompleta = true;
+  } else if (nota < d.bot) estado.duelos.perdidos++;
   else estado.duelos.empates++;
   return true;
 }

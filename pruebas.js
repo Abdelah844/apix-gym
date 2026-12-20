@@ -981,7 +981,7 @@ const PRUEBAS = [
     sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]]);
     empezarDuelo();
     const bot = estado.duelo.bot;
-    if (bot < 5 || bot > 100) return "Nota del bot fuera de rango: " + bot;
+    if (bot < 1 || bot > 100) return "Nota del bot fuera de rango: " + bot;
     sesionPrueba(hoy(), [["press-banca", [[62.5, 8]]]]);
     if (!apuntarDuelo(estado.sesiones[1])) return "No contó el entreno";
     if (apuntarDuelo(estado.sesiones[1])) return "Contó dos veces";
@@ -1005,6 +1005,31 @@ const PRUEBAS = [
     const m = motivosDuelo(d, estado.sesiones[0]);
     if (!m.some(function (x) { return x.indexOf("más flojo") >= 0; })) return "No dice el ejercicio más flojo";
     return m.some(function (x) { return x.indexOf("Te faltaron 89 puntos") >= 0; }) || "No dice cuántos puntos faltaron";
+  }],
+  ["2.6 Entreno", "Duelo: ganar al bot de tu escalón te sube al siguiente (perder no)", function () {
+    estadoPrueba();
+    sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]]);
+    empezarDuelo();
+    if (estado.duelo.rival !== "Bot Hierro") return "Debería empezar por Bot Hierro: " + estado.duelo.rival;
+    estado.duelo.bot = 1;                                   // seguro que le ganas
+    sesionPrueba(hoy(), [["press-banca", [[60, 8]]]]);
+    apuntarDuelo(estado.sesiones[1]);
+    if (nivelEscalera() !== 1 || !estado.duelo.subes) return "No subió de escalón";
+    empezarDuelo(); estado.duelo.bot = 100;                 // seguro que pierdes
+    sesionPrueba(hoy(), [["press-banca", [[40, 5]]]]);
+    apuntarDuelo(estado.sesiones[2]);
+    return (nivelEscalera() === 1 && estado.duelo.rival === "Bot Bronce") || "Al perder no debería cambiar de escalón";
+  }],
+  ["2.6 Entreno", "Duelo cara a cara: se compara cada ejercicio con el mismo del bot", function () {
+    estadoPrueba();
+    sesionPrueba(hoy(), [["press-banca", [[60, 8]]], ["sentadilla", [[80, 6]]]]);
+    const d = { rival: "Bot Hierro", botSesion: { fecha: hoy(), ejercicios: [
+      { id: "sentadilla", series: [{ peso: 60, reps: 6, hecha: true }] },
+      { id: "press-banca", series: [{ peso: 70, reps: 8, hecha: true }] } ] } };
+    const cc = emparejarDuelo(d, estado.sesiones[0]);
+    if (cc.pares.length !== 2 || cc.sobran.length) return "Pares mal hechos";
+    if (cc.pares[0].rivalId !== "press-banca" || cc.pares[1].rivalId !== "sentadilla") return "No juntó cada ejercicio con el mismo";
+    return (cc.pares[0].tu < cc.pares[0].rival && cc.pares[1].tu > cc.pares[1].rival) || "Comparación al revés";
   }],
   ["2.6 Entreno", "Duelo: los kilos del bot dan los puntos que buscaba", function () {
     estadoPrueba();
