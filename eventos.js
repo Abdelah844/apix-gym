@@ -679,7 +679,14 @@ const ACCIONES = {
   },
   "duelo-ver": function () { if (estado.duelo && estado.duelo.tu !== null) hojaDuelo(); },
   "duelo-rival": function () { if (estado.duelo && estado.duelo.botSesion) hojaRival(); },
-  "duelo-escalera": function () { hojaEscalera(); },
+  "duelo-escalera": function () { confirmar = ""; hojaEscalera(); },
+  // Deja los duelos a cero: vuelves a Bot Hierro y se borra el recuento (tus entrenos no se tocan)
+  "duelo-reiniciar": function () {
+    if (!pideConfirmar("duelo-reiniciar", hojaEscalera)) return;
+    delete estado.duelo; delete estado.duelos; delete estado.escalera; delete estado.escaleraCompleta;
+    guardar(); cerrarHoja(); pintar();
+    toast("Duelos reiniciados: vuelves a Bot Hierro.", "ok");
+  },
   "cancelar-sesion": function () {
     if (!pideConfirmar("cancelar-sesion", pintarSesion)) return;
     estado.activa = null; pilaDeshacer = []; pararDescanso(); guardar(); pintar();

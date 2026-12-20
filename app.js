@@ -2586,7 +2586,9 @@ function hojaEscalera() {
     else if (i === nivel) { clase = "ahora"; derecha = '<button class="btn-sec small" data-act="duelo-empezar">⚔️ Retar</button>'; texto = "Saca una nota de unos " + notaObjetivoBot(i); }
     h += '<div class="escalon ' + clase + '">' + insignia(i, "sm") + '<span><b>' + esc(nombreBot(i)) + '</b><span class="muted small" style="display:block">' + texto + '</span></span>' + derecha + '</div>';
   }
-  return abrirHoja(h + '</div></div>');
+  h += '</div><button class="btn-txt btn-danger" data-act="duelo-reiniciar">' +
+    (confirmar === "duelo-reiniciar" ? "Pulsa otra vez para reiniciar" : "Reiniciar escalera y duelos") + '</button>';
+  return abrirHoja(h + '</div>');
 }
 
 // El entreno del rival mientras el duelo sigue abierto: ejercicios y series, con las notas ocultas
