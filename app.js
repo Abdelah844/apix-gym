@@ -2564,6 +2564,22 @@ function hojaDuelo() {
     }
     h += '<p class="muted small">Cuenta tu mejor serie de cada ejercicio. Los ejercicios grandes (×2) valen el doble.</p></div>';
   }
+  // El entreno del rival (solo su nota en cada ejercicio, nunca sus kilos)
+  if (d.botEj) {
+    h += '<div class="card stack tight"><p class="label">Entreno de ' + esc(d.rival) + '</p>';
+    for (const x of d.botEj) {
+      const ej = buscarEj(x.id);
+      h += '<div class="duelo-fila">' + insignia(rangoDePuntos(x.p), "sm") + '<span>' + esc(ej.nombre) +
+        (ej.compuesto ? ' <span class="muted small">×2</span>' : "") + '</span><b class="num">' + x.p + '</b></div>';
+    }
+    h += '</div>';
+  }
+  // Por qué has ganado o perdido
+  if (s) {
+    h += '<div class="card stack tight"><p class="label">' + (d.tu < d.bot ? "Por qué has perdido" : "Por qué has ganado") + '</p><ul class="duelo-motivos">';
+    for (const m of motivosDuelo(d, s)) h += '<li>' + esc(m) + '</li>';
+    h += '</ul></div>';
+  }
   h += '<div class="card"><span class="label">Tus duelos</span><p>' + r.ganados + (r.ganados === 1 ? ' ganado · ' : ' ganados · ') + r.perdidos + (r.perdidos === 1 ? ' perdido' : ' perdidos') +
     (r.empates ? ' · ' + r.empates + (r.empates === 1 ? ' empate' : ' empates') : "") + '</p></div>' +
     '<button class="btn" data-act="duelo-empezar">⚔️ Revancha</button></div>';

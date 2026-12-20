@@ -990,6 +990,17 @@ const PRUEBAS = [
     estado.duelo = { rival: "Bot Apix", inicio: fechaTexto(4), bot: 50, tu: null, sesion: null };
     return dueloCaducado() || "Debería haber caducado";
   }],
+  ["2.6 Entreno", "Duelo: el bot enseña su entreno y se explica por qué pierdes", function () {
+    estadoPrueba();
+    sesionPrueba(hoy(), [["press-banca", [[40, 8]]], ["curl-barra", [[20, 10]]]]);
+    empezarDuelo();
+    const d = estado.duelo;
+    if (!d.botEj || d.botEj.length !== 4) return "El bot no tiene entreno";
+    d.bot = 99; d.tu = 10;
+    const m = motivosDuelo(d, estado.sesiones[0]);
+    if (!m.some(function (x) { return x.indexOf("más flojo") >= 0; })) return "No dice el ejercicio más flojo";
+    return m.some(function (x) { return x.indexOf("Te faltaron 89 puntos") >= 0; }) || "No dice cuántos puntos faltaron";
+  }],
   ["2.6 Entreno", "El tipo de serie (drop set, rest-pause) se guarda al terminar", function () {
     estadoPrueba();
     estado.activa = { inicio: Date.now(), diaIndex: null, diaNombre: "Libre", ejercicios: [ejercicioParaSesion("curl-barra")] };

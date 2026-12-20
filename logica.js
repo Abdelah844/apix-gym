@@ -2363,8 +2363,60 @@ function notaBot() {
   return Math.max(5, Math.min(100, nota));
 }
 
+// Entrenos que puede hacer el bot (4 ejercicios cada uno, para poder compararlos con el tuyo)
+const ENTRENOS_BOT = [
+  ["press-banca", "press-inclinado-mancuernas", "fondos", "elevaciones-laterales"],
+  ["sentadilla", "prensa", "zancadas", "hip-thrust"],
+  ["peso-muerto", "remo-barra", "jalon", "curl-barra"],
+  ["press-militar", "press-banca", "remo-barra", "curl-barra"]
+];
+
+// El bot elige un entreno y saca una nota en cada ejercicio (su nivel más o menos 15 puntos)
+function entrenoBot() {
+  const base = notaBot();
+  const lista = ENTRENOS_BOT[Math.floor(Math.random() * ENTRENOS_BOT.length)];
+  const ejercicios = [];
+  let suma = 0, pesos = 0;
+  for (const id of lista) {
+    const p = Math.max(5, Math.min(100, Math.round(base + Math.random() * 30 - 15)));
+    ejercicios.push({ id: id, p: p });
+    const w = buscarEj(id).compuesto ? 2 : 1;
+    suma += p * w;
+    pesos += w;
+  }
+  return { nota: Math.round(suma / pesos), ejercicios: ejercicios };
+}
+
 function empezarDuelo() {
-  estado.duelo = { rival: "Bot Apix", inicio: hoy(), bot: notaBot(), tu: null, sesion: null };
+  const bot = entrenoBot();
+  estado.duelo = { rival: "Bot Apix", inicio: hoy(), bot: bot.nota, botEj: bot.ejercicios, tu: null, sesion: null };
+}
+
+// Por qué has ganado o perdido: compara vuestros ejercicios grandes y tu ejercicio más flojo o más fuerte
+function motivosDuelo(d, s) {
+  const motivos = [];
+  const mios = [];
+  for (const x of s.ejercicios) {
+    const p = mejorPuntos(x, s.fecha);
+    if (p !== null) mios.push({ id: x.id, p: Math.round(p) });
+  }
+  const media = function (lista) {
+    const grandes = lista.filter(function (x) { return buscarEj(x.id).compuesto; });
+    if (!grandes.length) return null;
+    return Math.round(grandes.reduce(function (a, x) { return a + x.p; }, 0) / grandes.length);
+  };
+  const tuGrandes = media(mios), suGrandes = media(d.botEj || []);
+  if (tuGrandes === null) motivos.push("No hiciste ningún ejercicio grande, y esos cuentan el doble.");
+  else if (suGrandes !== null && tuGrandes !== suGrandes) {
+    motivos.push("En los ejercicios grandes (×2) sacaste " + tuGrandes + " de media y " + d.rival + " " + suGrandes + ".");
+  }
+  if (mios.length) {
+    const orden = mios.slice().sort(function (a, b) { return a.p - b.p; });
+    if (d.tu < d.bot) motivos.push("Tu ejercicio más flojo fue " + buscarEj(orden[0].id).nombre + " (" + orden[0].p + "): te bajó la nota.");
+    else motivos.push("Tu mejor ejercicio fue " + buscarEj(orden[orden.length - 1].id).nombre + " (" + orden[orden.length - 1].p + ").");
+  }
+  if (d.tu < d.bot) motivos.push("Te faltaron " + (d.bot - d.tu) + " puntos para ganar.");
+  return motivos;
 }
 
 // Al terminar un entreno: si el duelo espera tu nota, este entreno cuenta
