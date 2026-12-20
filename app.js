@@ -2524,6 +2524,33 @@ function textoResultadoDuelo(d) {
   if (d.tu < d.bot) return "Ha ganado el bot: " + d.bot + " contra " + d.tu + ".";
   return "Empate a " + d.tu + ".";
 }
+
+// Series de un ejercicio en texto: «60 kg × 8 · 60 kg × 8 · 60 kg × 7»
+function textoSeriesDuelo(series) {
+  return series.filter(function (s) { return s.hecha; }).map(function (s) {
+    return s.peso ? numero(s.peso) + " kg × " + s.reps : s.reps + " reps";
+  }).join(" · ");
+}
+
+// Un ejercicio del duelo: rango, nombre, nota (o «?» si aún está oculta) y sus series
+function ejercicioDuelo(x, fecha, oculta) {
+  const p = mejorPuntos(x, fecha);
+  if (p === null) return "";
+  const ej = buscarEj(x.id);
+  const icono = oculta ? '<span class="duelo-oculto">?</span>' : insignia(rangoDePuntos(p), "sm");
+  return '<div class="duelo-ej"><div class="duelo-fila">' + icono + '<span>' + esc(ej.nombre) +
+    (ej.compuesto ? ' <span class="muted small">×2</span>' : "") + '</span><b class="num">' + (oculta ? "?" : Math.round(p)) + '</b></div>' +
+    '<p class="muted small duelo-series">' + textoSeriesDuelo(x.series) + '</p></div>';
+}
+
+// Tarjeta con el entreno completo de uno de los dos (tú o el rival)
+function tarjetaEntrenoDuelo(titulo, sesion, oculta) {
+  let h = '<div class="card stack tight"><div class="row between"><p class="label">' + esc(titulo) + '</p>' +
+    '<span class="muted small">' + sesion.duracion + ' min</span></div>';
+  for (const x of sesion.ejercicios) h += ejercicioDuelo(x, sesion.fecha, oculta);
+  return h + '</div>';
+}
+
 function tarjetaDuelo() {
   const d = estado.duelo;
   let h = '<div class="card stack tight"><div class="row between"><p class="label">⚔️ Duelo de entreno</p><span class="muted small">Prueba</span></div>';
@@ -2534,7 +2561,12 @@ function tarjetaDuelo() {
     h += '<p>El duelo ha caducado: pasaron ' + DIAS_DUELO + ' días sin entrenar.</p>' +
       '<button class="btn-sec full" data-act="duelo-empezar">Nuevo duelo</button>';
   } else if (d.tu === null) {
-    h += '<p><b>Tu próximo entreno cuenta.</b> El bot ya ha entrenado: su nota está oculta hasta que termines el tuyo.</p>';
+    h += '<p><b>Tu próximo entreno cuenta.</b> Su nota está oculta hasta que termines el tuyo.</p>';
+    if (d.botSesion) {
+      h += '<p class="muted small">' + esc(d.rival) + ' ya ha entrenado: ' + esc(d.botSesion.nombre) + ' · ' +
+        d.botSesion.ejercicios.length + ' ejercicios · ' + d.botSesion.duracion + ' min</p>' +
+        '<button class="btn-sec full" data-act="duelo-rival">👀 Ver su entreno</button>';
+    }
   } else {
     h += '<p>' + textoResultadoDuelo(d) + '</p><div class="grid2">' +
       '<button class="btn-sec small" data-act="duelo-ver">Ver resultado</button>' +
@@ -2542,6 +2574,16 @@ function tarjetaDuelo() {
   }
   return h + '</div>';
 }
+
+// El entreno del rival mientras el duelo sigue abierto: ejercicios y series, con las notas ocultas
+function hojaRival() {
+  const d = estado.duelo;
+  const oculta = d.tu === null;
+  abrirHoja(cabeceraHoja("Entreno de " + d.rival, d.botSesion.nombre) + '<div class="stack">' +
+    tarjetaEntrenoDuelo("Sus ejercicios", d.botSesion, oculta) +
+    (oculta ? '<p class="muted small">Sus notas se descubren cuando termines tu próximo entreno.</p>' : "") + '</div>');
+}
+
 function hojaDuelo() {
   const d = estado.duelo;
   const s = estado.sesiones.find(function (x) { return x.id === d.sesion; });
@@ -2553,33 +2595,16 @@ function hojaDuelo() {
     (gano ? '<div class="confeti" aria-hidden="true">' + "<i></i>".repeat(14) + '</div>' : "") +
     '<div class="duelo-marcador"><div><b>Tú</b><span class="num' + (gano ? " gana" : "") + '">' + d.tu + '</span></div>' +
     '<span class="muted">VS</span><div><b>' + esc(d.rival) + '</b><span class="num' + (d.bot > d.tu ? " gana" : "") + '">' + d.bot + '</span></div></div></div>';
-  if (s) {
-    h += '<div class="card stack tight"><p class="label">Tu entreno</p>';
-    for (const x of s.ejercicios) {
-      const p = mejorPuntos(x, s.fecha);
-      if (p === null) continue;
-      const ej = buscarEj(x.id);
-      h += '<div class="duelo-fila">' + insignia(rangoDePuntos(p), "sm") + '<span>' + esc(ej.nombre) +
-        (ej.compuesto ? ' <span class="muted small">×2</span>' : "") + '</span><b class="num">' + Math.round(p) + '</b></div>';
-    }
-    h += '<p class="muted small">Cuenta tu mejor serie de cada ejercicio. Los ejercicios grandes (×2) valen el doble.</p></div>';
-  }
-  // El entreno del rival (solo su nota en cada ejercicio, nunca sus kilos)
-  if (d.botEj) {
-    h += '<div class="card stack tight"><p class="label">Entreno de ' + esc(d.rival) + '</p>';
-    for (const x of d.botEj) {
-      const ej = buscarEj(x.id);
-      h += '<div class="duelo-fila">' + insignia(rangoDePuntos(x.p), "sm") + '<span>' + esc(ej.nombre) +
-        (ej.compuesto ? ' <span class="muted small">×2</span>' : "") + '</span><b class="num">' + x.p + '</b></div>';
-    }
-    h += '</div>';
-  }
   // Por qué has ganado o perdido
   if (s) {
     h += '<div class="card stack tight"><p class="label">' + (d.tu < d.bot ? "Por qué has perdido" : "Por qué has ganado") + '</p><ul class="duelo-motivos">';
     for (const m of motivosDuelo(d, s)) h += '<li>' + esc(m) + '</li>';
     h += '</ul></div>';
   }
+  // Los dos entrenos, ejercicio a ejercicio
+  if (s) h += tarjetaEntrenoDuelo("Tu entreno", s, false);
+  if (d.botSesion) h += tarjetaEntrenoDuelo("Entreno de " + d.rival + " · " + d.botSesion.nombre, d.botSesion, false);
+  h += '<p class="muted small">Cuenta la mejor serie de cada ejercicio. Los ejercicios grandes (×2) valen el doble.</p>';
   h += '<div class="card"><span class="label">Tus duelos</span><p>' + r.ganados + (r.ganados === 1 ? ' ganado · ' : ' ganados · ') + r.perdidos + (r.perdidos === 1 ? ' perdido' : ' perdidos') +
     (r.empates ? ' · ' + r.empates + (r.empates === 1 ? ' empate' : ' empates') : "") + '</p></div>' +
     '<button class="btn" data-act="duelo-empezar">⚔️ Revancha</button></div>';

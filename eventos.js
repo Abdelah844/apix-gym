@@ -678,6 +678,7 @@ const ACCIONES = {
     toast("⚔️ Duelo lanzado: tu próximo entreno cuenta.", "ok");
   },
   "duelo-ver": function () { if (estado.duelo && estado.duelo.tu !== null) hojaDuelo(); },
+  "duelo-rival": function () { if (estado.duelo && estado.duelo.botSesion) hojaRival(); },
   "cancelar-sesion": function () {
     if (!pideConfirmar("cancelar-sesion", pintarSesion)) return;
     estado.activa = null; pilaDeshacer = []; pararDescanso(); guardar(); pintar();

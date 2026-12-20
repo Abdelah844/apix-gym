@@ -990,16 +990,28 @@ const PRUEBAS = [
     estado.duelo = { rival: "Bot Apix", inicio: fechaTexto(4), bot: 50, tu: null, sesion: null };
     return dueloCaducado() || "Debería haber caducado";
   }],
-  ["2.6 Entreno", "Duelo: el bot enseña su entreno y se explica por qué pierdes", function () {
+  ["2.6 Entreno", "Duelo: el bot hace un entreno de verdad y se explica por qué pierdes", function () {
     estadoPrueba();
     sesionPrueba(hoy(), [["press-banca", [[40, 8]]], ["curl-barra", [[20, 10]]]]);
     empezarDuelo();
     const d = estado.duelo;
-    if (!d.botEj || d.botEj.length !== 4) return "El bot no tiene entreno";
+    const b = d.botSesion;
+    if (!b || b.ejercicios.length !== 4) return "El bot no tiene entreno";
+    for (const x of b.ejercicios) {
+      if (x.series.length !== 3 || x.series.some(function (s) { return !(s.peso > 0) || !(s.reps > 0); })) return "Series del bot mal: " + x.id;
+    }
+    if (d.bot !== notaEntreno(b)) return "La nota del bot no sale de sus series";
     d.bot = 99; d.tu = 10;
     const m = motivosDuelo(d, estado.sesiones[0]);
     if (!m.some(function (x) { return x.indexOf("más flojo") >= 0; })) return "No dice el ejercicio más flojo";
     return m.some(function (x) { return x.indexOf("Te faltaron 89 puntos") >= 0; }) || "No dice cuántos puntos faltaron";
+  }],
+  ["2.6 Entreno", "Duelo: los kilos del bot dan los puntos que buscaba", function () {
+    estadoPrueba();
+    const e = buscarEj("press-banca");
+    const kilos = kilosParaPuntos(e, 50, 8);
+    const p = puntosSerie(e, kilos, 8, hoy());
+    return Math.abs(p - 50) < 3 || "Con " + kilos + " kg salen " + p + " puntos en vez de 50";
   }],
   ["2.6 Entreno", "El tipo de serie (drop set, rest-pause) se guarda al terminar", function () {
     estadoPrueba();

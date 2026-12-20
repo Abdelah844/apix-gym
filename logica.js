@@ -2363,33 +2363,54 @@ function notaBot() {
   return Math.max(5, Math.min(100, nota));
 }
 
-// Entrenos que puede hacer el bot (4 ejercicios cada uno, para poder compararlos con el tuyo)
+// Entrenos que puede hacer el bot (nombre del día y 4 ejercicios)
 const ENTRENOS_BOT = [
-  ["press-banca", "press-inclinado-mancuernas", "fondos", "elevaciones-laterales"],
-  ["sentadilla", "prensa", "zancadas", "hip-thrust"],
-  ["peso-muerto", "remo-barra", "jalon", "curl-barra"],
-  ["press-militar", "press-banca", "remo-barra", "curl-barra"]
+  ["Pecho y hombro", ["press-banca", "press-inclinado-mancuernas", "aperturas-mancuernas", "elevaciones-laterales"]],
+  ["Pierna", ["sentadilla", "prensa", "zancadas", "hip-thrust"]],
+  ["Espalda y bíceps", ["peso-muerto", "remo-barra", "jalon", "curl-barra"]],
+  ["Torso", ["press-militar", "press-banca", "remo-barra", "curl-barra"]]
 ];
 
-// El bot elige un entreno y saca una nota en cada ejercicio (su nivel más o menos 15 puntos)
+// Kilos que tiene que levantar el bot para sacar esos puntos con esas repeticiones
+// (la fórmula de los rangos al revés). Se redondea a 2,5 kg, como los discos del gimnasio.
+function kilosParaPuntos(e, puntos, reps) {
+  const bw = pesoEn(hoy());
+  const rm = puntos * factorEj(e) * referenciaCorporal(bw) / ESCALA_RANGOS;
+  const carga = rm / (1 + Math.min(reps, REPS_MAX_FORMULA) / 30);
+  const kilos = carga - e.cuerpo * bw;           // en los ejercicios con peso corporal, se resta el cuerpo
+  return Math.max(2.5, Math.round(kilos / 2.5) * 2.5);
+}
+
+// El bot hace un entreno de verdad: 3 series por ejercicio, a tu nivel (más o menos 15 puntos)
 function entrenoBot() {
   const base = notaBot();
-  const lista = ENTRENOS_BOT[Math.floor(Math.random() * ENTRENOS_BOT.length)];
+  const elegido = ENTRENOS_BOT[Math.floor(Math.random() * ENTRENOS_BOT.length)];
   const ejercicios = [];
-  let suma = 0, pesos = 0;
-  for (const id of lista) {
-    const p = Math.max(5, Math.min(100, Math.round(base + Math.random() * 30 - 15)));
-    ejercicios.push({ id: id, p: p });
-    const w = buscarEj(id).compuesto ? 2 : 1;
-    suma += p * w;
-    pesos += w;
+  for (const id of elegido[1]) {
+    const e = buscarEj(id);
+    const puntos = Math.max(5, Math.min(100, base + Math.random() * 30 - 15));
+    const reps = Math.min(e.reps[0] + 2, e.reps[1]);
+    const kilos = kilosParaPuntos(e, puntos, reps);
+    ejercicios.push({ id: id, series: [
+      { peso: kilos, reps: reps, hecha: true },
+      { peso: kilos, reps: reps, hecha: true },
+      { peso: kilos, reps: reps - 1, hecha: true }      // la última cuesta más
+    ] });
   }
-  return { nota: Math.round(suma / pesos), ejercicios: ejercicios };
+  return { nombre: elegido[0], fecha: hoy(), duracion: 40 + Math.floor(Math.random() * 31), ejercicios: ejercicios };
 }
 
 function empezarDuelo() {
-  const bot = entrenoBot();
-  estado.duelo = { rival: "Bot Apix", inicio: hoy(), bot: bot.nota, botEj: bot.ejercicios, tu: null, sesion: null };
+  const sesionBot = entrenoBot();
+  estado.duelo = { rival: "Bot Apix", inicio: hoy(), botSesion: sesionBot, bot: notaEntreno(sesionBot), tu: null, sesion: null };
+}
+
+// Puntos del rival en cada ejercicio: [{ id, p }]
+function puntosRival(d) {
+  if (!d.botSesion) return d.botEj || [];        // duelos de la versión anterior
+  const lista = [];
+  for (const x of d.botSesion.ejercicios) lista.push({ id: x.id, p: Math.round(mejorPuntos(x, d.botSesion.fecha)) });
+  return lista;
 }
 
 // Por qué has ganado o perdido: compara vuestros ejercicios grandes y tu ejercicio más flojo o más fuerte
@@ -2405,7 +2426,7 @@ function motivosDuelo(d, s) {
     if (!grandes.length) return null;
     return Math.round(grandes.reduce(function (a, x) { return a + x.p; }, 0) / grandes.length);
   };
-  const tuGrandes = media(mios), suGrandes = media(d.botEj || []);
+  const tuGrandes = media(mios), suGrandes = media(puntosRival(d));
   if (tuGrandes === null) motivos.push("No hiciste ningún ejercicio grande, y esos cuentan el doble.");
   else if (suGrandes !== null && tuGrandes !== suGrandes) {
     motivos.push("En los ejercicios grandes (×2) sacaste " + tuGrandes + " de media y " + d.rival + " " + suGrandes + ".");
