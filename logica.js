@@ -2321,6 +2321,7 @@ function crearDemo() {
 // DUELO DE ENTRENO (de momento contra un bot y solo con el modo de prueba)
 // =====================================================
 // Gana quien saque más nota en su próximo entreno. La nota usa la fórmula de los rangos.
+const DUELOS_ACTIVOS = false;     // desactivado hasta después del lanzamiento (el código se queda para retomarlo)
 const DIAS_DUELO = 3;              // si en 3 días no entrenas, el duelo caduca
 
 // Puntos de la mejor serie de un ejercicio del entreno (null si no tiene series válidas)

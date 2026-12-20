@@ -666,7 +666,7 @@ const ACCIONES = {
     else hojaResumen(r);
     compartirConAmigosAlTerminar(r.sesion);
     // Duelo de entreno: si había uno esperando, este entreno cuenta
-    if (esPro() && apuntarDuelo(r.sesion)) {
+    if (DUELOS_ACTIVOS && esPro() && apuntarDuelo(r.sesion)) {
       guardar(); pintar();
       const res = estado.duelo;
       setTimeout(function () { toast("⚔️ Duelo: " + textoResultadoDuelo(res), res.tu >= res.bot ? "ok" : ""); }, 3500);

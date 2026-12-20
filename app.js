@@ -437,7 +437,7 @@ function pintarInicio() {
     semanaHtml += '<div>' + l + '<i class="' + (on ? "on" : "") + (i === hoyNum ? " today" : "") + '">' + (on ? '<span style="color:var(--on-accent)">' + I.check + '</span>' : "") + '</i></div>';
   });
   // Una sola tarjeta: racha, anillo de la semana, días y rango global
-  if (esPro()) h += tarjetaDuelo();      // duelo de entreno (de momento solo en el modo de prueba)
+  if (DUELOS_ACTIVOS && esPro()) h += tarjetaDuelo();      // duelo de entreno (de momento solo en el modo de prueba)
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
     '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">semanas</span>' +
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
