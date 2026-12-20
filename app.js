@@ -2564,8 +2564,8 @@ function hojaDuelo() {
     }
     h += '<p class="muted small">Cuenta tu mejor serie de cada ejercicio. Los ejercicios grandes (×2) valen el doble.</p></div>';
   }
-  h += '<div class="card"><span class="label">Tus duelos</span><p>' + r.ganados + ' ganados · ' + r.perdidos + ' perdidos' +
-    (r.empates ? ' · ' + r.empates + ' empates' : "") + '</p></div>' +
+  h += '<div class="card"><span class="label">Tus duelos</span><p>' + r.ganados + (r.ganados === 1 ? ' ganado · ' : ' ganados · ') + r.perdidos + (r.perdidos === 1 ? ' perdido' : ' perdidos') +
+    (r.empates ? ' · ' + r.empates + (r.empates === 1 ? ' empate' : ' empates') : "") + '</p></div>' +
     '<button class="btn" data-act="duelo-empezar">⚔️ Revancha</button></div>';
   abrirHoja(h);
 }
