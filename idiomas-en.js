@@ -3688,5 +3688,8 @@ TRADUCCIONES.en = {
 "igual que antes": "same as before",
 "Tu 1RM estimado. Toca uno para ver su gráfica.": "Your estimated 1RM. Tap one to see its chart.",
 "📈 Ver otro ejercicio": "📈 See another exercise",
-"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "After your first workout you'll see your numbers, your key exercises, the muscles you train and your consistency."
+"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "After your first workout you'll see your numbers, your key exercises, the muscles you train and your consistency.",
+"🎯 Poner objetivo": "🎯 Set a goal",
+"Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.": "One photo a month, same light and pose. They're only saved on this phone.",
+"¿Cómo medir?": "How to measure?"
 };

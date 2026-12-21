@@ -3688,5 +3688,8 @@ TRADUCCIONES.fr = {
 "igual que antes": "comme avant",
 "Tu 1RM estimado. Toca uno para ver su gráfica.": "Ton 1RM estimé. Touche-en un pour voir son graphique.",
 "📈 Ver otro ejercicio": "📈 Voir un autre exercice",
-"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "Après ta première séance, tu verras tes chiffres, tes exercices clés, les muscles que tu travailles et ta régularité."
+"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "Après ta première séance, tu verras tes chiffres, tes exercices clés, les muscles que tu travailles et ta régularité.",
+"🎯 Poner objetivo": "🎯 Fixer un objectif",
+"Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.": "Une photo par mois, même lumière et même pose. Elles restent sur ce téléphone.",
+"¿Cómo medir?": "Comment mesurer ?"
 };

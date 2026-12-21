@@ -1841,7 +1841,7 @@ function cuandoAproximado(fecha) {
 // Tarjeta «Peso objetivo» (arriba de Progreso → Cuerpo)
 function htmlPesoObjetivo() {
   const d = datosPesoObjetivo(cambioPesoMensual());
-  if (!d) return '<button class="btn-sec small full" data-act="abrir-peso-objetivo">🎯 Ponerte un peso objetivo</button>';
+  if (!d) return "";      // sin objetivo: el enlace está dentro de la tarjeta de peso
   const u = unidadPeso();
   let texto;
   if (d.conseguido) texto = '🎉 <b>¡Lo has conseguido!</b> Puedes ponerte otro objetivo.';
@@ -1870,7 +1870,8 @@ function htmlPesoCorporal() {
   const pc = estado.pesoCorporal.filter(function (x) { return enPeriodo(x.fecha, periodo); });
   const valoresPeso = pc.map(function (x) { return pesoVista(x.kg); });
   const tendencia = pc.length >= 3 ? mediaMovil(valoresPeso, 5) : null;
-  h += '<div class="card stack"><h3>Peso corporal</h3>' + graficaLinea(pc.map(function (x) { return fechaBonita(x.fecha); }), valoresPeso, unidadPeso(), tendencia) +
+  const enlaceObjetivo = datosPesoObjetivo(cambioPesoMensual()) ? "" : '<button class="btn-txt small" data-act="abrir-peso-objetivo">🎯 Poner objetivo</button>';
+  h += '<div class="card stack"><div class="row between"><h3>Peso corporal</h3>' + enlaceObjetivo + '</div>' + graficaLinea(pc.map(function (x) { return fechaBonita(x.fecha); }), valoresPeso, unidadPeso(), tendencia) +
     (tendencia ? '<p class="muted small"><span style="color:var(--good)">- - -</span> Tendencia: la media de tus últimos pesos. El peso sube y baja cada día; la tendencia dice la verdad.</p>' : "") +
     consejoPesoHtml() +
     '<div class="row"><input id="nuevoPeso" type="text" inputmode="decimal" autocomplete="off" placeholder="Peso de hoy (' + unidadPeso() + ')" aria-label="Peso de hoy"><button class="btn auto" data-act="guardar-peso">Guardar</button></div><p class="err" id="errPeso"></p></div>';
@@ -1884,7 +1885,7 @@ function htmlMedidas() {
   const meds = (estado.medidas || []).filter(function (m) { return enPeriodo(m.fecha, periodo) && typeof m[medidaGrafica] === "number"; });
   const ultimaMed = (estado.medidas || [])[(estado.medidas || []).length - 1] || {};
   h += '<div class="card stack"><h3>Medidas corporales</h3>' +
-    '<div class="seg">' + CAMPOS_MEDIDAS.map(function (c) { return '<button data-act="medida-grafica" data-a="' + c[0] + '" class="' + (medidaGrafica === c[0] ? "on" : "") + '">' + c[1] + '</button>'; }).join("") + '</div>' +
+    ((estado.medidas || []).length ? '<div class="seg">' + CAMPOS_MEDIDAS.map(function (c) { return '<button data-act="medida-grafica" data-a="' + c[0] + '" class="' + (medidaGrafica === c[0] ? "on" : "") + '">' + c[1] + '</button>'; }).join("") + '</div>' : "") +
     (meds.length ? graficaLinea(meds.map(function (m) { return fechaBonita(m.fecha); }), meds.map(function (m) { return medVista(m[medidaGrafica]); }), unidadMedida()) : '<p class="muted small">Apunta tus medidas una vez al mes para ver cómo crecen.</p>') +
     '<div class="row wrap cambios-medidas">' + CAMPOS_MEDIDAS.map(function (c) {
       const d = cambioMedida(c[0]);
@@ -1893,8 +1894,8 @@ function htmlMedidas() {
     '<div class="grid2 medidas-form">' + CAMPOS_MEDIDAS.map(function (c) {
       return '<label class="f small">' + c[1] + ' (' + unidadMedida() + ')<input id="med-' + c[0] + '" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (ultimaMed[c[0]] ? String(medVista(ultimaMed[c[0]])).replace(".", ",") : "—") + '"></label>';
     }).join("") + '</div>' +
-    '<button class="btn" data-act="guardar-medidas">Guardar medidas de hoy</button><p class="err" id="errMedidas"></p>' +
-    '<p class="muted small">Mide siempre igual: por la mañana, sin bombear, brazo y muslo en su parte más ancha y cintura a la altura del ombligo.</p></div>';
+    '<button class="btn-sec" data-act="guardar-medidas">Guardar medidas de hoy</button><p class="err" id="errMedidas"></p>' +
+    '<details><summary class="small">¿Cómo medir?</summary><p class="muted small">Mide siempre igual: por la mañana, sin bombear, brazo y muslo en su parte más ancha y cintura a la altura del ombligo.</p></details></div>';
 
   return h;
 }

@@ -3688,5 +3688,8 @@ TRADUCCIONES.ary = {
 "igual que antes": "بحال قبل",
 "Tu 1RM estimado. Toca uno para ver su gráfica.": "الـ 1RM ديالك تقريباً. ضغط على واحد باش تشوف المبيان ديالو.",
 "📈 Ver otro ejercicio": "📈 شوف تمرين آخر",
-"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "من بعد أول تمرين غادي تبان ليك الأرقام ديالك، التمارين المهمة، العضلات اللي كاتخدم والانتظام ديالك."
+"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "من بعد أول تمرين غادي تبان ليك الأرقام ديالك، التمارين المهمة، العضلات اللي كاتخدم والانتظام ديالك.",
+"🎯 Poner objetivo": "🎯 حط هدف",
+"Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.": "تصويرة فالشهر، بنفس الضو ونفس الوقفة. كايتحفظو غير فهاد التيليفون.",
+"¿Cómo medir?": "كيفاش تقيس؟"
 };
