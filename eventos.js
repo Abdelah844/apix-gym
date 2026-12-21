@@ -194,10 +194,26 @@ const ACCIONES = {
   "abrir-biblioteca": function () { hojaBiblioteca("ver"); },
   "info-ej": function (id) { hojaEjercicio(id); },
   "bolsillo-entrar": function () { entrarBolsillo(); },
-  "compartir-rutina": async function () {
-    if (!estado.rutina) return;
-    const url = location.origin + location.pathname + "#rutina=" + await codigoRutinaCorto(estado.rutina);
-    compartirTexto("Mi rutina de Apix Gym", "Te paso mi rutina «" + estado.rutina.nombre + "». Ábrela en Apix Gym:", url);
+  "compartir-rutina": function () { if (estado.rutina) hojaCompartirRutina(); },
+  "rutina-compartir-enlace": function () {
+    if (!rutinaParaCompartir) return;
+    compartirTexto("Mi rutina de Apix Gym", "Te paso mi rutina «" + estado.rutina.nombre + "». Ábrela en Apix Gym:", rutinaParaCompartir.url);
+  },
+  "rutina-compartir-imagen": function () {
+    if (!rutinaParaCompartir) return;
+    const texto = tr("Te paso mi rutina «" + estado.rutina.nombre + "». Ábrela en Apix Gym:") + "\n" + rutinaParaCompartir.url;
+    compartirImagen(rutinaParaCompartir.blob, "apix-gym-rutina.png", tr("Mi rutina de Apix Gym"), texto);
+  },
+  // Un solo botón para compartir el entreno: imagen + texto + enlace
+  "compartir-entreno": function (id) {
+    const s = (id && estado.sesiones.find(function (z) { return z.id === id; })) || estado.sesiones[estado.sesiones.length - 1];
+    if (!s) return;
+    const texto = tr("💪 " + textoSesion(s) + " en Apix Gym") + (rachaSemanas() > 1 ? " · " + tr("racha de " + rachaSemanas() + " semanas") + " 🔥" : "") + "\n" + URL_APP;
+    if (!s.ejercicios.length) { compartirTexto("Mi entreno", texto); return; }
+    compartirImagenEntreno(s, texto);
+  },
+  "recomendar-app": function () {
+    compartirTexto("Apix Gym", "Te recomiendo Apix Gym 💪 Te hace la rutina, te dice cuándo subir peso y tiene rangos por músculo. Gratis y sin anuncios:", URL_APP);
   },
   "renombrar-rutina": function () { if (estado.rutina) hojaNombreRutina(); },
   "guardar-nombre-rutina": function () {

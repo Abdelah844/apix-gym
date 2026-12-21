@@ -110,14 +110,26 @@ async function crearImagenEntreno(s) {
   return new Promise(function (ok) { lienzo.toBlob(ok, "image/png"); });
 }
 
+// Comparte una imagen con su texto (WhatsApp la manda con el texto debajo). Si el móvil no puede
+// compartir imágenes, comparte solo el texto con el enlace.
+async function compartirImagen(blob, nombre, titulo, texto) {
+  const archivo = blob ? new File([blob], nombre, { type: "image/png" }) : null;
+  if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: titulo, text: texto }); toast("✓ Enviado", "ok"); }
+    catch (e) { /* el usuario ha cancelado */ }
+    return;
+  }
+  compartirTexto(titulo, texto);
+}
+
 // Comparte la imagen (WhatsApp, Instagram...) o, si el móvil no puede, la descarga
-async function compartirImagenEntreno(s) {
+async function compartirImagenEntreno(s, texto) {
   toast("Creando la imagen…");
   let blob;
   try { blob = await crearImagenEntreno(s); } catch (e) { toast("No se ha podido crear la imagen", "error"); return; }
   const archivo = new File([blob], "apix-gym-entreno.png", { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo], title: tr("Mi entreno"), text: tr("Entrena conmigo en Apix Gym") + " " + URL_APP }); }
+    try { await navigator.share({ files: [archivo], title: tr("Mi entreno"), text: texto || (tr("Entrena conmigo en Apix Gym") + " " + URL_APP) }); }
     catch (e) { /* el usuario ha cancelado */ }
     return;
   }
@@ -219,4 +231,101 @@ async function compartirImagenMes() {
   document.body.appendChild(enlace); enlace.click(); enlace.remove();
   setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 4000);
   toast("✓ Imagen descargada", "ok");
+}
+
+// =====================================================
+// IMAGEN DE LA RUTINA (para enseñarla en historias, Reddit o TikTok)
+// 1080 de ancho; el alto crece con los días (de 1350 hacia arriba).
+// =====================================================
+// Corta un texto con "…" si no cabe en el ancho
+function textoQueCabe(ctx, texto, ancho) {
+  if (ctx.measureText(texto).width <= ancho) return texto;
+  while (texto.length > 1 && ctx.measureText(texto + "…").width > ancho) texto = texto.slice(0, -1);
+  return texto.trim() + "…";
+}
+// Parte un texto en líneas que quepan en el ancho (como mucho "max" líneas; la última con "…")
+function lineasQueCaben(ctx, texto, ancho, max) {
+  const palabras = String(texto).split(" "), lineas = [];
+  let linea = "";
+  for (const p of palabras) {
+    const prueba = linea ? linea + " " + p : p;
+    if (ctx.measureText(prueba).width > ancho && linea) { lineas.push(linea); linea = p; } else linea = prueba;
+  }
+  lineas.push(linea);
+  if (lineas.length > max) { const resto = lineas.slice(max - 1).join(" "); lineas.length = max - 1; lineas.push(textoQueCabe(ctx, resto, ancho)); }
+  return lineas;
+}
+async function crearImagenRutina(r) {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const TITULO = '"Chakra Petch", sans-serif', TEXTO = '"Manrope", sans-serif';
+  const W = 1080, cols = r.dias.length > 2 ? 2 : 1, hueco = 24;
+  const anchoCol = (W - 160 - hueco * (cols - 1)) / cols;
+  // Cada ejercicio ocupa 1 o 2 líneas (los nombres largos no se cortan, bajan a la línea de abajo)
+  const medir = document.createElement("canvas").getContext("2d");
+  medir.font = "600 26px " + TEXTO;
+  const anchoNombre = anchoCol - 56 - 96;
+  const lineasEj = function (o) { const ej = buscarEj(o.id); return lineasQueCaben(medir, tr(ej ? ej.nombre : o.id), anchoNombre, 2); };
+  const altoDia = function (d) { return 92 + d.ejercicios.reduce(function (n, o) { return n + lineasEj(o).length * 32 + 14; }, 0) + 20; };
+  // Alto: cabecera + filas de tarjetas (cada fila tan alta como su tarjeta más alta) + pie
+  let altoDias = 0;
+  for (let i = 0; i < r.dias.length; i += cols) altoDias += Math.max.apply(null, r.dias.slice(i, i + cols).map(altoDia)) + hueco;
+  const H = Math.max(1350, 470 + altoDias + 190);
+  const lienzo = document.createElement("canvas");
+  lienzo.width = W; lienzo.height = H;
+  const ctx = lienzo.getContext("2d");
+  // Fondo como el de la imagen del entreno
+  const fondo = ctx.createLinearGradient(0, 0, W, H);
+  fondo.addColorStop(0, "#0E0E16"); fondo.addColorStop(1, "#24194A");
+  ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, H);
+  const brillo = ctx.createRadialGradient(W * 0.8, 220, 0, W * 0.8, 220, 520);
+  brillo.addColorStop(0, "rgba(138,92,255,.40)"); brillo.addColorStop(1, "rgba(138,92,255,0)");
+  ctx.fillStyle = brillo; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = "top";
+  // Cabecera
+  ctx.fillStyle = "#9A7CFF"; ctx.font = "700 44px " + TITULO; ctx.fillText("APIX GYM", 80, 80);
+  ctx.fillStyle = "#A8A8BC"; ctx.font = "500 34px " + TEXTO;
+  const autor = estado.perfil && estado.perfil.nombre ? tr("Rutina de") + " " + estado.perfil.nombre : tr("Mi rutina");
+  ctx.fillText(textoQueCabe(ctx, autor, W - 480), 80, 140);
+  const apix = await svgAImagen(apixSVG("anima"), 260, 260);
+  ctx.drawImage(apix, W - 340, 50, 260, 260);
+  // Nombre de la rutina (hasta 2 líneas)
+  ctx.fillStyle = "#FFFFFF"; ctx.font = "700 72px " + TITULO;
+  const palabras = String(r.nombre).toUpperCase().split(" ");
+  let linea = "", y = 250; const lineas = [];
+  for (const p of palabras) { const prueba = linea ? linea + " " + p : p; if (ctx.measureText(prueba).width > W - 400 && linea) { lineas.push(linea); linea = p; } else linea = prueba; }
+  lineas.push(linea);
+  for (const l of lineas.slice(0, 2)) { ctx.fillText(textoQueCabe(ctx, l, W - 160), 80, y); y += 80; }
+  const total = r.dias.reduce(function (n, d) { return n + d.ejercicios.length; }, 0);
+  ctx.fillStyle = "#C9C2FF"; ctx.font = "600 32px " + TEXTO;
+  ctx.fillText(r.dias.length + " " + tr(r.dias.length === 1 ? "día" : "días") + " · " + total + " " + tr("ejercicios"), 80, y + 6);
+  // Tarjetas de los días
+  let yFila = 470;
+  for (let i = 0; i < r.dias.length; i += cols) {
+    const fila = r.dias.slice(i, i + cols);
+    const alto = Math.max.apply(null, fila.map(altoDia));
+    fila.forEach(function (d, k) {
+      const x = 80 + k * (anchoCol + hueco);
+      ctx.fillStyle = "rgba(255,255,255,.07)"; rectRedondo(ctx, x, yFila, anchoCol, alto, 26); ctx.fill();
+      ctx.fillStyle = "#9A7CFF"; ctx.font = "700 34px " + TITULO;
+      ctx.fillText(textoQueCabe(ctx, tr(d.nombre).toUpperCase(), anchoCol - 56), x + 28, yFila + 28);
+      let yE = yFila + 92;
+      for (const o of d.ejercicios) {
+        const esquema = o.series + "×" + (o.repMin === o.repMax ? o.repMin : o.repMin + "-" + o.repMax);
+        ctx.font = "700 24px " + TEXTO; ctx.fillStyle = "#C9C2FF"; ctx.textAlign = "right";
+        ctx.fillText(esquema, x + anchoCol - 28, yE + 2);
+        ctx.textAlign = "left"; ctx.fillStyle = "#FFFFFF"; ctx.font = "600 26px " + TEXTO;
+        for (const l of lineasEj(o)) { ctx.fillText(l, x + 28, yE); yE += 32; }
+        yE += 14;
+      }
+    });
+    yFila += alto + hueco;
+  }
+  // Pie
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#A8A8BC"; ctx.font = "600 30px " + TEXTO;
+  ctx.fillText(tr("Hazla tú también en Apix Gym"), W / 2, H - 120);
+  ctx.fillStyle = "#9A7CFF"; ctx.font = "700 30px " + TEXTO;
+  ctx.fillText(URL_APP.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, H - 76);
+  ctx.textAlign = "left";
+  return new Promise(function (ok) { lienzo.toBlob(ok, "image/png"); });
 }

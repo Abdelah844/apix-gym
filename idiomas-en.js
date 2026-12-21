@@ -3658,5 +3658,21 @@ TRADUCCIONES.en = {
 "Sujeta el codo con la otra mano.": "Hold your elbow with the other hand.",
 "Arquear la espalda para subir el peso.": "Arching your back to lift the weight.",
 "Polea baja con barra recta o barra Z.": "Low pulley with a straight bar or EZ bar.",
-"Banco plano delante de la polea.": "Flat bench in front of the pulley."
+"Banco plano delante de la polea.": "Flat bench in front of the pulley.",
+"📤 Compartir mi entreno": "📤 Share my workout",
+"📤 Compartir este entreno": "📤 Share this workout",
+"Va la imagen con tu entreno, tu rango y Apix, con un texto y el enlace de la app. Para WhatsApp, Instagram o TikTok.": "It sends the image with your workout, your rank and Apix, plus a text and the app link. For WhatsApp, Instagram or TikTok.",
+"Va un texto con tu entreno y el enlace de la app.": "It sends a text with your workout and the app link.",
+"Guardar también en mi diario": "Also save it in my diary",
+"Recomienda Apix Gym": "Recommend Apix Gym",
+"Te recomiendo Apix Gym 💪 Te hace la rutina, te dice cuándo subir peso y tiene rangos por músculo. Gratis y sin anuncios:": "I recommend Apix Gym 💪 It builds your routine, tells you when to add weight and has ranks for each muscle. Free and no ads:",
+"Compartir rutina": "Share routine",
+"Preparando la imagen…": "Preparing the image…",
+"📤 Compartir imagen y enlace": "📤 Share image and link",
+"🔗 Solo el enlace": "🔗 Just the link",
+"Con el enlace, quien lo abra puede usar tu rutina en su app. La imagen sirve para enseñarla en historias, Reddit o TikTok.": "With the link, whoever opens it can use your routine in their app. The image is for showing it in stories, Reddit or TikTok.",
+"Rutina de": "Routine by",
+"Mi rutina": "My routine",
+"Hazla tú también en Apix Gym": "Do it too on Apix Gym",
+"Imagen de tu rutina": "Image of your routine"
 };

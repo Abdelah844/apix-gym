@@ -241,6 +241,24 @@ function pintarBienvenida() {
     '</div>';
 }
 
+// Compartir la rutina: imagen + enlace (o solo el enlace). La imagen y el enlace se preparan
+// al abrir la hoja, para que al pulsar el botón el menú de compartir salga al momento.
+let rutinaParaCompartir = null;
+async function hojaCompartirRutina() {
+  rutinaParaCompartir = null;
+  abrirHoja(cabeceraHoja("Compartir rutina", esc(estado.rutina.nombre)) + '<div class="stack"><p class="muted">Preparando la imagen…</p></div>');
+  const url = URL_APP + "#rutina=" + await codigoRutinaCorto(estado.rutina);
+  let blob = null;
+  try { blob = await crearImagenRutina(estado.rutina); } catch (e) { blob = null; }
+  if ($("hoja").hidden) return;                       // la cerró mientras se preparaba
+  rutinaParaCompartir = { url: url, blob: blob };
+  abrirHoja(cabeceraHoja("Compartir rutina", esc(estado.rutina.nombre)) + '<div class="stack">' +
+    (blob ? '<img class="img-compartir" src="' + URL.createObjectURL(blob) + '" alt="Imagen de tu rutina">' : "") +
+    '<button class="btn" data-act="rutina-compartir-imagen">📤 Compartir imagen y enlace</button>' +
+    '<button class="btn-sec full" data-act="rutina-compartir-enlace">🔗 Solo el enlace</button>' +
+    '<p class="muted small">Con el enlace, quien lo abra puede usar tu rutina en su app. La imagen sirve para enseñarla en historias, Reddit o TikTok.</p></div>');
+}
+
 // Aviso de la bienvenida cuando llegas con un enlace de un amigo
 function avisoEnlacePendiente() {
   const d = typeof leerEnlacePendiente === "function" ? leerEnlacePendiente() : null;
@@ -3150,7 +3168,7 @@ function hojaSesion(id) {
     h += '</div>';
   }
   if (s.ejercicios.length) {
-    h += '<button class="btn full" data-act="compartir-imagen" data-a="' + s.id + '">📸 Compartir imagen del entreno</button>';
+    h += '<button class="btn full" data-act="compartir-entreno" data-a="' + s.id + '">📤 Compartir este entreno</button>';
     h += '<button class="btn-sec full" data-act="editar-sesion" data-a="' + s.id + '">Corregir este entreno</button>';
   }
   h += '<button class="btn-txt btn-danger" data-act="borrar-sesion" data-a="' + s.id + '">' + (confirmar === "borrar-sesion" ? "Pulsa otra vez para eliminar" : "Eliminar esta sesión") + '</button></div>';
@@ -3341,11 +3359,11 @@ function hojaResumen(r) {
   if (r.ascensos.length) {
     h += '<div class="card"><h3>Ascensos</h3><div class="list">' + r.ascensos.map(function (a) { return '<div class="item">' + insignia(a.rango, "sm") + '<span class="grow">' + esc(a.nombre) + ' → <b>' + RANGOS[a.rango].nombre + '</b></span></div>'; }).join("") + '</div></div>';
   }
-  h += '<div class="card stack tight"><h3>Compartir</h3><div class="grid2">' +
-    (s.compartida ? '<button class="btn-sec" disabled>✓ En tu diario</button>' : '<button class="btn-sec" data-act="compartir-sesion" data-a="' + s.id + '">Guardar en mi diario</button>') +
-    '<button class="btn" data-act="compartir-fuera" data-a="' + s.id + '">Enviar a amigos</button></div>' +
-    (s.ejercicios.length ? '<button class="btn full" data-act="compartir-imagen" data-a="' + s.id + '">📸 Compartir imagen del entreno</button>' +
-    '<p class="muted small">Crea una imagen con tu entreno, tu rango y Apix para subirla a Instagram, TikTok o WhatsApp.</p>' : "") + '</div>' +
+  // Un solo botón: la imagen, el texto y el enlace van juntos (antes eran tres botones)
+  h += '<div class="card stack tight"><h3>Compartir</h3>' +
+    '<button class="btn full" data-act="compartir-entreno" data-a="' + s.id + '">📤 Compartir mi entreno</button>' +
+    '<p class="muted small">' + (s.ejercicios.length ? "Va la imagen con tu entreno, tu rango y Apix, con un texto y el enlace de la app. Para WhatsApp, Instagram o TikTok." : "Va un texto con tu entreno y el enlace de la app.") + '</p>' +
+    (s.compartida ? '<button class="btn-txt small" disabled>✓ En tu diario</button>' : '<button class="btn-txt small" data-act="compartir-sesion" data-a="' + s.id + '">Guardar también en mi diario</button>') + '</div>' +
     '<button class="btn-sec full" data-act="cerrar-hoja">Cerrar</button></div>';
   abrirHoja(h);
 }
@@ -3458,6 +3476,7 @@ const ICONOS_AJUSTES = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   copa: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
   aviso: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+  corazon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   bombilla: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
   mas: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
@@ -3595,7 +3614,7 @@ function hojaAjustes(seccion) {
         ["ajustes-seccion", "modo", "luna", "Modo"], ["ajustes-seccion", "sonido", "altavoz", "Sonido y vibración"],
         ["ajustes-seccion", "apix", "apix", "Apix, la mascota"], ["ajustes-seccion", "datos", "exportar", "Exportar e importar datos"]]],
       ["Guías", [["ver-tutorial", "", "info", "Guía de inicio"], ["como-rangos", "", "copa", "Cómo funcionan los rangos"]]],
-      ["Ayuda", [["contactar", "error", "aviso", "Informa de un error"], ["contactar", "idea", "bombilla", "Sugiere una funcionalidad"],
+      ["Ayuda", [["recomendar-app", "", "corazon", "Recomienda Apix Gym"], ["contactar", "error", "aviso", "Informa de un error"], ["contactar", "idea", "bombilla", "Sugiere una funcionalidad"],
         ["contactar", "ejercicio", "mas", "Sugerir un ejercicio al catálogo"], ["contactar", "opinion", "estrella", "Déjanos una reseña"],
         ["ajustes-seccion", "publicidad", "perfil", "Publicidad y colaboraciones"],
         ["abrir-privacidad", "", "documento", "Privacidad y condiciones de uso"]]]

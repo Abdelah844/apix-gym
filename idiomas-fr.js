@@ -3658,5 +3658,21 @@ TRADUCCIONES.fr = {
 "Sujeta el codo con la otra mano.": "Tiens le coude avec l'autre main.",
 "Arquear la espalda para subir el peso.": "Cambrer le dos pour monter la charge.",
 "Polea baja con barra recta o barra Z.": "Poulie basse avec barre droite ou barre EZ.",
-"Banco plano delante de la polea.": "Banc plat devant la poulie."
+"Banco plano delante de la polea.": "Banc plat devant la poulie.",
+"📤 Compartir mi entreno": "📤 Partager ma séance",
+"📤 Compartir este entreno": "📤 Partager cette séance",
+"Va la imagen con tu entreno, tu rango y Apix, con un texto y el enlace de la app. Para WhatsApp, Instagram o TikTok.": "Ça envoie l'image avec ta séance, ton rang et Apix, avec un texte et le lien de l'appli. Pour WhatsApp, Instagram ou TikTok.",
+"Va un texto con tu entreno y el enlace de la app.": "Ça envoie un texte avec ta séance et le lien de l'appli.",
+"Guardar también en mi diario": "L'enregistrer aussi dans mon journal",
+"Recomienda Apix Gym": "Recommande Apix Gym",
+"Te recomiendo Apix Gym 💪 Te hace la rutina, te dice cuándo subir peso y tiene rangos por músculo. Gratis y sin anuncios:": "Je te recommande Apix Gym 💪 Il te fait ton programme, te dit quand monter la charge et a des rangs par muscle. Gratuit et sans pub :",
+"Compartir rutina": "Partager le programme",
+"Preparando la imagen…": "Préparation de l'image…",
+"📤 Compartir imagen y enlace": "📤 Partager l'image et le lien",
+"🔗 Solo el enlace": "🔗 Juste le lien",
+"Con el enlace, quien lo abra puede usar tu rutina en su app. La imagen sirve para enseñarla en historias, Reddit o TikTok.": "Avec le lien, la personne qui l'ouvre peut utiliser ton programme dans son appli. L'image sert à le montrer en story, sur Reddit ou TikTok.",
+"Rutina de": "Programme de",
+"Mi rutina": "Mon programme",
+"Hazla tú también en Apix Gym": "Fais-le toi aussi sur Apix Gym",
+"Imagen de tu rutina": "Image de ton programme"
 };

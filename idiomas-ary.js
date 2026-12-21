@@ -3658,5 +3658,21 @@ TRADUCCIONES.ary = {
 "Sujeta el codo con la otra mano.": "شد الكوع باليد الأخرى.",
 "Arquear la espalda para subir el peso.": "تقوس الضهر باش تطلع الوزن.",
 "Polea baja con barra recta o barra Z.": "بولي تحتاني مع بارة نيشان ولا بارة Z.",
-"Banco plano delante de la polea.": "بنك مسطح قدام البولي."
+"Banco plano delante de la polea.": "بنك مسطح قدام البولي.",
+"📤 Compartir mi entreno": "📤 بارطاجي التمرين ديالي",
+"📤 Compartir este entreno": "📤 بارطاجي هاد التمرين",
+"Va la imagen con tu entreno, tu rango y Apix, con un texto y el enlace de la app. Para WhatsApp, Instagram o TikTok.": "كتمشي التصويرة بالتمرين ديالك، الرانك ديالك وApix، مع نص والرابط ديال التطبيق. لواتساب، إنستغرام ولا تيكتوك.",
+"Va un texto con tu entreno y el enlace de la app.": "كيمشي نص بالتمرين ديالك والرابط ديال التطبيق.",
+"Guardar también en mi diario": "سجلو حتى ف المذكرة ديالي",
+"Recomienda Apix Gym": "نصح بـ Apix Gym",
+"Te recomiendo Apix Gym 💪 Te hace la rutina, te dice cuándo subir peso y tiene rangos por músculo. Gratis y sin anuncios:": "كننصحك بـ Apix Gym 💪 كيصاوب ليك الروتين، كيقول ليك فوقاش تزيد الوزن وفيه رانكات لكل عضلة. فابور وبلا إشهارات:",
+"Compartir rutina": "بارطاجي الروتين",
+"Preparando la imagen…": "كنوجدو التصويرة…",
+"📤 Compartir imagen y enlace": "📤 بارطاجي التصويرة والرابط",
+"🔗 Solo el enlace": "🔗 غير الرابط",
+"Con el enlace, quien lo abra puede usar tu rutina en su app. La imagen sirve para enseñarla en historias, Reddit o TikTok.": "بالرابط، اللي حلّو يقدر يستعمل الروتين ديالك ف التطبيق ديالو. التصويرة باش توريه ف الستوري، Reddit ولا TikTok.",
+"Rutina de": "الروتين ديال",
+"Mi rutina": "الروتين ديالي",
+"Hazla tú también en Apix Gym": "ديرو حتى نتا ف Apix Gym",
+"Imagen de tu rutina": "تصويرة الروتين ديالك"
 };
