@@ -162,6 +162,9 @@ const TUTORIALES = {
   "extension-inversa-polea": { anim: "ext-frente-inversa", prep: ["Polea alta con barra recta, palmas hacia arriba."], err: ["Doblar las muñecas."], seg: [] },
   "press-cerrado-multipower": { anim: "press-horizontal", prep: ["Manos a la anchura de los hombros.", "Topes por encima del pecho."], err: ["Abrir los codos."], seg: ["Bloquea siempre la barra girándola al terminar."] },
   "fondos-banco": { anim: "fondos-banco", prep: ["Banco estable que no se mueva.", "Piernas dobladas para empezar."], err: ["Bajar demasiado."], seg: ["Si te molesta el hombro, reduce el recorrido."] },
+  "flexiones-cerradas": { anim: "flexion", prep: ["Manos juntas debajo del pecho.", "Cuerpo recto de cabeza a talones."], err: ["Dejar caer la cadera."], seg: ["Si te molestan las muñecas, separa un poco más las manos."] },
+  "extension-nuca-una-mano-polea": { anim: "extension-nuca-pie", prep: ["Asa en la polea baja, de espaldas a la máquina.", "Sujeta el codo con la otra mano."], err: ["Arquear la espalda para subir el peso."], seg: [] },
+  "press-frances-polea": { anim: "press-frances", prep: ["Polea baja con barra recta o barra Z.", "Banco plano delante de la polea."], err: ["Bajar la barra hacia la nariz con los codos abiertos."], seg: [] },
   "curl-muneca-polea": { anim: "muneca-polea", prep: ["Polea baja con barra corta.", "Antebrazos apoyados en los muslos."], err: ["Mover los codos."], seg: [] },
   "crunch-maquina": { anim: "crunch-sentado", prep: ["Ajusta el asiento y los apoyos de los pies."], err: ["Tirar con los brazos."], seg: [] },
   "crunch-polea-pie": { anim: "crunch-de-pie", prep: ["Polea alta con cuerda.", "Pies a la anchura de la cadera y rodillas un poco dobladas."], err: ["Bajar con los brazos."], seg: [] },
@@ -724,6 +727,9 @@ const FOTOS = {
   "extension-inversa-polea": "Reverse_Grip_Triceps_Pushdown",
   "press-cerrado-multipower": "Smith_Machine_Close-Grip_Bench_Press",
   "fondos-banco": "Bench_Dips",
+  "flexiones-cerradas": "Push-Ups_-_Close_Triceps_Position",
+  "extension-nuca-una-mano-polea": "Standing_Low-Pulley_One-Arm_Triceps_Extension",
+  "press-frances-polea": "Cable_Lying_Triceps_Extension",
   "curl-muneca-polea": "Cable_Wrist_Curl",
   "crunch-maquina": "Ab_Crunch_Machine",
   "crunch": "Crunches",
@@ -799,6 +805,7 @@ const BANCO = {
   "patada-triceps": ["Banco plano (para apoyarte)", ""],
   "remo-mancuerna": ["Banco plano (para apoyarte)", ""],
   "fondos-banco": ["Banco plano", ""],
+  "press-frances-polea": ["Banco plano", ""],
   "crunch-declinado": ["Banco declinado", "Cuanto más declinado, más difícil. Empieza con poca inclinación."],
   "crunch-inverso-declinado": ["Banco declinado", "Cuanto más declinado, más difícil. Empieza con poca inclinación."],
   "elevacion-piernas-banco": ["Banco plano", ""],
@@ -837,7 +844,7 @@ const AGARRE = {
   "curl-barra": "supino", "curl-predicador": "supino", "curl-inverso": "cerrado", "curl-barra-z": "barra-z",
   "curl-martillo": "neutro", "curl-martillo-inclinado": "neutro", "curl-martillo-cruzado": "neutro", "curl-martillo-cuerda": "cuerda",
   "extension-polea": "barra-recta", "extension-polea-v": "barra-v", "extension-cuerda": "cuerda", "extension-cuerda-nuca": "cuerda", "extension-inversa-polea": "supino",
-  "remo-menton-polea": "cerrado", "press-frances": "cerrado",
+  "remo-menton-polea": "cerrado", "press-frances": "cerrado", "press-frances-polea": "cerrado",
   "remo-barra-t": "triangulo", "fondos-maquina": "neutro"
 };
 

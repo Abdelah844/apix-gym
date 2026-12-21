@@ -17,7 +17,7 @@ const NOMBRES_OTRAS_APPS = {
   "decline chest fly (dumbbell)": "aperturas-declinadas", "butterfly (pec deck)": "contractora", "chest fly (machine)": "contractora", "pec deck (machine)": "contractora",
   "cable fly crossovers": "aperturas-polea", "cable crossover": "aperturas-polea", "chest fly (cable)": "aperturas-polea", "low cable fly crossovers": "aperturas-polea-baja",
   "pullover (dumbbell)": "pullover-mancuerna", "chest dip": "fondos", "triceps dip": "fondos", "dip": "fondos", "chest dip (assisted)": "fondos-asistidos",
-  "triceps dip (assisted)": "fondos-asistidos", "bench dip": "fondos-banco", "push up": "flexiones",
+  "triceps dip (assisted)": "fondos-asistidos", "bench dip": "fondos-banco", "push up": "flexiones", "diamond push up": "flexiones-cerradas", "close grip push up": "flexiones-cerradas",
   // Espalda
   "pull up": "dominadas", "pull up (assisted)": "dominadas-asistidas", "chin up": "dominadas-supinas", "neutral grip pull up": "dominadas-neutras",
   "lat pulldown (cable)": "jalon", "lat pulldown (machine)": "jalon", "lat pulldown close grip (cable)": "jalon-cerrado", "reverse grip lat pulldown (cable)": "jalon-supino",

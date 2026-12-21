@@ -456,7 +456,7 @@ const EJERCICIOS = [
     "Mover los codos hacia delante.", "Abre la cuerda abajo para apretar más.", ["extension-polea", "triceps-maquina"]),
   ej("extension-cuerda-nuca", "Extensión de tríceps tras nuca con cuerda", "triceps", [], "polea", "Extensión de codo", 1, false, [10, 15], 0.45,
     ["De espaldas a la polea con la cuerda detrás de la cabeza.", "Estira los brazos hacia delante y arriba.", "Vuelve despacio doblando los codos."],
-    "Abrir los codos hacia los lados.", "Estira mucho el tríceps.", ["extension-nuca", "extension-cuerda"]),
+    "Abrir los codos hacia los lados.", "Estira mucho el tríceps.", ["extension-nuca", "extension-cuerda", "extension-nuca-una-mano-polea"]),
   ej("extension-inversa-polea", "Extensión de tríceps en polea con agarre inverso", "triceps", [], "polea", "Extensión de codo", 1, false, [10, 15], 0.45,
     ["Polea alta con barra, palmas mirando hacia arriba.", "Empuja hacia abajo con los codos pegados.", "Sube despacio."],
     "Usar mucho peso y doblar las muñecas.", "Pon menos peso que en la extensión normal.", ["extension-polea", "extension-cuerda"]),
@@ -478,7 +478,7 @@ const EJERCICIOS = [
     "Abrir los codos hacia fuera.", "Inclinado estira más la cabeza larga del tríceps.", ["press-frances", "press-frances-mancuernas", "extension-cuerda-nuca"]),
   ej("fondos-banco", "Fondos en banco", "triceps", ["pecho", "hombros"], "corporal", "Empuje vertical", 1, true, [8, 15], 0.8,
     ["Manos en el borde del banco y piernas delante.", "Baja doblando los codos hacia atrás.", "Sube hasta estirar los brazos."],
-    "Bajar demasiado y forzar el hombro.", "Escribe 0 kg si no pones peso encima de las piernas.", ["fondos", "fondos-asistidos"], 0.5),
+    "Bajar demasiado y forzar el hombro.", "Escribe 0 kg si no pones peso encima de las piernas.", ["fondos", "fondos-asistidos", "flexiones-cerradas"], 0.5),
 
   // ---------- ANTEBRAZOS ----------
   ej("curl-muneca-polea", "Curl de muñeca en polea", "antebrazos", [], "polea", "Flexión de muñeca", 1, false, [12, 20], 0.35,
@@ -575,6 +575,16 @@ const EJERCICIOS = [
   ,ej("rotacion-externa-polea", "Rotación externa en polea", "hombros", [], "polea", "Rotación externa", 1, false, [12, 15], 0.1,
     ["Pon la polea a la altura del codo y colócate de lado a ella.", "Con el codo pegado al cuerpo y doblado a 90 grados, agarra el asa con la mano más lejana.", "Gira el antebrazo hacia fuera sin despegar el codo y vuelve despacio."],
     "Despegar el codo del cuerpo.", "Usa poco peso: es un ejercicio para proteger el hombro, no para mover mucho.", ["face-pull", "pajaros-polea"])
+  // Tríceps: más opciones para casa y polea (dic. 2026)
+  ,ej("flexiones-cerradas", "Flexiones cerradas (de tríceps)", "triceps", ["pecho", "hombros"], "corporal", "Empuje horizontal", 1, true, [6, 15], 0.85,
+    ["Manos juntas debajo del pecho, más cerradas que los hombros.", "Baja el pecho con el cuerpo recto y los codos pegados al cuerpo.", "Empuja hasta estirar los brazos."],
+    "Abrir los codos hacia los lados.", "Cuestan más que las flexiones normales. Si no llegas a 6, empieza con las manos en un banco.", ["flexiones", "fondos-banco", "press-banca-cerrado"], 0.65)
+  ,ej("extension-nuca-una-mano-polea", "Extensión tras nuca a una mano en polea", "triceps", [], "polea", "Extensión de codo", 1, false, [10, 15], 0.22,
+    ["De espaldas a la polea baja, sube el asa con una mano por encima de la cabeza.", "Baja el asa por detrás de la cabeza doblando solo el codo.", "Estira el brazo hacia arriba sin mover el codo."],
+    "Mover el codo hacia delante o hacia fuera.", "Peso para un brazo. Sujeta el codo con la otra mano para que no se mueva.", ["extension-cuerda-nuca", "extension-una-mano-polea", "extension-nuca"])
+  ,ej("press-frances-polea", "Press francés en polea", "triceps", [], "polea", "Extensión de codo", 1, false, [10, 15], 0.5,
+    ["Túmbate en un banco plano con la cabeza hacia la polea baja y coge la barra con agarre cerrado.", "Con los brazos estirados encima del pecho, dobla los codos bajando la barra hacia la frente.", "Estira los brazos sin mover los codos."],
+    "Abrir los codos hacia fuera.", "La polea mantiene la tensión en todo el recorrido, también arriba.", ["press-frances", "press-frances-mancuernas", "extension-polea"])
 
 ];
 

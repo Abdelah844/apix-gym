@@ -92,6 +92,9 @@
 | fondos | Dips_-_Chest_Version |
 | fondos-asistidos | Imágenes generadas por IA (aportadas por el autor de la app) |
 | fondos-banco | Bench_Dips |
+| flexiones-cerradas | Push-Ups_-_Close_Triceps_Position |
+| extension-nuca-una-mano-polea | Standing_Low-Pulley_One-Arm_Triceps_Extension |
+| press-frances-polea | Cable_Lying_Triceps_Extension |
 | gemelo-sentado | Seated_Calf_Raise |
 | gemelos-mancuerna | Standing_Dumbbell_Calf_Raise |
 | gemelos-maquina | Standing_Calf_Raises |
