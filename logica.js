@@ -366,6 +366,13 @@ function encajaBusqueda(e, texto) {
   return palabras.every(function (p) { return nombre.includes(p); });
 }
 
+// Progreso: las 3 cifras del periodo (entrenos, récords y kilos levantados)
+function cifrasPeriodo(ses) {
+  let records = 0, kilos = 0;
+  for (const s of ses) { records += s.prs.length; kilos += s.volumen || 0; }
+  return { entrenos: ses.length, records: records, kilos: kilos };
+}
+
 // Mi gimnasio: máquinas y poleas de cada grupo muscular que encajan con lo buscado (sin texto, todas)
 function maquinasGimnasio(texto) {
   const grupos = [];

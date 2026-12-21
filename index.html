@@ -240,6 +240,7 @@ ol.pasos, ul.pasos { margin: 0; padding-left: 20px; display: flex; flex-directio
 /* Gráficas y mapa */
 .chart { width: 100%; height: auto; display: block; }
 .mapa { width: 100%; max-width: 360px; margin: 0 auto; display: block; }
+.mapa.compacto { max-width: 250px; }   /* Progreso: el mapa más pequeño para que el resumen sea corto */
 .mapa .zona { cursor: pointer; transition: opacity .15s; }
 .mapa .zona:hover { opacity: .8; }
 .mapa .zona:focus-visible { outline: none; opacity: .7; stroke: var(--fg); stroke-width: 2; }

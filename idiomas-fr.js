@@ -3678,5 +3678,15 @@ TRADUCCIONES.fr = {
 "Te falta {n} entreno para empezar tu racha.": "Il te manque {n} séance pour commencer ta série.",
 "Te faltan {n} entrenos para empezar tu racha.": "Il te manque {n} séances pour commencer ta série.",
 "Buscar máquina": "Chercher une machine",
-"No hay máquinas con ese nombre.": "Aucune machine avec ce nom."
+"No hay máquinas con ese nombre.": "Aucune machine avec ce nom.",
+"Tu progreso": "Ta progression",
+"Aquí verás cómo mejoras": "Ici tu verras comment tu progresses",
+"Ir a entrenar": "Aller m'entraîner",
+"Levantado": "Soulevé",
+"toneladas": "tonnes",
+"mil lb": "mille lb",
+"igual que antes": "comme avant",
+"Tu 1RM estimado. Toca uno para ver su gráfica.": "Ton 1RM estimé. Touche-en un pour voir son graphique.",
+"📈 Ver otro ejercicio": "📈 Voir un autre exercice",
+"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "Après ta première séance, tu verras tes chiffres, tes exercices clés, les muscles que tu travailles et ta régularité."
 };

@@ -3678,5 +3678,15 @@ TRADUCCIONES.ary = {
 "Te falta {n} entreno para empezar tu racha.": "باقي ليك {n} تمرين باش تبدا السلسلة ديالك.",
 "Te faltan {n} entrenos para empezar tu racha.": "باقيين ليك {n} تمارين باش تبدا السلسلة ديالك.",
 "Buscar máquina": "قلّب على ماكينة",
-"No hay máquinas con ese nombre.": "ما كايناش شي ماكينة بهاد السمية."
+"No hay máquinas con ese nombre.": "ما كايناش شي ماكينة بهاد السمية.",
+"Tu progreso": "التقدم ديالك",
+"Aquí verás cómo mejoras": "هنا غادي تشوف كيفاش كاتحسن",
+"Ir a entrenar": "سير تتمرن",
+"Levantado": "هزّيتي",
+"toneladas": "طن",
+"mil lb": "ألف lb",
+"igual que antes": "بحال قبل",
+"Tu 1RM estimado. Toca uno para ver su gráfica.": "الـ 1RM ديالك تقريباً. ضغط على واحد باش تشوف المبيان ديالو.",
+"📈 Ver otro ejercicio": "📈 شوف تمرين آخر",
+"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "من بعد أول تمرين غادي تبان ليك الأرقام ديالك، التمارين المهمة، العضلات اللي كاتخدم والانتظام ديالك."
 };

@@ -3678,5 +3678,15 @@ TRADUCCIONES.en = {
 "Te falta {n} entreno para empezar tu racha.": "You need {n} more workout to start your streak.",
 "Te faltan {n} entrenos para empezar tu racha.": "You need {n} more workouts to start your streak.",
 "Buscar máquina": "Search machine",
-"No hay máquinas con ese nombre.": "No machines with that name."
+"No hay máquinas con ese nombre.": "No machines with that name.",
+"Tu progreso": "Your progress",
+"Aquí verás cómo mejoras": "Here you'll see how you improve",
+"Ir a entrenar": "Go train",
+"Levantado": "Lifted",
+"toneladas": "tonnes",
+"mil lb": "thousand lb",
+"igual que antes": "same as before",
+"Tu 1RM estimado. Toca uno para ver su gráfica.": "Your estimated 1RM. Tap one to see its chart.",
+"📈 Ver otro ejercicio": "📈 See another exercise",
+"Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "After your first workout you'll see your numbers, your key exercises, the muscles you train and your consistency."
 };

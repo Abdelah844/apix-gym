@@ -1683,6 +1683,21 @@ const PRUEBAS = [
   }],
   ["Mi gimnasio · buscador", "Si nada encaja, no sale ningún grupo", function () {
     return maquinasGimnasio("zzzz").length === 0 || "Salieron grupos";
+  }],
+
+  // ===== Progreso: cifras del periodo =====
+  ["Progreso · cifras", "Cuenta entrenos, récords y kilos levantados del periodo", function () {
+    estadoPrueba();
+    sesionPrueba("2026-03-02", [["press-banca", [[60, 10], [60, 9]]]]);
+    sesionPrueba("2026-03-05", [["press-banca", [[65, 10]]], ["sentadilla", [[80, 8]]]]);
+    const c = cifrasPeriodo(estado.sesiones);
+    const kg = estado.sesiones.reduce(function (t, s) { return t + (s.volumen || 0); }, 0);
+    const prs = estado.sesiones.reduce(function (t, s) { return t + s.prs.length; }, 0);
+    return (c.entrenos === 2 && c.records === prs && c.kilos === kg && kg > 0) || JSON.stringify(c);
+  }],
+  ["Progreso · cifras", "Sin entrenos todo vale 0", function () {
+    const c = cifrasPeriodo([]);
+    return (c.entrenos === 0 && c.records === 0 && c.kilos === 0) || JSON.stringify(c);
   }]
 ];
 

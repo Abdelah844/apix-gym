@@ -1500,7 +1500,7 @@ function resumenApixHtml(ses, prev, clave, olvidados) {
 // Tarjeta "Tus ejercicios clave": los que más haces, con su marca y cuánto has subido
 function ejerciciosClaveHtml(clave) {
   if (!clave.length) return "";
-  let h = '<div class="card stack"><h3>Tus ejercicios clave</h3><p class="muted small">Tu mejor marca estimada (1RM) y cuánto ha cambiado en este periodo. Toca uno para ver su gráfica.</p>';
+  let h = '<div class="card stack"><h3>Tus ejercicios clave</h3><p class="muted small">Tu 1RM estimado. Toca uno para ver su gráfica.</p>';
   for (const c of clave) {
     let cambio;
     if (c.veces < 2) cambio = '<span class="muted">1 entreno</span>';
@@ -1511,7 +1511,7 @@ function ejerciciosClaveHtml(clave) {
       miniGrafica(c.valores) +
       '<span class="clave-num num"><b>' + (Math.round(c.ultimo * 10) / 10).toLocaleString(localeApp()) + ' ' + unidadPeso() + '</b>' + cambio + '</span></button>';
   }
-  return h + '</div>';
+  return h + '<button class="btn-txt small" data-act="ver-evolucion" style="align-self:center">📈 Ver otro ejercicio</button></div>';
 }
 
 // Mapa del cuerpo: cada músculo coloreado según las series que le das a la semana
@@ -1526,7 +1526,7 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
   function colorDe(g) { return COLOR_NIVEL[nivelMusculo(g, cuenta[g] / semanas)]; }
   // Las explicaciones van plegadas en «¿Qué significa?» para que el mapa ocupe menos
   let h = '<div class="card stack"><h3>Músculos trabajados</h3>' +
-    mapaCorporal(colorDe, "grupo-progreso") +
+    mapaCorporal(colorDe, "grupo-progreso").replace('class="mapa"', 'class="mapa compacto"') +
     '<div class="row wrap leyenda"><span><i style="background:var(--danger)"></i>Poco</span><span><i style="background:var(--good)"></i>Bien</span><span><i style="background:var(--accent)"></i>Mucho</span></div>' +
     '<details><summary class="small">¿Qué significa?</summary>' +
       '<p class="muted small">Series efectivas a la semana de cada músculo (media del periodo). Toca un músculo para ver sus semanas.</p>' +
@@ -1710,6 +1710,15 @@ function pintarProgreso() {
     .filter(function (g) { return nivelMusculo(g, cuenta[g] / semanas) === "poco"; })
     .sort(function (a, b) { return cuenta[a] / (MINIMO_SEMANAL[a] || 6) - cuenta[b] / (MINIMO_SEMANAL[b] || 6); });
   // Orden: lo que te dice Apix → ¿estoy más fuerte? → ¿qué me dejo? → ¿estoy yendo? → curiosidad
+  // Sin ningún entreno: una sola tarjeta en vez de bloques vacíos
+  if (!sesionesValidas().length) {
+    $("app").innerHTML = h.replace(/<div class="seg mini">[\s\S]*?<\/div>/, "") + resumenApixHtml(ses, prev, clave, olvidados) +
+      '<div class="card stack"><p class="label">Tu progreso</p><h3>Aquí verás cómo mejoras</h3>' +
+      '<p class="muted">Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.</p>' +
+      '<button class="btn full" data-tab="entrenar">Ir a entrenar</button></div>' + logrosInicioHtml() + '</div>';
+    return;
+  }
+  h += cifrasPeriodoHtml(ses, prev);
   h += resumenApixHtml(ses, prev, clave, olvidados);
   // La fatiga solo se enseña cuando hay que hacer algo con ella
   const fat = indiceFatiga();
@@ -1718,15 +1727,27 @@ function pintarProgreso() {
     h += '<div class="fatiga" style="border-color:' + colorFat + '"><p class="label" style="color:' + colorFat + '">Fatiga ' + (fat.nivel === "muy-alta" ? "muy alta" : "alta") + '</p><p class="small">' + fat.texto + '</p></div>';
   }
   h += ejerciciosClaveHtml(clave);
-  if (ejerciciosHechos().length) h += '<button class="btn-sec small full" data-act="ver-evolucion">📈 Ver la gráfica de otro ejercicio</button>';
-  h += recordsRecientesHtml();
-  h += logrosInicioHtml();       // logros: cuántos llevas y cuál es el siguiente
   h += mapaProgresoHtml(cuenta, semanas, olvidados);
   h += calendarioConstanciaHtml();
   h += cardioProgresoHtml(ses);
-  h += pesoTotalHtml(ses);
+  h += logrosInicioHtml();       // logros: cuántos llevas y cuál es el siguiente
 
   $("app").innerHTML = h + '</div>';
+}
+
+// Las 3 cifras del periodo, en una fila: entrenos, récords y kilos levantados (en toneladas)
+function cifrasPeriodoHtml(ses, prev) {
+  const c = cifrasPeriodo(ses), a = cifrasPeriodo(prev);
+  function cambio(x, y) {
+    if (periodo === 0 || y === 0 || x === y) return '<p class="muted small">' + (periodo === 0 ? "en total" : "igual que antes") + '</p>';
+    return '<p class="small" style="color:' + (x > y ? "var(--good)" : "var(--muted)") + ';font-weight:700">' + (x > y ? "+" : "−") + Math.abs(x - y) + '</p>';
+  }
+  const t = (Math.round(pesoVista(c.kilos) / 100) / 10).toLocaleString(localeApp());
+  return '<div class="grid3 cifras">' +
+    '<div class="card"><p class="label">Entrenos</p><div class="big-num num">' + c.entrenos + '</div>' + cambio(c.entrenos, a.entrenos) + '</div>' +
+    '<div class="card"><p class="label">Récords</p><div class="big-num num">' + c.records + '</div>' + cambio(c.records, a.records) + '</div>' +
+    '<div class="card"><p class="label">Levantado</p><div class="big-num num">' + t + '</div><p class="muted small">' + (unidadPeso() === "kg" ? "toneladas" : "mil lb") + '</p></div>' +
+  '</div>';
 }
 
 // Tus 3 récords más recientes (en Progreso)
