@@ -1915,22 +1915,19 @@ function historialSemanasHtml() {
   const semanas = Object.keys(grupos).sort().reverse();       // la más reciente primero
   const estaSemana = lunesDe(hoy());
   // 2) Pintar cada semana
-  semanas.slice(0, semanasHistorial).forEach(function (lunes, i) {
+  for (const lunes of semanas.slice(0, semanasHistorial)) {
     const lista = grupos[lunes].slice().reverse();
     let series = 0, kg = 0, prs = 0;
     for (const s of lista) { series += s.seriesEfectivas; kg += s.volumen; prs += s.prs.length; }
     const titulo = lunes === estaSemana ? "Esta semana" : (lunes === sumarDias(estaSemana, -7) ? "Semana pasada" : "Semana del " + fechaBonita(lunes));
-    // Las 2 semanas más recientes, abiertas; las demás, plegadas (se abren al tocarlas)
-    const cab = '<span class="name small">' + titulo + '</span><span class="muted small num">' +
-      lista.length + (lista.length === 1 ? ' entreno · ' : ' entrenos · ') + series + ' series · ' + miles(kg) + ' kg' + (prs ? ' · ' + prs + ' ' + plural(prs, "récord", "récords") : "") + '</span>';
-    h += i < 2 ? '<div class="semana"><div class="row between semana-cab">' + cab + '</div><div class="list">'
-               : '<details class="semana"><summary class="row between semana-cab">' + cab + '</summary><div class="list">';
+    h += '<div class="semana"><div class="row between semana-cab"><span class="name small">' + titulo + '</span><span class="muted small num">' +
+      lista.length + (lista.length === 1 ? ' entreno · ' : ' entrenos · ') + series + ' series · ' + miles(kg) + ' kg' + (prs ? ' · 🏆 ' + prs : "") + '</span></div><div class="list">';
     for (const s of lista) {
-      h += '<button class="item" data-act="ver-sesion" data-a="' + s.id + '"><div class="grow"><span class="name">' + esc(s.diaNombre) + '</span><span class="muted small num"><span>' + fechaBonita(s.fecha) + '</span> · ' + lineaSesion(s) +
-        (s.prs.length ? ' · <b class="pr-txt">' + s.prs.length + ' ' + plural(s.prs.length, "récord", "récords") + '</b>' : "") + '</span></div></button>';
+      h += '<button class="item" data-act="ver-sesion" data-a="' + s.id + '"><div class="grow"><span class="name">' + esc(s.diaNombre) + '</span><span class="muted small num"><span>' + fechaBonita(s.fecha) + '</span> · ' + lineaSesion(s) + '</span></div>' +
+        (s.prs.length ? '<span class="pill pr">' + s.prs.length + ' ' + plural(s.prs.length, "récord", "récords") + '</span>' : "") + '</button>';
     }
-    h += i < 2 ? '</div></div>' : '</div></details>';
-  });
+    h += '</div></div>';
+  }
   if (semanas.length > semanasHistorial) h += '<button class="btn-sec full" data-act="historial-mas">Ver semanas anteriores (' + (semanas.length - semanasHistorial) + ' más)</button>';
   return h + '</div>';
 }
