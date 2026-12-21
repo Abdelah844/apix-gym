@@ -3624,5 +3624,13 @@ TRADUCCIONES.fr = {
 "Rutina compartida": "Programme partagé",
 "Crea tu perfil y vuelve a abrir el enlace.": "Crée ton profil et rouvre le lien.",
 "El enlace no funciona. Pide que te lo vuelvan a enviar.": "Le lien ne marche pas. Demande qu'on te le renvoie.",
-"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "Tu as une séance en cours. Termine-la et rouvre le lien."
+"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "Tu as une séance en cours. Termine-la et rouvre le lien.",
+"🔊 Modo bolsillo": "🔊 Mode poche",
+"· prueba": "· test",
+"Toca dos veces": "Touche deux fois",
+"en cualquier sitio cuando acabes la serie": "n'importe où quand tu finis la série",
+"¿Otras repeticiones? Desliza ↑ o ↓": "Autres répétitions ? Glisse ↑ ou ↓",
+"Mantén pulsado 2 s para salir": "Maintiens 2 s pour sortir",
+"¡Todas las series hechas!": "Toutes les séries faites !",
+"Mantén pulsado 2 s para salir y pulsa Terminar.": "Maintiens 2 s pour sortir et appuie sur Terminer."
 };

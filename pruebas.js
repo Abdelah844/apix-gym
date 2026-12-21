@@ -962,6 +962,16 @@ const PRUEBAS = [
     e.series[1].peso = 85; e.series[1].reps = 5; e.series[1].hecha = true;
     return esRecordEnVivo(0, 1) || "85×5 debería ser récord";
   }],
+  ["2.6 Entreno", "Modo bolsillo: Apix dice la serie que toca y el descanso", function () {
+    estadoPrueba();
+    estado.activa = { ejercicios: [{ id: "press-banca", objetivo: {}, series: [{ peso: 60, reps: 8, hecha: true }, { peso: 62.5, reps: 8, hecha: false }, { peso: 60, reps: 8, hecha: false }] }] };
+    const f = fraseBolsillo(estado.activa);
+    if (f.indexOf("Serie 2 de 3") !== 0 || f.indexOf("62,5 kilos") < 0 || f.indexOf("8 repeticiones") < 0) return "Frase: " + f;
+    if (fraseDescansoBolsillo(90) !== "Apuntado. Descansa 1 minuto y 30 segundos. Te aviso a los diez segundos.") return "Descanso: " + fraseDescansoBolsillo(90);
+    estado.activa.ejercicios[0].series.forEach(function (s) { s.hecha = true; });
+    estado.activa.actual = null;
+    return fraseBolsillo(estado.activa).indexOf("Todas las series") >= 0 || "Al acabar: " + fraseBolsillo(estado.activa);
+  }],
   ["2.1 Rutina", "Compartir rutina: el código se abre igual en otro móvil", function () {
     estadoPrueba();
     const r = generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 4, duracion: 60, tipo: "auto", prioridad: "", equipo: TODO_EQUIPO.slice(), evitar: "" });

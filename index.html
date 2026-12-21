@@ -566,6 +566,23 @@ nav.tabs button.tuto-on svg { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { nav.tabs button.tuto-on { animation: none; outline: 2px solid var(--accent); border-radius: 12px; } }
 #timer { position: fixed; left: 0; right: 0; z-index: 8; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; padding: 0 10px 8px; }
 #timer .in { width: 100%; max-width: 536px; background: var(--surface3); border: 1px solid var(--accent); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+/* Modo bolsillo: pantalla negra encima de todo */
+.bolsillo { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 26px) 22px calc(env(safe-area-inset-bottom, 0px) + 22px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.bolsillo .bl-top { display: flex; justify-content: space-between; align-items: center; color: #8a8a99; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.bolsillo .bl-pill { border: 1px solid #2a2a35; border-radius: 99px; padding: 5px 11px; letter-spacing: .04em; color: #b9b9c6; }
+.bolsillo .bl-ej { margin-top: 24px; font-size: .95rem; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+.bolsillo .bl-grande { font-size: 3.4rem; font-weight: 800; line-height: 1; margin-top: 8px; }
+.bolsillo .bl-sub, .bolsillo .bl-sig { color: #9a9aa8; font-size: 1rem; margin-top: 8px; text-align: center; }
+.bolsillo .bl-sub { text-align: left; }
+.bolsillo .bl-zona { flex: 1; margin-top: 18px; border: 2px dashed #2c2c3a; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; color: #8a8a99; font-size: .9rem; padding: 12px; }
+.bolsillo .bl-zona b { font-size: 1.4rem; color: #fff; }
+.bolsillo .bl-zona.sin-borde { border: none; }
+.bolsillo .bl-aro { width: 190px; height: 190px; border-radius: 50%; background: conic-gradient(var(--accent) var(--p), #1d1d28 0); display: flex; align-items: center; justify-content: center; }
+.bolsillo .bl-aro b { width: 166px; height: 166px; border-radius: 50%; background: #000; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; }
+.bolsillo .bl-voz { margin-top: 16px; display: flex; gap: 10px; align-items: center; background: #0d0d14; border: 1px solid #2b2540; border-radius: 16px; padding: 10px 12px; }
+.bolsillo .bl-voz > svg { width: 48px; height: 48px; flex: none; }
+.bolsillo .bl-voz p { font-size: .92rem; line-height: 1.35; color: #e7e3ff; }
+.bolsillo .bl-pie { margin-top: 12px; text-align: center; color: #6f6f7d; font-size: .8rem; }
 #timer .timer-top { display: flex; gap: 12px; align-items: center; }
 #timer .anillo { position: relative; width: 84px; height: 84px; flex: none; }
 #timer .anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }

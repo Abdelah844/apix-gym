@@ -1023,6 +1023,7 @@ function pintarSesion() {
       return '<button class="chip chip-ej' + (i === ei ? " on" : "") + (lleno ? " hecho" : "") + '" data-act="ir-ej" data-a="' + i + '">' + (lleno ? "✓ " : (i + 1) + ". ") + esc(tr(buscarEj(e.id).nombre)) + (e.superserie ? " ⇄" : "") + '</button>';
     }).join("") + '</div></div>';
 
+  if (BOLSILLO_ACTIVO && esPro()) h += '<button class="btn-sec full" data-act="bolsillo-entrar" style="margin:0 0 10px">🔊 Modo bolsillo <span class="muted small">· prueba</span></button>';
   if (estado.perfil.lesiones) h += '<p class="muted small" style="margin:0 0 10px">Recuerda: ' + esc(estado.perfil.lesiones) + '. Para si notas dolor.</p>';
 
   if (ei < 0) {
@@ -3958,6 +3959,113 @@ function apixDescanso() {
   apixDescansoFrase = clave;
   caja.innerHTML = apixSVG(humor, "") + '<p data-no-traducir>' + esc(frase) + '</p>';
 }
+// =====================================================
+// MODO BOLSILLO (de prueba: solo sale con el modo Pro de prueba)
+// Pantalla negra; Apix dice la serie en voz alta; dos toques = serie hecha;
+// deslizar arriba/abajo = cambiar repeticiones; mantener 2 s = salir.
+// =====================================================
+const BOLSILLO_ACTIVO = true;            // si da problemas, se pone a false y desaparece
+let bolsillo = false, tBolsillo = null, bolsilloFrase = "", bolsilloAviso10 = false;
+
+// Voz del móvil (funciona sin internet). Por ahora habla en español.
+function hablar(texto) {
+  bolsilloFrase = texto;
+  if (!texto || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "es-ES"; u.rate = 1.05;
+    speechSynthesis.speak(u);
+  } catch (e) { }
+}
+function entrarBolsillo() {
+  if (!estado.activa) return;
+  bolsillo = true; bolsilloAviso10 = false;
+  hablar("Modo bolsillo. " + fraseBolsillo(estado.activa));
+  pintarBolsillo();
+  clearInterval(tBolsillo);
+  tBolsillo = setInterval(function () {
+    if (!bolsillo || !estado.activa) { salirBolsillo(); return; }
+    const quedan = descansoRestante(estado.activa);
+    if (quedan === 10 && !bolsilloAviso10) { bolsilloAviso10 = true; hablar("Diez segundos."); }
+    pintarBolsillo();
+  }, 500);
+}
+function salirBolsillo() {
+  bolsillo = false; clearInterval(tBolsillo);
+  try { speechSynthesis.cancel(); } catch (e) { }
+  const caja = $("bolsillo"); if (caja) caja.remove();
+  if (estado.activa) pintarSesion();
+}
+// Al acabar el descanso (lo llama avisoFinDescanso): dice la serie que toca
+function bolsilloFinDescanso() { if (bolsillo && estado.activa) { bolsilloAviso10 = false; hablar(fraseBolsillo(estado.activa)); } }
+
+function pintarBolsillo() {
+  let caja = $("bolsillo");
+  if (!bolsillo || !estado.activa) { if (caja) caja.remove(); return; }
+  if (!caja) { caja = document.createElement("div"); caja.id = "bolsillo"; caja.className = "bolsillo"; document.body.appendChild(caja); escucharBolsillo(caja); }
+  const a = estado.activa, ei = ejercicioActual(), quedan = descansoRestante(a);
+  let h = '<div class="bl-top"><span>🔊 Modo bolsillo</span><span class="bl-pill">' + (quedan > 0 ? "Descanso" : (ei + 1) + " / " + a.ejercicios.length) + '</span></div>';
+  const e = ei >= 0 ? a.ejercicios[ei] : null, si = e ? serieEnFoco(e) : -1;
+  if (quedan > 0) {
+    const pct = a.descanso.total ? quedan / a.descanso.total : 0;
+    h += '<div class="bl-zona sin-borde"><div class="bl-aro" style="--p:' + (pct * 360).toFixed(0) + 'deg"><b class="num">' + Math.floor(quedan / 60) + ":" + String(quedan % 60).padStart(2, "0") + '</b></div>' +
+      '<p class="bl-sig">' + esc(textoSiguiente()) + '</p></div>';
+  } else if (si < 0) {
+    h += '<div class="bl-zona sin-borde"><b class="bl-grande">✓</b><p class="bl-sig">¡Todas las series hechas!</p><p class="bl-sig">Mantén pulsado 2 s para salir y pulsa Terminar.</p></div>';
+  } else {
+    const s = e.series[si];
+    h += '<p class="bl-ej">' + esc(tr(buscarEj(e.id).nombre)) + '</p><p class="bl-grande num">' + esc(numero(s.peso)) + ' kg × ' + s.reps + '</p>' +
+      '<p class="bl-sub">Serie ' + (si + 1) + ' / ' + e.series.length + '</p>' +
+      '<div class="bl-zona"><b>Toca dos veces</b><span>en cualquier sitio cuando acabes la serie</span><span>¿Otras repeticiones? Desliza ↑ o ↓</span></div>';
+  }
+  if (bolsilloFrase) h += '<div class="bl-voz">' + apixSVG(quedan > 0 ? "descanso" : "anima", "") + '<p data-no-traducir>🔊 ' + esc(bolsilloFrase) + '</p></div>';
+  h += '<p class="bl-pie">Mantén pulsado 2 s para salir</p>';
+  if (caja.innerHTML !== h) caja.innerHTML = h;
+}
+// Toques: dos seguidos = serie hecha · deslizar = ±1 repetición · mantener 2 s = salir
+function escucharBolsillo(caja) {
+  let ultimo = 0, y0 = null, tMantener = null, deslizado = false;
+  caja.addEventListener("pointerdown", function (ev) {
+    y0 = ev.clientY; deslizado = false;
+    clearTimeout(tMantener);
+    tMantener = setTimeout(function () { if (navigator.vibrate) navigator.vibrate(60); salirBolsillo(); }, 2000);
+  });
+  caja.addEventListener("pointermove", function (ev) {
+    if (y0 === null || deslizado) return;
+    const dy = ev.clientY - y0;
+    if (Math.abs(dy) > 50) { deslizado = true; clearTimeout(tMantener); cambiarRepsBolsillo(dy < 0 ? 1 : -1); }
+  });
+  caja.addEventListener("pointerup", function () {
+    clearTimeout(tMantener); y0 = null;
+    if (deslizado || !bolsillo) return;
+    const ahora = Date.now();
+    if (ahora - ultimo < 450) { ultimo = 0; marcarBolsillo(); } else ultimo = ahora;
+  });
+  caja.addEventListener("pointercancel", function () { clearTimeout(tMantener); y0 = null; });
+}
+function cambiarRepsBolsillo(d) {
+  const a = estado.activa; if (!a || descansoRestante(a) > 0) return;
+  const ei = ejercicioActual(); if (ei < 0) return;
+  const e = a.ejercicios[ei], si = serieEnFoco(e); if (si < 0) return;
+  const reps = Math.max(1, Math.min(50, e.series[si].reps + d));
+  cambiarSerie(e, si, "reps", reps); guardar(); pintarSesion();
+  hablar(reps === 1 ? "1 repetición" : reps + " repeticiones");
+  pintarBolsillo();
+}
+function marcarBolsillo() {
+  const a = estado.activa; if (!a || descansoRestante(a) > 0) return;      // en el descanso los toques no apuntan nada
+  const ei = ejercicioActual(); if (ei < 0) return;
+  const si = serieEnFoco(a.ejercicios[ei]); if (si < 0) return;
+  ACCIONES.marcar(String(ei), String(si));
+  if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  if (!estado.activa) return;
+  const quedan = descansoRestante(estado.activa);
+  bolsilloAviso10 = false;
+  hablar(quedan > 0 ? fraseDescansoBolsillo(quedan) : "Apuntado. " + fraseBolsillo(estado.activa));
+  pintarBolsillo();
+}
+
 // Pitido corto y vibración (si el dispositivo lo permite)
 let tBurlaDescanso = null;
 function seriesHechasAhora() {
@@ -3978,6 +4086,7 @@ function avisoFinDescanso() {
       tBurlaDescanso = setTimeout(function () { if (sigueParado()) apixDice("descanso", BURLAS_APIX.siesta[0], 4500); }, 90000);
     }, 90000);
   }
+  bolsilloFinDescanso();
   apixDice("anima", (apixEntrenador() ? FRASES_ENTRENADOR.finDescanso : (apixChulo() ? FRASES_CHULO_ENTRENO.finDescanso : "¡Descanso terminado! A por ella.")) + (textoSiguiente() ? "|Siguiente: " + textoSiguiente() : ""), 3500);
   document.body.classList.remove("destello-fin"); void document.body.offsetWidth; document.body.classList.add("destello-fin");
   // Si la app está en segundo plano y tienes los avisos activados, llega también una notificación

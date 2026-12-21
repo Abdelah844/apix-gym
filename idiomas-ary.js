@@ -3624,5 +3624,13 @@ TRADUCCIONES.ary = {
 "Rutina compartida": "روتين مبارطاجي",
 "Crea tu perfil y vuelve a abrir el enlace.": "صاوب البروفايل ديالك وعاود حل الرابط.",
 "El enlace no funciona. Pide que te lo vuelvan a enviar.": "الرابط ما خدامش. طلب يعاودو يصيفطوه ليك.",
-"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "عندك تمرين ما كملتيهش. كملو وعاود حل الرابط."
+"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "عندك تمرين ما كملتيهش. كملو وعاود حل الرابط.",
+"🔊 Modo bolsillo": "🔊 وضع الجيب",
+"· prueba": "· تجربة",
+"Toca dos veces": "نقر جوج مرات",
+"en cualquier sitio cuando acabes la serie": "فين ما بغيتي ملي تسالي السيري",
+"¿Otras repeticiones? Desliza ↑ o ↓": "تكرارات أخرى؟ زلق ↑ ولا ↓",
+"Mantén pulsado 2 s para salir": "ضغط 2 ثواني باش تخرج",
+"¡Todas las series hechas!": "كاع السيريات تدارو!",
+"Mantén pulsado 2 s para salir y pulsa Terminar.": "ضغط 2 ثواني باش تخرج وضغط على سالي."
 };

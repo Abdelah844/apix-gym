@@ -190,6 +190,7 @@ const ACCIONES = {
   },
   "abrir-biblioteca": function () { hojaBiblioteca("ver"); },
   "info-ej": function (id) { hojaEjercicio(id); },
+  "bolsillo-entrar": function () { entrarBolsillo(); },
   "compartir-rutina": function () {
     if (!estado.rutina) return;
     const url = location.origin + location.pathname + "#rutina=" + codigoRutina(estado.rutina);

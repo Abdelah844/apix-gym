@@ -3624,5 +3624,13 @@ TRADUCCIONES.en = {
 "Rutina compartida": "Shared routine",
 "Crea tu perfil y vuelve a abrir el enlace.": "Create your profile and open the link again.",
 "El enlace no funciona. Pide que te lo vuelvan a enviar.": "The link doesn't work. Ask them to send it again.",
-"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "You have a workout in progress. Finish it and open the link again."
+"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "You have a workout in progress. Finish it and open the link again.",
+"🔊 Modo bolsillo": "🔊 Pocket mode",
+"· prueba": "· test",
+"Toca dos veces": "Tap twice",
+"en cualquier sitio cuando acabes la serie": "anywhere when you finish the set",
+"¿Otras repeticiones? Desliza ↑ o ↓": "Different reps? Swipe ↑ or ↓",
+"Mantén pulsado 2 s para salir": "Hold 2 s to exit",
+"¡Todas las series hechas!": "All sets done!",
+"Mantén pulsado 2 s para salir y pulsa Terminar.": "Hold 2 s to exit and tap Finish."
 };

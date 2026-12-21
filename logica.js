@@ -2231,6 +2231,27 @@ function semanasEntre(desde, hasta) {
 }
 
 // Segundos que quedan de descanso (el fin se guarda con la sesión, así sobrevive a una recarga)
+// ---------- Modo bolsillo: lo que Apix dice en voz alta ----------
+// Frase de la serie que toca: «Serie dos de tres. Press de banca. 60 kilos, 8 repeticiones. ¡Vamos!»
+function fraseBolsillo(a) {
+  const ei = ejercicioActual();
+  if (ei < 0) return "";
+  const e = a.ejercicios[ei];
+  const si = serieEnFoco(e);
+  if (si < 0) return "¡Todas las series hechas! Mantén pulsado para salir y pulsa Terminar.";
+  const s = e.series[si];
+  const reps = s.reps === 1 ? "1 repetición" : s.reps + " repeticiones";
+  const peso = s.peso > 0 ? String(s.peso).replace(".", ",") + " kilos, " : "";
+  return "Serie " + (si + 1) + " de " + e.series.length + ". " + buscarEj(e.id).nombre + ". " + peso + reps + ". ¡Vamos!";
+}
+// Frase al apuntar una serie: cuánto toca descansar
+function fraseDescansoBolsillo(seg) {
+  if (!seg) return "Apuntado.";
+  const m = Math.floor(seg / 60), s = seg % 60;
+  const t = (m ? m + (m === 1 ? " minuto" : " minutos") : "") + (m && s ? " y " : "") + (s ? s + " segundos" : "");
+  return "Apuntado. Descansa " + t + ". Te aviso a los diez segundos.";
+}
+
 function descansoRestante(activa, ahora) {
   if (!activa || !activa.descanso || !activa.descanso.fin) return 0;
   return Math.max(0, Math.ceil((activa.descanso.fin - (ahora || Date.now())) / 1000));
