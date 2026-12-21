@@ -393,15 +393,15 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 700; paddi
 .duelo-motivos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .duelo-series { margin: 2px 0 0 36px; }
 .duelo-escalon { display: flex; gap: 10px; align-items: center; }
-.duelo-escalon svg, .escalon svg { width: 32px; height: 32px; flex: none; }
+.duelo-escalon svg, :where(.escalera) .escalon svg { width: 32px; height: 32px; flex: none; }
 .duelo-gana { font-size: .72rem; font-weight: 800; color: var(--good); }
 .duelo-pierde { font-size: .72rem; font-weight: 800; color: var(--danger); }
 .escalera { display: flex; flex-direction: column; gap: 7px; }
-.escalon { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--edge); }
-.escalon.hecho { opacity: .6; }
-.escalon.ahora { border: 2px solid var(--accent); background: var(--accent-soft); }
-.escalon.bloq { opacity: .4; }
-.escalon.bloq svg { filter: grayscale(1); }
+:where(.escalera) .escalon { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--edge); }
+:where(.escalera) .escalon.hecho { opacity: .6; }
+:where(.escalera) .escalon.ahora { border: 2px solid var(--accent); background: var(--accent-soft); }
+:where(.escalera) .escalon.bloq { opacity: .4; }
+:where(.escalera) .escalon.bloq svg { filter: grayscale(1); }
 .cc-par { padding: 8px 0; border-bottom: 1px solid var(--edge); }
 .cc-par:last-of-type { border-bottom: 0; }
 .cc-nom { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
@@ -621,9 +621,12 @@ nav.tabs button.on svg { color: var(--accent); filter: drop-shadow(0 0 6px var(-
 .welcome { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding-top: 20px; }
 .welcome h1 { font-size: 2.6rem; }
 .welcome .logo { width: 64px; height: 72px; }
-/* Móviles muy estrechos (menos de 350 px): los contadores del editor van de 2 en 2 y los títulos con botones pueden partirse */
-@media (max-width: 349px) {
+/* Editar día: los 4 contadores (botones de 32 px) solo caben en una fila con la hoja ancha; en móviles van de 2 en 2 */
+@media (max-width: 519px) {
   .steppers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Móviles muy estrechos (menos de 350 px): los títulos con botones pueden partirse */
+@media (max-width: 349px) {
   .row.between { flex-wrap: wrap; row-gap: 8px; }
 }
 .anillo-semana { position: relative; width: 84px; height: 84px; flex: none; }
