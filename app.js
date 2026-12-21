@@ -2982,20 +2982,7 @@ function filaEj(e) {
     '<span class="grow"><span class="name">' + esc(e.nombre) + (fav ? ' <span style="color:var(--warn)">★</span>' : "") + ((estado.noDisponibles || []).includes(e.id) ? ' <span class="muted small">· no hay en tu gimnasio</span>' : "") + '</span><span class="muted small">' + GRUPOS[e.grupo] + ' · ' + EQUIPOS[e.equipo] + ' · ' + ["", "Básico", "Medio", "Avanzado"][e.nivel] + '</span>' + '</span></button>';
 }
 
-// Quita tildes y mayúsculas: "Pájaros" y "pajaros" se buscan igual
-function normalizar(texto) {
-  return String(texto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-// Palabras que no importan al buscar
-const PALABRAS_VACIAS = ["de", "del", "con", "en", "la", "el", "los", "las", "a", "al", "y"];
-
-// ¿El ejercicio encaja con lo que se ha escrito? Tiene que contener todas las palabras importantes,
-// en español o en el idioma de la app (por ejemplo "bench press").
-function encajaBusqueda(e, texto) {
-  const palabras = normalizar(texto).split(/\s+/).filter(function (p) { return p && PALABRAS_VACIAS.indexOf(p) < 0; });
-  const nombre = normalizar(e.nombre + " " + tr(e.nombre) + " " + e.id.replace(/-/g, " "));
-  return palabras.every(function (p) { return nombre.includes(p); });
-}
+// (normalizar y encajaBusqueda están en logica.js)
 
 function pintarListaBib() {
   const lista = EJERCICIOS.filter(function (e) {
@@ -3117,24 +3104,33 @@ function aplicarPausaAnim() {
 }
 
 // ---------- Mi gimnasio: qué máquinas hay ----------
+// Texto del buscador de Mi gimnasio (se vacía al abrir la hoja)
+let textoGim = "";
 function hojaMiGimnasio() {
+  textoGim = "";
   const maquinas = EJERCICIOS.filter(function (e) { return e.equipo === "maquina" || e.equipo === "polea"; });
-  let h = cabeceraHoja("Mi gimnasio", "Máquinas disponibles") + '<div class="stack">' +
+  const h = cabeceraHoja("Mi gimnasio", "Máquinas disponibles") + '<div class="stack">' +
     '<p class="muted small">Desmarca las máquinas que no hay en tu gimnasio. Las rutinas y las sugerencias solo usarán las que tengas.</p>' +
-    '<div class="grid2"><button class="btn-sec" data-act="gim-todas" data-a="1">Marcar todas</button><button class="btn-sec" data-act="gim-todas" data-a="0">Desmarcar todas</button></div>';
-  for (const g in GRUPOS) {
-    const delGrupo = maquinas.filter(function (e) { return e.grupo === g; });
-    if (!delGrupo.length) continue;
-    h += '<div class="stack tight"><p class="label">' + GRUPOS[g] + '</p>';
-    for (const e of delGrupo) {
-      const hay = !estado.noDisponibles.includes(e.id);
-      h += '<label class="check"><input type="checkbox" data-in="gim" data-e="' + e.id + '"' + (hay ? " checked" : "") + '>' + esc(e.nombre) + '<span class="muted small" style="margin-left:auto">' + EQUIPOS[e.equipo] + '</span></label>';
-    }
-    h += '</div>';
-  }
-  h += '<p class="muted small"><b>' + (maquinas.length - estado.noDisponibles.length) + ' de ' + maquinas.length + '</b> máquinas disponibles.</p>' +
+    '<div class="search">' + I.buscar + '<input id="gimTexto" placeholder="Buscar máquina" aria-label="Buscar máquina" autocomplete="off"></div>' +
+    '<div class="grid2" id="gimBotones"><button class="btn-sec" data-act="gim-todas" data-a="1">Marcar todas</button><button class="btn-sec" data-act="gim-todas" data-a="0">Desmarcar todas</button></div>' +
+    '<div class="stack" id="gimLista"></div>' +
+    '<p class="muted small"><b>' + (maquinas.length - estado.noDisponibles.length) + ' de ' + maquinas.length + '</b> máquinas disponibles.</p>' +
     '<button class="btn" data-act="cerrar-hoja">Listo</button></div>';
   abrirHoja(h);
+  pintarListaGim();
+}
+
+// Lista de Mi gimnasio: solo las máquinas que encajan con lo buscado, por grupo muscular
+function pintarListaGim() {
+  const grupos = maquinasGimnasio(textoGim);
+  // Mientras buscas se ocultan «Marcar/Desmarcar todas»: tocarían también las máquinas que no se ven
+  $("gimBotones").hidden = !!textoGim.trim();
+  $("gimLista").innerHTML = grupos.length ? grupos.map(function (x) {
+    return '<div class="stack tight"><p class="label">' + GRUPOS[x.grupo] + '</p>' + x.ejercicios.map(function (e) {
+      const hay = !estado.noDisponibles.includes(e.id);
+      return '<label class="check"><input type="checkbox" data-in="gim" data-e="' + e.id + '"' + (hay ? " checked" : "") + '>' + esc(e.nombre) + '<span class="muted small" style="margin-left:auto">' + EQUIPOS[e.equipo] + '</span></label>';
+    }).join("") + '</div>';
+  }).join("") : '<p class="muted">No hay máquinas con ese nombre.</p>';
 }
 
 // ---------- Detalle de sesión ----------

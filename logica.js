@@ -350,6 +350,34 @@ function validarImport(texto) {
 
 function buscarEj(id) { return EJERCICIOS.find(function (e) { return e.id === id; }); }
 
+// ---------- Buscador de ejercicios (Academia y Mi gimnasio) ----------
+// Quita tildes y mayúsculas: "Pájaros" y "pajaros" se buscan igual
+function normalizar(texto) {
+  return String(texto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+// Palabras que no importan al buscar
+const PALABRAS_VACIAS = ["de", "del", "con", "en", "la", "el", "los", "las", "a", "al", "y"];
+
+// ¿El ejercicio encaja con lo que se ha escrito? Tiene que contener todas las palabras importantes,
+// en español o en el idioma de la app (por ejemplo "bench press").
+function encajaBusqueda(e, texto) {
+  const palabras = normalizar(texto).split(/\s+/).filter(function (p) { return p && PALABRAS_VACIAS.indexOf(p) < 0; });
+  const nombre = normalizar(e.nombre + " " + tr(e.nombre) + " " + e.id.replace(/-/g, " "));
+  return palabras.every(function (p) { return nombre.includes(p); });
+}
+
+// Mi gimnasio: máquinas y poleas de cada grupo muscular que encajan con lo buscado (sin texto, todas)
+function maquinasGimnasio(texto) {
+  const grupos = [];
+  for (const g in GRUPOS) {
+    const lista = EJERCICIOS.filter(function (e) {
+      return (e.equipo === "maquina" || e.equipo === "polea") && e.grupo === g && encajaBusqueda(e, texto || "");
+    });
+    if (lista.length) grupos.push({ grupo: g, ejercicios: lista });
+  }
+  return grupos;
+}
+
 function pesoCorporalActual() {
   const lista = estado.pesoCorporal;
   if (lista.length > 0) {

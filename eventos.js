@@ -1408,6 +1408,7 @@ function refrescarBib() { hojaBiblioteca(modoBib, bibBase); }
 document.addEventListener("input", function (ev) {
   const t = ev.target;
   if (t.id === "bibTexto") { filtroBib.texto = t.value; pintarListaBib(); return; }
+  if (t.id === "gimTexto") { textoGim = t.value; pintarListaGim(); return; }
   if (t.id === "buscarUsuario") { resultadosUsuarios(t.value); return; }
   if (t.dataset.in === "nota") { estado.activa.ejercicios[t.dataset.e].nota = t.value; guardar(); }
   if (t.dataset.in === "nombre-dia") { estado.rutina.dias[t.dataset.e].nombre = t.value.slice(0, 40) || "Día"; guardar(); }

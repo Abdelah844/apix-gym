@@ -1664,6 +1664,25 @@ const PRUEBAS = [
       }
     }
     return true;
+  }],
+
+  // ===== Mi gimnasio: buscador de máquinas =====
+  ["Mi gimnasio · buscador", "Sin texto salen todas las máquinas y poleas, por grupos", function () {
+    const total = EJERCICIOS.filter(function (e) { return e.equipo === "maquina" || e.equipo === "polea"; }).length;
+    const grupos = maquinasGimnasio("");
+    const n = grupos.reduce(function (t, g) { return t + g.ejercicios.length; }, 0);
+    return (n === total && grupos.every(function (g) { return g.ejercicios.every(function (e) { return e.grupo === g.grupo; }); })) || "Salen " + n + " de " + total;
+  }],
+  ["Mi gimnasio · buscador", "Busca sin tildes ni mayúsculas: «JALON» encuentra el jalón al pecho", function () {
+    const ids = maquinasGimnasio("JALON").flatMap(function (g) { return g.ejercicios.map(function (e) { return e.id; }); });
+    return ids.includes("jalon") || "No encontró el jalón: " + ids.join(", ");
+  }],
+  ["Mi gimnasio · buscador", "Solo salen máquinas: «press banca» no trae la de barra", function () {
+    const ids = maquinasGimnasio("press banca").flatMap(function (g) { return g.ejercicios.map(function (e) { return e.id; }); });
+    return (ids.includes("press-banca-multipower") && !ids.includes("press-banca")) || "Resultado: " + ids.join(", ");
+  }],
+  ["Mi gimnasio · buscador", "Si nada encaja, no sale ningún grupo", function () {
+    return maquinasGimnasio("zzzz").length === 0 || "Salieron grupos";
   }]
 ];
 

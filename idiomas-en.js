@@ -3676,5 +3676,7 @@ TRADUCCIONES.en = {
 "Hazla tú también en Apix Gym": "Do it too on Apix Gym",
 "Imagen de tu rutina": "Image of your routine",
 "Te falta {n} entreno para empezar tu racha.": "You need {n} more workout to start your streak.",
-"Te faltan {n} entrenos para empezar tu racha.": "You need {n} more workouts to start your streak."
+"Te faltan {n} entrenos para empezar tu racha.": "You need {n} more workouts to start your streak.",
+"Buscar máquina": "Search machine",
+"No hay máquinas con ese nombre.": "No machines with that name."
 };
