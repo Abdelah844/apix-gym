@@ -28,9 +28,25 @@ function tituloTarjeta(s) {
   return tr(trozos[trozos.length - 1].trim());
 }
 
+// Ejercicios del entreno para la imagen: nombre, mejor serie y si fue récord
+function ejerciciosImagen(s) {
+  return s.ejercicios.map(function (e) {
+    const hechas = e.series.filter(function (x) { return x.hecha && x.reps > 0; });
+    if (!hechas.length) return null;
+    let mejor = hechas[0];
+    for (const x of hechas) if (unaRM(x.peso, x.reps) > unaRM(mejor.peso, mejor.reps)) mejor = x;
+    const ej = buscarEj(e.id);
+    return { nombre: tr(ej ? ej.nombre : e.id), series: hechas.length,
+      mejor: mejor.peso > 0 ? numero(mejor.peso) + " kg × " + mejor.reps : mejor.reps + " reps" };
+  }).filter(Boolean);
+}
+
 async function crearImagenEntreno(s) {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const W = 1080, H = 1350;
+  // La lista de ejercicios hace crecer la imagen hacia abajo (de 1350 a 1920 como mucho)
+  const lista = ejerciciosImagen(s), MAX_EJ = 8;
+  const filas = Math.min(lista.length, MAX_EJ) + (lista.length > MAX_EJ ? 1 : 0);
+  const W = 1080, H = Math.min(1920, Math.max(1350, 1322 + filas * 58));   // 862 = donde empieza la lista con el título en 2 líneas
   const lienzo = document.createElement("canvas");
   lienzo.width = W; lienzo.height = H;
   const ctx = lienzo.getContext("2d");
@@ -76,14 +92,20 @@ async function crearImagenEntreno(s) {
   });
   y += 240;
 
-  // 6. Récords del día (máximo 3)
-  if (s.prs.length) {
-    ctx.fillStyle = "#FFD23F"; ctx.font = "700 40px " + TITULO;
-    ctx.fillText("🏆 " + tr("Récords") + " (" + s.prs.length + ")", 80, y); y += 64;
-    ctx.fillStyle = "#FFFFFF"; ctx.font = "600 38px " + TEXTO;
-    // Si el título ocupa dos líneas, solo caben 2 récords (si no, el tercero se monta encima del rango)
-    const maxRecords = lineas.length > 1 ? 2 : 3;
-    for (const id of s.prs.slice(0, maxRecords)) { const ej = buscarEj(id); ctx.fillText("• " + tr(ej ? ej.nombre : id), 80, y); y += 54; }
+  // 6. Ejercicios del entreno con la mejor serie de cada uno (sin trofeos ni colores de récord: más sobrio)
+  if (lista.length) {
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "700 40px " + TITULO;
+    ctx.fillText(tr("Ejercicios") + " (" + lista.length + ")", 80, y); y += 70;
+    for (const x of lista.slice(0, MAX_EJ)) {
+      ctx.font = "700 32px " + TEXTO; ctx.textAlign = "right";
+      ctx.fillStyle = "#C9C2FF";
+      ctx.fillText(x.mejor, W - 80, y + 2);
+      const anchoDato = ctx.measureText(x.mejor).width;
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFFFFF"; ctx.font = "600 34px " + TEXTO;
+      ctx.fillText(textoQueCabe(ctx, x.nombre, W - 160 - anchoDato - 30), 80, y);
+      y += 58;
+    }
+    if (lista.length > MAX_EJ) { ctx.fillStyle = "#A8A8BC"; ctx.font = "600 30px " + TEXTO; ctx.fillText(tr("y " + (lista.length - MAX_EJ) + " más"), 80, y); y += 58; }
     y += 20;
   }
 
