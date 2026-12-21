@@ -1667,6 +1667,45 @@ function codigoRutina(r) {
 function rutinaDesdeCodigo(codigo) {
   let c;
   try { c = JSON.parse(decodeURIComponent(escape(atob(String(codigo).replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; }
+  return rutinaDesdeDatos(c);
+}
+
+// ---------- Enlace corto: el mismo código, pero comprimido ----------
+// Sin comprimir, una rutina de 4 días ocupa unas 1.100 letras e Instagram no deja enviar
+// mensajes de más de 1.000. Comprimido ("deflate", como un .zip) se queda en unas 400-600.
+// Los códigos comprimidos empiezan por "z"; los antiguos (sin "z") se siguen pudiendo abrir.
+function bytesABase64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function base64ABytes(texto) {
+  const bin = atob(String(texto).replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+async function pasarPorStream(bytes, stream) {
+  const salida = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(salida).arrayBuffer());
+}
+async function codigoRutinaCorto(r) {
+  if (typeof CompressionStream === "undefined") return codigoRutina(r);    // móvil muy antiguo: enlace largo
+  const json = decodeURIComponent(escape(atob(codigoRutina(r).replace(/-/g, "+").replace(/_/g, "/"))));
+  return "z" + bytesABase64(await pasarPorStream(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
+}
+async function rutinaDesdeEnlace(codigo) {
+  codigo = String(codigo || "");
+  if (codigo[0] !== "z") return rutinaDesdeCodigo(codigo);
+  if (typeof DecompressionStream === "undefined") return null;
+  try {
+    const json = new TextDecoder().decode(await pasarPorStream(base64ABytes(codigo.slice(1)), new DecompressionStream("deflate-raw")));
+    return rutinaDesdeDatos(JSON.parse(json));
+  } catch (e) { return null; }
+}
+
+// Comprueba los datos de la rutina (vienen de fuera de la app) y la adapta a tu gimnasio
+function rutinaDesdeDatos(c) {
   if (!c || c.v !== 1 || !Array.isArray(c.d) || !c.d.length || c.d.length > 7) return null;
   const noPuede = (estado.evitados || []).concat(estado.noDisponibles || []);
   const equipo = estado.perfil.equipo || [];

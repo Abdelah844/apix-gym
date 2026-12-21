@@ -14,7 +14,8 @@ class AlmacenFalso {
   removeItem(k) { delete this._datos[k]; }
 }
 
-const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Math, Date: Date, JSON: JSON, btoa: btoa, atob: atob };   // btoa/atob: como en el navegador
+const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Math, Date: Date, JSON: JSON, btoa: btoa, atob: atob,
+  CompressionStream: CompressionStream, DecompressionStream: DecompressionStream, Blob: Blob, Response: Response, TextEncoder: TextEncoder, TextDecoder: TextDecoder };   // btoa/atob: como en el navegador
 vm.createContext(contexto);
 
 const raiz = path.join(__dirname, "..");
@@ -71,5 +72,23 @@ scripts = scripts.filter(function (f) { return f.indexOf("'") < 0; });
 comprobar("Existen los archivos de los 3 idiomas", ["en", "fr", "ary"].every(function (c) { return fs.existsSync(path.join(raiz, "idiomas-" + c + ".js")); }), "falta algún idiomas-xx.js");
 comprobar("sw.js guarda todos los scripts de index.html", scripts.every(function (f) { return lista.includes(f); }), "añade a ARCHIVOS: " + scripts.filter(function (f) { return !lista.includes(f); }).join(", "));
 
-console.log("\n" + (resultados.length - fallos) + " de " + resultados.length + " pruebas superadas en " + (Date.now() - inicio) + " ms");
-process.exit(fallos ? 1 : 0);
+// Pruebas que necesitan esperar (async): se hacen al final
+(async function () {
+  console.log("\nEnlaces");
+  const r = await vm.runInContext(`(async function () {
+    estadoPrueba();
+    const rut = generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 6, duracion: 75, tipo: "auto", prioridad: "", equipo: TODO_EQUIPO.slice(), evitar: "" });
+    rut.nombre = "Rutina ñ «prueba»";
+    const corto = await codigoRutinaCorto(rut);
+    const a = rutinaDesdeCodigo(codigoRutina(rut)), b = await rutinaDesdeEnlace(corto), viejo = await rutinaDesdeEnlace(codigoRutina(rut));
+    const mensaje = "Te paso mi rutina «" + rut.nombre + "». Ábrela en Apix Gym:\\nhttps://abdelah844.github.io/apix-gym/index.html#rutina=" + corto;
+    return { cabe: mensaje.length < 1000, largo: mensaje.length, igual: !!b && JSON.stringify(a.rutina.dias) === JSON.stringify(b.rutina.dias) && b.rutina.nombre === rut.nombre,
+      viejo: !!viejo && JSON.stringify(viejo.rutina.dias) === JSON.stringify(a.rutina.dias), roto: (await rutinaDesdeEnlace("zbasura!!")) === null };
+  })()`, contexto);
+  comprobar("El enlace de una rutina de 6 días cabe en un mensaje de Instagram (menos de 1.000 letras)", r.cabe, "ocupa " + r.largo);
+  comprobar("La rutina del enlace corto se abre igual que la original", r.igual, "los días no coinciden");
+  comprobar("Los enlaces antiguos (sin comprimir) se siguen abriendo", r.viejo, "no se abre el enlace viejo");
+  comprobar("Un enlace corto roto no rompe la app", r.roto, "debería devolver null");
+  console.log("\n" + (resultados.length - fallos) + " de " + resultados.length + " pruebas superadas en " + (Date.now() - inicio) + " ms");
+  process.exit(fallos ? 1 : 0);
+})();

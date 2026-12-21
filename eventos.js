@@ -191,9 +191,9 @@ const ACCIONES = {
   "abrir-biblioteca": function () { hojaBiblioteca("ver"); },
   "info-ej": function (id) { hojaEjercicio(id); },
   "bolsillo-entrar": function () { entrarBolsillo(); },
-  "compartir-rutina": function () {
+  "compartir-rutina": async function () {
     if (!estado.rutina) return;
-    const url = location.origin + location.pathname + "#rutina=" + codigoRutina(estado.rutina);
+    const url = location.origin + location.pathname + "#rutina=" + await codigoRutinaCorto(estado.rutina);
     compartirTexto("Mi rutina de Apix Gym", "Te paso mi rutina «" + estado.rutina.nombre + "». Ábrela en Apix Gym:", url);
   },
   "renombrar-rutina": function () { if (estado.rutina) hojaNombreRutina(); },
@@ -1755,7 +1755,7 @@ function abrirEnlaceAmigo() {
 }
 
 // Enlace de rutina compartida (…#rutina=código): la enseña y puedes usarla
-function abrirRutinaCompartida(codigo) {
+async function abrirRutinaCompartida(codigo) {
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
   if (!estado || !estado.perfil || estado.modo === "demo") {
     mensaje("Rutina compartida", "Crea tu perfil y vuelve a abrir el enlace.");
@@ -1763,7 +1763,7 @@ function abrirRutinaCompartida(codigo) {
   }
   // Con un entreno a medias no se cambia la rutina: el entreno va unido al día de la rutina que tienes
   if (estado.activa) { mensaje("Rutina compartida", "Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace."); return; }
-  const r = rutinaDesdeCodigo(codigo);
+  const r = await rutinaDesdeEnlace(codigo);
   if (!r) { mensaje("Rutina compartida", "El enlace no funciona. Pide que te lo vuelvan a enviar."); return; }
   propuesta = r.rutina; cambiosFamosa = r.cambios; confirmar = "";
   tab = "entrenar"; pintar(); hojaPropuesta();
