@@ -3964,7 +3964,7 @@ function apixDescanso() {
 // Pantalla negra; Apix dice la serie en voz alta; dos toques = serie hecha;
 // deslizar arriba/abajo = cambiar repeticiones; mantener 2 s = salir.
 // =====================================================
-const BOLSILLO_ACTIVO = true;            // si da problemas, se pone a false y desaparece
+const BOLSILLO_ACTIVO = false;           // apagado: hay que mejorarlo antes de volver a sacarlo
 let bolsillo = false, tBolsillo = null, bolsilloFrase = "", bolsilloAviso10 = false;
 
 // Voz del móvil (funciona sin internet). Por ahora habla en español.
