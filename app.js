@@ -477,7 +477,7 @@ function pintarInicio() {
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
     '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">semanas</span>' +
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
-    '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal()) + '</p></div>' +
+    '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal(), rachaSemanas()) + '</p></div>' +
     anilloSemana(semana, p.dias, minimoSemanal()) + '</div>' +
     '<div class="week">' + semanaHtml + '</div>' +
     '<button class="row rango-fila" data-tab="rangos" style="text-align:left">' + insignia(rg, "") +
@@ -900,12 +900,12 @@ function anilloSemana(hechos, meta, minimo) {
     '<div class="anillo-num"><span class="num"><b>' + hechos + '</b><span class="muted">/' + meta + '</span></span><span class="label">' + (aSalvo ? "✓ A salvo" : "Semana") + '</span></div></div>';
 }
 
-// Frase bajo la racha: cuánto falta para salvarla, o que ya está a salvo
-function textoRachaSemana(hechos, meta, minimo) {
+// Frase bajo la racha: cuánto falta para salvarla (o para empezarla, si aún no hay racha), o que ya está a salvo
+function textoRachaSemana(hechos, meta, minimo, racha) {
   const faltan = minimo - hechos;
   const extra = meta - hechos;
-  if (faltan === 1) return "Te falta 1 entreno para salvar la racha.";
-  if (faltan > 1) return "Te faltan " + faltan + " entrenos para salvar la racha.";
+  if (faltan === 1) return racha > 0 ? "Te falta 1 entreno para salvar la racha." : "Te falta 1 entreno para empezar tu racha.";
+  if (faltan > 1) return racha > 0 ? "Te faltan " + faltan + " entrenos para salvar la racha." : "Te faltan " + faltan + " entrenos para empezar tu racha.";
   if (extra === 1) return "Racha a salvo. El otro entreno es extra.";
   if (extra > 1) return "Racha a salvo. Los otros " + extra + " son extra.";
   return "Racha a salvo. ¡Semana completa!";
@@ -2534,8 +2534,7 @@ function resultadosUsuarios(texto) {
 
 // Retos personales: meta propia y progreso calculado solo con tus entrenos registrados
 function retosHtml() {
-  let h = '<button class="btn full" data-act="nuevo-reto">Crear reto personal</button>' +
-    '<p class="muted small">Los retos entre amigos necesitan cuentas reales en servidor, para que cada resultado venga de entrenos verificables. Hasta entonces, compites contigo.</p>';
+  let h = '<button class="btn full" data-act="nuevo-reto">Crear reto personal</button>';
   if (estado.social.retos.length === 0) h += '<div class="card"><p class="muted">No tienes retos activos.</p></div>';
   for (const r of estado.social.retos) {
     if (!TIPOS_RETO[r.tipo] || !r.meta) continue;    // retos antiguos con datos inventados se ignoran
@@ -3536,8 +3535,8 @@ function hojaAjustes(seccion) {
         chk("aCalentamiento", a.calentamiento !== false, "Proponer series de calentamiento") +
         '<p class="muted small">En los ejercicios grandes con peso (sentadilla, press banca, peso muerto…). No cuentan para récords ni rangos.</p>' +
         chk("aSugerencias", a.sugerencias !== false, "Mostrar consejos para tu rutina en Entrenar") +
-        chk("aAvisoAjusteMaq", a.avisoAjusteMaquina !== false, "Mostrar «Apuntar ajustes de la máquina»") +
         '<p class="muted small">Son propuestas para tu rutina según tu historial (por ejemplo, añadir una serie). Nunca se aplican solas.</p>' +
+        chk("aAvisoAjusteMaq", a.avisoAjusteMaquina !== false, "Mostrar «Apuntar ajustes de la máquina»") +
         (("wakeLock" in navigator) ? chk("aPantalla", a.pantallaEncendida !== false, "No apagar la pantalla mientras entreno") : "") +
       '</div>' +
       '<button class="btn-sec full" data-act="abrir-gimnasio">Mi gimnasio (máquinas disponibles)</button>' + guardado + '</div>';

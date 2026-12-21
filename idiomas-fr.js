@@ -3674,5 +3674,7 @@ TRADUCCIONES.fr = {
 "Rutina de": "Programme de",
 "Mi rutina": "Mon programme",
 "Hazla tú también en Apix Gym": "Fais-le toi aussi sur Apix Gym",
-"Imagen de tu rutina": "Image de ton programme"
+"Imagen de tu rutina": "Image de ton programme",
+"Te falta {n} entreno para empezar tu racha.": "Il te manque {n} séance pour commencer ta série.",
+"Te faltan {n} entrenos para empezar tu racha.": "Il te manque {n} séances pour commencer ta série."
 };

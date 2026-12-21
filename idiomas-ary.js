@@ -3674,5 +3674,7 @@ TRADUCCIONES.ary = {
 "Rutina de": "الروتين ديال",
 "Mi rutina": "الروتين ديالي",
 "Hazla tú también en Apix Gym": "ديرو حتى نتا ف Apix Gym",
-"Imagen de tu rutina": "تصويرة الروتين ديالك"
+"Imagen de tu rutina": "تصويرة الروتين ديالك",
+"Te falta {n} entreno para empezar tu racha.": "باقي ليك {n} تمرين باش تبدا السلسلة ديالك.",
+"Te faltan {n} entrenos para empezar tu racha.": "باقيين ليك {n} تمارين باش تبدا السلسلة ديالك."
 };

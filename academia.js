@@ -23,7 +23,7 @@ const SEGURIDAD_EQUIPO = {
 // anim: animación del patrón · inv: la animación va al revés
 // prep: preparación y ajustes · err: errores además del principal · seg: seguridad específica
 const TUTORIALES = {
-  "press-banca": { anim: "press-horizontal", prep: ["Túmbate con los ojos justo debajo de la barra.", "Agarre algo más abierto que los hombros."], err: ["Levantar la cadera del banco."], seg: ["Con pesos altos, entrena con alguien que te ayude o con topes."] },
+  "press-banca": { anim: "press-horizontal", prep: ["Túmbate con los ojos justo debajo de la barra.", "Agarre algo más abierto que los hombros."], err: ["Levantar la cadera del banco."], seg: [] },
   "press-inclinado-mancuernas": { anim: "press-inclinado", prep: ["Banco a unos 30 grados.", "Sube las mancuernas apoyándolas en los muslos."], err: ["Chocar las mancuernas arriba."], seg: [] },
   "press-maquina": { anim: "press-sentado", prep: ["Ajusta el asiento: asas a la altura del pecho."], err: ["Despegar los hombros del respaldo."], seg: [] },
   "contractora": { anim: "aperturas-sentado", prep: ["Ajusta el asiento para que los codos queden a la altura de los hombros."], err: ["Doblar mucho los codos y empujar con los brazos."], seg: [] },
@@ -89,7 +89,7 @@ const TUTORIALES = {
   "press-banca-multipower": { anim: "press-horizontal", prep: ["Centra el banco: la barra baja a la parte baja del pecho.", "Pon los topes por encima del pecho."], err: ["Rebotar la barra en el pecho."], seg: ["Bloquea siempre la barra girándola al terminar."] },
   "press-inclinado-maquina": { anim: "press-sentado-inclinado", prep: ["Ajusta el asiento: asas a la altura de la parte alta del pecho."], err: ["Despegar los hombros del respaldo."], seg: [] },
   "press-declinado-maquina": { anim: "press-sentado-declinado", prep: ["Ajusta el asiento: asas a la altura de la parte baja del pecho."], err: ["Bloquear los codos de golpe."], seg: [] },
-  "press-inclinado-barra": { anim: "press-inclinado", prep: ["Banco a unos 30 grados.", "Agarre algo más abierto que los hombros."], err: ["Levantar la cadera del banco."], seg: ["Con pesos altos, entrena con alguien que te ayude o con topes."] },
+  "press-inclinado-barra": { anim: "press-inclinado", prep: ["Banco a unos 30 grados.", "Agarre algo más abierto que los hombros."], err: ["Levantar la cadera del banco."], seg: [] },
   "aperturas-mancuernas": { anim: "aperturas-banco", prep: ["Banco plano y mancuernas ligeras.", "Codos un poco doblados y fijos."], err: ["Bajar los brazos por debajo del banco."], seg: ["Si notas tirón en el hombro, reduce el recorrido."] },
   "aperturas-polea-baja": { anim: "aperturas", prep: ["Poleas en la posición más baja.", "Un pie adelantado para estar estable."], err: ["Encoger los hombros."], seg: [] },
   "press-pecho-polea": { anim: "press-de-pie", prep: ["Poleas a la altura del pecho.", "Espalda apoyada si hay banco."], err: ["Arquear la espalda."], seg: [] },
@@ -114,7 +114,7 @@ const TUTORIALES = {
   "remo-barra-supino": { anim: "remo-inclinado", prep: ["Palmas hacia arriba, manos a la anchura de los hombros.", "Tronco inclinado unos 45 grados."], err: ["Levantar el tronco para subir la barra."], seg: ["Si te molesta la espalda baja, usa el remo en barra T."] },
   "remo-polea-barra-ancha": { anim: "remo-frente-barra-ancha", prep: ["Barra larga, manos más abiertas que los hombros."], err: ["Encoger los hombros al tirar."], seg: [] },
   "remo-maquina-abierto": { anim: "remo-frente-abierto", prep: ["Asas horizontales y codos abiertos."], err: ["Echar el tronco hacia atrás."], seg: [] },
-  "press-banca-cerrado": { anim: "press-horizontal", prep: ["Manos a la anchura de los hombros.", "Codos pegados al cuerpo."], err: ["Abrir los codos al bajar."], seg: ["Con pesos altos, entrena con alguien que te ayude o con topes."] },
+  "press-banca-cerrado": { anim: "press-horizontal", prep: ["Manos a la anchura de los hombros.", "Codos pegados al cuerpo."], err: ["Abrir los codos al bajar."], seg: [] },
   "dominadas-supinas": { anim: "dominada-frente-supino", prep: ["Palmas hacia ti, manos a la anchura de los hombros."], err: ["No estirar los brazos abajo."], seg: ["Si aún no haces 5, usa las dominadas asistidas."] },
   "encogimientos-mancuernas": { anim: "encogimiento", prep: ["Mancuernas a los lados del cuerpo."], err: ["Girar los hombros."], seg: [] },
   "encogimientos-maquina": { anim: "encogimiento", prep: ["Ajusta la altura de las asas: brazos estirados."], err: ["Doblar los codos."], seg: [] },
@@ -127,7 +127,7 @@ const TUTORIALES = {
   "curl-barra-z": { anim: "curl", prep: ["Agarre en la parte inclinada de la barra."], err: ["Subir los codos hacia delante."], seg: [] },
   "curl-predicador": { anim: "curl-predicador", prep: ["Ajusta el asiento: axilas sobre el borde del apoyo."], err: ["Estirar del todo de golpe abajo."], seg: [] },
   "press-plano-mancuernas": { anim: "press-horizontal", prep: ["Siéntate con las mancuernas sobre los muslos y túmbate llevándolas al pecho."], err: ["Chocar las mancuernas arriba."], seg: ["Al terminar, baja las mancuernas al pecho y siéntate con ellas."] },
-  "press-declinado-barra": { anim: "press-declinado", prep: ["Pies bien sujetos en los rodillos.", "Agarre algo más abierto que los hombros."], err: ["Levantar la cadera del banco."], seg: ["Con pesos altos, entrena con alguien que te ayude."] },
+  "press-declinado-barra": { anim: "press-declinado", prep: ["Pies bien sujetos en los rodillos.", "Agarre algo más abierto que los hombros."], err: ["Levantar la cadera del banco."], seg: [] },
   "press-declinado-mancuernas": { anim: "press-declinado", prep: ["Pies sujetos en los rodillos antes de tumbarte."], err: ["Dejar caer las mancuernas al final."], seg: ["Pide ayuda para colocar las mancuernas si pesan mucho."] },
   "press-declinado-multipower": { anim: "press-declinado", prep: ["Banco declinado centrado bajo la barra.", "Topes por encima del pecho."], err: ["Barra bajando hacia el cuello."], seg: ["Bloquea siempre la barra girándola al terminar."] },
   "aperturas-inclinadas": { anim: "aperturas-inclinado", prep: ["Banco inclinado y mancuernas ligeras.", "Codos un poco doblados y fijos."], err: ["Bajar los brazos por debajo del banco."], seg: ["Si notas tirón en el hombro, reduce el recorrido."] },
