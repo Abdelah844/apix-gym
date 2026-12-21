@@ -39,6 +39,12 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["{x} te ha pasado su rutina", "{x} sent you their routine", "{x} t'a envoyé son programme", "{x} صيفط ليك الروتين ديالو"],
+  ["{x} te pasa su rutina", "{x} shares their routine with you", "{x} te partage son programme", "{x} كيعطيك الروتين ديالو"],
+  ["{x} te invita a Apix Gym", "{x} invites you to Apix Gym", "{x} t'invite sur Apix Gym", "{x} كيعرض عليك Apix Gym"],
+  ["«{x}» · {x} días. Crea tu perfil (1 minuto) y la verás enseguida.", "«{x}» · {x} days. Create your profile (1 minute) and you'll see it right away.", "«{x}» · {x} jours. Crée ton profil (1 minute) et tu le verras tout de suite.", "«{x}» · {x} أيام. صاوب البروفايل ديالك (دقيقة) وغادي تشوفو دغيا."],
+  ["«{x}» · {x} día. Crea tu perfil (1 minuto) y la verás enseguida.", "«{x}» · {x} day. Create your profile (1 minute) and you'll see it right away.", "«{x}» · {x} jour. Crée ton profil (1 minute) et tu le verras tout de suite.", "«{x}» · {x} يوم. صاوب البروفايل ديالك (دقيقة) وغادي تشوفو دغيا."],
+  ["✓ Solicitud enviada a {x}", "✓ Request sent to {x}", "✓ Demande envoyée à {x}", "✓ الطلب تصيفط ل {x}"],
   ["Te paso mi rutina «{x}». Ábrela en Apix Gym:", "Here's my routine «{x}». Open it in Apix Gym:", "Voici mon programme «{x}». Ouvre-le dans Apix Gym :", "ها الروتين ديالي «{x}». حلو ف Apix Gym:"],
   ["A tu ritmo llegarías a principios de {x}.", "At your pace you'd get there in early {x}.", "À ton rythme, tu y arriverais début {x}.", "بالريتم ديالك توصل ف اللول ديال {x}."],
   ["A tu ritmo llegarías a mediados de {x}.", "At your pace you'd get there in mid {x}.", "À ton rythme, tu y arriverais mi-{x}.", "بالريتم ديالك توصل ف النص ديال {x}."],

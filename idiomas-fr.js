@@ -3632,5 +3632,10 @@ TRADUCCIONES.fr = {
 "¿Otras repeticiones? Desliza ↑ o ↓": "Autres répétitions ? Glisse ↑ ou ↓",
 "Mantén pulsado 2 s para salir": "Maintiens 2 s pour sortir",
 "¡Todas las series hechas!": "Toutes les séries faites !",
-"Mantén pulsado 2 s para salir y pulsa Terminar.": "Maintiens 2 s pour sortir et appuie sur Terminer."
+"Mantén pulsado 2 s para salir y pulsa Terminar.": "Maintiens 2 s pour sortir et appuie sur Terminer.",
+"Invitación": "Invitation",
+"Crear mi perfil y ver la rutina": "Créer mon profil et voir le programme",
+"Crea tu perfil y una cuenta gratis, y le enviamos tu solicitud de amistad.": "Crée ton profil et un compte gratuit, et on lui envoie ta demande d'ami.",
+"Crea tu perfil y os añadimos como amigos.": "Crée ton profil et on vous ajoute comme amis.",
+"Crea tu perfil (Ajustes → Crear mi perfil) y se abrirá sola.": "Crée ton profil (Réglages → Créer mon profil) et il s'ouvrira tout seul."
 };

@@ -1657,7 +1657,8 @@ function diaPostura() {
 // La rutina viaja dentro del enlace (…#rutina=código): no pasa por la nube.
 // Código = texto JSON corto pasado a base64 (letras y números que caben en un enlace).
 function codigoRutina(r) {
-  const corto = { v: 1, n: r.nombre, o: r.objetivo, l: r.nivel, c: r.calendario,
+  const autor = estado && estado.perfil && estado.perfil.nombre ? String(estado.perfil.nombre).slice(0, 30) : "";
+  const corto = { v: 1, n: r.nombre, a: autor, o: r.objetivo, l: r.nivel, c: r.calendario,
     d: r.dias.map(function (d) { return [d.nombre, d.ejercicios.map(function (o) { return [o.id, o.series, o.repMin, o.repMax, o.descanso]; })]; }) };
   return btoa(unescape(encodeURIComponent(JSON.stringify(corto)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
@@ -1694,14 +1695,24 @@ async function codigoRutinaCorto(r) {
   const json = decodeURIComponent(escape(atob(codigoRutina(r).replace(/-/g, "+").replace(/_/g, "/"))));
   return "z" + bytesABase64(await pasarPorStream(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
 }
-async function rutinaDesdeEnlace(codigo) {
+// Los datos tal cual vienen en el enlace (sin comprobar ni adaptar): null si el enlace está roto
+async function datosCodigoRutina(codigo) {
   codigo = String(codigo || "");
-  if (codigo[0] !== "z") return rutinaDesdeCodigo(codigo);
-  if (typeof DecompressionStream === "undefined") return null;
   try {
-    const json = new TextDecoder().decode(await pasarPorStream(base64ABytes(codigo.slice(1)), new DecompressionStream("deflate-raw")));
-    return rutinaDesdeDatos(JSON.parse(json));
+    if (codigo[0] !== "z") return JSON.parse(decodeURIComponent(escape(atob(codigo.replace(/-/g, "+").replace(/_/g, "/")))));
+    if (typeof DecompressionStream === "undefined") return null;
+    return JSON.parse(new TextDecoder().decode(await pasarPorStream(base64ABytes(codigo.slice(1)), new DecompressionStream("deflate-raw"))));
   } catch (e) { return null; }
+}
+async function rutinaDesdeEnlace(codigo) {
+  const c = await datosCodigoRutina(codigo);
+  return c ? rutinaDesdeDatos(c) : null;
+}
+// Lo justo para la pantalla de bienvenida: nombre, quién la manda y cuántos días (sin necesitar perfil)
+async function resumenRutinaEnlace(codigo) {
+  const c = await datosCodigoRutina(codigo);
+  if (!c || c.v !== 1 || !Array.isArray(c.d) || !c.d.length || c.d.length > 7) return null;
+  return { nombre: String(c.n || "Rutina compartida").slice(0, 40), autor: String(c.a || "").slice(0, 30), dias: c.d.length };
 }
 
 // Comprueba los datos de la rutina (vienen de fuera de la app) y la adapta a tu gimnasio
@@ -1733,7 +1744,7 @@ function rutinaDesdeDatos(c) {
   const cal = Array.isArray(c.c) && c.c.length === dias.length && c.c.every(function (x) { return x >= 0 && x <= 6; }) ? c.c.slice() : calendarioPorDefecto(dias.length);
   const r = { nombre: String(c.n || "Rutina compartida").slice(0, 40), dias: dias, creada: hoy(),
     objetivo: c.o || estado.perfil.objetivo, nivel: c.l || estado.perfil.experiencia, diasSemana: dias.length,
-    calendario: cal, factorDuracion: factorDuracion(), compartida: true };
+    calendario: cal, factorDuracion: factorDuracion(), compartida: true, autor: String(c.a || "").slice(0, 30) };
   r.problemas = validarRutina(r);
   return { rutina: r, cambios: cambios };
 }

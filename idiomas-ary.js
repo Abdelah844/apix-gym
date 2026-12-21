@@ -3632,5 +3632,10 @@ TRADUCCIONES.ary = {
 "¿Otras repeticiones? Desliza ↑ o ↓": "تكرارات أخرى؟ زلق ↑ ولا ↓",
 "Mantén pulsado 2 s para salir": "ضغط 2 ثواني باش تخرج",
 "¡Todas las series hechas!": "كاع السيريات تدارو!",
-"Mantén pulsado 2 s para salir y pulsa Terminar.": "ضغط 2 ثواني باش تخرج وضغط على سالي."
+"Mantén pulsado 2 s para salir y pulsa Terminar.": "ضغط 2 ثواني باش تخرج وضغط على سالي.",
+"Invitación": "عرضة",
+"Crear mi perfil y ver la rutina": "صاوب البروفايل ديالي وشوف الروتين",
+"Crea tu perfil y una cuenta gratis, y le enviamos tu solicitud de amistad.": "صاوب البروفايل ديالك وحساب فابور، ونصيفطو ليه طلب الصداقة ديالك.",
+"Crea tu perfil y os añadimos como amigos.": "صاوب البروفايل ديالك ونزيدوكم صحاب.",
+"Crea tu perfil (Ajustes → Crear mi perfil) y se abrirá sola.": "صاوب البروفايل ديالك (الإعدادات → صاوب البروفايل ديالي) وغادي يتحل بوحدو."
 };

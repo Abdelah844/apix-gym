@@ -3632,5 +3632,10 @@ TRADUCCIONES.en = {
 "¿Otras repeticiones? Desliza ↑ o ↓": "Different reps? Swipe ↑ or ↓",
 "Mantén pulsado 2 s para salir": "Hold 2 s to exit",
 "¡Todas las series hechas!": "All sets done!",
-"Mantén pulsado 2 s para salir y pulsa Terminar.": "Hold 2 s to exit and tap Finish."
+"Mantén pulsado 2 s para salir y pulsa Terminar.": "Hold 2 s to exit and tap Finish.",
+"Invitación": "Invitation",
+"Crear mi perfil y ver la rutina": "Create my profile and see the routine",
+"Crea tu perfil y una cuenta gratis, y le enviamos tu solicitud de amistad.": "Create your profile and a free account, and we'll send them your friend request.",
+"Crea tu perfil y os añadimos como amigos.": "Create your profile and we'll add you as friends.",
+"Crea tu perfil (Ajustes → Crear mi perfil) y se abrirá sola.": "Create your profile (Settings → Create my profile) and it will open by itself."
 };

@@ -226,17 +226,35 @@ function pintarBienvenida() {
   ];
   let v = "";
   for (const x of VENTAJAS) v += '<div class="ventaja"><span class="ventaja-ico" aria-hidden="true">' + x[0] + '</span><div><h3>' + x[1] + '</h3><p class="muted small">' + x[2] + '</p></div></div>';
+  const inv = avisoEnlacePendiente();
   $("app").innerHTML =
     '<div class="welcome">' +
       insignia(8, "logo") +
       '<div><h1>Apix Gym</h1><p class="muted" style="font-size:1rem;margin-top:6px">Registra tus entrenos, sigue tu progreso y sube de rango con datos reales.</p></div>' +
+      inv.html +
       '<div class="ventajas">' + v + '</div>' +
-      '<button class="btn" data-act="ir-registro">Crear mi perfil</button>' +
+      '<button class="btn" data-act="ir-registro">' + inv.boton + '</button>' +
       '<button class="btn-sec full" data-act="abrir-cuenta" data-a="entrar">☁️ Ya tengo cuenta: iniciar sesión</button>' +
       '<button class="btn-txt" data-act="usar-demo">Entrar como invitado</button>' +
       '<a class="muted small" href="privacidad.html">Privacidad y condiciones de uso</a>' +
       selectorIdioma() +
     '</div>';
+}
+
+// Aviso de la bienvenida cuando llegas con un enlace de un amigo
+function avisoEnlacePendiente() {
+  const d = typeof leerEnlacePendiente === "function" ? leerEnlacePendiente() : null;
+  if (!d) return { html: "", boton: "Crear mi perfil" };
+  let titulo, texto, boton = "Crear mi perfil";
+  if (d.tipo === "rutina") {
+    titulo = d.autor ? esc(d.autor) + " te ha pasado su rutina" : "Te han pasado una rutina";
+    texto = "«" + esc(d.nombre) + "» · " + d.dias + (d.dias === 1 ? " día" : " días") + ". Crea tu perfil (1 minuto) y la verás enseguida.";
+    boton = "Crear mi perfil y ver la rutina";
+  } else {
+    titulo = "@" + esc(d.usuario) + " te invita a Apix Gym";
+    texto = d.tipo === "u" ? "Crea tu perfil y una cuenta gratis, y le enviamos tu solicitud de amistad." : "Crea tu perfil y os añadimos como amigos.";
+  }
+  return { boton: boton, html: '<div class="aviso-enlace">' + apixSVG("contento", "sm") + '<div><p class="label" style="color:var(--accent)">Invitación</p><h3>' + titulo + '</h3><p class="muted small">' + texto + '</p></div></div>' };
 }
 
 // Botones para elegir idioma (los nombres van en su propio idioma, sin traducir)
@@ -2670,7 +2688,11 @@ function hojaNombreRutina() {
 
 function abrirHoja(html) { if (pasoGuia >= 0) ocultarGuia();   // la guía no se queda encima de la ventana
   $("hojaContenido").innerHTML = html; $("hoja").hidden = false; $("hojaContenido").scrollTop = 0; }
-function cerrarHoja() { $("hoja").hidden = true; $("hojaContenido").innerHTML = ""; }
+function cerrarHoja() {
+  $("hoja").hidden = true; $("hojaContenido").innerHTML = "";
+  // Perfil recién creado desde un enlace: después de ver la rutina, Apix enseña la app
+  if (typeof tutorialTrasEnlace !== "undefined" && tutorialTrasEnlace) { tutorialTrasEnlace = false; setTimeout(function () { mostrarTutorial(0); }, 350); }
+}
 function cabeceraHoja(titulo, sub) {
   return '<div class="row between" style="margin-bottom:14px"><div class="grow">' + (sub ? '<p class="label">' + sub + '</p>' : "") + '<h2>' + titulo + '</h2></div><button class="icon-btn" data-act="cerrar-hoja" aria-label="Cerrar">' + I.cerrar + '</button></div>';
 }
@@ -2734,7 +2756,7 @@ function hojaPropuesta() {
   const obj = objetivoVolumen(r.objetivo, r.nivel);
   const v = volumenSemanal(r);
   const prob = validarRutina(r);
-  let h = cabeceraHoja(r.compartida ? "Te han pasado una rutina" : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
+  let h = cabeceraHoja(r.compartida ? (r.autor ? esc(r.autor) + " te pasa su rutina" : "Te han pasado una rutina") : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
     ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +

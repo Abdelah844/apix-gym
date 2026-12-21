@@ -103,7 +103,10 @@ const ACCIONES = {
       tipo: "auto", equipo: p.equipo, prioridad: "", evitar: p.evitar });
     if (invitado) pasarDatosDeInvitado(invitado);   // sus entrenos, su rutina y su progreso se quedan
     guardar(); tab = "inicio"; pintar();
-    if (!invitado || !estado.sesiones.length) mostrarTutorial(0);   // la primera vez, Apix enseña la app
+    const tutorial = !invitado || !estado.sesiones.length;           // la primera vez, Apix enseña la app
+    const pendiente = leerEnlacePendiente();
+    if (pendiente && pendiente.tipo === "rutina") { tutorialTrasEnlace = tutorial; abrirEnlacePendiente(); }   // primero, la rutina de tu amigo
+    else { abrirEnlacePendiente(); if (tutorial) mostrarTutorial(0); }
     setTimeout(guardarFotosRutina, 5000);           // fotos de la rutina nueva, para verlas sin internet
   },
   // Invitado → «Crear mi perfil»: NO se borra nada. Sus entrenos pasan al perfil nuevo al crearlo.
@@ -220,13 +223,15 @@ const ACCIONES = {
     confirmar = ""; hojaPropuesta();
   },
   "usar-propuesta": function () {
-    if (estado.rutina && !pideConfirmar("usar-propuesta", hojaPropuesta)) return;
+    if (estado.rutina && !propuesta.sinConfirmar && !pideConfirmar("usar-propuesta", hojaPropuesta)) return;
+    delete propuesta.sinConfirmar;
+    const conTutorial = tutorialTrasEnlace;          // perfil recién creado: Apix lo explica, sin aviso encima
     estado.rutina = propuesta; propuesta = null; genOp = null;
     estado.perfil.diasSemana = estado.rutina.calendario.slice();
     delete estado.ajustes.diasEntreno;               // rutina nueva con sus días: mandan los que acabas de elegir
     guardar(); cerrarHoja(); irA("entrenar");
     setTimeout(guardarFotosRutina, 5000);
-    toast("✓ Rutina guardada. ¡A entrenar!", "ok");
+    if (!conTutorial) toast("✓ Rutina guardada. ¡A entrenar!", "ok");
   },
   "aplicar-sugerencia": function (i) {
     const sug = sugerenciasRutina()[parseInt(i)];
@@ -1206,6 +1211,7 @@ const ACCIONES = {
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Cuenta creada", "ok");
     await sincronizarYAvisar(true);
+    invitacionPendienteNube();
   },
   // Después de pulsar el enlace del correo, la persona vuelve a la app y pulsa este botón: entramos con su correo y contraseña
   "cuenta-ya-confirmada": async function () {
@@ -1217,6 +1223,7 @@ const ACCIONES = {
     cuentaEnEspera = null;
     cerrarHoja(); toast("✓ Cuenta activada", "ok");
     await sincronizarYAvisar(true);
+    invitacionPendienteNube();
   },
   "cuenta-reenviar": async function () {
     if (!cuentaEnEspera) return;
@@ -1247,6 +1254,7 @@ const ACCIONES = {
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Sesión iniciada", "ok");
     await sincronizarYAvisar(true);
+    invitacionPendienteNube();
   },
   "cuenta-olvido": async function () {
     const email = $("cEmail").value.trim().toLowerCase();
@@ -1739,14 +1747,69 @@ function leerOpcionesAvanzadas() {
 }
 
 // Si la app se abre con un enlace de amigo (…#amigo=código), lo añade
+// ---------- Enlace pendiente ----------
+// Si tu amigo aún no tiene perfil, el enlace (rutina, tarjeta o invitación) se guarda en el móvil:
+// la bienvenida le dice quién le invita y, al crear el perfil, se abre solo. Caduca a los 7 días.
+const CLAVE_ENLACE_PENDIENTE = "apix-enlace-pendiente";
+let tutorialTrasEnlace = false;              // el tutorial de Apix espera a que mires la rutina
+function sinPerfil() { return !estado || !estado.perfil || estado.modo === "demo"; }
+function guardarEnlacePendiente(datos) {
+  datos.hora = Date.now();
+  try { localStorage.setItem(CLAVE_ENLACE_PENDIENTE, JSON.stringify(datos)); } catch (e) { }
+}
+function leerEnlacePendiente() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLAVE_ENLACE_PENDIENTE));
+    if (d && d.tipo && Date.now() - d.hora < 7 * 86400000) return d;
+  } catch (e) { }
+  return null;
+}
+function borrarEnlacePendiente() { try { localStorage.removeItem(CLAVE_ENLACE_PENDIENTE); } catch (e) { } }
+// Al terminar el perfil: abre lo que te mandaron
+function abrirEnlacePendiente() {
+  const d = leerEnlacePendiente();
+  if (!d || sinPerfil()) return;
+  if (d.tipo === "rutina") { borrarEnlacePendiente(); abrirRutinaCompartida(d.codigo, true); return; }
+  if (d.tipo === "amigo") {
+    borrarEnlacePendiente();
+    const r = anadirAmigoReal(d.codigo);
+    if (r.ok) { guardar(); toast("✓ " + r.msg, "ok"); }
+    return;
+  }
+  if (d.tipo === "u") invitacionPendienteNube();
+}
+// Invitación por usuario (#u=): hace falta cuenta en la nube. En cuanto la tienes, se manda la solicitud sola.
+async function invitacionPendienteNube() {
+  const d = leerEnlacePendiente();
+  if (!d || d.tipo !== "u" || sinPerfil() || !conectado()) return;
+  borrarEnlacePendiente();
+  const r = await solicitarAmistadNube(d.usuario);
+  if (r.ok) toast("✓ Solicitud enviada a @" + d.usuario, "ok");
+  socialNube.cargado = false;
+}
+// Guarda el enlace para después y vuelve a pintar la bienvenida con el aviso
+async function enlaceParaDespues(datos) {
+  if (datos.tipo === "rutina") {
+    const r = await resumenRutinaEnlace(datos.codigo);
+    if (!r) { mensaje("Rutina compartida", "El enlace no funciona. Pide que te lo vuelvan a enviar."); return; }
+    datos.nombre = r.nombre; datos.autor = r.autor; datos.dias = r.dias;
+  }
+  guardarEnlacePendiente(datos);
+  if (!estado) { pintar(); return; }
+  // Modo invitado: no hay pantalla de bienvenida, así que se lo decimos con un mensaje
+  mensaje(datos.tipo === "rutina" ? "Rutina compartida" : "Invitación", "Crea tu perfil (Ajustes → Crear mi perfil) y se abrirá sola.");
+}
+
 function abrirEnlaceAmigo() {
   if (location.hash.indexOf("#u=") === 0) { abrirInvitacion(decodeURIComponent(location.hash.slice(3))); return; }
   if (location.hash.indexOf("#rutina=") === 0) { abrirRutinaCompartida(location.hash.slice(8)); return; }
   if (location.hash.indexOf("#amigo=") !== 0) return;
   const codigo = location.hash.slice(1);
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
-  if (!estado || !estado.perfil || estado.modo === "demo") {
-    mensaje("Enlace de amigo", "Crea tu perfil y vuelve a abrir el enlace (o pega el código en Social → Amigos).");
+  if (sinPerfil()) {
+    const t = leerTarjeta(codigo);
+    if (!t.ok) { mensaje("Enlace de amigo", t.msg); return; }
+    enlaceParaDespues({ tipo: "amigo", codigo: codigo, usuario: t.tarjeta.usuario });
     return;
   }
   const r = anadirAmigoReal(codigo);
@@ -1755,24 +1818,24 @@ function abrirEnlaceAmigo() {
 }
 
 // Enlace de rutina compartida (…#rutina=código): la enseña y puedes usarla
-async function abrirRutinaCompartida(codigo) {
+async function abrirRutinaCompartida(codigo, perfilNuevo) {
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
-  if (!estado || !estado.perfil || estado.modo === "demo") {
-    mensaje("Rutina compartida", "Crea tu perfil y vuelve a abrir el enlace.");
-    return;
-  }
+  if (sinPerfil()) { enlaceParaDespues({ tipo: "rutina", codigo: codigo }); return; }
   // Con un entreno a medias no se cambia la rutina: el entreno va unido al día de la rutina que tienes
   if (estado.activa) { mensaje("Rutina compartida", "Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace."); return; }
   const r = await rutinaDesdeEnlace(codigo);
   if (!r) { mensaje("Rutina compartida", "El enlace no funciona. Pide que te lo vuelvan a enviar."); return; }
   propuesta = r.rutina; cambiosFamosa = r.cambios; confirmar = "";
+  if (perfilNuevo) propuesta.sinConfirmar = true;          // perfil recién creado: su rutina aún no tiene nada que perder
   tab = "entrenar"; pintar(); hojaPropuesta();
 }
 
 // Enlace de invitación (Apix Gym/#u=usuario): envía la solicitud de amistad
 async function abrirInvitacion(usuario) {
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
-  if (!estado || !estado.perfil || estado.modo === "demo" || !conectado()) {
+  if (sinPerfil()) { enlaceParaDespues({ tipo: "u", usuario: String(usuario).slice(0, 30) }); return; }
+  if (!conectado()) {
+    guardarEnlacePendiente({ tipo: "u", usuario: String(usuario).slice(0, 30) });
     mensaje("Invitación de @" + usuario, "Crea tu perfil y una cuenta en la nube (Ajustes → ☁️ Cuenta). Después, en Social → Amigos, escribe su usuario: @" + usuario);
     return;
   }
