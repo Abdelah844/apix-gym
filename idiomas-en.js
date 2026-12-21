@@ -3613,4 +3613,9 @@ TRADUCCIONES.en = {
   "⭐ Apix Pro (modo de prueba) activado.": "⭐ Apix Pro (test mode) on.",
   "Apix Pro activado (modo de prueba)": "Apix Pro on (test mode)",
   "Apix Pro desactivado": "Apix Pro off",
+"Nombre de la rutina": "Routine name",
+"Ponle un nombre que te guste.": "Give it a name you like.",
+"Escribe un nombre.": "Type a name.",
+"Nombre cambiado.": "Name changed.",
+"Cambiar nombre": "Rename"
 };

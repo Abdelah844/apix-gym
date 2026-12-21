@@ -532,7 +532,7 @@ function pintarEntrenar() {
     }
     if (mensajeSugerencia) { h += '<div class="card" style="border-color:var(--good)"><p class="small"><b>Cambio aplicado:</b> ' + esc(mensajeSugerencia) + '</p></div>'; mensajeSugerencia = ""; }
     const fd = factorDuracion();
-    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + '</h2><span class="muted small">' + estado.rutina.dias.length + ' días</span></div>';
+    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + ' <button class="btn-txt small" data-act="renombrar-rutina" aria-label="Cambiar nombre">✏️</button></h2><span class="muted small">' + estado.rutina.dias.length + ' días</span></div>';
     h += miSemanaHtml();
     estado.rutina.dias.forEach(function (d, i) {
       const reales = sesionesValidas().filter(function (s) { return s.diaIndex === i && s.diaNombre === d.nombre; });
@@ -2657,6 +2657,14 @@ function hojaDuelo() {
     '<button class="btn" data-act="duelo-empezar">' + siguiente + '</button>' +
     '<button class="btn-sec full" data-act="duelo-escalera">Ver escalera</button></div>';
   abrirHoja(h);
+}
+
+// Cambiar el nombre de tu rutina
+function hojaNombreRutina() {
+  abrirHoja(cabeceraHoja("Nombre de la rutina", "Ponle un nombre que te guste.") + '<div class="stack">' +
+    '<label class="f">Nombre<input id="fNombreRutina" value="' + esc(estado.rutina.nombre) + '" maxlength="40"></label>' +
+    '<p class="err" id="nombreRutinaError"></p>' +
+    '<button class="btn" data-act="guardar-nombre-rutina">Guardar</button></div>');
 }
 
 function abrirHoja(html) { if (pasoGuia >= 0) ocultarGuia();   // la guía no se queda encima de la ventana

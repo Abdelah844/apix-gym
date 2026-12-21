@@ -3613,4 +3613,9 @@ TRADUCCIONES.ary = {
   "⭐ Apix Pro (modo de prueba) activado.": "⭐ Apix Pro (وضع التجربة) مفعّل.",
   "Apix Pro activado (modo de prueba)": "Apix Pro تفعّل (وضع التجربة)",
   "Apix Pro desactivado": "Apix Pro تطفى",
+"Nombre de la rutina": "سمية الروتين",
+"Ponle un nombre que te guste.": "عطيه سمية اللي عجباتك.",
+"Escribe un nombre.": "كتب شي سمية.",
+"Nombre cambiado.": "تبدلات السمية.",
+"Cambiar nombre": "بدّل السمية"
 };

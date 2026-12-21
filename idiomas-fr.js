@@ -3613,4 +3613,9 @@ TRADUCCIONES.fr = {
   "⭐ Apix Pro (modo de prueba) activado.": "⭐ Apix Pro (mode test) activé.",
   "Apix Pro activado (modo de prueba)": "Apix Pro activé (mode test)",
   "Apix Pro desactivado": "Apix Pro désactivé",
+"Nombre de la rutina": "Nom du programme",
+"Ponle un nombre que te guste.": "Donne-lui un nom qui te plaît.",
+"Escribe un nombre.": "Écris un nom.",
+"Nombre cambiado.": "Nom modifié.",
+"Cambiar nombre": "Renommer"
 };

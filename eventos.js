@@ -190,6 +190,14 @@ const ACCIONES = {
   },
   "abrir-biblioteca": function () { hojaBiblioteca("ver"); },
   "info-ej": function (id) { hojaEjercicio(id); },
+  "renombrar-rutina": function () { if (estado.rutina) hojaNombreRutina(); },
+  "guardar-nombre-rutina": function () {
+    const nombre = $("fNombreRutina").value.trim();
+    if (!nombre) { $("nombreRutinaError").textContent = "Escribe un nombre."; return; }
+    estado.rutina.nombre = nombre;
+    guardar(); cerrarHoja(); pintar();
+    toast("Nombre cambiado.", "ok");
+  },
   "ver-sesion": function (id) { confirmar = ""; hojaSesion(id); },
   "ver-grupo": function (g) { hojaGrupo(g); },
   "ver-rango-ej": function (id) { hojaRangoEj(id); },
