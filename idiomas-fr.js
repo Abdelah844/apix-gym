@@ -3623,5 +3623,6 @@ TRADUCCIONES.fr = {
 "Mi rutina de Apix Gym": "Mon programme Apix Gym",
 "Rutina compartida": "Programme partagé",
 "Crea tu perfil y vuelve a abrir el enlace.": "Crée ton profil et rouvre le lien.",
-"El enlace no funciona. Pide que te lo vuelvan a enviar.": "Le lien ne marche pas. Demande qu'on te le renvoie."
+"El enlace no funciona. Pide que te lo vuelvan a enviar.": "Le lien ne marche pas. Demande qu'on te le renvoie.",
+"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "Tu as une séance en cours. Termine-la et rouvre le lien."
 };

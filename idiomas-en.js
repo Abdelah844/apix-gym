@@ -3623,5 +3623,6 @@ TRADUCCIONES.en = {
 "Mi rutina de Apix Gym": "My Apix Gym routine",
 "Rutina compartida": "Shared routine",
 "Crea tu perfil y vuelve a abrir el enlace.": "Create your profile and open the link again.",
-"El enlace no funciona. Pide que te lo vuelvan a enviar.": "The link doesn't work. Ask them to send it again."
+"El enlace no funciona. Pide que te lo vuelvan a enviar.": "The link doesn't work. Ask them to send it again.",
+"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "You have a workout in progress. Finish it and open the link again."
 };

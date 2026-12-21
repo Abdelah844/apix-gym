@@ -3623,5 +3623,6 @@ TRADUCCIONES.ary = {
 "Mi rutina de Apix Gym": "الروتين ديالي ف Apix Gym",
 "Rutina compartida": "روتين مبارطاجي",
 "Crea tu perfil y vuelve a abrir el enlace.": "صاوب البروفايل ديالك وعاود حل الرابط.",
-"El enlace no funciona. Pide que te lo vuelvan a enviar.": "الرابط ما خدامش. طلب يعاودو يصيفطوه ليك."
+"El enlace no funciona. Pide que te lo vuelvan a enviar.": "الرابط ما خدامش. طلب يعاودو يصيفطوه ليك.",
+"Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace.": "عندك تمرين ما كملتيهش. كملو وعاود حل الرابط."
 };

@@ -1760,6 +1760,8 @@ function abrirRutinaCompartida(codigo) {
     mensaje("Rutina compartida", "Crea tu perfil y vuelve a abrir el enlace.");
     return;
   }
+  // Con un entreno a medias no se cambia la rutina: el entreno va unido al día de la rutina que tienes
+  if (estado.activa) { mensaje("Rutina compartida", "Tienes un entreno a medias. Termínalo y vuelve a abrir el enlace."); return; }
   const r = rutinaDesdeCodigo(codigo);
   if (!r) { mensaje("Rutina compartida", "El enlace no funciona. Pide que te lo vuelvan a enviar."); return; }
   propuesta = r.rutina; cambiosFamosa = r.cambios; confirmar = "";
