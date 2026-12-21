@@ -1915,6 +1915,9 @@ function rachaArribaHtml() {
 function rachaAvisoHtml() {
   const r = estadoRacha();
   if (r.faltan === 0 || r.semanas === 0) return "";
+  // De lunes a jueves ya te lo recuerda Apix: el aviso amarillo solo sale de viernes a domingo
+  const diaSemana = (new Date().getDay() + 6) % 7;     // 0 = lunes … 6 = domingo
+  if (diaSemana < 4) return "";
   return '<p class="racha-aviso small">Te ' + plural(r.faltan, "falta", "faltan") + ' ' + r.faltan + ' ' + plural(r.faltan, "entreno", "entrenos") + ' esta semana para no perder la racha.</p>';
 }
 
