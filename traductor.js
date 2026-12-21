@@ -39,6 +39,7 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["Te paso mi rutina «{x}». Ábrela en Apix Gym:", "Here's my routine «{x}». Open it in Apix Gym:", "Voici mon programme «{x}». Ouvre-le dans Apix Gym :", "ها الروتين ديالي «{x}». حلو ف Apix Gym:"],
   ["A tu ritmo llegarías a principios de {x}.", "At your pace you'd get there in early {x}.", "À ton rythme, tu y arriverais début {x}.", "بالريتم ديالك توصل ف اللول ديال {x}."],
   ["A tu ritmo llegarías a mediados de {x}.", "At your pace you'd get there in mid {x}.", "À ton rythme, tu y arriverais mi-{x}.", "بالريتم ديالك توصل ف النص ديال {x}."],
   ["A tu ritmo llegarías a finales de {x}.", "At your pace you'd get there in late {x}.", "À ton rythme, tu y arriverais fin {x}.", "بالريتم ديالك توصل ف اللخر ديال {x}."],

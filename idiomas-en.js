@@ -3617,5 +3617,11 @@ TRADUCCIONES.en = {
 "Ponle un nombre que te guste.": "Give it a name you like.",
 "Escribe un nombre.": "Type a name.",
 "Nombre cambiado.": "Name changed.",
-"Cambiar nombre": "Rename"
+"Cambiar nombre": "Rename",
+"📤 Compartir rutina": "📤 Share routine",
+"Te han pasado una rutina": "Someone shared a routine with you",
+"Mi rutina de Apix Gym": "My Apix Gym routine",
+"Rutina compartida": "Shared routine",
+"Crea tu perfil y vuelve a abrir el enlace.": "Create your profile and open the link again.",
+"El enlace no funciona. Pide que te lo vuelvan a enviar.": "The link doesn't work. Ask them to send it again."
 };

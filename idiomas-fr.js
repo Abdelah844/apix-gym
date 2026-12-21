@@ -3617,5 +3617,11 @@ TRADUCCIONES.fr = {
 "Ponle un nombre que te guste.": "Donne-lui un nom qui te plaît.",
 "Escribe un nombre.": "Écris un nom.",
 "Nombre cambiado.": "Nom modifié.",
-"Cambiar nombre": "Renommer"
+"Cambiar nombre": "Renommer",
+"📤 Compartir rutina": "📤 Partager le programme",
+"Te han pasado una rutina": "On t'a partagé un programme",
+"Mi rutina de Apix Gym": "Mon programme Apix Gym",
+"Rutina compartida": "Programme partagé",
+"Crea tu perfil y vuelve a abrir el enlace.": "Crée ton profil et rouvre le lien.",
+"El enlace no funciona. Pide que te lo vuelvan a enviar.": "Le lien ne marche pas. Demande qu'on te le renvoie."
 };

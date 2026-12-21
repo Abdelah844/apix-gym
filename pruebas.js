@@ -962,6 +962,20 @@ const PRUEBAS = [
     e.series[1].peso = 85; e.series[1].reps = 5; e.series[1].hecha = true;
     return esRecordEnVivo(0, 1) || "85×5 debería ser récord";
   }],
+  ["2.1 Rutina", "Compartir rutina: el código se abre igual en otro móvil", function () {
+    estadoPrueba();
+    const r = generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 4, duracion: 60, tipo: "auto", prioridad: "", equipo: TODO_EQUIPO.slice(), evitar: "" });
+    r.nombre = "Mi rutina ñ «volumen»";
+    const vuelta = rutinaDesdeCodigo(codigoRutina(r));
+    if (!vuelta) return "No se pudo leer el código";
+    const b = vuelta.rutina;
+    if (b.nombre !== r.nombre) return "Nombre distinto: " + b.nombre;
+    if (b.dias.length !== r.dias.length) return "Días distintos";
+    const ids = function (x) { return x.dias.map(function (d) { return d.ejercicios.map(function (o) { return o.id + o.series + o.repMin + o.repMax; }).join(","); }).join("|"); };
+    if (vuelta.cambios.length === 0 && ids(b) !== ids(r)) return "Ejercicios distintos";
+    if (rutinaDesdeCodigo("basura!!") !== null) return "Un código roto debería dar null";
+    return true;
+  }],
   ["2.6 Entreno", "Apix solo dice «campeón» con el entreno completo y algún récord", function () {
     const completa = { prs: [], ejercicios: [{ id: "press-banca", series: [{ peso: 60, reps: 8, hecha: true }] }] };
     if (humorResumen(completa) === "campeon") return "Sin récord no debería ser campeón";

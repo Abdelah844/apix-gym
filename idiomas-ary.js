@@ -3617,5 +3617,11 @@ TRADUCCIONES.ary = {
 "Ponle un nombre que te guste.": "عطيه سمية اللي عجباتك.",
 "Escribe un nombre.": "كتب شي سمية.",
 "Nombre cambiado.": "تبدلات السمية.",
-"Cambiar nombre": "بدّل السمية"
+"Cambiar nombre": "بدّل السمية",
+"📤 Compartir rutina": "📤 بارطاجي الروتين",
+"Te han pasado una rutina": "شي واحد صيفط ليك روتين",
+"Mi rutina de Apix Gym": "الروتين ديالي ف Apix Gym",
+"Rutina compartida": "روتين مبارطاجي",
+"Crea tu perfil y vuelve a abrir el enlace.": "صاوب البروفايل ديالك وعاود حل الرابط.",
+"El enlace no funciona. Pide que te lo vuelvan a enviar.": "الرابط ما خدامش. طلب يعاودو يصيفطوه ليك."
 };

@@ -563,7 +563,7 @@ function pintarEntrenar() {
         h += '<details class="card dia-plegado"><summary><div class="grow"><p class="label">' + etiqueta + '</p><h3>' + esc(titulo) + '</h3></div><span class="muted small">' + d.ejercicios.length + ' ejercicios</span><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' + lista + botones + '</div></details>';
       }
     });
-    h += '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn-txt" data-act="anadir-dia">+ Añadir día</button><button class="btn-txt" data-act="anadir-dia-postura">🧍 + Día de postura</button></div>';
+    h += '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn-txt" data-act="anadir-dia">+ Añadir día</button><button class="btn-txt" data-act="anadir-dia-postura">🧍 + Día de postura</button><button class="btn-txt" data-act="compartir-rutina">📤 Compartir rutina</button></div>';
     h += '<button class="accion-grande fila" data-act="abrir-cardio" data-a="suelto"><span class="ico">🏃</span><span><b>Cardio</b><span class="muted small" style="display:block">Cinta, bici, elíptica, correr… cuenta para tu racha</span></span></button>' + tarjetaEstiramientos();
     // Herramientas: debajo de la rutina
     h += '<p class="label" style="margin-top:6px">Más opciones</p>' +
@@ -2733,8 +2733,8 @@ function hojaPropuesta() {
   const obj = objetivoVolumen(r.objetivo, r.nivel);
   const v = volumenSemanal(r);
   const prob = validarRutina(r);
-  let h = cabeceraHoja("Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
-    (r.famosa && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
+  let h = cabeceraHoja(r.compartida ? "Te han pasado una rutina" : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
+    ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
     (prob.length ? '<p class="muted small">' + prob.length + ' detalle(s) a revisar abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">Pasa todas las comprobaciones de volumen, tiempo y recuperación.</p>') + '</div>';
@@ -2763,7 +2763,7 @@ function hojaPropuesta() {
   h += '<p class="muted small" style="margin-top:6px">Los músculos secundarios cuentan como media serie. Duración estimada: 45 s por serie + descanso + 1,5 min de cambio entre ejercicios + 5 min de calentamiento + 3 min de aproximación por compuesto.</p></div>' +
     (estado.rutina && confirmar === "usar-propuesta" ? '<p class="small" style="color:var(--warn)"><b>Tu rutina actual «' + esc(estado.rutina.nombre) + '» se sustituirá.</b> Tus entrenos guardados no se borran.</p>' : "") +
     '<button class="btn" data-act="usar-propuesta">' + (estado.rutina ? (confirmar === "usar-propuesta" ? "Sí, sustituir mi rutina" : "Usar esta rutina") : "Usar esta rutina") + '</button>' +
-    (r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
+    (r.compartida ? '</div>' : r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
   abrirHoja(h);
 }
 

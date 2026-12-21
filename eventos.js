@@ -190,6 +190,11 @@ const ACCIONES = {
   },
   "abrir-biblioteca": function () { hojaBiblioteca("ver"); },
   "info-ej": function (id) { hojaEjercicio(id); },
+  "compartir-rutina": function () {
+    if (!estado.rutina) return;
+    const url = location.origin + location.pathname + "#rutina=" + codigoRutina(estado.rutina);
+    compartirTexto("Mi rutina de Apix Gym", "Te paso mi rutina «" + estado.rutina.nombre + "». Ábrela en Apix Gym:", url);
+  },
   "renombrar-rutina": function () { if (estado.rutina) hojaNombreRutina(); },
   "guardar-nombre-rutina": function () {
     const nombre = $("fNombreRutina").value.trim();
@@ -1735,6 +1740,7 @@ function leerOpcionesAvanzadas() {
 // Si la app se abre con un enlace de amigo (…#amigo=código), lo añade
 function abrirEnlaceAmigo() {
   if (location.hash.indexOf("#u=") === 0) { abrirInvitacion(decodeURIComponent(location.hash.slice(3))); return; }
+  if (location.hash.indexOf("#rutina=") === 0) { abrirRutinaCompartida(location.hash.slice(8)); return; }
   if (location.hash.indexOf("#amigo=") !== 0) return;
   const codigo = location.hash.slice(1);
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
@@ -1745,6 +1751,19 @@ function abrirEnlaceAmigo() {
   const r = anadirAmigoReal(codigo);
   if (r.ok) { guardar(); tab = "social"; vistaSocial = "amigos"; pintar(); toast("✓ " + r.msg, "ok"); }
   else mensaje("Enlace de amigo", r.msg);
+}
+
+// Enlace de rutina compartida (…#rutina=código): la enseña y puedes usarla
+function abrirRutinaCompartida(codigo) {
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+  if (!estado || !estado.perfil || estado.modo === "demo") {
+    mensaje("Rutina compartida", "Crea tu perfil y vuelve a abrir el enlace.");
+    return;
+  }
+  const r = rutinaDesdeCodigo(codigo);
+  if (!r) { mensaje("Rutina compartida", "El enlace no funciona. Pide que te lo vuelvan a enviar."); return; }
+  propuesta = r.rutina; cambiosFamosa = r.cambios; confirmar = "";
+  tab = "entrenar"; pintar(); hojaPropuesta();
 }
 
 // Enlace de invitación (Apix Gym/#u=usuario): envía la solicitud de amistad

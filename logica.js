@@ -1653,6 +1653,52 @@ function diaPostura() {
   return d;
 }
 
+// ---------- Compartir tu rutina ----------
+// La rutina viaja dentro del enlace (…#rutina=código): no pasa por la nube.
+// Código = texto JSON corto pasado a base64 (letras y números que caben en un enlace).
+function codigoRutina(r) {
+  const corto = { v: 1, n: r.nombre, o: r.objetivo, l: r.nivel, c: r.calendario,
+    d: r.dias.map(function (d) { return [d.nombre, d.ejercicios.map(function (o) { return [o.id, o.series, o.repMin, o.repMax, o.descanso]; })]; }) };
+  return btoa(unescape(encodeURIComponent(JSON.stringify(corto)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// Del código a una rutina lista para enseñar. Si el código está roto, devuelve null.
+// Los ejercicios que tú no puedes hacer se cambian por otros parecidos (como en las rutinas famosas).
+function rutinaDesdeCodigo(codigo) {
+  let c;
+  try { c = JSON.parse(decodeURIComponent(escape(atob(String(codigo).replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; }
+  if (!c || c.v !== 1 || !Array.isArray(c.d) || !c.d.length || c.d.length > 7) return null;
+  const noPuede = (estado.evitados || []).concat(estado.noDisponibles || []);
+  const equipo = estado.perfil.equipo || [];
+  const sirve = function (id) { const e = buscarEj(id); return e && !noPuede.includes(id) && equipo.includes(e.equipo); };
+  const cambios = [];
+  const dias = c.d.map(function (dia) {
+    const ejercicios = [];
+    for (const o of (Array.isArray(dia[1]) ? dia[1] : [])) {
+      const e = buscarEj(o[0]);
+      if (!e) continue;                                         // un ejercicio que esta versión de la app no conoce
+      let id = e.id;
+      if (!sirve(id)) {
+        const alt = (e.variantes || []).find(sirve) || EJERCICIOS.find(function (x) { return x.grupo === e.grupo && x.compuesto === e.compuesto && sirve(x.id); });
+        if (!alt) continue;
+        id = alt.id || alt;
+        cambios.push(e.nombre + " → " + buscarEj(id).nombre);
+      }
+      if (ejercicios.some(function (x) { return x.id === id; })) continue;
+      const n = function (x, def) { x = parseInt(x); return x > 0 && x < 100 ? x : def; };
+      ejercicios.push({ id: id, series: n(o[1], 3), repMin: n(o[2], 8), repMax: n(o[3], 12), descanso: n(o[4], 90) });
+    }
+    return { nombre: String(dia[0] || "Día").slice(0, 40), tipo: "completo", ejercicios: ejercicios };
+  });
+  if (!dias.some(function (d) { return d.ejercicios.length; })) return null;
+  const cal = Array.isArray(c.c) && c.c.length === dias.length && c.c.every(function (x) { return x >= 0 && x <= 6; }) ? c.c.slice() : calendarioPorDefecto(dias.length);
+  const r = { nombre: String(c.n || "Rutina compartida").slice(0, 40), dias: dias, creada: hoy(),
+    objetivo: c.o || estado.perfil.objetivo, nivel: c.l || estado.perfil.experiencia, diasSemana: dias.length,
+    calendario: cal, factorDuracion: factorDuracion(), compartida: true };
+  r.problemas = validarRutina(r);
+  return { rutina: r, cambios: cambios };
+}
+
 // ---------- Flujo del entreno (un ejercicio a la vez) ----------
 // Ejercicio en pantalla: el elegido o el primero con series pendientes
 function ejercicioActual() {

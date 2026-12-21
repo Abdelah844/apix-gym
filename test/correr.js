@@ -14,7 +14,7 @@ class AlmacenFalso {
   removeItem(k) { delete this._datos[k]; }
 }
 
-const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Math, Date: Date, JSON: JSON };
+const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Math, Date: Date, JSON: JSON, btoa: btoa, atob: atob };   // btoa/atob: como en el navegador
 vm.createContext(contexto);
 
 const raiz = path.join(__dirname, "..");
