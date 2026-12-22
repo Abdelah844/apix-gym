@@ -3697,5 +3697,8 @@ TRADUCCIONES.fr = {
 "Mis retos": "Mes défis",
 "Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "Fixe-toi un objectif (séances, records ou progresser sur un exercice) et l'app le suit toute seule.",
 "Retos terminados": "Défis terminés",
-"Crea una cuenta gratis para no perder nada.": "Crée un compte gratuit pour ne rien perdre."
+"Crea una cuenta gratis para no perder nada.": "Crée un compte gratuit pour ne rien perdre.",
+"Tu primer entreno": "Ta première séance",
+"Empezar mi primer entreno": "Commencer ma première séance",
+"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Quand tu veux, on fait ta première séance. Je t'accompagne."
 };

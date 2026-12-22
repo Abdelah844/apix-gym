@@ -822,6 +822,8 @@ function estadoMascotaBase() {
     const d = datosReto(reto);
     return { humor: "anima", mensaje: rellenar(mensajeDelTramo(d.dias <= 1 ? MENSAJES_APIX.retoUltimo : MENSAJES_APIX.reto, hoyF), d), accion: "ver-retos" };
   }
+  // 3c-0. Aún no ha hecho ningún entreno: puede empezar cualquier día, así que no le manda descansar
+  if (esDescanso && faltaPrimerEntreno()) return { humor: "anima", mensaje: "Cuando quieras hacemos tu primer entreno. Yo te acompaño." };
   // 3c. Día de descanso: Apix descansa contigo
   if (esDescanso) return { humor: "descanso", mensaje: mensajeDescanso(hoyF) };
   // 4. Hoy ya has entrenado

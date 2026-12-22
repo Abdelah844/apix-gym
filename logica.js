@@ -2180,6 +2180,9 @@ function indiceFatiga() {
 // Las horas son opcionales y se guardan en ajustes.horasEntreno, por día de la semana: { "0": "18:30" }.
 // Los días de la semana que entrenas. Pueden ser más o menos que los días de la rutina:
 // en ese caso los días de la rutina se van turnando en orden.
+// ¿Todavía no ha hecho ningún entreno? Entonces puede empezar cualquier día, aunque hoy «toque descanso»
+function faltaPrimerEntreno() { return sesionesValidas().length === 0; }
+
 function diasDeEntreno() {
   const d = estado.ajustes.diasEntreno;                 // lo elegido en «Mi semana»
   if (Array.isArray(d) && d.length && d.every(function (x) { return Number.isInteger(x) && x >= 0 && x <= 6; })) return d;

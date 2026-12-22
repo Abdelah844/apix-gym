@@ -757,6 +757,7 @@ const PRUEBAS = [
   }],
   ["Mascota", "En días de descanso no presiona y con molestias pide calma", function () {
     estadoPrueba();
+    sesionPrueba(fechaTexto(20), [["press-banca", [[60, 8]]]]);        // ya ha entrenado alguna vez: el descanso es de verdad
     const hoyN = (new Date().getDay() + 6) % 7;
     estado.perfil.diasSemana = [(hoyN + 1) % 7, (hoyN + 3) % 7];
     if (estadoMascota().humor !== "descanso") return "No respetó el día de descanso";
@@ -785,6 +786,7 @@ const PRUEBAS = [
   ["Mascota", "Apix cambia de frase por la mañana, la tarde y la noche", function () {
     if (tramoDelDia(6) !== 0 || tramoDelDia(13) !== 0 || tramoDelDia(14) !== 1 || tramoDelDia(19) !== 1 || tramoDelDia(20) !== 2 || tramoDelDia(3) !== 2) return "Tramos mal calculados";
     estadoPrueba();
+    sesionPrueba(fechaTexto(20), [["press-banca", [[60, 8]]]]);        // ya ha entrenado alguna vez: el descanso es de verdad
     const hoyN = (new Date().getDay() + 6) % 7;
     estado.perfil.diasSemana = [(hoyN + 1) % 7, (hoyN + 3) % 7];      // hoy es día de descanso
     const m = estadoMascota();
@@ -1708,6 +1710,19 @@ const PRUEBAS = [
   ["Ajustes · versión", "Muestra la versión más nueva guardada en el móvil", function () {
     const v = versionDeCaches(["fotos", "apix-gym-2.54.9", "apix-gym-2.54.120"]);
     return (v === "2.54.120" && versionDeCaches(["fotos"]) === "") || v;
+  }],
+
+  // ===== Usuario nuevo: el primer entreno se puede hacer cualquier día =====
+  ["Primer entreno", "Sin entrenos, Apix no manda descansar aunque hoy no toque", function () {
+    estadoPrueba();
+    estado.ajustes.diasEntreno = [new Date().getDay() % 7];        // toca mañana, hoy no
+    if (!faltaPrimerEntreno()) return "No detecta que falta el primer entreno";
+    return estadoMascota().humor !== "descanso" || estadoMascota().mensaje;
+  }],
+  ["Primer entreno", "Con un entreno hecho, el día de descanso vuelve a ser de descanso", function () {
+    estadoPrueba();
+    sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]]);
+    return !faltaPrimerEntreno() || "Sigue diciendo que falta el primero";
   }]
 ];
 

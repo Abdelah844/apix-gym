@@ -3697,5 +3697,8 @@ TRADUCCIONES.ary = {
 "Mis retos": "التحديات ديالي",
 "Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "حط لراسك هدف (تمارين، أرقام قياسية ولا تحسن فشي تمرين) والتطبيق كايحسبو بوحدو.",
 "Retos terminados": "التحديات اللي سالاو",
-"Crea una cuenta gratis para no perder nada.": "دير كونط فابور باش ما يضيع ليك والو."
+"Crea una cuenta gratis para no perder nada.": "دير كونط فابور باش ما يضيع ليك والو.",
+"Tu primer entreno": "أول تمرين ديالك",
+"Empezar mi primer entreno": "نبدا أول تمرين ديالي",
+"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "ملي تبغي نديرو أول تمرين ديالك. أنا معاك."
 };

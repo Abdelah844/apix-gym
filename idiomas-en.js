@@ -3697,5 +3697,8 @@ TRADUCCIONES.en = {
 "Mis retos": "My challenges",
 "Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "Set yourself a goal (workouts, records or improving an exercise) and the app tracks it for you.",
 "Retos terminados": "Finished challenges",
-"Crea una cuenta gratis para no perder nada.": "Create a free account so you don't lose anything."
+"Crea una cuenta gratis para no perder nada.": "Create a free account so you don't lose anything.",
+"Tu primer entreno": "Your first workout",
+"Empezar mi primer entreno": "Start my first workout",
+"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Whenever you like, let's do your first workout. I'll be with you."
 };
