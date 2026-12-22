@@ -3696,5 +3696,6 @@ TRADUCCIONES.fr = {
 "Versión": "Version",
 "Mis retos": "Mes défis",
 "Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "Fixe-toi un objectif (séances, records ou progresser sur un exercice) et l'app le suit toute seule.",
-"Retos terminados": "Défis terminés"
+"Retos terminados": "Défis terminés",
+"Crea una cuenta gratis para no perderlos.": "Crée un compte gratuit pour ne pas les perdre."
 };

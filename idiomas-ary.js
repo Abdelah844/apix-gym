@@ -3696,5 +3696,6 @@ TRADUCCIONES.ary = {
 "Versión": "النسخة",
 "Mis retos": "التحديات ديالي",
 "Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "حط لراسك هدف (تمارين، أرقام قياسية ولا تحسن فشي تمرين) والتطبيق كايحسبو بوحدو.",
-"Retos terminados": "التحديات اللي سالاو"
+"Retos terminados": "التحديات اللي سالاو",
+"Crea una cuenta gratis para no perderlos.": "دير حساب فابور باش ما يضيعوش ليك."
 };

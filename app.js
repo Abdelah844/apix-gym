@@ -455,10 +455,11 @@ function pintarInicio() {
   // Va DESPUÉS del entreno de hoy para que el botón «Empezar entrenamiento» se vea sin bajar la pantalla.
   if (necesitaCopia()) {
     const n = sesionesValidas().length;
-    h += '<div class="card copia-aviso stack tight"><div class="row" style="gap:10px"><span style="font-size:1.6rem">☁️</span><div class="grow"><h3>' + (n === 1 ? "Tu entreno solo está en este móvil" : "Tus " + n + " entrenos solo están en este móvil") + '</h3>' +
-      '<p class="muted small">Si pierdes el móvil o se borran los datos del navegador, se pierden. Crea una cuenta gratis y se guardan solos en la nube.</p></div></div>' +
-      '<button class="btn" data-act="abrir-cuenta" data-a="crear">Crear cuenta gratis</button>' +
-      '<div class="grid2"><button class="btn-sec" data-act="posponer-copia">Ahora no</button><button class="btn-sec" data-act="hacer-copia">💾 Solo una copia</button></div></div>';
+    // Corto y sin botón morado, para no competir con «Empezar entrenamiento» (la copia manual está en Ajustes)
+    h += '<div class="card copia-aviso stack tight"><div class="row" style="gap:10px"><span style="font-size:1.3rem" aria-hidden="true">☁️</span><div class="grow">' +
+      '<p class="small"><b>' + (n === 1 ? "Tu entreno solo está en este móvil" : "Tus " + n + " entrenos solo están en este móvil") + '</b></p>' +
+      '<p class="muted small">Crea una cuenta gratis para no perder nada.</p></div></div>' +
+      '<div class="grid2"><button class="btn-sec small" data-act="posponer-copia">Ahora no</button><button class="btn-sec small" style="color:var(--accent)" data-act="abrir-cuenta" data-a="crear">Crear cuenta</button></div></div>';
   }
 
 
