@@ -366,6 +366,19 @@ function encajaBusqueda(e, texto) {
   return palabras.every(function (p) { return nombre.includes(p); });
 }
 
+// El @usuario a partir del nombre: "José María" → "jose.maria" (sin tildes, espacios ni símbolos, máximo 20)
+function usuarioDesdeNombre(nombre) {
+  return normalizar(nombre).trim().replace(/\s+/g, ".").replace(/[^a-z0-9._]/g, "").slice(0, 20);
+}
+
+// La versión de la app sale del nombre de la caché ("apix-gym-2.54.8" → "2.54.8"). Si hay varias, la más nueva
+function versionDeCaches(nombres) {
+  const versiones = nombres.filter(function (n) { return n.indexOf("apix-gym-") === 0; })
+    .map(function (n) { return n.replace("apix-gym-", ""); });
+  versiones.sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
+  return versiones[versiones.length - 1] || "";
+}
+
 // Progreso: las 3 cifras del periodo (entrenos, récords y kilos levantados)
 function cifrasPeriodo(ses) {
   let records = 0, kilos = 0;

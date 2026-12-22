@@ -2075,7 +2075,7 @@ TRADUCCIONES.ary = {
 "¿Qué material tienes?": "أش من ماتيريال عندك؟",
 "¿Qué quieres conseguir?": "أش بغيتي توصل ليه؟",
 "¿Terminar el entreno?": "نساليو الحصة؟",
-"¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Social → Retos.": "علاش ما تحطش لراسك تحدي؟ هدف واضح كيعاونك ما تغيبش. ديرو ف Social ← التحديات.",
+"¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Progreso → Mis retos.": "علاش ما تحطش لراسك تحدي؟ هدف واضح كيعاونك ما تغيبش. ديرو ف التقدم ← التحديات ديالي.",
 "Últimas veces": "المرات اللخرين",
 "Último entreno": "آخر حصة",
 "← Anterior": "→ اللي قبل",
@@ -3691,5 +3691,10 @@ TRADUCCIONES.ary = {
 "Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "من بعد أول تمرين غادي تبان ليك الأرقام ديالك، التمارين المهمة، العضلات اللي كاتخدم والانتظام ديالك.",
 "🎯 Poner objetivo": "🎯 حط هدف",
 "Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.": "تصويرة فالشهر، بنفس الضو ونفس الوقفة. كايتحفظو غير فهاد التيليفون.",
-"¿Cómo medir?": "كيفاش تقيس؟"
+"¿Cómo medir?": "كيفاش تقيس؟",
+"El usuario se rellena solo con tu nombre. Puedes cambiarlo.": "اسم المستخدم كايتعمر بوحدو من سميتك. تقدر تبدلو.",
+"Versión": "النسخة",
+"Mis retos": "التحديات ديالي",
+"Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "حط لراسك هدف (تمارين، أرقام قياسية ولا تحسن فشي تمرين) والتطبيق كايحسبو بوحدو.",
+"Retos terminados": "التحديات اللي سالاو"
 };

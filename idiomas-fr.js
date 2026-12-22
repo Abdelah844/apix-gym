@@ -2075,7 +2075,7 @@ TRADUCCIONES.fr = {
 "¿Qué material tienes?": "Quel matériel as-tu ?",
 "¿Qué quieres conseguir?": "Que veux-tu obtenir ?",
 "¿Terminar el entreno?": "Terminer la séance ?",
-"¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Social → Retos.": "Et si tu te lançais un défi ? Un objectif clair aide à ne pas manquer. Crée-le dans Social → Défis.",
+"¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Progreso → Mis retos.": "Et si tu te lançais un défi ? Un objectif clair aide à ne pas manquer. Crée-le dans Progrès → Mes défis.",
 "Últimas veces": "Dernières fois",
 "Último entreno": "Dernière séance",
 "← Anterior": "← Précédent",
@@ -3691,5 +3691,10 @@ TRADUCCIONES.fr = {
 "Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "Après ta première séance, tu verras tes chiffres, tes exercices clés, les muscles que tu travailles et ta régularité.",
 "🎯 Poner objetivo": "🎯 Fixer un objectif",
 "Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.": "Une photo par mois, même lumière et même pose. Elles restent sur ce téléphone.",
-"¿Cómo medir?": "Comment mesurer ?"
+"¿Cómo medir?": "Comment mesurer ?",
+"El usuario se rellena solo con tu nombre. Puedes cambiarlo.": "Le nom d'utilisateur se remplit avec ton prénom. Tu peux le changer.",
+"Versión": "Version",
+"Mis retos": "Mes défis",
+"Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "Fixe-toi un objectif (séances, records ou progresser sur un exercice) et l'app le suit toute seule.",
+"Retos terminados": "Défis terminés"
 };

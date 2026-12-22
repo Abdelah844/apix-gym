@@ -84,7 +84,7 @@ const ACCIONES = {
     estado.perfil.nombre = nombre || (typeof tr === "function" ? tr("Invitado") : "Invitado");
     estado.bienvenidaApix = hoy();          // Apix se presenta también al invitado
     // El @usuario sale del nombre (sin tildes ni espacios), para que Social no muestre «@alex.demo» junto a otro nombre
-    const usuario = nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".").replace(/[^a-z0-9._]/g, "").slice(0, 20);
+    const usuario = usuarioDesdeNombre(nombre);
     estado.perfil.usuario = usuario.length >= 3 ? usuario : "invitado";
     cerrarHoja(); guardar(); tab = "inicio"; pintar();
   },
@@ -791,7 +791,11 @@ const ACCIONES = {
   // ---------- Social ----------
   // Primero se cambia de pestaña (eso abre Social en su pantalla principal) y luego se abre Amigos o Retos
   "ir-amigos": function () { irA("social"); ACCIONES["vista-social"]("amigos"); },
-  "ir-retos": function () { irA("social"); ACCIONES["vista-social"]("retos"); },
+  // Lleva a la tarjeta «Mis retos», en Progreso → Resumen
+  "ir-retos": function () {
+    subProgreso = "resumen"; irA("progreso"); pintar();
+    if ($("misRetos")) $("misRetos").scrollIntoView({ block: "center" });
+  },
   // Botón del descanso: pide permiso de notificaciones para oír el final con la app cerrada
   // Soporte (Ajustes): abre el correo con el asunto ya escrito.
   // tipo: "error", "idea", "ejercicio" u "opinion". En los errores se añaden la versión y el móvil para poder arreglarlo.
@@ -1036,9 +1040,9 @@ const ACCIONES = {
     else if (tipo === "mejora" && !$("rEj").value) error = "Necesitas haber registrado algún ejercicio.";
     if (error) { $("rError").textContent = error; return; }
     estado.social.retos.unshift({ id: "r" + Date.now(), tipo: tipo, meta: meta, inicio: inicio, fin: fin, ejercicio: tipo === "mejora" ? $("rEj").value : null });
-    guardar(); cerrarHoja(); vistaSocial = "retos"; pintarSocial();
+    guardar(); cerrarHoja(); ACCIONES["ir-retos"]();
   },
-  "borrar-reto": function (id) { estado.social.retos = estado.social.retos.filter(function (r) { return r.id !== id; }); guardar(); pintarSocial(); },
+  "borrar-reto": function (id) { estado.social.retos = estado.social.retos.filter(function (r) { return r.id !== id; }); guardar(); pintar(); },
 
   // ---------- Ajustes ----------
   "tema": function (t) { estado.ajustes.tema = t; guardar(); aplicarTema(); hojaAjustes(); },
@@ -1407,6 +1411,12 @@ function refrescarBib() { hojaBiblioteca(modoBib, bibBase); }
 // ---------- Cambios en campos de texto y desplegables ----------
 document.addEventListener("input", function (ev) {
   const t = ev.target;
+  // Registro: el usuario se rellena solo con el nombre, hasta que lo escribas tú
+  if (t.id === "fUsuario") { t.dataset.mano = t.value ? "1" : ""; return; }
+  if (t.id === "fNombre") {
+    if ($("fPrivacidad") && !$("fUsuario").dataset.mano) $("fUsuario").value = usuarioDesdeNombre(t.value);
+    return;
+  }
   if (t.id === "bibTexto") { filtroBib.texto = t.value; pintarListaBib(); return; }
   if (t.id === "gimTexto") { textoGim = t.value; pintarListaGim(); return; }
   if (t.id === "buscarUsuario") { resultadosUsuarios(t.value); return; }

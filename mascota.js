@@ -206,8 +206,8 @@ const MENSAJES_APIX = {
     "¡Lo has conseguido! Reto «{reto}» completado. Estoy muy orgulloso."
   ],
   sinReto: [
-    "¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Social → Retos.",
-    "Un reto le da emoción a la semana. ¿Te creas uno en Social → Retos?"
+    "¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Progreso → Mis retos.",
+    "Un reto le da emoción a la semana. ¿Te creas uno en Progreso → Mis retos?"
   ],
   contento: [
     "¡Hola! Soy Apix. Cuando quieras, empezamos.",

@@ -296,14 +296,15 @@ const OP_DIAS = [[1, "1 día"], [2, "2 días"], [3, "3 días"], [4, "4 días"], 
 const OP_DURACION = [[30, "30 min"], [45, "45 min"], [60, "60 min"], [90, "90 min"]];
 
 // Formulario de perfil (sirve para el registro y para Ajustes)
-function formPerfil(p) {
+function formPerfil(p, registro) {
   let eq = "";
   for (const k in EQUIPOS) eq += '<label class="check"><input type="checkbox" name="equipo" value="' + k + '"' + (p.equipo.includes(k) ? " checked" : "") + '>' + EQUIPOS[k] + '</label>';
   return '' +
     '<div class="grid2">' +
       '<label class="f">Nombre<input id="fNombre" value="' + esc(p.nombre) + '" maxlength="30" autocomplete="given-name"></label>' +
-      '<label class="f">Usuario<input id="fUsuario" value="' + esc(p.usuario) + '" maxlength="24" placeholder="tu.usuario"></label>' +
+      '<label class="f">Usuario<input id="fUsuario" value="' + esc(p.usuario) + '" maxlength="24" placeholder="tu.usuario"' + (p.usuario ? ' data-mano="1"' : "") + '></label>' +
     '</div>' +
+    (registro ? '<p class="muted small" style="margin-top:-6px">El usuario se rellena solo con tu nombre. Puedes cambiarlo.</p>' : "") +
     '<label class="f">Sexo<select id="fSexo">' + opciones(OP_SEXO, p.sexo || "") + '</select></label>' +
     '<p class="muted small" style="margin-top:-6px">Solo se usa para ajustar los rangos de fuerza. Nunca se muestra a otros usuarios.</p>' +
     '<div class="grid3">' +
@@ -371,12 +372,12 @@ function pintarRegistro() {
     vacio.sexo = g.sexo || ""; vacio.peso = pesoCorporalActual() || "";
   }
   $("app").innerHTML = '<div class="stack" style="padding-top:8px">' +
-    '<div><p class="label">Paso 1 de 1</p><h1>Tu perfil</h1><p class="muted" style="margin-top:6px">Con estos datos creamos tu primera rutina. Puedes cambiarlos cuando quieras.</p></div>' +
+    '<div><h1>Tu perfil</h1><p class="muted" style="margin-top:6px">Con estos datos creamos tu primera rutina. Puedes cambiarlos cuando quieras.</p></div>' +
     (invitado && estado.sesiones.length ? '<div class="card" style="border-color:var(--good)"><p class="small"><b>Tus entrenos se quedan.</b> Todo lo que has hecho como invitado pasa a tu perfil, y sigues con tu rutina.</p></div>' : "") +
     '<div class="card stack tight"><label class="f">🌐 Idioma · Language · Langue<select id="fIdioma" data-no-traducir>' +
       Object.keys(IDIOMAS).map(function (k) { return '<option value="' + k + '"' + (k === IDIOMA_ACTUAL ? " selected" : "") + '>' + IDIOMAS[k] + '</option>'; }).join("") +
       '</select></label><p class="muted small">Puedes cambiarlo cuando quieras en Ajustes.</p></div>' +
-    '<div class="card stack">' + formPerfil(vacio) + '</div>' +
+    '<div class="card stack">' + formPerfil(vacio, true) + '</div>' +
     '<label class="check priv-ok"><input type="checkbox" id="fPrivacidad"><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y las condiciones</a>. Tengo 14 años o más.</span></label>' +
     '<p class="err" id="fPrivError"></p>' +
     '<button class="btn" data-act="crear-perfil">Crear perfil y rutina</button>' +
@@ -1715,7 +1716,7 @@ function pintarProgreso() {
     $("app").innerHTML = h.replace(/<div class="seg mini">[\s\S]*?<\/div>/, "") + resumenApixHtml(ses, prev, clave, olvidados) +
       '<div class="card stack"><p class="label">Tu progreso</p><h3>Aquí verás cómo mejoras</h3>' +
       '<p class="muted">Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.</p>' +
-      '<button class="btn full" data-tab="entrenar">Ir a entrenar</button></div>' + logrosInicioHtml() + '</div>';
+      '<button class="btn full" data-tab="entrenar">Ir a entrenar</button></div>' + retosHtml() + logrosInicioHtml() + '</div>';
     return;
   }
   h += cifrasPeriodoHtml(ses, prev);
@@ -1730,6 +1731,7 @@ function pintarProgreso() {
   h += mapaProgresoHtml(cuenta, semanas, olvidados);
   h += calendarioConstanciaHtml();
   h += cardioProgresoHtml(ses);
+  h += retosHtml();              // tus retos personales (antes estaban en Social)
   h += logrosInicioHtml();       // logros: cuántos llevas y cuál es el siguiente
 
   $("app").innerHTML = h + '</div>';
@@ -2092,23 +2094,21 @@ function pintarSocial() {
   if (vistaSocial === "feed") {
     // Arriba: tu @usuario y los iconos de amigos y retos. Debajo, tu perfil y dos pestañas.
     h = '<div class="head head-social"><div><p class="label">Social</p><h1 data-no-traducir>\u200E@' + esc(estado.perfil.usuario || "") + '</h1></div><div class="social-iconos">' + (demo ? '<span class="demo-tag">Demo</span>' : "") +
-      '<button class="icono-social" data-act="vista-social" data-a="amigos" aria-label="Amigos">👥' + (pendientes ? '<span class="punto num">' + pendientes + '</span>' : "") + '</button>' +
-      '<button class="icono-social" data-act="vista-social" data-a="retos" aria-label="Retos">🎯</button></div></div><div class="stack">';
+      '<button class="icono-social" data-act="vista-social" data-a="amigos" aria-label="Amigos">👥' + (pendientes ? '<span class="punto num">' + pendientes + '</span>' : "") + '</button></div></div><div class="stack">';
     h += cabeceraPerfilHtml(nube_);
   } else {
-    const titulos = { amigos: "Amigos", retos: "Retos", perfil: "Perfil" };
+    const titulos = { amigos: "Amigos", perfil: "Perfil" };
     h = '<div class="head"><div><button class="btn-txt small volver" data-act="vista-social" data-a="feed">← Social</button><h1>' + titulos[vistaSocial] + '</h1></div></div><div class="stack">';
   }
   // Social es tu perfil con tus entrenos (la pestaña «Actividad» se quitó)
   if (vistaSocial === "feed") h += misEntrenosHtml();
-  else if (vistaSocial === "retos") h += retosHtml();
   else if (demo) h += vistaSocial === "feed" ? feedHtml() : amigosHtml();
   else if (!conectado()) h += socialSinCuentaHtml();
   else if (vistaSocial === "perfil") h += perfilSocialHtml(perfilSocial);
   else h += vistaSocial === "feed" ? actividadNubeHtml() : amigosNubeHtml();
   $("app").innerHTML = h + '</div>';
   // Con cuenta, se leen los amigos y la actividad de la nube (y se vuelve a pintar al llegar)
-  if (!demo && conectado() && vistaSocial !== "retos" && !socialNube.cargado && !socialNube.cargando && !socialNube.error) {
+  if (!demo && conectado() && !socialNube.cargado && !socialNube.cargando && !socialNube.error) {
     cargarSocialNube().then(function () { if (tab === "social") pintarSocial(); });
   }
 }
@@ -2556,23 +2556,29 @@ function resultadosUsuarios(texto) {
 
 // Retos personales: meta propia y progreso calculado solo con tus entrenos registrados
 function retosHtml() {
-  let h = '<button class="btn full" data-act="nuevo-reto">Crear reto personal</button>';
-  if (estado.social.retos.length === 0) h += '<div class="card"><p class="muted">No tienes retos activos.</p></div>';
-  for (const r of estado.social.retos) {
-    if (!TIPOS_RETO[r.tipo] || !r.meta) continue;    // retos antiguos con datos inventados se ignoran
-    const valor = progresoReto(r);
-    const pct = Math.min(100, Math.round(valor / r.meta * 100));
-    const terminado = r.fin < hoy();
-    const conseguido = valor >= r.meta;
-    const estadoTxt = conseguido ? "Conseguido" : (terminado ? "No conseguido" : "En curso");
-    h += '<div class="card stack tight"><div class="row between"><h3>' + esc(TIPOS_RETO[r.tipo].nombre) + '</h3><span class="pill ' + (conseguido ? "up" : (terminado ? "down" : "keep")) + '">' + estadoTxt + '</span></div>' +
-      '<p class="muted small">' + fechaBonita(r.inicio) + ' – ' + fechaBonita(r.fin) + (r.ejercicio ? " · " + esc(buscarEj(r.ejercicio).nombre) : "") + '</p>' +
-      '<div class="row between"><span class="big-num num">' + String(valor).replace(".", ",") + '</span><span class="muted">meta: ' + r.meta + ' ' + TIPOS_RETO[r.tipo].unidad + '</span></div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="muted small">Calculado con tus sesiones válidas. Nunca a costa de entrenar con dolor o mala técnica.</p>' +
-      '<button class="btn-txt small btn-danger" data-act="borrar-reto" data-a="' + r.id + '">Eliminar reto</button></div>';
-  }
-  return h;
+  // Los retos antiguos con datos inventados se ignoran
+  const retos = estado.social.retos.filter(function (r) { return TIPOS_RETO[r.tipo] && r.meta; });
+  const enCurso = retos.filter(function (r) { return r.fin >= hoy(); });
+  const terminados = retos.filter(function (r) { return r.fin < hoy(); });
+  let h = '<div class="card stack" id="misRetos"><p class="label">Mis retos</p>';
+  if (!enCurso.length) h += '<p class="muted">Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.</p>';
+  h += enCurso.map(retoHtml).join("");
+  // Los terminados van plegados para no alargar Progreso
+  if (terminados.length) h += '<details><summary class="small">Retos terminados</summary><div class="stack" style="margin-top:12px">' + terminados.map(retoHtml).join("") + '</div></details>';
+  return h + '<button class="btn-sec full" data-act="nuevo-reto">Crear reto personal</button></div>';
+}
+
+// Un reto: qué es, fechas, cuánto llevas y la barra
+function retoHtml(r) {
+  const valor = progresoReto(r);
+  const pct = Math.min(100, Math.round(valor / r.meta * 100));
+  const conseguido = valor >= r.meta, terminado = r.fin < hoy();
+  const estadoTxt = conseguido ? "Conseguido" : (terminado ? "No conseguido" : "En curso");
+  return '<div class="stack tight reto"><div class="row between"><b>' + esc(TIPOS_RETO[r.tipo].nombre) + '</b><span class="pill ' + (conseguido ? "up" : (terminado ? "down" : "keep")) + '">' + estadoTxt + '</span></div>' +
+    '<p class="muted small">' + fechaBonita(r.inicio) + ' – ' + fechaBonita(r.fin) + (r.ejercicio ? " · " + esc(buscarEj(r.ejercicio).nombre) : "") + '</p>' +
+    '<div class="row between"><span class="big-num num">' + String(valor).replace(".", ",") + '</span><span class="muted">meta: ' + r.meta + ' ' + TIPOS_RETO[r.tipo].unidad + '</span></div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<button class="btn-txt small btn-danger" style="align-self:flex-start" data-act="borrar-reto" data-a="' + r.id + '">Eliminar reto</button></div>';
 }
 
 // =====================================================
@@ -3650,9 +3656,22 @@ function hojaAjustes(seccion) {
         return '<p class="titulo-grupo-aj">' + g[0] + '</p><div class="card menu-aj">' + g[1].map(fila).join("") + '</div>';
       }).join("") +
       '<button class="btn-sec full" data-act="cerrar-sesion">Cerrar sesión</button>' +
-      '<button class="btn-sec full btn-danger" data-act="borrar-todo">' + (confirmar === "borrar-todo" ? "Pulsa otra vez: se borrará todo" : "Eliminar cuenta y datos") + '</button></div>';
+      '<button class="btn-sec full btn-danger" data-act="borrar-todo">' + (confirmar === "borrar-todo" ? "Pulsa otra vez: se borrará todo" : "Eliminar cuenta y datos") + '</button>' +
+      '<p class="muted small" id="versionApp" style="text-align:center" hidden></p></div>';
   }
   abrirHoja(h);
+  pintarVersion();
+}
+
+// Escribe la versión al final de Ajustes: sirve para saber cuál tiene alguien cuando algo falla
+async function pintarVersion() {
+  if (!$("versionApp") || !window.caches) return;
+  let version = "";
+  try { version = versionDeCaches(await caches.keys()); } catch (e) { return; }
+  const linea = $("versionApp");
+  if (!linea || !version) return;
+  linea.textContent = tr("Versión") + " " + version;
+  linea.hidden = false;
 }
 
 // Guarda lo que haya en la pantalla de ajustes abierta (solo los campos que están en pantalla)

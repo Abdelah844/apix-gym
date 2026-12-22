@@ -2075,7 +2075,7 @@ TRADUCCIONES.en = {
 "¿Qué material tienes?": "What equipment do you have?",
 "¿Qué quieres conseguir?": "What do you want to achieve?",
 "¿Terminar el entreno?": "Finish the workout?",
-"¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Social → Retos.": "How about setting yourself a challenge? A clear goal helps you not skip. Create it in Social → Challenges.",
+"¿Y si te pones un reto? Una meta clara ayuda a no faltar. Créalo en Progreso → Mis retos.": "How about setting yourself a challenge? A clear goal helps you not skip. Create it in Progress → My challenges.",
 "Últimas veces": "Recent times",
 "Último entreno": "Last workout",
 "← Anterior": "← Previous",
@@ -3691,5 +3691,10 @@ TRADUCCIONES.en = {
 "Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.": "After your first workout you'll see your numbers, your key exercises, the muscles you train and your consistency.",
 "🎯 Poner objetivo": "🎯 Set a goal",
 "Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.": "One photo a month, same light and pose. They're only saved on this phone.",
-"¿Cómo medir?": "How to measure?"
+"¿Cómo medir?": "How to measure?",
+"El usuario se rellena solo con tu nombre. Puedes cambiarlo.": "Your username fills in from your name. You can change it.",
+"Versión": "Version",
+"Mis retos": "My challenges",
+"Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.": "Set yourself a goal (workouts, records or improving an exercise) and the app tracks it for you.",
+"Retos terminados": "Finished challenges"
 };

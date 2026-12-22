@@ -1698,6 +1698,16 @@ const PRUEBAS = [
   ["Progreso · cifras", "Sin entrenos todo vale 0", function () {
     const c = cifrasPeriodo([]);
     return (c.entrenos === 0 && c.records === 0 && c.kilos === 0) || JSON.stringify(c);
+  }],
+
+  // ===== Registro: usuario a partir del nombre =====
+  ["Registro · usuario", "El usuario sale del nombre: sin tildes, espacios ni símbolos", function () {
+    const r = [usuarioDesdeNombre(" José María "), usuarioDesdeNombre("Íñigo!"), usuarioDesdeNombre("محمد"), usuarioDesdeNombre("Maximiliano Fernando Alejandro")];
+    return (r[0] === "jose.maria" && r[1] === "inigo" && r[2] === "" && r[3].length === 20) || r.join(" | ");
+  }],
+  ["Ajustes · versión", "Muestra la versión más nueva guardada en el móvil", function () {
+    const v = versionDeCaches(["fotos", "apix-gym-2.54.9", "apix-gym-2.54.120"]);
+    return (v === "2.54.120" && versionDeCaches(["fotos"]) === "") || v;
   }]
 ];
 
