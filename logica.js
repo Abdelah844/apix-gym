@@ -159,7 +159,13 @@ function metricasVacias() {
 }
 
 // Versión de la política de privacidad (privacidad.html). Si se cambia la política, se sube este número.
-const VERSION_PRIVACIDAD = 7;
+const VERSION_PRIVACIDAD = 8;
+
+// Edad mínima para crear un perfil. Quien ya lo tenía con 14 o 15 años lo conserva: puede guardar
+// su perfil con su edad o una mayor, pero no bajarla.
+const EDAD_MINIMA = 16;
+function edadMinimaPara(edadActual) { return edadActual < EDAD_MINIMA ? edadActual : EDAD_MINIMA; }
+function edadPermitida(edad, edadActual) { return edad >= edadMinimaPara(edadActual) && edad <= 90; }
 
 function estadoVacio(perfil) {
   perfil = perfil || {};
@@ -260,6 +266,7 @@ function validarEsquema(d) {
   comprobar(typeof p.nombre === "string" && p.nombre.trim().length > 0 && p.nombre.length <= 30, "Perfil: nombre no válido.");
   comprobar(typeof p.usuario === "string" && /^[a-z0-9._]{3,24}$/.test(p.usuario), "Perfil: usuario no válido.");
   comprobar(["hombre", "mujer", "nd"].includes(p.sexo), "Perfil: sexo no válido.");
+  // Aquí sigue siendo 14: así quien ya tenía 14 o 15 años puede recuperar su copia
   comprobar(entero(p.edad, 14, 90), "Perfil: edad fuera de rango (14-90).");
   comprobar(numero(p.altura, 120, 230), "Perfil: altura fuera de rango (120-230 cm).");
   comprobar(numero(p.peso, 35, 250), "Perfil: peso fuera de rango (35-250 kg).");

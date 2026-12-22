@@ -1049,7 +1049,7 @@ const ACCIONES = {
   "estilo": function (x) { estado.ajustes.estilo = x; guardar(); aplicarTema(); pintar(); hojaAjustes(); },
   // Pantalla «Editar perfil» de Ajustes (lo demás de Ajustes se guarda solo al cambiarlo)
   "guardar-perfil": async function () {
-    const p = leerPerfil();
+    const p = leerPerfil(estado.perfil.edad);
     if (!p) { $("fError").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     // Con cuenta en la nube, el usuario es único: se comprueba antes de cambiarlo
     if (conectado() && p.usuario !== estado.perfil.usuario) {

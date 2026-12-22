@@ -3700,5 +3700,6 @@ TRADUCCIONES.ary = {
 "Crea una cuenta gratis para no perder nada.": "دير كونط فابور باش ما يضيع ليك والو.",
 "Tu primer entreno": "أول تمرين ديالك",
 "Empezar mi primer entreno": "نبدا أول تمرين ديالي",
-"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "ملي تبغي نديرو أول تمرين ديالك. أنا معاك."
+"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "ملي تبغي نديرو أول تمرين ديالك. أنا معاك.",
+"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "أقل عمر باش تصاوب بروفيل ولى {n} عام. إلا كنتي ديجا كتستعمل التطبيق، ما غادي تخسر والو."
 };

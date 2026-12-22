@@ -3700,5 +3700,6 @@ TRADUCCIONES.fr = {
 "Crea una cuenta gratis para no perder nada.": "Crée un compte gratuit pour ne rien perdre.",
 "Tu primer entreno": "Ta première séance",
 "Empezar mi primer entreno": "Commencer ma première séance",
-"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Quand tu veux, on fait ta première séance. Je t'accompagne."
+"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Quand tu veux, on fait ta première séance. Je t'accompagne.",
+"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "L’âge minimum pour créer un profil passe à {n} ans. Si tu utilisais déjà l’app, tu ne perds rien."
 };

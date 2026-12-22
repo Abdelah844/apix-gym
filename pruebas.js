@@ -376,6 +376,21 @@ const PRUEBAS = [
     estadoPrueba({ edad: 15 });
     return !publicar("entreno", "x").ok || "Se publicó";
   }],
+  ["Privacidad", "Un perfil nuevo necesita 16 años o más", function () {
+    if (edadPermitida(15)) return "Deja crear un perfil con 15 años";
+    if (edadPermitida(NaN) || edadPermitida(91)) return "Acepta una edad que no vale";
+    return (edadPermitida(16) && edadPermitida(90)) || "No deja con 16 o con 90";
+  }],
+  ["Privacidad", "Quien ya tenía 14 o 15 años puede guardar su perfil, sin bajar la edad", function () {
+    if (!edadPermitida(15, 15) || !edadPermitida(15, 14)) return "No le deja guardar su perfil";
+    if (edadPermitida(14, 15)) return "Le deja quitarse años";
+    return !edadPermitida(15, 18) || "Deja bajar de 18 a 15";
+  }],
+  ["Privacidad", "La copia de alguien que ya tenía 15 años se puede recuperar", function () {
+    estadoPrueba({ edad: 15 });
+    const edadMal = validarEsquema(JSON.parse(JSON.stringify(estado))).filter(function (e) { return e.includes("edad"); });
+    return edadMal.length === 0 || edadMal.join(" ");
+  }],
   ["Privacidad", "Límite de 10 publicaciones al día", function () {
     estadoPrueba();
     for (let i = 0; i < 12; i++) publicar("entreno", "x" + i);

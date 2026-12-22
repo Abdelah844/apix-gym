@@ -3700,5 +3700,6 @@ TRADUCCIONES.en = {
 "Crea una cuenta gratis para no perder nada.": "Create a free account so you don't lose anything.",
 "Tu primer entreno": "Your first workout",
 "Empezar mi primer entreno": "Start my first workout",
-"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Whenever you like, let's do your first workout. I'll be with you."
+"Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Whenever you like, let's do your first workout. I'll be with you.",
+"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "The minimum age to create a profile is now {n}. If you already used the app, you don't lose anything."
 };

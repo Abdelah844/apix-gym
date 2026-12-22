@@ -327,7 +327,8 @@ function formPerfil(p, registro) {
 }
 
 // Lee y valida el formulario. Devuelve el perfil o null si hay errores.
-function leerPerfil() {
+// edadActual: solo al editar un perfil que ya existe.
+function leerPerfil(edadActual) {
   const equipo = [];
   for (const c of document.querySelectorAll('input[name="equipo"]:checked')) equipo.push(c.value);
   const p = {
@@ -345,7 +346,7 @@ function leerPerfil() {
   else if (!p.usuario || p.usuario.length < 3) { error = "El usuario necesita al menos 3 letras o números."; campo = "fUsuario"; }
   else if (p.usuario.length > 20) { error = "El usuario puede tener como máximo 20 caracteres."; campo = "fUsuario"; }
   else if (!p.sexo) { error = "Elige una opción en Sexo (puedes elegir «Prefiero no decirlo»)."; campo = "fSexo"; }
-  else if (!(p.edad >= 14 && p.edad <= 90)) { error = "La edad debe estar entre 14 y 90 años."; campo = "fEdad"; }
+  else if (!edadPermitida(p.edad, edadActual)) { error = "La edad debe estar entre " + edadMinimaPara(edadActual) + " y 90 años."; campo = "fEdad"; }
   else if (!(p.altura >= 120 && p.altura <= 230)) { error = "Escribe la altura en centímetros y sin comas (por ejemplo, 175)."; campo = "fAltura"; }
   else if (!(p.peso >= 35 && p.peso <= 250)) { error = "El peso debe estar entre 35 y 250 kg."; campo = "fPeso"; }
   else if (p.equipo.length === 0) { error = "Marca al menos un tipo de equipamiento."; campo = "fEquipo"; }
@@ -378,7 +379,7 @@ function pintarRegistro() {
       Object.keys(IDIOMAS).map(function (k) { return '<option value="' + k + '"' + (k === IDIOMA_ACTUAL ? " selected" : "") + '>' + IDIOMAS[k] + '</option>'; }).join("") +
       '</select></label><p class="muted small">Puedes cambiarlo cuando quieras en Ajustes.</p></div>' +
     '<div class="card stack">' + formPerfil(vacio, true) + '</div>' +
-    '<label class="check priv-ok"><input type="checkbox" id="fPrivacidad"><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y las condiciones</a>. Tengo 14 años o más.</span></label>' +
+    '<label class="check priv-ok"><input type="checkbox" id="fPrivacidad"><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y las condiciones</a>. Tengo 16 años o más.</span></label>' +
     '<p class="err" id="fPrivError"></p>' +
     '<button class="btn" data-act="crear-perfil">Crear perfil y rutina</button>' +
     '<button class="btn-txt" data-act="' + (invitado ? "volver-a-entrar" : "volver-bienvenida") + '">Volver</button></div>';
@@ -3788,7 +3789,8 @@ function hojaPoliticaNueva() {
   abrirHoja(cabeceraHoja("Política de privacidad actualizada", "Aviso") + '<div class="stack">' +
     '<p>Hemos actualizado la política de privacidad. Lo más importante:</p>' +
     '<ul class="small" style="padding-left:20px;margin:0">' +
-      '<li>Puedes poner una foto de perfil (opcional). Se guarda en la nube y solo la ven tus amigos. Puedes quitarla cuando quieras.</li>' +
+      '<li>La edad mínima para crear un perfil pasa a ser de 16 años. Si ya usabas la app, no pierdes nada.</li>' +
+      (versionPrivacidadAceptada() >= 7 ? "" : '<li>Puedes poner una foto de perfil (opcional). Se guarda en la nube y solo la ven tus amigos. Puedes quitarla cuando quieras.</li>') +
     '</ul>' +
     '<p class="muted small">Tus datos se siguen usando igual: solo para que la app funcione.</p>' +
     '<button class="btn-sec full" data-act="abrir-privacidad">Leer la política</button>' +
