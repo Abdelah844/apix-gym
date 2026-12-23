@@ -1485,9 +1485,9 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
       '<p class="muted small">Cuando entrenes, cada músculo se pintará de un color según lo que lo trabajas.</p></div>';
   }
   function colorDe(g) { return COLOR_NIVEL[nivelMusculo(g, cuenta[g] / semanas)]; }
-  // Las explicaciones van plegadas en «¿Qué significa?» para que el mapa ocupe menos
+  // Las explicaciones van plegadas en «¿Qué significa?» para que la tarjeta ocupe menos
   let h = '<div class="card stack"><h3>Músculos trabajados</h3>' +
-    mapaCorporal(colorDe, "grupo-progreso").replace('class="mapa"', 'class="mapa compacto"') +
+    mapaCorporal(colorDe, "grupo-progreso") +
     '<div class="row wrap leyenda"><span><i style="background:var(--danger)"></i>Poco</span><span><i style="background:var(--good)"></i>Bien</span><span><i style="background:var(--accent)"></i>Mucho</span></div>' +
     '<details><summary class="small">¿Qué significa?</summary>' +
       '<p class="muted small">Series efectivas a la semana de cada músculo (media del periodo). Toca un músculo para ver sus semanas.</p>' +
