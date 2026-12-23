@@ -195,23 +195,6 @@ function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
   return s + '</svg>';
 }
 
-function graficaBarras(etiquetas, valores, unidad) {
-  if (valores.length === 0 || Math.max.apply(null, valores) === 0) return '<p class="muted">Todavía no hay datos en este periodo.</p>';
-  const W = 340, H = 160, mb = 24, mt = 18;
-  const max = Math.max.apply(null, valores);
-  const ancho = (W - 10) / valores.length;
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica de barras de ' + valores.length + ' semanas, máximo ' + miles(max) + ' ' + unidad + '"><line x1="0" x2="' + W + '" y1="' + (H - mb) + '" y2="' + (H - mb) + '" stroke="var(--line)"/>';
-  valores.forEach(function (v, i) {
-    const h = v / max * (H - mb - mt);
-    const bx = 5 + i * ancho + ancho * 0.18;
-    const ult = i === valores.length - 1;
-    s += '<rect x="' + bx + '" y="' + (H - mb - h) + '" width="' + (ancho * 0.64) + '" height="' + h + '" rx="3" fill="var(--accent)" fill-opacity="' + (ult ? 1 : 0.55) + '"><title>' + etiquetas[i] + ': ' + miles(v) + ' ' + unidad + '</title></rect>';
-    if (valores.length <= 12) s += '<text x="' + (bx + ancho * 0.32) + '" y="' + (H - 8) + '" font-size="9" text-anchor="middle" fill="var(--muted)">' + etiquetas[i] + '</text>';
-  });
-  s += '<text x="' + W + '" y="11" font-size="10" text-anchor="end" fill="var(--muted)">máx. ' + miles(max) + ' ' + unidad + '</text>';
-  return s + '</svg>';
-}
-
 // =====================================================
 // BIENVENIDA Y CONFIGURACIÓN INICIAL
 // =====================================================
@@ -1770,6 +1753,46 @@ function hojaEvolucion() {
   abrirHoja(cabeceraHoja(buscarEj(ejGrafica).nombre, "Evolución") + h);
 }
 
+// Gráfica de series por semana. Con un músculo elegido, cada barra lleva el color del mapa (poco, bien, mucho)
+// y una línea marca el mínimo recomendado. La semana en curso va a rayas: aún puede crecer.
+function graficaSeries(etiquetas, valores, g) {
+  const tope = Math.max.apply(null, valores);
+  if (!valores.length || tope === 0) return '<p class="muted">Todavía no hay datos en este periodo.</p>';
+  const W = 340, H = 190, abajo = 164, arriba = 24;
+  const minimo = g ? MINIMO_SEMANAL[g] || 6 : 0;
+  const escala = (abajo - arriba) / Math.max(tope, minimo * 1.3);
+  const ancho = W / valores.length, barra = Math.min(46, ancho * 0.66);
+  const cada = Math.ceil(valores.length / 6);          // con muchas semanas no caben todas las fechas
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica de barras de ' + valores.length + ' semanas, máximo ' + miles(tope) + ' series">' +
+    '<defs><pattern id="rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="var(--surface)" fill-opacity=".45"/></pattern></defs>' +
+    '<line x1="0" x2="' + W + '" y1="' + abajo + '" y2="' + abajo + '" stroke="var(--line)"/>';
+  let numeros = "";                                    // van encima de la línea, con borde, para que no los tape
+  valores.forEach(function (v, i) {
+    const x = i * ancho + (ancho - barra) / 2, medio = i * ancho + ancho / 2, alto = v * escala;
+    const ahora = i === valores.length - 1;
+    const color = g ? COLOR_NIVEL[nivelMusculo(g, v)] : "var(--accent)";
+    if (v) {
+      const caja = '<rect x="' + x + '" y="' + (abajo - alto) + '" width="' + barra + '" height="' + alto + '" rx="' + Math.min(6, barra / 3) + '" ';
+      s += caja + 'fill="' + color + '"/>' + (ahora ? caja + 'fill="url(#rayas)"/>' : "");
+    }
+    if (valores.length <= 12) numeros += '<text x="' + medio + '" y="' + (abajo - alto - 6) + '" paint-order="stroke" stroke="var(--surface)" stroke-width="5" font-size="12" font-weight="700" text-anchor="middle" fill="' + (v ? "var(--fg)" : "var(--muted)") + '">' + v.toLocaleString(localeApp()) + '</text>';
+    if ((valores.length - 1 - i) % cada === 0) s += '<text x="' + (ahora && ancho < 30 ? W : medio) + '" y="' + (H - 8) + '" font-size="10" text-anchor="' + (ahora && ancho < 30 ? "end" : "middle") + '" fill="' + (ahora ? "var(--fg)" : "var(--muted)") + '">' + etiquetas[i] + '</text>';
+  });
+  if (g) {
+    const y = abajo - minimo * escala;
+    s += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="var(--fg)" stroke-opacity=".55" stroke-dasharray="4 4"/>';
+  }
+  return s + numeros + '</svg>';
+}
+
+// Frase de arriba: la media del periodo (la misma que da el color al mapa) y lo que falta para «Bien»
+function resumenSeries(g, media) {
+  const nivel = nivelMusculo(g, media), minimo = MINIMO_SEMANAL[g] || 6;
+  const texto = { poco: "Poco: apunta a " + minimo + " o más por semana.", bien: "Bien: sigue así.", mucho: "Mucho: más de 20 suele ser demasiado." }[nivel];
+  return '<div class="row" style="gap:12px;align-items:center"><span class="big-num num" style="color:' + COLOR_NIVEL[nivel] + '">' + (Math.round(media * 10) / 10).toLocaleString(localeApp()) + '</span>' +
+    '<span class="small"><span class="muted">series por semana de media</span><br><b>' + texto + '</b></span></div>';
+}
+
 // Ventana: series por semana de un músculo (se abre al tocar un músculo del mapa)
 function hojaSeriesMusculo() {
   const ses = sesionesValidas().filter(function (x) { return enPeriodo(x.fecha, periodo); });
@@ -1787,8 +1810,9 @@ function hojaSeriesMusculo() {
   }
   h += '<div class="stack"><select data-cambio="grupo-volumen" aria-label="Grupo muscular"><option value="">Todo el cuerpo</option>' +
     Object.keys(GRUPOS).map(function (g) { return '<option value="' + g + '"' + (g === grupoVolumen ? " selected" : "") + '>' + GRUPOS[g] + '</option>'; }).join("") + '</select>' +
-    graficaBarras(lunes.map(function (l) { return l === lunesDe(hoy()) ? "Ahora" : fechaBonita(l); }), lunes.map(function (l) { return porSemana[l]; }), "series") +
-    '<p class="muted small">' + (grupoVolumen ? "Directas cuentan 1 y secundarias 0,5. " : "") + '«Ahora» es la semana en curso: aún no ha terminado.</p></div>';
+    (grupoVolumen && ses.length ? resumenSeries(grupoVolumen, seriesEfectivasPorGrupo(ses)[grupoVolumen] / semanasDelPeriodo(ses)) : "") +
+    graficaSeries(lunes.map(function (l) { return l === lunesDe(hoy()) ? "Esta" : fechaBonita(l); }), lunes.map(function (l) { return porSemana[l]; }), grupoVolumen) +
+    '<p class="muted small">' + (grupoVolumen ? "<span>- - Mínimo recomendado.</span> " : "") + '<span>A rayas, esta semana: aún no ha terminado.</span></p></div>';
 
   abrirHoja(cabeceraHoja(grupoVolumen ? GRUPOS[grupoVolumen] : "Todo el cuerpo", "Series efectivas por semana") + h);
 }

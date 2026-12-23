@@ -545,7 +545,7 @@ function traducirFrase(frase) {
   // 6. Con un punto al final (por ejemplo, el último elemento de una lista): se prueba sin él
   if (frase.length > 1 && frase.charAt(frase.length - 1) === ".") {
     const t = traducirFrase(frase.slice(0, -1));
-    if (t !== null) return t + ".";
+    if (t !== null) return t.slice(-1) === "." ? t : t + ".";      // «23 nov.» ya acaba en punto
   }
   return null;
 }

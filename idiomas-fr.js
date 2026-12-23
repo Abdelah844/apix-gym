@@ -2888,7 +2888,6 @@ TRADUCCIONES.fr = {
 "Barra del multipower o del rack a la altura de la cadera.": "Barre du Smith ou du rack à hauteur de hanches.",
 "Cuélgate debajo con el cuerpo recto y los talones en el suelo.": "Suspends-toi dessous, corps droit et talons au sol.",
 "Los % comparan con las {n} semanas anteriores.": "Les % comparent avec les {n} semaines précédentes.",
-"«Ahora» es la semana en curso: aún no ha terminado.": "« Maintenant » est la semaine en cours : elle n'est pas encore finie.",
 "Resumen": "Résumé",
 "Cuerpo": "Corps",
 "Historial": "Historique",
@@ -3704,5 +3703,12 @@ TRADUCCIONES.fr = {
 "Cuerpo de los mapas": "Dessin du corps",
 "El dibujo que sale en Rangos, Progreso y Social.": "Le dessin affiché dans Rangs, Progrès et Social.",
 "El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Le sexe et le poids servent à calculer tes rangs et à choisir le dessin du corps.",
-"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "Termine la séance une fois le cardio fini, pour qu'il compte dans la durée."
+"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "Termine la séance une fois le cardio fini, pour qu'il compte dans la durée.",
+"Esta": "Celle-ci",
+"series por semana de media": "séries par semaine en moyenne",
+"Poco: apunta a {n} o más por semana.": "Peu : vise {n} ou plus par semaine.",
+"Bien: sigue así.": "Bien : continue comme ça.",
+"Mucho: más de {n} suele ser demasiado.": "Beaucoup : plus de {n}, c'est souvent trop.",
+"- - Mínimo recomendado.": "- - Minimum recommandé.",
+"A rayas, esta semana: aún no ha terminado.": "Rayée, cette semaine : elle n'est pas encore finie."
 };

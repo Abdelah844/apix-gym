@@ -2888,7 +2888,6 @@ TRADUCCIONES.ary = {
 "Barra del multipower o del rack a la altura de la cadera.": "البارا ديال السميث ولا الراك ف علو الورك.",
 "Cuélgate debajo con el cuerpo recto y los talones en el suelo.": "تعلّق تحت والجسم نيشان والكعبين ف الأرض.",
 "Los % comparan con las {n} semanas anteriores.": "ال% كيقارنو مع {n} سيمانات اللي فاتو.",
-"«Ahora» es la semana en curso: aún no ha terminado.": "«دابا» هي السيمانة الجارية: مازال ما سالاتش.",
 "Resumen": "الملخص",
 "Cuerpo": "الجسم",
 "Historial": "التاريخ",
@@ -3704,5 +3703,12 @@ TRADUCCIONES.ary = {
 "Cuerpo de los mapas": "الجسم ديال الخرائط",
 "El dibujo que sale en Rangos, Progreso y Social.": "الرسم اللي كيبان فالرتب والتقدم وسوسيال.",
 "El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "الجنس والوزن كيتستعملو باش نحسبو الرتب ديالك ونختارو رسم الجسم.",
-"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "سالي التمرين ملي تكمل الكارديو، باش يتحسب فالمدة."
+"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "سالي التمرين ملي تكمل الكارديو، باش يتحسب فالمدة.",
+"Esta": "هادي",
+"series por semana de media": "سيريات ف السيمانة فالمعدل",
+"Poco: apunta a {n} o más por semana.": "قليل: حاول توصل ل {n} ولا كتر ف السيمانة.",
+"Bien: sigue así.": "مزيان: كمل هكا.",
+"Mucho: más de {n} suele ser demasiado.": "بزاف: كتر من {n} غالبا كيكون زايد.",
+"- - Mínimo recomendado.": "- - الحد الأدنى المنصوح به.",
+"A rayas, esta semana: aún no ha terminado.": "بالخطوط، هاد السيمانة: مازال ما سالاتش."
 };

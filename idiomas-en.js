@@ -2888,7 +2888,6 @@ TRADUCCIONES.en = {
 "Barra del multipower o del rack a la altura de la cadera.": "Smith machine or rack bar at hip height.",
 "Cuélgate debajo con el cuerpo recto y los talones en el suelo.": "Hang underneath with your body straight and heels on the floor.",
 "Los % comparan con las {n} semanas anteriores.": "The % compare with the previous {n} weeks.",
-"«Ahora» es la semana en curso: aún no ha terminado.": "\"Now\" is the current week: it isn't over yet.",
 "Resumen": "Summary",
 "Cuerpo": "Body",
 "Historial": "History",
@@ -3704,5 +3703,12 @@ TRADUCCIONES.en = {
 "Cuerpo de los mapas": "Body drawing",
 "El dibujo que sale en Rangos, Progreso y Social.": "The drawing shown in Ranks, Progress and Social.",
 "El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Sex and weight are used to calculate your ranks and choose the body drawing.",
-"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "Finish the workout when your cardio is done, so it counts towards the duration."
+"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "Finish the workout when your cardio is done, so it counts towards the duration.",
+"Esta": "This",
+"series por semana de media": "sets per week on average",
+"Poco: apunta a {n} o más por semana.": "Low: aim for {n} or more per week.",
+"Bien: sigue así.": "Good: keep it up.",
+"Mucho: más de {n} suele ser demasiado.": "High: more than {n} is usually too much.",
+"- - Mínimo recomendado.": "- - Recommended minimum.",
+"A rayas, esta semana: aún no ha terminado.": "Striped, this week: it isn't over yet."
 };
