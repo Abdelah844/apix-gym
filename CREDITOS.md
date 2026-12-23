@@ -172,6 +172,37 @@
 
 Desde la versión 2.5 todos los ejercicios tienen foto. Tres de ellas son **fotos de referencia**: muestran el mismo movimiento con otro material (banda elástica, fondos libres o barra) y la app lo avisa debajo de la foto.
 
+## Cuerpos de los mapas (`cuerpo.js` y `fotos/cuerpo-*.webp`)
+
+- **Origen:** js-rich-body-highlighter 0.1.1 — https://www.npmjs.com/package/js-rich-body-highlighter
+- **Licencia:** MIT. Permite usarlo, cambiarlo y venderlo dentro de la app, siempre que se incluya el aviso de abajo (también va dentro de `cuerpo.js`).
+- **Cambios hechos:** colores de la app, músculos agrupados en nuestros 12 grupos, imágenes convertidas en sombras transparentes, y en la mujer también las proporciones, el pelo, los aductores y la parte de fuera del muslo.
+- **Aviso:** el autor del paquete no explica cómo hizo los dibujos. Conviene revisarlo si algún día cambia la licencia o el paquete.
+
+```
+MIT License
+
+Copyright (c) 2026 js-rich-body-highlighter contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Animaciones
 
 Dibujos propios hechos con código (`academia.js`). Sin licencias de terceros.

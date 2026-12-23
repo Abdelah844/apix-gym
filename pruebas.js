@@ -842,6 +842,63 @@ const PRUEBAS = [
     if (nivelMusculo("gemelos", 4) !== "bien") return "En gemelos, 4 series a la semana ya están bien";
     return true;
   }],
+  ["Mapa del cuerpo", "Sale el cuerpo de hombre o de mujer según tu perfil", function () {
+    estadoPrueba({ sexo: "mujer" });
+    if (cuerpoElegido() !== "mujer") return "A una mujer le sale " + cuerpoElegido();
+    estadoPrueba({ sexo: "hombre" }); estado.ajustes.cuerpo = "mujer";
+    if (cuerpoElegido() !== "hombre") return "A un hombre le sale " + cuerpoElegido();
+    return true;
+  }],
+  ["Mapa del cuerpo", "Quien prefiere no decir su sexo elige el dibujo en Ajustes", function () {
+    estadoPrueba({ sexo: "nd" });
+    if (["hombre", "mujer"].indexOf(cuerpoElegido()) < 0) return "Sin elegir, no sale ningún cuerpo";
+    estado.ajustes.cuerpo = "mujer";
+    if (cuerpoElegido() !== "mujer") return "No hace caso a lo elegido";
+    estado.ajustes.cuerpo = "robot";
+    return validarEsquema(estado).some(function (e) { return e.includes("cuerpo"); }) || "Acepta un cuerpo que no existe";
+  }],
+  ["Mapa del cuerpo", "Los 12 músculos se pueden tocar en los dos cuerpos, con su color", function () {
+    for (const sexo of ["hombre", "mujer"]) {
+      estadoPrueba({ sexo: sexo });
+      const h = mapaCorporal(function (g) { return "color-" + g; }, "tocar");
+      for (const g in GRUPOS) {
+        if (h.indexOf('data-act="tocar" data-a="' + g + '"') < 0) return "En el cuerpo de " + sexo + " no se puede tocar " + GRUPOS[g];
+        if (h.indexOf('fill="color-' + g + '"') < 0) return "En el cuerpo de " + sexo + " no se pinta " + GRUPOS[g];
+      }
+      if (h.indexOf('data-a="aductores"') < h.indexOf('data-a="cuadriceps"')) return "Los cuádriceps tapan los aductores";
+      if (h.indexOf("cuerpo-" + sexo + "-frente") < 0 || h.indexOf("cuerpo-" + sexo + "-espalda") < 0) return "Faltan las sombras del cuerpo de " + sexo;
+      if (h.indexOf("FRENTE") < 0 || h.indexOf("ESPALDA") < 0) return "Faltan los rótulos";
+    }
+    return true;
+  }],
+  ["Mapa del cuerpo", "Cada músculo se anuncia una sola vez a los lectores de pantalla", function () {
+    estadoPrueba();
+    const h = mapaCorporal(function () { return "red"; }, "tocar");
+    for (const g in GRUPOS) {
+      const veces = h.split('aria-label="' + GRUPOS[g] + '"').length - 1;
+      if (veces !== 1) return GRUPOS[g] + " se anuncia " + veces + " veces";
+    }
+    return true;
+  }],
+  ["Mapa del cuerpo", "La silueta pequeña enseña un solo lado y no tiene botones", function () {
+    estadoPrueba();
+    const h = mapaCorporal(function () { return "red"; }, "", "espalda");
+    if (h.indexOf("data-act") >= 0) return "Tiene botones";
+    if (h.indexOf('class="silueta"') < 0) return "No lleva la clase silueta";
+    return (h.indexOf("-espalda") >= 0 && h.indexOf("-frente") < 0) || "No enseña solo la espalda";
+  }],
+  ["Mapa del cuerpo", "Sin internet se guarda solo tu cuerpo, además de las fotos de tu rutina", function () {
+    estadoPrueba({ sexo: "mujer" });
+    let l = fotosSinInternet();
+    if (imagenesCuerpo("mujer").some(function (f) { return l.indexOf(f) < 0; })) return "Sin rutina, no se guarda el cuerpo de mujer";
+    if (imagenesCuerpo("hombre").some(function (f) { return l.indexOf(f) >= 0; })) return "También descarga el cuerpo de hombre";
+    estado.rutina = { dias: [{ ejercicios: [{ id: "press-banca" }, { id: "jalon" }, { id: "press-banca" }] }] };
+    l = fotosSinInternet();
+    for (const f of fotosDe("press-banca").concat(["fotos/jalon-agarre.jpg"])) {
+      if (l.filter(function (x) { return x === f; }).length !== 1) return "Esta foto debería estar una vez: " + f;
+    }
+    return true;
+  }],
   ["2.5 Máquinas", "Hay más de 100 ejercicios y todos tienen ficha, animación y fotos", function () {
     if (EJERCICIOS.length < 100) return "Solo hay " + EJERCICIOS.length;
     const sinFoto = EJERCICIOS.filter(function (e) { return !fotosDe(e.id); }).map(function (e) { return e.id; });

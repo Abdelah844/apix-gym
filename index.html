@@ -241,9 +241,19 @@ ol.pasos, ul.pasos { margin: 0; padding-left: 20px; display: flex; flex-directio
 .chart { width: 100%; height: auto; display: block; }
 .mapa { width: 100%; max-width: 360px; margin: 0 auto; display: block; }
 .mapa.compacto { max-width: 250px; }   /* Progreso: el mapa más pequeño para que el resumen sea corto */
+/* Colores del cuerpo (cuerpo.js): salen de los del tema, así pegan en claro, en oscuro y en cada estilo */
+.mapa, .silueta { --piel: var(--surface3); --pelo: var(--muted); }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .mapa, .silueta { --piel: color-mix(in srgb, color-mix(in srgb, var(--surface3), var(--fg) 5%), var(--accent) 12%); --pelo: color-mix(in srgb, var(--piel), var(--accent) 30%); }
+  [data-estilo] .mapa, [data-estilo] .silueta { --piel: color-mix(in srgb, var(--surface3), var(--fg) 12%); --pelo: color-mix(in srgb, var(--piel), var(--accent) 24%); }
+}
 .mapa .zona { cursor: pointer; transition: opacity .15s; }
+/* Borde invisible: cuesta menos acertar con el dedo. Más ancho en los músculos estrechos */
+.mapa .zona path { stroke: transparent; stroke-width: 50; }
+.mapa :is([data-a="hombros"], [data-a="biceps"], [data-a="triceps"], [data-a="antebrazos"], [data-a="aductores"]) path { stroke-width: 130; }
 .mapa .zona:hover { opacity: .8; }
-.mapa .zona:focus-visible { outline: none; opacity: .7; stroke: var(--fg); stroke-width: 2; }
+.mapa .zona:focus-visible { outline: none; opacity: .7; }
+.mapa .zona:focus-visible path { stroke: var(--fg); stroke-width: 24; }
 .musculo { display: grid; grid-template-columns: 92px minmax(0,1fr) 30px; gap: 10px; align-items: center; font-size: .84rem; padding: 5px 0; }
 
 /* Social */
@@ -1036,6 +1046,7 @@ img.foto-fallida { visibility: hidden; }
 <script src="estiramientos.js"></script>
 <script src="academia.js"></script>
 <script src="mascota.js"></script>
+<script src="cuerpo.js"></script>
 <script src="imagen.js"></script>
 <script src="fotos.js"></script>
 <script src="sonidos.js"></script>

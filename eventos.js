@@ -54,7 +54,7 @@ const ACCIONES = {
       // El sexo y el peso hacen falta para calcular bien tus rangos (si no, se usarían datos de ejemplo)
       '<div class="grid2"><label class="f">Sexo<select id="fInvSexo">' + opciones(OP_SEXO, "") + '</select></label>' +
       '<label class="f">Peso (kg)<input id="fInvPeso" type="number" inputmode="decimal" step="0.1"></label></div>' +
-      '<p class="muted small">El sexo y el peso solo se usan para calcular tus rangos.</p>' +
+      '<p class="muted small">El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.</p>' +
       '<p class="muted small">Empiezas de cero, como cualquier usuario nuevo. Puedes cambiar tu nombre cuando quieras en Ajustes → Perfil.</p>' +
       '<p class="err" id="fInvError"></p>' +
       '<button class="btn full" data-act="entrar-invitado">Entrar</button></div>');
@@ -1047,6 +1047,7 @@ const ACCIONES = {
   // ---------- Ajustes ----------
   "tema": function (t) { estado.ajustes.tema = t; guardar(); aplicarTema(); hojaAjustes(); },
   "estilo": function (x) { estado.ajustes.estilo = x; guardar(); aplicarTema(); pintar(); hojaAjustes(); },
+  "cuerpo": function (x) { estado.ajustes.cuerpo = x; guardar(); guardarFotosRutina(); pintar(); hojaAjustes(); },
   // Pantalla «Editar perfil» de Ajustes (lo demás de Ajustes se guarda solo al cambiarlo)
   "guardar-perfil": async function () {
     const p = leerPerfil(estado.perfil.edad);
@@ -1586,31 +1587,6 @@ function pantallaEncendida() {
   }
 }
 document.addEventListener("visibilitychange", pantallaEncendida);
-// ---------- Fotos de la rutina para entrenar sin internet ----------
-// En muchos gimnasios no hay cobertura. Con internet, la app descarga en segundo plano las fotos
-// de los ejercicios de tu rutina (el service worker las guarda) y así se ven aunque luego no tengas red.
-// Una a una y con pausas, para no gastar datos de golpe ni ralentizar la app.
-async function guardarFotosRutina() {
-  if (!navigator.onLine || !("caches" in window) || !estado || !estado.rutina) return;
-  if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;   // sin service worker no se guardarían
-  const urls = [];
-  for (const dia of estado.rutina.dias) {
-    for (const x of dia.ejercicios) {
-      const f = fotosDe(x.id);
-      if (f) for (const u of f) if (urls.indexOf(u) < 0) urls.push(u);
-      if (FOTO_AGARRE[x.id]) urls.push("fotos/" + x.id + "-agarre.jpg");
-    }
-  }
-  for (const u of urls) {
-    try {
-      if (await caches.match(u)) continue;          // ya la tienes
-      await fetch(u);                               // al pedirla, el service worker la guarda
-      await new Promise(function (ok) { setTimeout(ok, 300); });
-    } catch (err) { return; }                       // sin red a mitad: se sigue otro día
-  }
-}
-setTimeout(guardarFotosRutina, 8000);                // al abrir la app, cuando ya ha cargado
-window.addEventListener("online", function () { setTimeout(guardarFotosRutina, 3000); });
 
 // Si una foto de ejercicio no se puede cargar (sin internet y aún no guardada), se oculta en vez de
 // enseñar el icono de imagen rota con su texto: queda el hueco oscuro con «Posición 1/2»
@@ -1628,20 +1604,17 @@ function guardarCampoAbierto() {
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") guardarCampoAbierto(); });
 window.addEventListener("pagehide", guardarCampoAbierto);
 
-// ---------- Fotos de tu rutina sin internet ----------
-// Con internet, descarga en segundo plano las fotos de los ejercicios de tu rutina.
+// ---------- Tu cuerpo y las fotos de tu rutina, sin internet ----------
+// Con internet, descarga en segundo plano las imágenes que vas a necesitar (ver fotosSinInternet en academia.js).
 // El service worker las guarda, y así se ven en el gimnasio aunque no haya cobertura.
 let fotosRutinaGuardadas = "";
 function guardarFotosRutina() {
-  if (!estado || !estado.rutina || !navigator.onLine || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+  if (!estado || !estado.perfil || !navigator.onLine || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
   if (navigator.connection && navigator.connection.saveData) return;      // modo "ahorro de datos": no se descarga nada extra
-  const ids = [];
-  for (const d of estado.rutina.dias || []) for (const e of d.ejercicios || []) if (ids.indexOf(e.id) < 0 && FOTOS[e.id]) ids.push(e.id);
-  const firma = ids.join(",");
-  if (!ids.length || firma === fotosRutinaGuardadas) return;
+  const lista = fotosSinInternet();
+  const firma = lista.join(",");
+  if (firma === fotosRutinaGuardadas) return;
   fotosRutinaGuardadas = firma;
-  const lista = [];
-  for (const id of ids) { lista.push("fotos/" + id + "-inicio.jpg"); lista.push("fotos/" + id + "-final.jpg"); }
   let i = 0;
   (function siguiente() {                       // de una en una, para no frenar la app
     if (i >= lista.length) return;

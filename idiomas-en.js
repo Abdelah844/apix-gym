@@ -3470,7 +3470,6 @@ TRADUCCIONES.en = {
 "Datos fiables:": "Reliable data:",
 "los pesos imposibles se bloquean y los raros quedan en revisión hasta que los confirmas.": "impossible weights are blocked and unusual ones stay under review until you confirm them.",
 "Antes se llegaba arriba demasiado pronto. Ahora cada rango vale más: Apex es nivel de élite. Si has bajado de rango, tu fuerza es la misma; lo que ha cambiado es la vara de medir, y es igual para todos.": "It used to be too easy to reach the top. Now every rank is worth more: Apex is elite level. If your rank dropped, your strength is the same; what changed is the yardstick, and it's the same for everyone.",
-"El sexo y el peso solo se usan para calcular tus rangos.": "Sex and weight are only used to calculate your ranks.",
 "Tus entrenos se quedan.": "Your workouts stay.",
 "Todo lo que has hecho como invitado pasa a tu perfil, y sigues con tu rutina.": "Everything you did as a guest moves to your profile, and you keep your routine.",
 "Empiezas de cero, como cualquier usuario nuevo. Puedes cambiar tu nombre cuando quieras en Ajustes → Perfil.": "You start from scratch, like any new user. You can change your name whenever you want in Settings → Profile.",
@@ -3701,5 +3700,8 @@ TRADUCCIONES.en = {
 "Tu primer entreno": "Your first workout",
 "Empezar mi primer entreno": "Start my first workout",
 "Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Whenever you like, let's do your first workout. I'll be with you.",
-"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "The minimum age to create a profile is now {n}. If you already used the app, you don't lose anything."
+"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "The minimum age to create a profile is now {n}. If you already used the app, you don't lose anything.",
+"Cuerpo de los mapas": "Body drawing",
+"El dibujo que sale en Rangos, Progreso y Social.": "The drawing shown in Ranks, Progress and Social.",
+"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Sex and weight are used to calculate your ranks and choose the body drawing."
 };

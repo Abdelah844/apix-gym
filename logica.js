@@ -285,6 +285,7 @@ function validarEsquema(d) {
     comprobar(entero(a.descanso, 15, 600), "Ajustes: descanso no válido.");
     comprobar([1, 1.25, 2.5, 5].includes(a.incremento) && [1, 2, 2.5].includes(a.incrementoMancuernas), "Ajustes: incrementos no válidos.");
     comprobar(["publico", "amigos", "privado"].includes(a.privacidad) && typeof a.compartir === "boolean", "Ajustes: privacidad no válida.");
+    comprobar(a.cuerpo === undefined || ["hombre", "mujer"].includes(a.cuerpo), "Ajustes: cuerpo no válido.");
   }
 
   comprobar(Array.isArray(d.sesiones), "Falta el historial de sesiones.");

@@ -3470,7 +3470,6 @@ TRADUCCIONES.fr = {
 "Datos fiables:": "Données fiables :",
 "los pesos imposibles se bloquean y los raros quedan en revisión hasta que los confirmas.": "les poids impossibles sont bloqués et les poids bizarres restent en vérification jusqu’à ce que tu les confirmes.",
 "Antes se llegaba arriba demasiado pronto. Ahora cada rango vale más: Apex es nivel de élite. Si has bajado de rango, tu fuerza es la misma; lo que ha cambiado es la vara de medir, y es igual para todos.": "Avant, on arrivait en haut trop vite. Maintenant chaque rang vaut plus : Apex, c'est le niveau élite. Si ton rang a baissé, ta force est la même ; c'est la règle de mesure qui a changé, et elle est la même pour tous.",
-"El sexo y el peso solo se usan para calcular tus rangos.": "Le sexe et le poids servent uniquement à calculer tes rangs.",
 "Tus entrenos se quedan.": "Tes séances restent.",
 "Todo lo que has hecho como invitado pasa a tu perfil, y sigues con tu rutina.": "Tout ce que tu as fait en invité passe sur ton profil, et tu gardes ta routine.",
 "Empiezas de cero, como cualquier usuario nuevo. Puedes cambiar tu nombre cuando quieras en Ajustes → Perfil.": "Tu pars de zéro, comme n’importe quel nouvel utilisateur. Tu peux changer ton nom quand tu veux dans Réglages → Profil.",
@@ -3701,5 +3700,8 @@ TRADUCCIONES.fr = {
 "Tu primer entreno": "Ta première séance",
 "Empezar mi primer entreno": "Commencer ma première séance",
 "Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "Quand tu veux, on fait ta première séance. Je t'accompagne.",
-"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "L’âge minimum pour créer un profil passe à {n} ans. Si tu utilisais déjà l’app, tu ne perds rien."
+"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "L’âge minimum pour créer un profil passe à {n} ans. Si tu utilisais déjà l’app, tu ne perds rien.",
+"Cuerpo de los mapas": "Dessin du corps",
+"El dibujo que sale en Rangos, Progreso y Social.": "Le dessin affiché dans Rangs, Progrès et Social.",
+"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Le sexe et le poids servent à calculer tes rangs et à choisir le dessin du corps."
 };

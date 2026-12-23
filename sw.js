@@ -5,12 +5,12 @@
 // Si cambias algún archivo, sube el número de VERSION para que los móviles descarguen la nueva.
 // =====================================================
 
-const VERSION = "apix-gym-2.54.126";
+const VERSION = "apix-gym-2.54.127";
 
 // Archivos que se guardan nada más instalar la app
 const ARCHIVOS = [
   "./", "./index.html", "./manifest.json", "./privacidad.html", "./borrar-cuenta.html",
-  "./traductor.js", "./cargar-idioma.js", "./datos.js", "./logica.js", "./importar.js", "./cardio.js", "./estiramientos.js", "./academia.js", "./mascota.js", "./imagen.js", "./fotos.js", "./sonidos.js", "./app.js", "./nube.js", "./eventos.js",
+  "./traductor.js", "./cargar-idioma.js", "./datos.js", "./logica.js", "./importar.js", "./cardio.js", "./estiramientos.js", "./academia.js", "./mascota.js", "./cuerpo.js", "./imagen.js", "./fotos.js", "./sonidos.js", "./app.js", "./nube.js", "./eventos.js",
   "./iconos/icono-192.png", "./iconos/icono-512.png",
   "./manrope.woff", "./chakra-petch-medium.woff", "./chakra-petch-semibold.woff", "./chakra-petch-bold.woff"
 ];
@@ -57,7 +57,7 @@ self.addEventListener("fetch", function (evento) {
   if (evento.request.method !== "GET") return;
   const url = new URL(evento.request.url);
   if (url.origin !== self.location.origin) return;
-  const esImagen = /\.(jpg|png|woff)$/.test(url.pathname);   // fotos, iconos y letras
+  const esImagen = /\.(jpg|png|webp|woff)$/.test(url.pathname);   // fotos, iconos y letras
   if (esImagen) {
     const esFoto = url.pathname.indexOf("/fotos/") >= 0;
     evento.respondWith(caches.match(evento.request).then(function (guardado) {

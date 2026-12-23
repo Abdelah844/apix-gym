@@ -1357,50 +1357,7 @@ function avisoRangosNuevosHtml() {
 
 function colorGrupo(g) {
   const p = puntosGrupo(g);
-  return p === null ? "var(--surface3)" : RANGOS[rangoDePuntos(p)].color;
-}
-
-// Mapa corporal sencillo (vista frontal y trasera)
-// colorDe: función que da el color de cada músculo (por defecto, el de su rango)
-// accion: lo que pasa al tocar un músculo (por defecto, abre su ficha de rango)
-// vista (opcional): "frente" o "espalda" → solo esa mitad, en pequeño y sin botones (para las fichas de Social)
-function mapaCorporal(colorDe, accion, vista) {
-  const color = colorDe || colorGrupo;
-  const act = accion || "ver-grupo";
-  function z(g, forma) {
-    const dibujo = forma.replace(/FILL/g, color(g));
-    if (vista) return '<g>' + dibujo + '</g>';
-    return '<g class="zona" data-act="' + act + '" data-a="' + g + '" role="button" tabindex="0" aria-label="' + GRUPOS[g] + '"><title>' + GRUPOS[g] + '</title>' + dibujo + '</g>';
-  }
-  const base = 'fill="var(--surface2)" stroke="var(--line)"';
-  let s = '<svg class="mapa" viewBox="0 0 240 230">';
-  if (vista === "frente") s = '<svg class="silueta" viewBox="0 0 120 222" aria-hidden="true">';
-  if (vista === "espalda") s = '<svg class="silueta" viewBox="120 0 120 222" aria-hidden="true">';
-  // Silueta frontal (x=60) y trasera (x=180)
-  for (const cx of [60, 180]) {
-    s += '<circle cx="' + cx + '" cy="20" r="13" ' + base + '/>' +
-      '<rect x="' + (cx - 26) + '" y="38" width="52" height="78" rx="18" ' + base + '/>' +
-      '<rect x="' + (cx - 40) + '" y="42" width="13" height="72" rx="6" ' + base + '/>' +
-      '<rect x="' + (cx + 27) + '" y="42" width="13" height="72" rx="6" ' + base + '/>' +
-      '<rect x="' + (cx - 22) + '" y="114" width="20" height="104" rx="9" ' + base + '/>' +
-      '<rect x="' + (cx + 2) + '" y="114" width="20" height="104" rx="9" ' + base + '/>';
-  }
-  const op = 'fill="FILL" fill-opacity=".85"';
-  // Frontal
-  s += z("hombros", '<ellipse cx="38" cy="46" rx="11" ry="9" ' + op + '/><ellipse cx="82" cy="46" rx="11" ry="9" ' + op + '/>');
-  s += z("pecho", '<rect x="40" y="46" width="40" height="22" rx="9" ' + op + '/>');
-  s += z("biceps", '<rect x="21" y="58" width="12" height="24" rx="6" ' + op + '/><rect x="87" y="58" width="12" height="24" rx="6" ' + op + '/>');
-  s += z("antebrazos", '<rect x="21" y="86" width="12" height="26" rx="6" ' + op + '/><rect x="87" y="86" width="12" height="26" rx="6" ' + op + '/>');
-  s += z("abdominales", '<rect x="47" y="72" width="26" height="38" rx="8" ' + op + '/>');
-  s += z("cuadriceps", '<rect x="40" y="122" width="17" height="48" rx="8" ' + op + '/><rect x="63" y="122" width="17" height="48" rx="8" ' + op + '/>');
-  s += z("gemelos", '<rect x="42" y="178" width="13" height="34" rx="6" ' + op + '/><rect x="65" y="178" width="13" height="34" rx="6" ' + op + '/><rect x="162" y="176" width="14" height="36" rx="6" ' + op + '/><rect x="184" y="176" width="14" height="36" rx="6" ' + op + '/>');
-  // Trasera
-  s += z("espalda", '<rect x="158" y="44" width="44" height="50" rx="12" ' + op + '/>');
-  s += z("triceps", '<rect x="141" y="56" width="12" height="28" rx="6" ' + op + '/><rect x="207" y="56" width="12" height="28" rx="6" ' + op + '/>');
-  s += z("gluteos", '<rect x="158" y="100" width="44" height="26" rx="12" ' + op + '/>');
-  s += z("isquios", '<rect x="160" y="130" width="17" height="42" rx="8" ' + op + '/><rect x="183" y="130" width="17" height="42" rx="8" ' + op + '/>');
-  if (!vista) s += '<text x="60" y="229" text-anchor="middle" font-size="9" fill="var(--muted)">FRENTE</text><text x="180" y="229" text-anchor="middle" font-size="9" fill="var(--muted)">ESPALDA</text>';
-  return s + '</svg>';
+  return p === null ? SIN_COLOR : RANGOS[rangoDePuntos(p)].color;
 }
 
 // =====================================================
@@ -1524,7 +1481,7 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
   for (const g in cuenta) if (cuenta[g] > 0) hayDatos = true;
   // Sin entrenos en el periodo, el muñeco sale gris (no en rojo, que desanima)
   if (!hayDatos) {
-    return '<div class="card stack"><h3>Músculos trabajados</h3>' + mapaCorporal(function () { return "var(--surface3)"; }, "grupo-progreso") +
+    return '<div class="card stack"><h3>Músculos trabajados</h3>' + mapaCorporal(function () { return SIN_COLOR; }, "grupo-progreso") +
       '<p class="muted small">Cuando entrenes, cada músculo se pintará de un color según lo que lo trabajas.</p></div>';
   }
   function colorDe(g) { return COLOR_NIVEL[nivelMusculo(g, cuenta[g] / semanas)]; }
@@ -3592,7 +3549,10 @@ function hojaAjustes(seccion) {
         const elegido = (a.estilo || "violeta") === o[0];
         return '<button data-act="estilo" data-a="' + o[0] + '" class="estilo-op' + (elegido ? " on" : "") + '" aria-pressed="' + elegido + '">' +
           '<span class="muestra" style="background:' + o[2] + '"></span><span>' + o[1] + '</span></button>';
-      }).join("") + '</div></div></div>';
+      }).join("") + '</div></div>' +
+      // El cuerpo de los mapas sale del perfil: solo lo elige quien prefiere no decir su sexo
+      (["hombre", "mujer"].indexOf(estado.perfil.sexo) >= 0 ? "" : '<div class="card stack tight"><h3>Cuerpo de los mapas</h3><p class="small muted">El dibujo que sale en Rangos, Progreso y Social.</p><div class="seg">' +
+        [["hombre", "Hombre"], ["mujer", "Mujer"]].map(function (o) { return '<button data-act="cuerpo" data-a="' + o[0] + '" class="' + (cuerpoElegido() === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div></div>') + '</div>';
   } else if (seccionAjustes === "sonido") {
     h = cabeza("Sonido y vibración") + '<div class="stack" data-ajustes><div class="card stack tight">' + chk("aSonido", a.sonido !== false, "Efectos de sonido") +
       '<label class="f">Estilo de sonido<select id="aEstiloSonido">' + opciones([["clasico", "Clásico"], ["metal", "Metal de gimnasio"]], a.estiloSonido === "metal" ? "metal" : "clasico") + '</select></label>' +
@@ -3879,7 +3839,7 @@ function pintarAscenso() {
     '<h1 class="ascenso-nombre">' + esc(a.nombre) + '</h1>' +
     '<p class="ascenso-cambio">' + (habia ? '<span class="muted">' + RANGOS[a.antes].nombre + '</span> <span aria-hidden="true" data-no-traducir>→</span> ' : "") + '<b style="color:' + color + '">' + RANGOS[a.rango].nombre + '</b></p>';
   if (a.tipo === "grupo" && a.grupo) {
-    h += '<div class="ascenso-mapa">' + mapaCorporal(function (g) { return g === a.grupo ? color : "var(--surface3)"; }, "sin-accion") + '</div>';
+    h += '<div class="ascenso-mapa">' + mapaCorporal(function (g) { return g === a.grupo ? color : SIN_COLOR; }, "sin-accion") + '</div>';
   }
   h += '<button class="btn ascenso-boton" data-act="' + (ultimo ? "ver-resumen" : "celebra-sig") + '" style="margin-top:6px;min-width:200px">' + (ultimo ? "Ver resumen" : "Siguiente") + '</button>';
   const msg = $("celebraMsg");

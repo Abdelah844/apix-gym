@@ -3470,7 +3470,6 @@ TRADUCCIONES.ary = {
 "Datos fiables:": "داتا مضمونة:",
 "los pesos imposibles se bloquean y los raros quedan en revisión hasta que los confirmas.": "الأوزان المستحيلة كيتبلوكاو، والغريبين كيبقاو ف المراجعة حتى تأكدهم.",
 "Antes se llegaba arriba demasiado pronto. Ahora cada rango vale más: Apex es nivel de élite. Si has bajado de rango, tu fuerza es la misma; lo que ha cambiado es la vara de medir, y es igual para todos.": "من قبل كان الواحد كيوصل للفوق بالزربة. دابا كل رتبة عندها قيمة كثر: Apex هو مستوى النخبة. إلا هبطتي ف الرتبة، القوة ديالك هي هي؛ اللي تبدل هو الميزان، وهو نفسو للجميع.",
-"El sexo y el peso solo se usan para calcular tus rangos.": "الجنس والوزن كيتستعملو غير باش نحسبو الرتب ديالك.",
 "Tus entrenos se quedan.": "التمارين ديالك كيبقاو.",
 "Todo lo que has hecho como invitado pasa a tu perfil, y sigues con tu rutina.": "كلشي اللي درتي كضيف كيدوز للبروفيل ديالك، وكتكمل بالروتين ديالك.",
 "Empiezas de cero, como cualquier usuario nuevo. Puedes cambiar tu nombre cuando quieras en Ajustes → Perfil.": "كتبدا من الصفر، بحال أي مستعمل جديد. تقدر تبدل السمية ديالك وقتما بغيتي ف الإعدادات ← البروفيل.",
@@ -3701,5 +3700,8 @@ TRADUCCIONES.ary = {
 "Tu primer entreno": "أول تمرين ديالك",
 "Empezar mi primer entreno": "نبدا أول تمرين ديالي",
 "Cuando quieras hacemos tu primer entreno. Yo te acompaño.": "ملي تبغي نديرو أول تمرين ديالك. أنا معاك.",
-"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "أقل عمر باش تصاوب بروفيل ولى {n} عام. إلا كنتي ديجا كتستعمل التطبيق، ما غادي تخسر والو."
+"La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "أقل عمر باش تصاوب بروفيل ولى {n} عام. إلا كنتي ديجا كتستعمل التطبيق، ما غادي تخسر والو.",
+"Cuerpo de los mapas": "الجسم ديال الخرائط",
+"El dibujo que sale en Rangos, Progreso y Social.": "الرسم اللي كيبان فالرتب والتقدم وسوسيال.",
+"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "الجنس والوزن كيتستعملو باش نحسبو الرتب ديالك ونختارو رسم الجسم."
 };

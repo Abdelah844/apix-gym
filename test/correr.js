@@ -19,7 +19,7 @@ const contexto = { console: console, localStorage: new AlmacenFalso(), Math: Mat
 vm.createContext(contexto);
 
 const raiz = path.join(__dirname, "..");
-for (const archivo of ["idiomas-en.js", "idiomas-fr.js", "idiomas-ary.js", "traductor.js", "datos.js", "logica.js", "importar.js", "cardio.js", "estiramientos.js", "academia.js", "mascota.js", "sonidos.js", "nube.js", "pruebas.js"]) {
+for (const archivo of ["idiomas-en.js", "idiomas-fr.js", "idiomas-ary.js", "traductor.js", "datos.js", "logica.js", "importar.js", "cardio.js", "estiramientos.js", "academia.js", "mascota.js", "cuerpo.js", "sonidos.js", "nube.js", "pruebas.js"]) {
   vm.runInContext(fs.readFileSync(path.join(raiz, archivo), "utf8"), contexto, { filename: archivo });
 }
 
@@ -37,6 +37,14 @@ console.log("\nFotos");
 console.log((faltan.length ? "  ✗ " : "  ✓ ") + "Todas las fotos declaradas existen en la carpeta fotos/" + (faltan.length ? "\n      → faltan " + faltan.length + ", p. ej. " + faltan[0] : ""));
 if (faltan.length) fallos++;
 resultados.push({ ok: !faltan.length });
+
+// Las sombras de los cuerpos (hombre y mujer, por delante y por detrás) también existen
+const sombras = vm.runInContext("typeof imagenesCuerpo === 'function' ? imagenesCuerpo('hombre').concat(imagenesCuerpo('mujer')) : []", contexto);
+const sinSombra = sombras.filter(function (f) { return !fs.existsSync(path.join(raiz, f)); });
+const sombrasBien = sombras.length === 4 && sinSombra.length === 0;
+console.log((sombrasBien ? "  ✓ " : "  ✗ ") + "Existen las 4 imágenes de los cuerpos" + (sombrasBien ? "" : "\n      → faltan: " + (sinSombra.join(", ") || "todas")));
+if (!sombrasBien) fallos++;
+resultados.push({ ok: sombrasBien });
 
 // App instalable (PWA): el manifest es correcto y todo lo que guarda sw.js existe
 console.log("\nApp instalable");
@@ -57,6 +65,9 @@ const sw = fs.readFileSync(path.join(raiz, "sw.js"), "utf8");
 const lista = JSON.parse(sw.match(/const ARCHIVOS = (\[[\s\S]*?\]);/)[1].replace(/\s+/g, " "));
 const noExisten = lista.filter(function (f) { return f !== "./" && !fs.existsSync(path.join(raiz, f)); });
 comprobar("Todos los archivos que guarda sw.js existen", noExisten.length === 0, "faltan: " + noExisten.join(", "));
+// Las imágenes van en la caché de fotos, que no se borra al actualizar (si no, habría que descargarlas en cada versión)
+const patronFotos = new RegExp(sw.match(/const esImagen = \/(.+)\/\.test/)[1]);
+comprobar("sw.js guarda como fotos las de ejercicios y las de los cuerpos", ["fotos/press-banca-inicio.jpg"].concat(sombras).every(function (f) { return patronFotos.test("/" + f); }), "añade el tipo de archivo a esImagen");
 let scripts = (fs.readFileSync(path.join(raiz, "index.html"), "utf8").match(/src="([^"]+\.js)"/g) || []).map(function (t) { return "./" + t.slice(5, -1); });
 // El archivo de idioma se elige al cargar (document.write): no va en ARCHIVOS, pero los 3 tienen que existir
 scripts = scripts.filter(function (f) { return f.indexOf("'") < 0; });

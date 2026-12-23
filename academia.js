@@ -906,6 +906,19 @@ function fotosDe(id) {
   return ["fotos/" + id + "-inicio.jpg", "fotos/" + id + "-final.jpg"];
 }
 
+// Imágenes que la app descarga sola para verlas sin internet: tu cuerpo (el de los mapas) y las fotos de tu rutina
+function fotosSinInternet() {
+  const lista = imagenesCuerpo(cuerpoElegido());
+  for (const dia of (estado.rutina && estado.rutina.dias) || []) {
+    for (const e of dia.ejercicios || []) {
+      const fotos = fotosDe(e.id) || [];
+      if (FOTO_AGARRE[e.id]) fotos.push("fotos/" + e.id + "-agarre.jpg");
+      for (const f of fotos) if (lista.indexOf(f) < 0) lista.push(f);
+    }
+  }
+  return lista;
+}
+
 // Ficha completa de un ejercicio (datos del ejercicio + tutorial + seguridad común)
 function fichaEjercicio(id) {
   const e = buscarEj(id);
