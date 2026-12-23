@@ -3703,5 +3703,6 @@ TRADUCCIONES.ary = {
 "La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "أقل عمر باش تصاوب بروفيل ولى {n} عام. إلا كنتي ديجا كتستعمل التطبيق، ما غادي تخسر والو.",
 "Cuerpo de los mapas": "الجسم ديال الخرائط",
 "El dibujo que sale en Rangos, Progreso y Social.": "الرسم اللي كيبان فالرتب والتقدم وسوسيال.",
-"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "الجنس والوزن كيتستعملو باش نحسبو الرتب ديالك ونختارو رسم الجسم."
+"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "الجنس والوزن كيتستعملو باش نحسبو الرتب ديالك ونختارو رسم الجسم.",
+"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "سالي التمرين ملي تكمل الكارديو، باش يتحسب فالمدة."
 };

@@ -3703,5 +3703,6 @@ TRADUCCIONES.fr = {
 "La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "L’âge minimum pour créer un profil passe à {n} ans. Si tu utilisais déjà l’app, tu ne perds rien.",
 "Cuerpo de los mapas": "Dessin du corps",
 "El dibujo que sale en Rangos, Progreso y Social.": "Le dessin affiché dans Rangs, Progrès et Social.",
-"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Le sexe et le poids servent à calculer tes rangs et à choisir le dessin du corps."
+"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Le sexe et le poids servent à calculer tes rangs et à choisir le dessin du corps.",
+"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "Termine la séance une fois le cardio fini, pour qu'il compte dans la durée."
 };

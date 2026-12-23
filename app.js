@@ -706,6 +706,8 @@ function cardioSesionHtml(a) {
   lista.forEach(function (c, i) {
     h += '<div class="row between"><span class="small">' + cardioHtml(c) + '</span><button class="icon-btn sm" data-act="quitar-cardio" data-a="' + i + '" aria-label="Quitar">' + I.cerrar + '</button></div>';
   });
+  // La duración va por el reloj hasta que terminas: los minutos de cardio no se suman solos
+  if (lista.length) h += '<p class="muted small">Termina el entreno cuando acabes el cardio, así cuenta en la duración.</p>';
   return h + '<button class="btn-reemplazar" data-act="abrir-cardio" data-a="sesion" style="margin-top:2px">＋<span>Añadir cardio</span></button></div>';
 }
 

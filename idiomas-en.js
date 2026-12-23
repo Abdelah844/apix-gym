@@ -3703,5 +3703,6 @@ TRADUCCIONES.en = {
 "La edad mínima para crear un perfil pasa a ser de {n} años. Si ya usabas la app, no pierdes nada.": "The minimum age to create a profile is now {n}. If you already used the app, you don't lose anything.",
 "Cuerpo de los mapas": "Body drawing",
 "El dibujo que sale en Rangos, Progreso y Social.": "The drawing shown in Ranks, Progress and Social.",
-"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Sex and weight are used to calculate your ranks and choose the body drawing."
+"El sexo y el peso se usan para calcular tus rangos y elegir el dibujo del cuerpo.": "Sex and weight are used to calculate your ranks and choose the body drawing.",
+"Termina el entreno cuando acabes el cardio, así cuenta en la duración.": "Finish the workout when your cardio is done, so it counts towards the duration."
 };
