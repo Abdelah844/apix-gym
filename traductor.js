@@ -39,6 +39,8 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["{x} entrenos · guardado el {x}", "{x} workouts · saved on {x}", "{x} séances · enregistré le {x}", "{x} تمرين · تسجل ف {x}"],
+  ["{x} entreno · guardado el {x}", "{x} workout · saved on {x}", "{x} séance · enregistré le {x}", "{x} تمرين · تسجل ف {x}"],
   ["Desde el {x}", "Since {x}", "Depuis le {x}", "من {x}"],
   ["{x} te ha pasado su rutina", "{x} sent you their routine", "{x} t'a envoyé son programme", "{x} صيفط ليك الروتين ديالو"],
   ["{x} te pasa su rutina", "{x} shares their routine with you", "{x} te partage son programme", "{x} كيعطيك الروتين ديالو"],

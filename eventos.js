@@ -1157,6 +1157,7 @@ const ACCIONES = {
     const r = validarImport($("importTxt").value);
     if (!r.ok) { $("importError").textContent = r.msg; return; }
     if (!pideConfirmar("importar", function () { $("hojaContenido").querySelector('[data-act="importar"]').textContent = "Pulsa otra vez para sustituir tus datos"; })) return;
+    guardarRescate(estado, "sustituido");
     estado = r.datos; recalcularHistorial(); guardar(); cerrarHoja(); tab = "inicio"; pintar();
     mensaje("Datos importados", "Se han importado " + estado.sesiones.length + " entrenos.");
   },
@@ -1321,7 +1322,26 @@ const ACCIONES = {
     if (!r.ok) { mensaje("No se ha podido cargar", r.msg); return; }
     tab = "inicio"; pintar(); toast("✓ Datos cargados desde la nube", "ok");
   },
+  "nube-juntar": async function () {
+    if (!copiaEnEspera) return;
+    const r = juntarConNube(copiaEnEspera);
+    copiaEnEspera = null; cerrarHoja();
+    if (!r.ok) { mensaje("No se han podido juntar", r.msg); return; }
+    pintar();
+    const s = await subirCopiaNube();
+    if (s.ok) toast("✓ Juntados: " + estado.sesiones.length + " entrenos", "ok"); else mensaje("No se ha podido subir", s.msg);
+  },
+  "usar-rescate": function () {
+    if (estado && !pideConfirmar("usar-rescate", function () { hojaAjustes(); })) return;
+    const r = usarRescate();
+    if (!r.ok) { mensaje("No se ha podido recuperar", r.msg); return; }
+    try { localStorage.removeItem(CLAVE_DANADO); } catch (e) { }
+    cerrarHoja(); tab = "inicio"; pintar();
+    toast("✓ Recuperados: " + estado.sesiones.length + " entrenos", "ok");
+  },
+  "guardar-danado": function () { descargarCopia(localStorage.getItem(CLAVE_DANADO) || "", "apix-gym-danado-" + hoy() + ".txt"); },
   "nube-usar-movil": async function () {
+    if (copiaEnEspera && datosValidos(copiaEnEspera.datos)) guardarRescate(copiaEnEspera.datos, "sustituido");      // lo que se va a pisar
     copiaEnEspera = null; cerrarHoja();
     toast("Subiendo los datos de este móvil…");
     const r = await subirCopiaNube();
@@ -1873,6 +1893,12 @@ document.addEventListener("change", function (ev) {
 // ---------- Arranque ----------
 iniciarTraductor();       // idiomas: traduce la pantalla si no es español (traductor.js)
 cargar();
+rescateSemanal();
+// Otra ventana de la app ha guardado algo: si aquí no hay nada a medias, se carga
+window.addEventListener("storage", function (ev) {
+  if (ev.key !== CLAVE || (estado && estado.activa) || !$("hoja").hidden || document.activeElement.matches("input, textarea, select")) return;
+  cargar(); pintar();
+});
 if (estado && estado.activa) { sesionRecuperada = true; tab = "entrenar"; }
 // Atajos del icono (manifest.json → shortcuts): "index.html?ir=progreso" abre esa pestaña.
 // Si hay un entreno a medias, manda el entreno.

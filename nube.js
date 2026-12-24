@@ -106,7 +106,12 @@ function tokenAlDia() {
 
 async function renovarSesion() {
   const r = await pedirNube("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: nube.refresco }, null, true);
-  if (r.ok && r.datos && r.datos.access_token) { guardarSesionNube(r.datos); return true; }
+  if (r.ok && r.datos && r.datos.access_token) {
+    const pendiente = nube.pendiente;                  // renovar la sesión no es cambiar datos: se deja como estaba
+    guardarSesionNube(r.datos);
+    nube.pendiente = pendiente; guardarNube();
+    return true;
+  }
   if (r.status === 400 || r.status === 401) {          // la sesión ya no vale: hay que volver a entrar
     nube.token = ""; nube.ultimoError = "Tu sesión ha caducado. Vuelve a iniciar sesión."; guardarNube();
   }
@@ -239,12 +244,31 @@ function decidirSync(hayLocal, copia, meta) {
   return meta.pendiente ? "elegir" : "bajar";
 }
 
+// Antes de bajar: si se perderían 3 entrenos o más de este móvil, mejor preguntar
+function revisarBajada(que, copia) {
+  if (que !== "bajar" || !estado || !estado.perfil || estado.modo === "demo" || !datosValidos(copia.datos)) return que;
+  return entrenosQueFaltan(estado, copia.datos) >= 3 ? "elegir" : que;
+}
+
+// Une los datos de la nube y los de este móvil. Después hay que subirlos (subirCopiaNube).
+function juntarConNube(copia) {
+  const v = validarImport(JSON.stringify({ formato: "apex-gym", version: copia.version || 1, datos: copia.datos }));
+  if (!v.ok) return { ok: false, msg: "La copia de la nube no es válida: " + v.msg };
+  const enCurso = estado.activa;
+  guardarRescate(estado, "sustituido");
+  estado = juntarDatos(estado, v.datos);
+  estado.activa = enCurso;
+  recalcularHistorial(); guardar();
+  return { ok: true };
+}
+
 // Sustituye los datos del móvil por los de la nube (se validan igual que al restaurar una copia)
 function usarCopiaNube(copia) {
   const v = validarImport(JSON.stringify({ formato: "apex-gym", version: copia.version || 1, datos: copia.datos }));
   if (!v.ok) return { ok: false, msg: "La copia de la nube no es válida: " + v.msg };
   // validarImport quita el entreno a medias: si en este móvil llevas uno, se conserva
   const enCurso = estado && estado.activa ? estado.activa : null;
+  if (estado && estado.perfil && entrenosQueFaltan(estado, v.datos)) guardarRescate(estado, "sustituido");
   estado = v.datos;
   if (enCurso) estado.activa = enCurso;
   recalcularHistorial();
@@ -264,7 +288,7 @@ async function sincronizarNube() {
     const leida = await leerCopiaNube();
     if (!leida.ok) { nube.ultimoError = leida.msg; guardarNube(); return { ok: false, msg: leida.msg }; }
     const hayLocal = !!(estado && estado.perfil && estado.modo !== "demo");
-    let que = decidirSync(hayLocal, leida.copia, nube);
+    let que = revisarBajada(decidirSync(hayLocal, leida.copia, nube), leida.copia);
     if (que === "bajar" && estado && estado.activa) que = "nada";      // nunca cambiamos los datos en mitad de un entreno
     if (que === "subir") {
       const s = await subirCopiaNube();

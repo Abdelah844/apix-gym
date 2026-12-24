@@ -6,6 +6,8 @@
 
 const CLAVE = "apexgym-v1";
 const CLAVE_COPIA = "apexgym-v1-copia";
+const CLAVE_RESCATE = "apexgym-rescate";    // los datos de antes de una sustitución, para poder volver atrás
+const CLAVE_DANADO = "apexgym-danado";      // si las dos copias se rompen, lo que quedaba (para no borrarlo)
 let estado = null;
 let ultimoGuardado = null;      // hora del último guardado correcto
 let errorGuardado = false;      // el último intento de guardar falló
@@ -55,11 +57,82 @@ function datosValidos(d) {
   return d && typeof d === "object" && d.perfil && typeof d.perfil.nombre === "string" && Array.isArray(d.sesiones);
 }
 
+// Lo último que esta ventana ha leído o escrito. Si al guardar hay otra cosa, es que ha guardado otra ventana.
+let ultimoTexto = null;
+
+// Recupera los entrenos que haya apuntado otra ventana (los que aquí no están y antes tampoco existían)
+function traerDeOtraVentana() {
+  try {
+    const texto = localStorage.getItem(CLAVE);
+    if (!texto || !ultimoTexto || texto === ultimoTexto || !estado || estado.modo === "demo") return;
+    const otra = JSON.parse(texto), antes = JSON.parse(ultimoTexto);
+    if (!datosValidos(otra) || otra.modo === "demo") return;
+    const conocidos = estado.sesiones.concat(antes.sesiones || []).map(function (s) { return s.id; });
+    const nuevos = otra.sesiones.filter(function (s) { return conocidos.indexOf(s.id) < 0; });
+    if (nuevos.length) { estado.sesiones = estado.sesiones.concat(nuevos); recalcularHistorial(); }
+    if (!estado.activa && !antes.activa && otra.activa) estado.activa = otra.activa;      // entreno empezado en la otra
+  } catch (e) { }
+}
+
+// ---------- Copia de rescate ----------
+// Antes de sustituir tus datos (nube, restaurar una copia…) se guardan los que había. Se recuperan en Ajustes.
+function leerRescate() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_RESCATE)); } catch (e) { return null; }
+}
+function borrarRescate() { try { localStorage.removeItem(CLAVE_RESCATE); } catch (e) { } }
+// motivo: "sustituido" (se han cambiado los datos) o "semanal" (una foto automática cada semana)
+function guardarRescate(datos, motivo) {
+  if (!datos || !datos.perfil || datos.modo === "demo") return;
+  const viejo = leerRescate();
+  const reciente = viejo && viejo.motivo === "sustituido" && diasEntre(viejo.fecha, hoy()) < 30;
+  if (reciente && (motivo === "semanal" || viejo.entrenos > datos.sesiones.length)) return;      // la que hay vale más
+  const r = { fecha: hoy(), motivo: motivo, entrenos: datos.sesiones.length, version: VERSION_DATOS, datos: datos };
+  try { localStorage.setItem(CLAVE_RESCATE, JSON.stringify(r)); } catch (e) { }
+}
+function rescateSemanal() {
+  const r = leerRescate();
+  if (estado && estado.sesiones.length && (!r || diasEntre(r.fecha, hoy()) >= 7)) guardarRescate(estado, "semanal");
+}
+// Vuelve a los datos del rescate. Los de ahora pasan a ser el rescate: también se puede deshacer.
+function usarRescate() {
+  const r = leerRescate();
+  if (!r) return { ok: false, msg: "No hay copia de rescate." };
+  const v = validarImport(JSON.stringify({ formato: "apex-gym", version: r.version, datos: r.datos }));
+  if (!v.ok) return v;
+  const ahora = estado, enCurso = estado && estado.activa;
+  borrarRescate(); guardarRescate(ahora, "sustituido");
+  estado = v.datos;
+  if (enCurso) estado.activa = enCurso;
+  recalcularHistorial(); guardar();
+  return { ok: true };
+}
+
+// Cuántos entrenos de «a» no están en «b»
+function entrenosQueFaltan(a, b) {
+  const ids = b.sesiones.map(function (s) { return s.id; });
+  return a.sesiones.filter(function (s) { return ids.indexOf(s.id) < 0; }).length;
+}
+
+// Junta los datos de dos sitios. El perfil y la rutina son los del que tiene más entrenos.
+function juntarDatos(a, b) {
+  const base = JSON.parse(JSON.stringify(a.sesiones.length >= b.sesiones.length ? a : b));
+  const otro = JSON.parse(JSON.stringify(a.sesiones.length >= b.sesiones.length ? b : a));
+  function sumar(lista, clave) {
+    const hay = (base[lista] || []).map(function (x) { return x[clave]; });
+    base[lista] = (base[lista] || []).concat((otro[lista] || []).filter(function (x) { return hay.indexOf(x[clave]) < 0; }));
+    base[lista].sort(function (x, y) { return x.fecha < y.fecha ? -1 : (x.fecha > y.fecha ? 1 : 0); });
+  }
+  sumar("sesiones", "id"); sumar("pesoCorporal", "fecha"); sumar("medidas", "fecha");
+  return base;
+}
+
 function guardar() {
   let texto;
+  traerDeOtraVentana();
   try { texto = JSON.stringify(estado); } catch (e) { errorGuardado = true; avisar(); return false; }
   try {
     localStorage.setItem(CLAVE, texto);
+    ultimoTexto = texto;
     localStorage.setItem(CLAVE_COPIA, texto);
     ultimoGuardado = new Date();
     errorGuardado = false;
@@ -82,10 +155,13 @@ function cargar() {
   erroresCarga = [];
   const claves = [CLAVE, CLAVE_COPIA];
   const legibles = [];
+  let roto = "";
+  try { ultimoTexto = localStorage.getItem(CLAVE); } catch (e) { }
   for (let i = 0; i < claves.length; i++) {
     try {
       const t = localStorage.getItem(claves[i]);
       if (!t) continue;
+      if (t.length > roto.length) roto = t;
       let d = JSON.parse(t);
       if (!datosValidos(d)) continue;
       d = migrarDatos(d);
@@ -99,11 +175,14 @@ function cargar() {
     estado = legibles[0].datos;
     recuperadoDeCopia = legibles[0].copia;
     erroresCarga = legibles[0].errores;
+  } else if (roto) {                         // nada se puede leer: se aparta para que el perfil nuevo no lo borre
+    try { localStorage.setItem(CLAVE_DANADO, roto); } catch (e) { }
   }
 }
 
 function borrarAlmacenamiento() {
-  try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COPIA); } catch (e) { }
+  ultimoTexto = null;
+  try { [CLAVE, CLAVE_COPIA, CLAVE_RESCATE, CLAVE_DANADO].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { }
 }
 
 // Identificador permanente (no cambia aunque cambie el nombre de usuario)

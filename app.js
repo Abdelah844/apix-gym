@@ -199,6 +199,17 @@ function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
 // BIENVENIDA Y CONFIGURACIÓN INICIAL
 // =====================================================
 
+// Solo si los datos del móvil se han roto: qué puedes hacer para recuperarlos
+function avisoDatosRotos() {
+  let roto = null;
+  try { roto = localStorage.getItem(CLAVE_DANADO); } catch (e) { }
+  if (!roto) return "";
+  return '<div class="card stack tight" style="text-align:left;border-color:var(--warn)"><p class="small"><b>No se han podido leer tus datos.</b> No los hemos borrado.</p>' +
+    (leerRescate() ? '<button class="btn full" data-act="usar-rescate">Recuperar la última copia</button>' : "") +
+    '<p class="muted small">Si tienes cuenta, inicia sesión y vuelven solos. Si no, guarda este archivo y escríbenos.</p>' +
+    '<button class="btn-sec full" data-act="guardar-danado">Guardar el archivo</button></div>';
+}
+
 function pintarBienvenida() {
   $("tabs").hidden = true;
   const VENTAJAS = [
@@ -214,7 +225,7 @@ function pintarBienvenida() {
     '<div class="welcome">' +
       insignia(8, "logo") +
       '<div><h1>Apix Gym</h1><p class="muted" style="font-size:1rem;margin-top:6px">Registra tus entrenos, sigue tu progreso y sube de rango con datos reales.</p></div>' +
-      inv.html +
+      avisoDatosRotos() + inv.html +
       '<div class="ventajas">' + v + '</div>' +
       '<button class="btn" data-act="ir-registro">' + inv.boton + '</button>' +
       '<button class="btn-sec full" data-act="abrir-cuenta" data-a="entrar">☁️ Ya tengo cuenta: iniciar sesión</button>' +
@@ -3546,7 +3557,7 @@ function hojaAjustes(seccion) {
         '<button class="btn-sec full" data-act="abrir-otra-app">📥 Traer entrenos de Hevy o Strong</button>' +
         // Con cuenta en la nube ya se guarda solo: el recordatorio no hace falta
         (conectado() ? "" : '<label class="f">Recordarme hacer copia<select id="aCopiaDias">' + opciones([[7, "Cada semana"], [14, "Cada 2 semanas"], [30, "Cada mes"], [0, "Nunca"]], a.copiaDias === undefined ? 14 : a.copiaDias) + '</select></label>') +
-      '</div>' + guardado + '</div>';
+      '</div>' + tarjetaRescate() + guardado + '</div>';
   } else if (seccionAjustes === "perfil") {
     // El perfil es un formulario con datos que se comprueban: este sí tiene botón de guardar
     h = cabeza("Editar perfil") + '<div class="stack"><div class="card stack">' + formPerfil(estado.perfil) + '</div>' +
@@ -3801,17 +3812,29 @@ function hojaPoliticaNueva() {
     '<button class="btn full" data-act="privacidad-vista">Entendido</button></div>');
 }
 
+// Ajustes → datos: volver a los datos de antes
+function tarjetaRescate() {
+  const r = leerRescate();
+  if (!r) return "";
+  return '<div class="card stack tight"><h3>🛟 Copia de rescate</h3>' +
+    '<p class="small"><b>' + r.entrenos + ' ' + plural(r.entrenos, "entreno", "entrenos") + '</b> · <span>' + fechaBonita(r.fecha) + '</span></p>' +
+    '<p class="muted small">La app la guarda sola. Sirve para volver atrás si pierdes entrenos.</p>' +
+    '<button class="btn-sec full" data-act="usar-rescate">' + (confirmar === "usar-rescate" ? "Pulsa otra vez para recuperar" : "Recuperar esta copia") + '</button></div>';
+}
+
 function hojaConflictoNube(copia) {
   copiaEnEspera = copia;
   const enNube = (copia.datos && copia.datos.sesiones ? copia.datos.sesiones.length : 0);
   const fecha = new Date(copia.actualizado).toLocaleString(localeApp(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   abrirHoja(cabeceraHoja("¿Qué datos usamos?", "Cuenta en la nube") + '<div class="stack">' +
-    '<p class="small">Hay datos distintos en la nube y en este móvil. Elige cuáles quieres conservar: <b>los otros se sustituyen</b>.</p>' +
-    '<div class="card stack tight"><h3>☁️ En la nube</h3><p class="small">' + enNube + ' entrenos · guardado el ' + esc(fecha) + '</p>' +
-      '<button class="btn full" data-act="nube-usar-nube">Usar los de la nube</button></div>' +
-    '<div class="card stack tight"><h3>📱 En este móvil</h3><p class="small">' + estado.sesiones.length + ' entrenos</p>' +
-      '<button class="btn-sec full" data-act="nube-usar-movil">Usar los de este móvil</button></div>' +
-    '<p class="muted small">Consejo: si no estás seguro, antes haz una copia en Ajustes → «Hacer copia ahora».</p></div>');
+    '<p class="small">Hay datos distintos en la nube y en este móvil.</p>' +
+    '<div class="card stack tight" style="border-color:var(--accent)"><h3>🔗 Juntar los dos</h3><p class="small">No se pierde ningún entreno. Es lo mejor si has entrenado con los dos.</p>' +
+      '<button class="btn full" data-act="nube-juntar">Juntar los dos</button></div>' +
+    '<div class="card stack tight"><h3>☁️ En la nube</h3><p class="small">' + enNube + ' ' + plural(enNube, "entreno", "entrenos") + ' · guardado el ' + esc(fecha) + '</p>' +
+      '<button class="btn-sec full" data-act="nube-usar-nube">Usar solo los de la nube</button></div>' +
+    '<div class="card stack tight"><h3>📱 En este móvil</h3><p class="small">' + estado.sesiones.length + ' ' + plural(estado.sesiones.length, "entreno", "entrenos") + '</p>' +
+      '<button class="btn-sec full" data-act="nube-usar-movil">Usar solo los de este móvil</button></div>' +
+    '<p class="muted small">Si te equivocas, los recuperas en Ajustes → Exportar e importar datos.</p></div>');
 }
 
 // pruebas.js no se carga al abrir la app (casi nadie lo usa): se descarga la primera vez que abres las pruebas

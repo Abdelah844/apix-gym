@@ -28,6 +28,14 @@ function sesionPrueba(fecha, lista, extra) {
   recalcularHistorial();
 }
 
+// Un entreno suelto (sin añadirlo al estado), con el id que se quiera
+function entrenoSuelto(id, fecha) {
+  const antes = estado.sesiones; estado.sesiones = [];
+  sesionPrueba(fecha, [["press-banca", [[60, 10]]]]);
+  const s = estado.sesiones[0]; estado.sesiones = antes; s.id = id;
+  return s;
+}
+
 // Varias sesiones de cuerpo completo, una por semana
 function historialCompleto(semanas, kgBase) {
   const ejercicios = ["press-banca", "jalon", "press-militar", "curl-barra", "extension-polea", "sentadilla", "curl-femoral-tumbado", "hip-thrust",
@@ -841,6 +849,55 @@ const PRUEBAS = [
     if (nivelMusculo("pecho", 25) !== "mucho") return "25 series de pecho a la semana deberían ser mucho";
     if (nivelMusculo("gemelos", 4) !== "bien") return "En gemelos, 4 series a la semana ya están bien";
     return true;
+  }],
+  ["No perder datos", "Si otra ventana ha guardado un entreno, no se pisa al guardar aquí", function () {
+    estadoPrueba(); estado.sesiones = [entrenoSuelto("a", "2026-03-02")]; guardar();
+    const otra = JSON.parse(localStorage.getItem(CLAVE));                       // la otra ventana apunta un entreno…
+    otra.sesiones.push(entrenoSuelto("b", "2026-03-04"));
+    localStorage.setItem(CLAVE, JSON.stringify(otra));
+    estado.ajustes.sonido = false; guardar();                                   // …y aquí solo se cambia un ajuste
+    const d = JSON.parse(localStorage.getItem(CLAVE));
+    return d.sesiones.map(function (s) { return s.id; }).join() === "a,b" && d.ajustes.sonido === false || "Quedan: " + d.sesiones.map(function (s) { return s.id; }).join();
+  }],
+  ["No perder datos", "Un entreno borrado aquí no vuelve a aparecer por culpa de la otra ventana", function () {
+    estadoPrueba(); estado.sesiones = ["a", "b"].map(function (id, i) { return entrenoSuelto(id, "2026-03-0" + (i + 2)); }); guardar();
+    const otra = JSON.parse(localStorage.getItem(CLAVE)); otra.ajustes.sonido = false; localStorage.setItem(CLAVE, JSON.stringify(otra));
+    estado.sesiones.pop(); guardar();
+    return estado.sesiones.length === 1 || "Ha vuelto el borrado";
+  }],
+  ["No perder datos", "Si la nube trae menos entrenos: pregunta, y al sustituir guarda los de antes", function () {
+    estadoPrueba(); borrarRescate();
+    estado.sesiones = ["a", "b", "c"].map(function (id, i) { return entrenoSuelto(id, "2026-03-0" + (i + 2)); }); guardar();
+    const vacia = JSON.parse(JSON.stringify(estado)); vacia.sesiones = [];
+    const copia = { version: VERSION_DATOS, actualizado: "2026-11-03T10:00:00Z", datos: vacia };
+    if (revisarBajada("bajar", copia) !== "elegir") return "Baja la copia vacía sin preguntar";
+    const n = nube; nube = { ultimaSync: "", pendiente: false }; const r = usarCopiaNube(copia); nube = n;
+    if (!r.ok || estado.sesiones.length !== 0) return "No ha usado la copia";
+    if (!leerRescate() || leerRescate().entrenos !== 3) return "No ha guardado los de antes";
+    if (!usarRescate().ok || estado.sesiones.length !== 3) return "No se recuperan";
+    return true;
+  }],
+  ["No perder datos", "Juntar los dos: salen los entrenos de los dos sitios, sin repetir y por fecha", function () {
+    estadoPrueba(); const ses = function (id, dia) { return entrenoSuelto(id, "2026-03-0" + dia); };
+    const aqui = JSON.parse(JSON.stringify(estado)), alli = JSON.parse(JSON.stringify(estado));
+    aqui.sesiones = [ses("a", 2), ses("c", 6)]; alli.sesiones = [ses("a", 2), ses("b", 4), ses("d", 8)];
+    alli.pesoCorporal = [{ fecha: "2025-02-01", kg: 77 }];
+    const j = juntarDatos(aqui, alli);
+    if (j.sesiones.map(function (s) { return s.id; }).join() !== "a,b,c,d") return j.sesiones.map(function (s) { return s.id; }).join();
+    return j.pesoCorporal.length === 2 || "Se pierde el peso corporal de un sitio";
+  }],
+  ["No perder datos", "Si las dos copias del móvil están rotas, no se borra lo que queda", function () {
+    estadoPrueba(); guardar(); borrarRescate();
+    localStorage.setItem(CLAVE, '{"perfil":{"nombre":"Ro'); localStorage.setItem(CLAVE_COPIA, "{roto"); cargar();
+    if (estado) return "Ha cargado algo roto";
+    estadoPrueba(); guardar();
+    return (localStorage.getItem(CLAVE_DANADO) || "").indexOf("Ro") > 0 || "Se ha perdido el archivo dañado";
+  }],
+  ["No perder datos", "Una copia de rescate buena no se cambia por otra con menos entrenos", function () {
+    estadoPrueba(); borrarRescate();
+    estado.sesiones = [entrenoSuelto("a", "2026-03-02")];
+    guardarRescate(estado, "sustituido"); estado.sesiones = []; guardarRescate(estado, "sustituido");
+    return leerRescate().entrenos === 1 || "La ha pisado";
   }],
   ["Mapa del cuerpo", "Sale el cuerpo de hombre o de mujer según tu perfil", function () {
     estadoPrueba({ sexo: "mujer" });
@@ -1801,6 +1858,8 @@ const PRUEBAS = [
 // Ejecuta todas las pruebas y restaura los datos del usuario
 function ejecutarPruebas() {
   const copiaEstado = JSON.stringify(estado);
+  const extras = {};
+  try { [CLAVE_RESCATE, CLAVE_DANADO].forEach(function (k) { extras[k] = localStorage.getItem(k); }); } catch (e) { }
   let copiaPrincipal = null, copiaSecundaria = null;
   try { copiaPrincipal = localStorage.getItem(CLAVE); copiaSecundaria = localStorage.getItem(CLAVE_COPIA); } catch (e) { }
   const copiaFlags = { errorGuardado: errorGuardado, recuperadoDeCopia: recuperadoDeCopia, erroresCarga: erroresCarga.slice() };
@@ -1821,6 +1880,8 @@ function ejecutarPruebas() {
   try {
     if (copiaPrincipal === null) localStorage.removeItem(CLAVE); else localStorage.setItem(CLAVE, copiaPrincipal);
     if (copiaSecundaria === null) localStorage.removeItem(CLAVE_COPIA); else localStorage.setItem(CLAVE_COPIA, copiaSecundaria);
+    for (const k in extras) if (extras[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, extras[k]);
+    ultimoTexto = copiaPrincipal;
   } catch (e) { }
   errorGuardado = copiaFlags.errorGuardado;
   recuperadoDeCopia = copiaFlags.recuperadoDeCopia;
