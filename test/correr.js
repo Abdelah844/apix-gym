@@ -89,6 +89,14 @@ comprobar("sw.js guarda todos los scripts de index.html", scripts.every(function
 
 // Pruebas que necesitan esperar (async): se hacen al final
 (async function () {
+  // Las apps Apix comparten el espacio sin internet: al actualizarse, cada una borra solo lo suyo
+  console.log("\nSin internet");
+  const funciones = {}, borradas = [], version = sw.match(/const VERSION = "([^"]+)"/)[1], fotosAhora = sw.match(/const FOTOS_CACHE = "([^"]+)"/)[1];
+  const guardadas = [version, fotosAhora, "apix-gym-1.0.0", "apex-gym-1.0.0", "apix-fotos-1", "apex-study-5.0.0", "apix-study-6.0.0", "apix-diet-1.0.0"];
+  vm.runInNewContext(sw, { self: { addEventListener: function (n, f) { funciones[n] = f; }, clients: { claim: function () {} } },
+    caches: { keys: async function () { return guardadas; }, delete: async function (n) { borradas.push(n); } } });
+  let espera; funciones.activate({ waitUntil: function (p) { espera = p; } }); await espera;
+  comprobar("Al actualizarse borra sus copias viejas y no toca las de Apix Study ni Apix Diet", borradas.join() === "apix-gym-1.0.0,apex-gym-1.0.0,apix-fotos-1", "ha borrado: " + borradas.join(", "));
   console.log("\nEnlaces");
   const r = await vm.runInContext(`(async function () {
     estadoPrueba();

@@ -5,7 +5,7 @@
 // Si cambias algún archivo, sube el número de VERSION para que los móviles descarguen la nueva.
 // =====================================================
 
-const VERSION = "apix-gym-2.54.134";
+const VERSION = "apix-gym-2.54.135";
 
 // Archivos que se guardan nada más instalar la app
 const ARCHIVOS = [
@@ -30,10 +30,18 @@ self.addEventListener("install", function (evento) {
 // Si no, los móviles siguen enseñando la foto vieja que tienen guardada.
 const FOTOS_CACHE = "apix-fotos-4";
 
+// Las apps Apix (Gym, Study…) comparten este espacio en el móvil: aquí solo se borran las copias viejas de Apix Gym.
+// Se incluyen los nombres de antes (apex-), de cuando la app se llamaba Apex Gym.
+const NOMBRES_PROPIOS = ["apix-gym-", "apex-gym-", "apix-fotos-", "apex-fotos-"];
+function esCopiaVieja(n) {
+  if (n === VERSION || n === FOTOS_CACHE) return false;
+  return NOMBRES_PROPIOS.some(function (p) { return n.indexOf(p) === 0; });
+}
+
 // 2. Activar: borra las copias de versiones antiguas y toma el control enseguida
 self.addEventListener("activate", function (evento) {
   evento.waitUntil(caches.keys().then(function (nombres) {
-    return Promise.all(nombres.filter(function (n) { return n !== VERSION && n !== FOTOS_CACHE; }).map(function (n) { return caches.delete(n); }));
+    return Promise.all(nombres.filter(esCopiaVieja).map(function (n) { return caches.delete(n); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
