@@ -1093,6 +1093,10 @@ const ACCIONES = {
   "empezar-estiramientos": function () { empezarEstiramientos(); },
   "pausa-estiramientos": function () { if (!est) return; est.pausa = !est.pausa; pintarEstiramiento(); },
   "siguiente-estiramiento": function () { if (est) siguienteEstiramiento(); },
+  "editar-cardio": function (i) {
+    formCardio = { destino: "sesion", id: estado.activa.cardio[Number(i)].id, editar: Number(i) };
+    hojaCardio();
+  },
   "cardio-tipo": function (id) {
     const min = $("cMin") ? $("cMin").value : "";      // que no se pierdan los minutos ya escritos
     formCardio.id = id; hojaCardio();
@@ -1106,9 +1110,10 @@ const ACCIONES = {
     estado.ajustes.ultimoCardio = c.id;
     if (formCardio.destino === "sesion" && estado.activa) {
       copiaSesion();
-      estado.activa.cardio = (estado.activa.cardio || []).concat([c]);
+      if (formCardio.editar >= 0) estado.activa.cardio[formCardio.editar] = c;
+      else estado.activa.cardio = (estado.activa.cardio || []).concat([c]);
       guardar(); cerrarHoja(); pintarSesion();
-      toast("Cardio añadido al entreno");
+      toast(formCardio.editar >= 0 ? "Cardio actualizado" : "Cardio añadido al entreno");
       return;
     }
     // Entreno solo de cardio: se guarda ya, como un entreno terminado

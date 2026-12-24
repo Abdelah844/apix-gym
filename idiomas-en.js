@@ -3710,5 +3710,9 @@ TRADUCCIONES.en = {
 "Bien: sigue así.": "Good: keep it up.",
 "Mucho: más de {n} suele ser demasiado.": "High: more than {n} is usually too much.",
 "- - Mínimo recomendado.": "- - Recommended minimum.",
-"A rayas, esta semana: aún no ha terminado.": "Striped, this week: it isn't over yet."
+"A rayas, esta semana: aún no ha terminado.": "Striped, this week: it isn't over yet.",
+"Editar cardio": "Edit cardio",
+"Cardio actualizado": "Cardio updated",
+"Tu récord": "Your record",
+"Igual": "No change"
 };

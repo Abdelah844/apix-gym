@@ -3710,5 +3710,9 @@ TRADUCCIONES.fr = {
 "Bien: sigue así.": "Bien : continue comme ça.",
 "Mucho: más de {n} suele ser demasiado.": "Beaucoup : plus de {n}, c'est souvent trop.",
 "- - Mínimo recomendado.": "- - Minimum recommandé.",
-"A rayas, esta semana: aún no ha terminado.": "Rayée, cette semaine : elle n'est pas encore finie."
+"A rayas, esta semana: aún no ha terminado.": "Rayée, cette semaine : elle n'est pas encore finie.",
+"Editar cardio": "Modifier le cardio",
+"Cardio actualizado": "Cardio mis à jour",
+"Tu récord": "Ton record",
+"Igual": "Pareil"
 };

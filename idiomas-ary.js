@@ -3710,5 +3710,9 @@ TRADUCCIONES.ary = {
 "Bien: sigue así.": "مزيان: كمل هكا.",
 "Mucho: más de {n} suele ser demasiado.": "بزاف: كتر من {n} غالبا كيكون زايد.",
 "- - Mínimo recomendado.": "- - الحد الأدنى المنصوح به.",
-"A rayas, esta semana: aún no ha terminado.": "بالخطوط، هاد السيمانة: مازال ما سالاتش."
+"A rayas, esta semana: aún no ha terminado.": "بالخطوط، هاد السيمانة: مازال ما سالاتش.",
+"Editar cardio": "بدّل الكارديو",
+"Cardio actualizado": "تبدّل الكارديو",
+"Tu récord": "الرقم القياسي ديالك",
+"Igual": "بحال بحال"
 };

@@ -687,7 +687,7 @@ function cardioSesionHtml(a) {
   let h = '<div class="card stack tight cardio-sesion"><div class="row between"><p class="label">🏃 Cardio</p>' +
     (lista.length ? '<span class="muted small num">' + totalCardio(a).min + ' min</span>' : "") + '</div>';
   lista.forEach(function (c, i) {
-    h += '<div class="row between"><span class="small">' + cardioHtml(c) + '</span><button class="icon-btn sm" data-act="quitar-cardio" data-a="' + i + '" aria-label="Quitar">' + I.cerrar + '</button></div>';
+    h += '<div class="row between"><button class="cardio-fila small" data-act="editar-cardio" data-a="' + i + '">' + cardioHtml(c) + '<span class="lapiz">Editar</span></button><button class="icon-btn sm" data-act="quitar-cardio" data-a="' + i + '" aria-label="Quitar">' + I.cerrar + '</button></div>';
   });
   // La duración va por el reloj hasta que terminas: los minutos de cardio no se suman solos
   if (lista.length) h += '<p class="muted small">Termina el entreno cuando acabes el cardio, así cuenta en la duración.</p>';
@@ -699,7 +699,9 @@ let formCardio = { destino: "suelto", id: "" };
 function hojaCardio(destino) {
   if (destino) formCardio = { destino: destino, id: estado.ajustes.ultimoCardio || "" };
   const tipo = buscarCardio(formCardio.id);
-  let h = cabeceraHoja("Apuntar cardio", formCardio.destino === "sesion" ? "Al final del entreno" : "Entreno de cardio") + '<div class="stack">' +
+  const viejo = formCardio.editar >= 0 ? estado.activa.cardio[formCardio.editar] : null;      // el que se está editando
+  function valor(v) { return viejo && v ? ' value="' + String(v).replace(".", ",") + '"' : ""; }
+  let h = cabeceraHoja(viejo ? "Editar cardio" : "Apuntar cardio", formCardio.destino === "sesion" ? "Al final del entreno" : "Entreno de cardio") + '<div class="stack">' +
     '<div class="cardio-tipos">' + CARDIO.map(function (c) {
       return '<button class="cardio-tipo' + (c.id === formCardio.id ? " on" : "") + '" data-act="cardio-tipo" data-a="' + c.id + '"><span class="ico">' + c.icono + '</span><span>' + c.nombre + '</span></button>';
     }).join("") + '</div>';
@@ -707,12 +709,12 @@ function hojaCardio(destino) {
     const anterior = ultimoCardio(tipo.id);
     h += '<div class="card stack tight"><p class="label">' + tipo.icono + ' <span>' + tipo.nombre + '</span></p>' +
       (anterior ? '<p class="muted small">La última vez: <span class="num">' + cardioHtml(anterior) + '</span></p>' : "") +
-      '<div class="grid2"><label class="f">Minutos<input id="cMin" type="number" inputmode="numeric" min="1" max="300" placeholder="' + (anterior ? anterior.min : 20) + '"></label>' +
-      (tipo.km ? '<label class="f">' + (usaMillas() ? "Millas (opcional)" : "Km (opcional)") + '<input id="cKm" type="text" inputmode="decimal" placeholder="' + (anterior && anterior.km ? String(distVista(anterior.km)).replace(".", ",") : "—") + '"></label>' : "") +
-      (tipo.nivel ? '<label class="f">Nivel (opcional)<input id="cNivel" type="number" inputmode="numeric" min="1" max="30" placeholder="' + (anterior && anterior.nivel ? anterior.nivel : "—") + '"></label>' : "") +
-      (tipo.inc ? '<label class="f">Inclinación % (opcional)<input id="cInc" type="text" inputmode="decimal" placeholder="' + (anterior && anterior.inc ? String(anterior.inc).replace(".", ",") : "—") + '"></label>' : "") +
+      '<div class="grid2"><label class="f">Minutos<input id="cMin" type="number" inputmode="numeric" min="1" max="300" placeholder="' + (anterior ? anterior.min : 20) + '"' + valor(viejo && viejo.min) + '></label>' +
+      (tipo.km ? '<label class="f">' + (usaMillas() ? "Millas (opcional)" : "Km (opcional)") + '<input id="cKm" type="text" inputmode="decimal" placeholder="' + (anterior && anterior.km ? String(distVista(anterior.km)).replace(".", ",") : "—") + '"' + valor(viejo && viejo.km && distVista(viejo.km)) + '></label>' : "") +
+      (tipo.nivel ? '<label class="f">Nivel (opcional)<input id="cNivel" type="number" inputmode="numeric" min="1" max="30" placeholder="' + (anterior && anterior.nivel ? anterior.nivel : "—") + '"' + valor(viejo && viejo.nivel) + '></label>' : "") +
+      (tipo.inc ? '<label class="f">Inclinación % (opcional)<input id="cInc" type="text" inputmode="decimal" placeholder="' + (anterior && anterior.inc ? String(anterior.inc).replace(".", ",") : "—") + '"' + valor(viejo && viejo.inc) + '></label>' : "") +
       '</div><p class="err" id="cardioError"></p>' +
-      '<button class="btn" data-act="guardar-cardio">' + (formCardio.destino === "sesion" ? "Añadir al entreno" : "Guardar cardio") + '</button></div>';
+      '<button class="btn" data-act="guardar-cardio">' + (viejo ? "Guardar cambios" : formCardio.destino === "sesion" ? "Añadir al entreno" : "Guardar cardio") + '</button></div>';
     if (formCardio.destino === "suelto") h += '<p class="muted small">Cuenta como entreno para tu racha y para Apix. No cambia tus rangos de fuerza.</p>';
   } else {
     h += '<p class="muted small">Elige qué has hecho.</p>';
@@ -1724,29 +1726,45 @@ function cardioProgresoHtml(ses) {
 }
 
 // Ventana: evolución de un ejercicio (se abre al tocar un ejercicio clave)
+// Lo primero que se ve: cuánto has cambiado desde el primer día de la gráfica y cuál es tu récord
+// (record: { fecha, valor } de todo el tiempo, no solo del periodo elegido)
+function resumenEvolucion(fechas, valores, unidad, record) {
+  if (valores.length < 2) return "";
+  function numero(v) { return (Math.round(v * 10) / 10).toLocaleString(localeApp()) + " " + unidad; }
+  const cambio = Math.round((valores[valores.length - 1] - valores[0]) * 10) / 10;
+  return '<div class="grid2"><div class="stat"><p class="label">Desde el ' + fechaBonita(fechas[0]) + '</p>' +
+    '<b class="num" style="font-size:1.35rem;color:' + (cambio > 0 ? "var(--good)" : "var(--fg)") + '">' + (cambio === 0 ? "Igual" : (cambio > 0 ? "+" : "−") + numero(Math.abs(cambio))) + '</b></div>' +
+    '<div class="stat"><p class="label">Tu récord</p><b class="num" style="font-size:1.35rem">' + numero(record.valor) + '</b><p class="muted small">' + fechaBonita(record.fecha) + '</p></div></div>';
+}
+
 function hojaEvolucion() {
   const hechos = ejerciciosHechos();
   if (!hechos.length) return;
   let h = "";
     if (!hechos.includes(ejGrafica)) ejGrafica = hechos[0];
     const ej = buscarEj(ejGrafica);
-    const porDia = {};
+    const todos = {};                                            // el mejor valor de cada día, de siempre
     for (const s of seriesDe(ejGrafica)) {
-      if (!enPeriodo(s.fecha, periodo)) continue;
       let v;
       if (metrica === "rm") v = rm1Mostrado(cargaSerie(ej, s.peso, s.fecha), s.reps);
       else if (metrica === "peso") v = s.peso;
       else if (metrica === "reps") v = s.reps;
       else v = s.peso * s.reps;
-      if (metrica === "tonelaje") porDia[s.fecha] = (porDia[s.fecha] || 0) + v;
-      else if (porDia[s.fecha] === undefined || v > porDia[s.fecha]) porDia[s.fecha] = v;
+      if (metrica === "tonelaje") todos[s.fecha] = (todos[s.fecha] || 0) + v;
+      else if (todos[s.fecha] === undefined || v > todos[s.fecha]) todos[s.fecha] = v;
     }
-    const fechas = Object.keys(porDia).sort();
+    function vista(f) { return metrica === "reps" ? todos[f] : pesoVista(todos[f]); }
+    const dias = Object.keys(todos).sort();
+    let mejor = dias[0];
+    for (const f of dias) if (todos[f] > todos[mejor]) mejor = f;
+    const fechas = dias.filter(function (f) { return enPeriodo(f, periodo); });      // solo lo que se dibuja
+    const valores = fechas.map(vista);
     const unidades = { rm: unidadPeso(), peso: unidadPeso(), reps: "reps", tonelaje: unidadPeso() };
     h += '<div class="stack">' +
       '<select data-cambio="ej-grafica" aria-label="Ejercicio">' + hechos.map(function (id) { return '<option value="' + id + '"' + (id === ejGrafica ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select>' +
       '<div class="seg">' + [["rm", "1RM"], ["peso", "Peso máx."], ["reps", "Reps máx."], ["tonelaje", "Tonelaje"]].map(function (o) { return '<button data-act="metrica" data-a="' + o[0] + '" class="' + (metrica === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>' +
-      graficaLinea(fechas.map(fechaBonita), fechas.map(function (f) { return metrica === "reps" ? porDia[f] : pesoVista(porDia[f]); }), unidades[metrica], null, true) +
+      (ej.asistido && metrica === "peso" ? "" : resumenEvolucion(fechas, valores, unidades[metrica], { fecha: mejor, valor: vista(mejor) })) +   // en los asistidos, menos peso es mejor
+      graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, true) +
       '<p class="muted small"><span class="punto-oro"></span> Récord: ese día superaste todo lo anterior.</p>' +
       (metrica === "rm" ? '<p class="muted small">1RM estimada con ' + FORMULAS_1RM[estado.ajustes.formula1RM || "epley"].nombre.replace(" (por defecto)", "") + '. Cámbiala en Ajustes.</p>' : "") +
       (metrica === "tonelaje" ? '<p class="muted small">Tonelaje externo de este ejercicio (kg × reps). ' + (ej.equipo === "corporal" ? "En este ejercicio no incluye tu peso corporal, así que puede ser 0." : "") + '</p>' : "") + '</div>';
