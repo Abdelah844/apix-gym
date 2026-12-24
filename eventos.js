@@ -25,7 +25,7 @@ document.addEventListener("click", function (ev) {
 });
 
 // Cerrar la hoja tocando el fondo oscuro
-$("hoja").addEventListener("click", function (ev) { if (ev.target.id === "hoja") cerrarHoja(); });
+$("hoja").addEventListener("click", function (ev) { if (ev.target.id === "hoja") ACCIONES["cerrar-hoja"](); });
 
 let toquesPro = 0, ultimoToquePro = 0;
 const ACCIONES = {
@@ -121,7 +121,10 @@ const ACCIONES = {
     estado.ajustes.privacidadAceptada = hoy() + " v" + VERSION_PRIVACIDAD + (antes.indexOf("nube") >= 0 ? " nube" : "");
     guardar(); cerrarHoja(); pintar();
   },
-  "cerrar-hoja": function () { cerrarHoja(); confirmar = ""; pintar(); },
+  "cerrar-hoja": function () {
+    // Cerrar la pantalla de ordenar en mitad de un entreno también guarda el orden nuevo
+    if ($("listaOrden") && ordenTemp && !ordenTemp.alCambiar && ordenTemp.orden.some(function (k, pos) { return k !== pos; })) { ordenTemp.alGuardar(ordenTemp.orden); return; }
+    cerrarHoja(); confirmar = ""; pintar(); },
   "abrir-ajustes": function () { confirmar = ""; hojaAjustes(""); },
   // Abre una pantalla de Ajustes ("cuenta", "perfil"...) o vuelve al menú (vacío)
   "ajustes-seccion": function (s) { confirmar = ""; hojaAjustes(s || ""); },
@@ -288,13 +291,12 @@ const ACCIONES = {
   },
   "ordenar-dia": function (i) {
     i = parseInt(i);
-    const lista = estado.rutina.dias[i].ejercicios;
+    const lista = estado.rutina.dias[i].ejercicios.slice();
+    function aplicar(orden) { estado.rutina.dias[i].ejercicios = orden.map(function (k) { return lista[k]; }); guardar(); }
     hojaOrdenar("Cambiar el orden", estado.rutina.dias[i].nombre, lista.map(function (o) { return o.id; }),
-      function (orden) {
-        estado.rutina.dias[i].ejercicios = orden.map(function (k) { return lista[k]; });
-        guardar(); hojaEditarDia(i);
-      },
-      function () { hojaEditarDia(i); });
+      function (orden) { aplicar(orden); hojaEditarDia(i); },
+      function () { aplicar(lista.map(function (x, k) { return k; })); hojaEditarDia(i); },
+      aplicar);                                     // cada movimiento se guarda al momento
   },
   "ordenar-sesion": function () {
     const a = estado.activa;
@@ -322,6 +324,7 @@ const ACCIONES = {
     if (hasta < 0 || hasta >= ordenTemp.orden.length) return;
     const k = ordenTemp.orden.splice(desde, 1)[0];
     ordenTemp.orden.splice(hasta, 0, k);
+    if (ordenTemp.alCambiar) ordenTemp.alCambiar(ordenTemp.orden);
     if (navigator.vibrate) navigator.vibrate(10);
     pintarListaOrden(hasta);
   },

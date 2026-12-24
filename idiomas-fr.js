@@ -3735,5 +3735,6 @@ TRADUCCIONES.fr = {
 "Recuperar la última copia": "Récupérer la dernière copie",
 "Si tienes cuenta, inicia sesión y vuelven solos. Si no, guarda este archivo y escríbenos.": "Si tu as un compte, connecte-toi et elles reviennent toutes seules. Sinon, enregistre ce fichier et écris-nous.",
 "Guardar el archivo": "Enregistrer le fichier",
-"No hay copia de rescate.": "Il n'y a pas de copie de secours."
+"No hay copia de rescate.": "Il n'y a pas de copie de secours.",
+"Dejarlo como estaba": "Laisser comme avant"
 };

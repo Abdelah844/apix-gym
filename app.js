@@ -2892,14 +2892,15 @@ function hojaFamosas() {
 
 // ---------- Cambiar el orden arrastrando ----------
 // Lista compacta: se mantiene pulsado el asa ⠿ y se arrastra. "orden" guarda las posiciones originales.
-let ordenTemp = null;   // { titulo, sub, ids, orden, alGuardar, alCancelar }
-function hojaOrdenar(titulo, sub, ids, alGuardar, alCancelar) {
-  ordenTemp = { titulo: titulo, sub: sub, ids: ids, orden: ids.map(function (x, k) { return k; }), alGuardar: alGuardar, alCancelar: alCancelar };
+let ordenTemp = null;   // { titulo, sub, ids, orden, alGuardar, alCancelar, alCambiar }
+// alCambiar (opcional): se llama en cada movimiento, para guardar al momento
+function hojaOrdenar(titulo, sub, ids, alGuardar, alCancelar, alCambiar) {
+  ordenTemp = { titulo: titulo, sub: sub, ids: ids, orden: ids.map(function (x, k) { return k; }), alGuardar: alGuardar, alCancelar: alCancelar, alCambiar: alCambiar };
   abrirHoja(cabeceraHoja(titulo, sub) + '<div class="stack">' +
     '<p class="muted small">Toca ▲ ▼ para subir o bajar un ejercicio, o mantén pulsado ⠿ y arrástralo.</p>' +
     '<div class="lista-orden" id="listaOrden"></div>' +
-    '<button class="btn" data-act="orden-guardar">Guardar orden</button>' +
-    '<button class="btn-sec full" data-act="orden-cancelar">Cancelar</button></div>');
+    '<button class="btn" data-act="orden-guardar">Listo</button>' +
+    '<button class="btn-sec full" data-act="orden-cancelar">Dejarlo como estaba</button></div>');
   pintarListaOrden();
 }
 
@@ -2916,7 +2917,11 @@ function pintarListaOrden(movido) {
       '<button data-act="orden-mover" data-a="' + pos + ',1" aria-label="Bajar"' + (pos === ultima ? " disabled" : "") + '>▼</button></span>' +
       '<span class="asa" aria-label="Arrastrar">⠿</span></div>';
   }).join("");
-  $("listaOrden").querySelectorAll(".asa").forEach(function (asa) { asa.addEventListener("pointerdown", empezarArrastre); });
+  $("listaOrden").querySelectorAll(".asa").forEach(function (asa) {
+    asa.addEventListener("pointerdown", empezarArrastre);
+    // En el iPhone, sin esto la ventana puede moverse en vez de arrastrar el ejercicio
+    asa.addEventListener("touchstart", function (ev) { ev.preventDefault(); }, { passive: false });
+  });
 }
 
 function empezarArrastre(ev) {
@@ -2955,6 +2960,7 @@ function empezarArrastre(ev) {
     if (destino !== desde) {
       const k = ordenTemp.orden.splice(desde, 1)[0];
       ordenTemp.orden.splice(destino, 0, k);
+      if (ordenTemp.alCambiar) ordenTemp.alCambiar(ordenTemp.orden);
       if (navigator.vibrate) navigator.vibrate(10);
     }
     pintarListaOrden();

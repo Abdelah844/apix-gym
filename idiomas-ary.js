@@ -3735,5 +3735,6 @@ TRADUCCIONES.ary = {
 "Recuperar la última copia": "رجّع آخر نسخة",
 "Si tienes cuenta, inicia sesión y vuelven solos. Si no, guarda este archivo y escríbenos.": "إلا عندك حساب، دخل ليه وكيرجعو بوحدهم. إلا ما عندكش، سجل هاد الملف وكتب لينا.",
 "Guardar el archivo": "سجل الملف",
-"No hay copia de rescate.": "ما كايناش نسخة الإنقاذ."
+"No hay copia de rescate.": "ما كايناش نسخة الإنقاذ.",
+"Dejarlo como estaba": "خليه كيفما كان"
 };

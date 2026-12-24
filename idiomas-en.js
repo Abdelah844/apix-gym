@@ -3735,5 +3735,6 @@ TRADUCCIONES.en = {
 "Recuperar la última copia": "Restore the last copy",
 "Si tienes cuenta, inicia sesión y vuelven solos. Si no, guarda este archivo y escríbenos.": "If you have an account, sign in and it comes back by itself. If not, save this file and write to us.",
 "Guardar el archivo": "Save the file",
-"No hay copia de rescate.": "There is no rescue copy."
+"No hay copia de rescate.": "There is no rescue copy.",
+"Dejarlo como estaba": "Leave it as it was"
 };
