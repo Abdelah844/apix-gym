@@ -3755,5 +3755,12 @@ TRADUCCIONES.fr = {
 "Cuádriceps y glúteo": "Quadriceps et fessiers",
 "Glúteo e isquios": "Fessiers et ischios",
 "{n} días · ~{n} min · Glúteo / Torso / Cuádriceps y glúteo / Glúteo e isquios": "{n} jours · ~{n} min · Fessiers / Haut du corps / Quadriceps et fessiers / Fessiers et ischios",
-"Ejercicios en todos los días": "Des exercices chaque jour"
+"Ejercicios en todos los días": "Des exercices chaque jour",
+"Entrenaste {n} vez.": "Tu t’es entraîné {n} fois.",
+"Entrenaste {n} veces.": "Tu t’es entraîné {n} fois.",
+"Es {n} más que el mes anterior.": "C’est {n} de plus que le mois précédent.",
+"Son {n} más que el mes anterior.": "C’est {n} de plus que le mois précédent.",
+"Es {n} menos que el mes anterior.": "C’est {n} de moins que le mois précédent.",
+"Son {n} menos que el mes anterior.": "C’est {n} de moins que le mois précédent.",
+"Igual que el mes anterior.": "Comme le mois précédent."
 };

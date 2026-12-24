@@ -3755,5 +3755,12 @@ TRADUCCIONES.en = {
 "Cuádriceps y glúteo": "Quads and glutes",
 "Glúteo e isquios": "Glutes and hamstrings",
 "{n} días · ~{n} min · Glúteo / Torso / Cuádriceps y glúteo / Glúteo e isquios": "{n} days · ~{n} min · Glutes / Upper body / Quads and glutes / Glutes and hamstrings",
-"Ejercicios en todos los días": "Exercises on every day"
+"Ejercicios en todos los días": "Exercises on every day",
+"Entrenaste {n} vez.": "You trained {n} time.",
+"Entrenaste {n} veces.": "You trained {n} times.",
+"Es {n} más que el mes anterior.": "That’s {n} more than the month before.",
+"Son {n} más que el mes anterior.": "That’s {n} more than the month before.",
+"Es {n} menos que el mes anterior.": "That’s {n} fewer than the month before.",
+"Son {n} menos que el mes anterior.": "That’s {n} fewer than the month before.",
+"Igual que el mes anterior.": "The same as the month before."
 };

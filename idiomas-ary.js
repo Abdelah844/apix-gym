@@ -3755,5 +3755,12 @@ TRADUCCIONES.ary = {
 "Cuádriceps y glúteo": "الفخد القدامي والأرداف",
 "Glúteo e isquios": "الأرداف والفخد اللوراني",
 "{n} días · ~{n} min · Glúteo / Torso / Cuádriceps y glúteo / Glúteo e isquios": "{n} أيام · ~{n} دقيقة · الأرداف / الفوق / الفخد القدامي والأرداف / الأرداف والفخد اللوراني",
-"Ejercicios en todos los días": "تمارين ف كل الأيام"
+"Ejercicios en todos los días": "تمارين ف كل الأيام",
+"Entrenaste {n} vez.": "تمرنتي {n} مرة.",
+"Entrenaste {n} veces.": "تمرنتي {n} مرات.",
+"Es {n} más que el mes anterior.": "زدتي ب {n} على الشهر اللي قبل.",
+"Son {n} más que el mes anterior.": "زدتي ب {n} على الشهر اللي قبل.",
+"Es {n} menos que el mes anterior.": "نقصتي ب {n} على الشهر اللي قبل.",
+"Son {n} menos que el mes anterior.": "نقصتي ب {n} على الشهر اللي قبل.",
+"Igual que el mes anterior.": "بحال الشهر اللي قبل."
 };

@@ -853,6 +853,7 @@ const ACCIONES = {
   "ver-logros": function () { hojaLogros(); },
   "ver-etapas": function () { hojaEtapas(); },
   "cerrar-aviso-rangos": function () { estado.ajustes.rangosV3Visto = true; guardar(); pintar(); },
+  "cerrar-mes-apix": function () { estado.ajustes.resumenMesVisto = mesParaCompartir(); guardar(); pintar(); },
   "cerrar-semana-apix": function () { estado.ajustes.resumenSemanaVisto = lunesDe(hoy()); guardar(); pintar(); },
   "ver-tutorial": function () { cerrarHoja(); mostrarTutorial(0); },
   "aviso-descanso": function () {

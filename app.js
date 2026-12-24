@@ -1421,39 +1421,21 @@ function semanasDelPeriodo(ses) {
 
 const COLOR_NIVEL = { poco: "var(--danger)", bien: "var(--good)", mucho: "var(--accent)" };
 
-// Tarjeta de arriba: Apix te dice en 3 frases cómo vas
-function resumenApixHtml(ses, prev, clave, olvidados) {
-  const frases = [];
-  let humor = "contento";
-  if (ses.length === 0) {
-    frases.push(periodo ? "Aún no hay entrenos en este periodo. ¡A por el primero!" : "Aún no hay entrenos. ¡A por el primero!");
-    humor = "descanso";
-  } else {
-    const veces = ses.length === 1 ? "1 vez" : ses.length + " veces";
-    frases.push(periodo ? "Has entrenado " + veces + " en las últimas " + (periodo / 7) + " semanas." : "Has entrenado " + veces + " en total.");
-    if (periodo) {
-      const d = ses.length - prev.length;
-      if (prev.length === 0) humor = "celebra";              // antes no había entrenos: no se compara
-      else if (d > 0) { frases.push("Son " + d + " más que en las " + (periodo / 7) + " semanas anteriores."); humor = "celebra"; }
-      else if (d < 0) { frases.push("Son " + (-d) + " menos que en las " + (periodo / 7) + " semanas anteriores."); humor = "anima"; }
-      else frases.push("Igual que en las " + (periodo / 7) + " semanas anteriores.");
-    }
-    // El ejercicio que más ha mejorado
-    let mejor = null;
-    for (const c of clave) if (c.veces >= 2 && c.cambio > 0 && (!mejor || c.cambio > mejor.cambio)) mejor = c;
-    if (mejor) frases.push("Tu mejor avance: +" + (Math.round(mejor.cambio * 10) / 10).toLocaleString(localeApp()) + " " + unidadPeso() + " en " + buscarEj(mejor.id).nombre + ".");
-  }
-  let h = '<div class="card resumen-apix">' + apixSVG(humor, "s") + '<div class="stack" style="gap:6px"><p class="label">Resumen de Apix</p>' +
-    '<p class="resumen-texto">' + frases.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join(" ") + '</p>';
-  if (ses.length && olvidados.length) {
-    const mas = olvidados.length - 3;
-    h += '<p class="small muted">Ojo, casi no entrenas: ' + olvidados.slice(0, 3).map(function (g) { return '<b class="olvidado">' + GRUPOS[g] + '</b>'; }).join(", ") +
-      (mas > 0 ? ' <span>y ' + mas + ' más</span>' : "") + '</p>';
-  }
-  const mes = mesParaCompartir();
-  const hayEntrenosMes = sesionesValidas().some(function (s) { return s.fecha.slice(0, 7) === mes; });
-  if (hayEntrenosMes) h += '<button class="btn-sec compartir-mes" data-act="compartir-mes">📸 Compartir mi mes de ' + nombreMes(mes) + '</button>';
-  return h + '</div></div>';
+// Una vez al mes, Apix te cuenta cómo te fue el mes que acaba de terminar.
+// Sale la primera semana del mes (días 1 a 7) y se puede cerrar con la ✕.
+function resumenMesApixHtml() {
+  const mes = mesDelResumen();
+  if (!mes) return "";
+  const d = datosDelMes(mes);
+  if (!d.entrenos) return "";
+  const antes = datosDelMes(mesAnterior(mes)).entrenos;
+  const frases = frasesDelMes(d.entrenos, antes);
+  if (d.mejor) frases.push("Tu mejor avance: +" + (Math.round(d.mejor.sube * 10) / 10).toLocaleString(localeApp()) + " " + unidadPeso() + " en " + buscarEj(d.mejor.id).nombre + ".");
+  const humor = antes && d.entrenos < antes ? "anima" : "contento";
+  return '<div class="card resumen-apix">' + apixSVG(humor, "s") + '<div class="stack" style="gap:6px">' +
+    '<div class="row between"><p class="label">Tu mes de ' + nombreMes(mes) + '</p><button class="btn-txt small" data-act="cerrar-mes-apix" aria-label="Cerrar">✕</button></div>' +
+    '<p class="resumen-texto">' + frases.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join(" ") + '</p>' +
+    '<button class="btn-sec compartir-mes" data-act="compartir-mes">📸 Compartir mi mes de ' + nombreMes(mes) + '</button></div></div>';
 }
 
 // Tarjeta "Tus ejercicios clave": los que más haces, con su marca y cuánto has subido
@@ -1596,12 +1578,6 @@ function consejoPesoHtml() {
 }
 
 // ---------- 9) Resumen del mes para compartir ----------
-// Los primeros 5 días de un mes se comparte el mes anterior (el que acaba de terminar)
-function mesParaCompartir() {
-  const d = new Date();
-  if (d.getDate() <= 5) d.setMonth(d.getMonth() - 1);
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-}
 function nombreMes(mes) {
   return new Date(mes + "-15T12:00:00").toLocaleDateString(localeApp(), { month: "long" });
 }
@@ -1671,14 +1647,14 @@ function pintarProgreso() {
   // Orden: lo que te dice Apix → ¿estoy más fuerte? → ¿qué me dejo? → ¿estoy yendo? → curiosidad
   // Sin ningún entreno: una sola tarjeta en vez de bloques vacíos
   if (!sesionesValidas().length) {
-    $("app").innerHTML = h.replace(/<div class="seg mini">[\s\S]*?<\/div>/, "") + resumenApixHtml(ses, prev, clave, olvidados) +
+    $("app").innerHTML = h.replace(/<div class="seg mini">[\s\S]*?<\/div>/, "") +
       '<div class="card stack"><p class="label">Tu progreso</p><h3>Aquí verás cómo mejoras</h3>' +
       '<p class="muted">Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.</p>' +
       '<button class="btn full" data-tab="entrenar">Ir a entrenar</button></div>' + retosHtml() + logrosInicioHtml() + '</div>';
     return;
   }
   h += cifrasPeriodoHtml(ses, prev);
-  h += resumenApixHtml(ses, prev, clave, olvidados);
+  h += resumenMesApixHtml();
   // La fatiga solo se enseña cuando hay que hacer algo con ella
   const fat = indiceFatiga();
   if (fat.nivel === "alta" || fat.nivel === "muy-alta") {

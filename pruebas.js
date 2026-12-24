@@ -1325,6 +1325,19 @@ const PRUEBAS = [
     const r = validarImport(exportarDatos());
     return (r.ok && r.datos.medidas.length === 1) || r.msg;
   }],
+  ["2.54 Resumen del mes", "Sale del 1 al 7, habla del mes que acaba y no vuelve al cerrarlo", function () {
+    estadoPrueba();
+    if (mesDelResumen("2027-01-01") !== "2026-12" || mesDelResumen("2027-01-07") !== "2026-12") return "No sale la primera semana";
+    if (mesDelResumen("2027-01-08") || mesDelResumen("2026-12-31")) return "Sale en días que no toca";
+    if (mesParaCompartir("2027-01-08") !== "2027-01") return "Mes para compartir mal";
+    estado.ajustes.resumenMesVisto = "2026-12";
+    return (mesDelResumen("2027-01-03") === "" && mesDelResumen("2027-02-01") === "2027-01") || "Mal al cerrarlo";
+  }],
+  ["2.54 Resumen del mes", "Compara los entrenos con el mes anterior", function () {
+    const casos = [[2, 1, "Entrenaste 2 veces. Es 1 más que el mes anterior."], [1, 5, "Entrenaste 1 vez. Son 4 menos que el mes anterior."], [3, 3, "Entrenaste 3 veces. Igual que el mes anterior."], [3, 0, "Entrenaste 3 veces."]];
+    for (const c of casos) if (frasesDelMes(c[0], c[1]).join(" ") !== c[2]) return frasesDelMes(c[0], c[1]).join(" ");
+    return true;
+  }],
   ["2.7 Rutinas famosas", "Todas las rutinas usan ejercicios que existen y pasan la validación", function () {
     estadoPrueba();
     for (const k in RUTINAS_FAMOSAS) {

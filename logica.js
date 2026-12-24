@@ -1809,6 +1809,36 @@ function avisosRutina(r) {
   return validarRutina(r).filter(function (p) { return !r.famosa || p.tipo === "vacio"; });
 }
 
+// ---------- Resumen del mes ----------
+// Los primeros 7 días de un mes se comparte el mes anterior (el que acaba de terminar)
+function mesParaCompartir(fecha) {
+  const dia = fecha || hoy();                        // "2027-01-02"
+  const mes = dia.slice(0, 7);                       // "2027-01"
+  return Number(dia.slice(8)) <= 7 ? mesAnterior(mes) : mes;
+}
+function mesAnterior(mes) {
+  const d = new Date(mes + "-15T12:00:00");
+  d.setMonth(d.getMonth() - 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+// Mes del que habla Apix en Progreso, o "" si hoy no toca (solo del día 1 al 7, y hasta que lo cierras)
+function mesDelResumen(fecha) {
+  const dia = fecha || hoy();
+  if (Number(dia.slice(8)) > 7) return "";
+  const mes = mesParaCompartir(dia);
+  return estado.ajustes.resumenMesVisto === mes ? "" : mes;
+}
+// Cuántas veces entrenaste ese mes, comparado con el anterior (si el anterior entrenaste)
+function frasesDelMes(entrenos, antes) {
+  const frases = ["Entrenaste " + (entrenos === 1 ? "1 vez" : entrenos + " veces") + "."];
+  const cambio = Math.abs(entrenos - antes);
+  const son = cambio === 1 ? "Es 1" : "Son " + cambio;
+  if (antes && entrenos > antes) frases.push(son + " más que el mes anterior.");
+  if (antes && entrenos < antes) frases.push(son + " menos que el mes anterior.");
+  if (antes && entrenos === antes) frases.push("Igual que el mes anterior.");
+  return frases;
+}
+
 // Un día de postura para añadir a tu rutina (con lo que haya en tu gimnasio)
 function diaPostura() {
   const d = rutinaDesdePlantilla("postura").rutina.dias[0];
