@@ -2815,27 +2815,28 @@ function hojaPropuesta() {
   const r = propuesta;
   const obj = objetivoVolumen(r.objetivo, r.nivel);
   const v = volumenSemanal(r);
-  const prob = validarRutina(r);
+  const prob = avisosRutina(r);
   let h = cabeceraHoja(r.compartida ? (r.autor ? esc(r.autor) + " te pasa su rutina" : "Te han pasado una rutina") : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
     ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
-    (prob.length ? '<p class="muted small">' + prob.length + ' detalle(s) a revisar abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">Pasa todas las comprobaciones de volumen, tiempo y recuperación.</p>') + '</div>';
+    (prob.length ? '<p class="muted small">' + prob.length + ' detalle(s) a revisar abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Pasa todas las comprobaciones de volumen, tiempo y recuperación.") + '</p>') + '</div>';
   r.dias.forEach(function (d) {
     const di = r.dias.indexOf(d);
     h += '<div class="card stack tight"><div class="row between"><div><p class="label">' + NOMBRES_DIAS_SEMANA[r.calendario[di]] + '</p><h3>' + esc(d.nombre) + '</h3></div><span class="muted small num">~' + duracionDia(d, r.factorDuracion) + ' min</span></div>';
-    for (const o of d.ejercicios) h += '<div class="row between small"><span>' + esc(buscarEj(o.id).nombre) + (sesionesCon(o.id) ? ' <span class="muted">· lo haces</span>' : "") + '</span><span class="muted num">' + o.series + ' × ' + o.repMin + '-' + o.repMax + '</span></div>';
+    for (const o of d.ejercicios) h += '<div class="row between small"><span>' + esc(buscarEj(o.id).nombre) + (sesionesCon(o.id) ? ' <span class="muted">· lo haces</span>' : "") + '</span><span class="muted num" style="white-space:nowrap">' + o.series + ' × ' + o.repMin + '-' + o.repMax + '</span></div>';
     h += '</div>';
   });
-  const pr = validarRutina(r);
-  const tipos = [["duracion", "Duración dentro de tu tiempo"], ["volumen-bajo", "Volumen suficiente por músculo"], ["volumen-alto", "Sin exceso de volumen"], ["recuperacion", "Recuperación entre días"]];
+  const pr = prob;
+  let tipos = [["duracion", "Duración dentro de tu tiempo"], ["volumen-bajo", "Volumen suficiente por músculo"], ["volumen-alto", "Sin exceso de volumen"], ["recuperacion", "Recuperación entre días"]];
+  if (r.famosa) tipos = [["vacio", "Ejercicios en todos los días"]];
   h += '<div class="card stack tight"><h3>Comprobaciones de la rutina completa</h3>';
   for (const t of tipos) {
     const fallos = pr.filter(function (x) { return x.tipo === t[0]; });
     h += '<div class="row small"><span style="width:20px;color:' + (fallos.length ? "var(--warn)" : "var(--good)") + '">' + (fallos.length ? "⚠" : "✓") + '</span><span class="grow">' + t[1] + '</span></div>';
     for (const x of fallos) h += '<p class="muted small" style="padding-left:30px">' + esc(x.msg) + '</p>';
   }
-  h += '<p class="muted small">La recuperación se comprueba con tu calendario: ' + r.calendario.map(function (x) { return NOMBRES_DIAS_SEMANA[x].toLowerCase(); }).join(", ") + '. Cuentan también los músculos que trabajan como secundarios.</p>';
+  if (!r.famosa) h += '<p class="muted small">La recuperación se comprueba con tu calendario: ' + r.calendario.map(function (x) { return NOMBRES_DIAS_SEMANA[x].toLowerCase(); }).join(", ") + '. Cuentan también los músculos que trabajan como secundarios.</p>';
   if (r.factorDuracion !== 1) h += '<p class="muted small">Duraciones ajustadas a lo que tardas de verdad (× ' + String(r.factorDuracion).replace(".", ",") + ').</p>';
   h += '</div>';
   h += '<div class="card"><h3 style="margin-bottom:6px">Series por semana</h3><p class="muted small" style="margin-bottom:6px">Recomendado para tu objetivo y nivel: unas ' + obj + ' por músculo.</p>';
@@ -2881,7 +2882,7 @@ function revisarNovedades() {
 
 // ---------- Rutinas famosas ----------
 function hojaFamosas() {
-  let h = cabeceraHoja("Rutinas famosas", "Listas para usar") + '<div class="stack"><p class="muted small">Rutinas clásicas que usa muchísima gente. Si falta alguna máquina en tu gimnasio, se cambia sola por una parecida.</p>';
+  let h = cabeceraHoja("Rutinas famosas", "Listas para usar") + '<div class="stack"><p class="muted small">Elige una y empieza. Si falta alguna máquina en tu gimnasio, se cambia sola por una parecida.</p>';
   for (const k in RUTINAS_FAMOSAS) {
     const r = RUTINAS_FAMOSAS[k];
     h += '<button class="card famosa" data-act="ver-famosa" data-a="' + k + '"><div class="row between"><h3>' + esc(r.nombre) + '</h3><span class="pill ' + (r.nivel === "principiante" ? "up" : (r.nivel === "avanzado" ? "pr" : "keep")) + '">' + r.nivel + '</span></div>' +

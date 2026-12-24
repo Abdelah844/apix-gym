@@ -1337,6 +1337,24 @@ const PRUEBAS = [
     }
     return true;
   }],
+  ["2.7 Rutinas famosas", "Las famosas salen listas para usar; las tuyas y un día vacío sí avisan", function () {
+    estadoPrueba();
+    for (const k in RUTINAS_FAMOSAS) {
+      const a = avisosRutina(rutinaDesdePlantilla(k).rutina);
+      if (a.length) return k + ": " + a[0].msg;
+    }
+    const r = rutinaDesdePlantilla("gluteo-pierna").rutina;
+    delete r.famosa;
+    if (!avisosRutina(r).some(function (p) { return p.tipo === "volumen-alto"; })) return "una rutina propia ya no avisa";
+    r.famosa = "gluteo-pierna"; r.dias[0].ejercicios = [];
+    return avisosRutina(r).some(function (p) { return p.tipo === "vacio"; }) || "no avisa de un día vacío";
+  }],
+  ["2.7 Rutinas famosas", "En casa solo con mancuernas no hay que cambiar ningún ejercicio", function () {
+    estadoPrueba();
+    estado.perfil.equipo = ["mancuernas", "corporal"];
+    const x = rutinaDesdePlantilla("casa-mancuernas");
+    return (x.cambios.length === 0 && x.rutina.dias.every(function (d) { return d.ejercicios.length === 5; })) || JSON.stringify(x.cambios);
+  }],
   ["2.7 Rutinas famosas", "Si no hay una máquina en tu gimnasio, la cambia por una parecida", function () {
     estadoPrueba();
     estado.noDisponibles = ["prensa"];

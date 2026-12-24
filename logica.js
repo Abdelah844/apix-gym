@@ -1749,6 +1749,28 @@ const RUTINAS_FAMOSAS = {
       diaPlantilla("Día 1", [["prensa", 3, 10, 12, 120], ["press-maquina", 3, 8, 12, 90], ["jalon", 3, 8, 12, 90], ["curl-femoral-sentado", 2, 10, 12, 75], ["elevaciones-laterales", 2, 12, 15, 60]]),
       diaPlantilla("Día 2", [["sentadilla-goblet", 3, 10, 12, 90], ["press-hombro-maquina", 3, 8, 12, 90], ["remo-maquina", 3, 8, 12, 90], ["hip-thrust-maquina", 2, 10, 12, 75], ["crunch-maquina", 2, 12, 15, 60]]),
       diaPlantilla("Día 3", [["prensa", 3, 10, 12, 120], ["press-inclinado-mancuernas", 3, 8, 12, 90], ["remo-polea", 3, 8, 12, 90], ["extension-cuadriceps", 2, 12, 15, 60], ["curl-polea", 2, 10, 12, 60]])
+    ] },
+  "dos-dias": { nombre: "Solo 2 días", nivel: "principiante", objetivo: "masa", dias: 2, duracion: 60,
+    desc: "Todo el cuerpo en dos entrenos. Para cuando tienes poco tiempo pero no quieres dejarlo.",
+    plantilla: [
+      diaPlantilla("Día 1", [["sentadilla", 3, 6, 10, 150], ["press-banca", 3, 6, 10, 150], ["remo-polea", 3, 8, 12, 90], ["curl-femoral-sentado", 3, 10, 12, 75], ["elevaciones-laterales", 3, 12, 15, 60], ["curl-barra", 2, 8, 12, 60]]),
+      diaPlantilla("Día 2", [["peso-muerto-rumano", 3, 8, 10, 150], ["prensa", 3, 10, 12, 120], ["jalon", 3, 8, 12, 90], ["press-inclinado-mancuernas", 3, 8, 12, 90], ["extension-cuerda", 2, 10, 15, 60], ["gemelos-maquina", 3, 10, 15, 60]])
+    ] },
+  // Sin banco: todo se puede hacer con un par de mancuernas y el suelo
+  "casa-mancuernas": { nombre: "En casa con mancuernas", nivel: "principiante", objetivo: "masa", dias: 3, duracion: 50,
+    desc: "Solo necesitas un par de mancuernas y un poco de sitio. No hace falta banco.",
+    plantilla: [
+      diaPlantilla("Casa A", [["sentadilla-goblet", 3, 10, 15, 90], ["flexiones", 3, 8, 15, 90], ["remo-mancuerna", 3, 8, 12, 90], ["elevaciones-laterales", 2, 12, 15, 60], ["crunch", 3, 12, 20, 45]]),
+      diaPlantilla("Casa B", [["peso-muerto-rumano-mancuernas", 3, 10, 12, 90], ["press-hombro-mancuernas", 3, 8, 12, 90], ["flexiones-cerradas", 3, 6, 12, 90], ["curl-mancuernas", 3, 10, 12, 60], ["puente-gluteo-una-pierna", 3, 10, 15, 60]]),
+      diaPlantilla("Casa C", [["zancadas", 3, 10, 12, 90], ["flexiones", 3, 8, 15, 90], ["remo-mancuerna", 3, 8, 12, 90], ["extension-nuca", 2, 10, 15, 60], ["gemelos-mancuerna", 3, 12, 20, 45]])
+    ] },
+  "gluteo-pierna": { nombre: "Glúteo y pierna", nivel: "intermedio", objetivo: "masa", dias: 4, duracion: 60,
+    desc: "Tres días de pierna con prioridad al glúteo y uno de torso para no dejar nada fuera.",
+    plantilla: [
+      diaPlantilla("Glúteo", [["hip-thrust", 4, 8, 12, 120], ["peso-muerto-rumano", 3, 8, 10, 120], ["sentadilla-bulgara", 3, 8, 12, 90], ["abductores", 3, 12, 20, 60], ["patada-gluteo", 2, 12, 15, 60]]),
+      diaPlantilla("Torso", [["jalon", 4, 8, 12, 90], ["press-inclinado-mancuernas", 3, 8, 12, 90], ["remo-polea", 3, 8, 12, 90], ["press-hombro-mancuernas", 3, 8, 12, 90], ["elevaciones-laterales", 3, 12, 15, 60], ["curl-mancuernas", 2, 10, 12, 60], ["extension-cuerda", 2, 10, 15, 60]]),
+      diaPlantilla("Cuádriceps y glúteo", [["sentadilla", 4, 6, 10, 150], ["prensa", 3, 10, 12, 120], ["extension-cuadriceps", 3, 12, 15, 60], ["aductores", 3, 12, 15, 60], ["gemelos-maquina", 3, 10, 15, 60]]),
+      diaPlantilla("Glúteo e isquios", [["hip-thrust-maquina", 3, 10, 15, 90], ["curl-femoral-sentado", 3, 10, 12, 75], ["hiperextensiones", 3, 10, 15, 75], ["abductores", 3, 15, 20, 60], ["crunch-maquina", 3, 12, 15, 60]])
     ] }
 };
 
@@ -1779,6 +1801,12 @@ function rutinaDesdePlantilla(clave) {
     calendario: calendarioPorDefecto(p.dias), factorDuracion: factorDuracion(), famosa: clave };
   r.problemas = validarRutina(r);
   return { rutina: r, cambios: cambios };
+}
+
+// Avisos que se enseñan antes de usar una rutina. Las famosas están hechas así a propósito
+// (por ejemplo, «Glúteo y pierna» lleva mucho glúteo): solo se avisa si un día se queda sin ejercicios.
+function avisosRutina(r) {
+  return validarRutina(r).filter(function (p) { return !r.famosa || p.tipo === "vacio"; });
 }
 
 // Un día de postura para añadir a tu rutina (con lo que haya en tu gimnasio)
