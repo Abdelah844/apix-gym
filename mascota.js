@@ -264,11 +264,17 @@ const MENSAJES_APIX = {
     "Entrenar tan tarde puede quitarte sueño. Mañana, si puedes, un poco antes.",
     "Entreno nocturno hecho. Ahora cena ligera y a dormir pronto.",
     "Bien por entrenar, aunque sea tarde. Hoy, a la cama sin pantallas. 😴"
-  ],
-  // Fechas especiales
-  navidad: ["Hoy turrón con permiso. Mañana lo quemamos juntos. 🎄"],
-  anioNuevo: ["Año nuevo, misma racha. Esta no se rompe. 🎆"]
+  ]
 };
+
+// Fechas especiales: una frase distinta cada día ("mes-día")
+const FRASES_FIESTA = {
+  "12-24": "Hoy turrón con permiso. Mañana lo quemamos juntos. 🎄",
+  "12-25": "Hoy las pesas pueden esperar. Disfruta del día. 🎁",
+  "12-31": "Último día del año. Mira hasta dónde has llegado. 🥳",
+  "01-01": "Año nuevo, misma racha. Esta no se rompe. 🎆"
+};
+function fraseDeFiesta(fecha) { return FRASES_FIESTA[fecha.slice(5)] || ""; }
 
 // Las mismas situaciones con el carácter «Chulo» (vacila, pero sin pasarse).
 // Si una situación no está aquí, el chulo usa la frase normal (p. ej. con molestias nunca vacila).
@@ -764,9 +770,7 @@ function estadoMascotaBase() {
     if (HITOS_RACHA.includes(semanas) && estaSemana === minimoSemanal()) return { humor: humorHoy, mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.hitoRacha, hoyF), { n: semanas }) };
   }
   // 1a-bis. Fechas especiales: Nochebuena y Navidad, Nochevieja y Año Nuevo
-  const mesDia = hoyF.slice(5);                       // "2026-12-25" → "12-25"
-  if (mesDia === "12-24" || mesDia === "12-25") return { humor: "contento", mensaje: mensajeDelDia(MENSAJES_APIX.navidad, hoyF) };
-  if (mesDia === "12-31" || mesDia === "01-01") return { humor: "contento", mensaje: mensajeDelDia(MENSAJES_APIX.anioNuevo, hoyF) };
+  if (fraseDeFiesta(hoyF)) return { humor: "contento", mensaje: fraseDeFiesta(hoyF) };
   // 1a-ter. Cómo fue el entreno de hoy (si no hubo récord, que eso es más importante):
   //         muy tarde por la noche, muy largo o de pierna
   if (ultima && ultima.fecha === hoyF && !ultima.prs.length) {

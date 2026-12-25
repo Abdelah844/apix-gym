@@ -1325,6 +1325,12 @@ const PRUEBAS = [
     const r = validarImport(exportarDatos());
     return (r.ok && r.datos.medidas.length === 1) || r.msg;
   }],
+  ["2.7 Apix", "Nochebuena, Navidad, Nochevieja y Año Nuevo tienen cada uno su frase", function () {
+    const frases = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"].map(fraseDeFiesta);
+    if (frases.some(function (f) { return !f; })) return "Falta alguna: " + frases.join(" | ");
+    if (new Set(frases).size !== 4) return "Hay frases repetidas";
+    return fraseDeFiesta("2026-12-26") === "" || "Sale en un día normal";
+  }],
   ["2.54 Resumen del mes", "Sale del 1 al 7, habla del mes que acaba y no vuelve al cerrarlo", function () {
     estadoPrueba();
     if (mesDelResumen("2027-01-01") !== "2026-12" || mesDelResumen("2027-01-07") !== "2026-12") return "No sale la primera semana";

@@ -3762,5 +3762,7 @@ TRADUCCIONES.fr = {
 "Son {n} más que el mes anterior.": "C’est {n} de plus que le mois précédent.",
 "Es {n} menos que el mes anterior.": "C’est {n} de moins que le mois précédent.",
 "Son {n} menos que el mes anterior.": "C’est {n} de moins que le mois précédent.",
-"Igual que el mes anterior.": "Comme le mois précédent."
+"Igual que el mes anterior.": "Comme le mois précédent.",
+"Hoy las pesas pueden esperar. Disfruta del día. 🎁": "Aujourd’hui, les poids peuvent attendre. Profite de ta journée. 🎁",
+"Último día del año. Mira hasta dónde has llegado. 🥳": "Dernier jour de l’année. Regarde le chemin parcouru. 🥳"
 };

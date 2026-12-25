@@ -3762,5 +3762,7 @@ TRADUCCIONES.en = {
 "Son {n} más que el mes anterior.": "That’s {n} more than the month before.",
 "Es {n} menos que el mes anterior.": "That’s {n} fewer than the month before.",
 "Son {n} menos que el mes anterior.": "That’s {n} fewer than the month before.",
-"Igual que el mes anterior.": "The same as the month before."
+"Igual que el mes anterior.": "The same as the month before.",
+"Hoy las pesas pueden esperar. Disfruta del día. 🎁": "The weights can wait today. Enjoy the day. 🎁",
+"Último día del año. Mira hasta dónde has llegado. 🥳": "Last day of the year. Look how far you’ve come. 🥳"
 };

@@ -3762,5 +3762,7 @@ TRADUCCIONES.ary = {
 "Son {n} más que el mes anterior.": "زدتي ب {n} على الشهر اللي قبل.",
 "Es {n} menos que el mes anterior.": "نقصتي ب {n} على الشهر اللي قبل.",
 "Son {n} menos que el mes anterior.": "نقصتي ب {n} على الشهر اللي قبل.",
-"Igual que el mes anterior.": "بحال الشهر اللي قبل."
+"Igual que el mes anterior.": "بحال الشهر اللي قبل.",
+"Hoy las pesas pueden esperar. Disfruta del día. 🎁": "اليوم الحديد يقدر يتسنى. استمتع بنهارك. 🎁",
+"Último día del año. Mira hasta dónde has llegado. 🥳": "آخر نهار ف العام. شوف فين وصلتي. 🥳"
 };
