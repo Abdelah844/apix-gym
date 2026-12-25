@@ -867,8 +867,10 @@ img.foto-fallida { visibility: hidden; }
 /* Perfil */
 .perfil-cab { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, var(--surface)) 0%, var(--surface) 70%); }
 .perfil-apix .apix { width: 132px; height: 132px; }
-.perfil-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 8px 0; }
-.perfil-cifras > div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.perfil-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; margin: 8px 0; }
+.perfil-cifras > div { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.perfil-cifras > div > :first-child { height: 30px; display: flex; align-items: center; justify-content: center; }
+.perfil-cifras span { white-space: nowrap; }
 .perfil-cifras b { font-family: var(--display); font-size: 1.4rem; }
 .perfil-cifras span { font-size: .74rem; color: var(--muted); }
 .racha-chip { display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--muted); font-family: var(--display); font-weight: 700; font-size: 1rem; flex: none; position: relative; }
@@ -930,8 +932,9 @@ img.foto-fallida { visibility: hidden; }
 .perfil-social { display: flex; align-items: center; gap: 14px; }
 .perfil-social .perfil-cifras { margin: 4px 0 0; }
 .rejilla-ent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.ficha-ent { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 8px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-align: left; }
-.ficha-ent .silueta { width: 100%; height: auto; max-height: 150px; }
+.ficha-ent { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 8px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-align: left; }
+.ficha-ent > .row { position: absolute; top: 8px; left: 9px; }
+.ficha-ent .silueta { width: 100%; height: auto; max-height: 176px; margin-top: 14px; }
 .ficha-nombre { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .perfil-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .racha-dias { margin-inline-start: 6px; background: color-mix(in srgb, var(--fire) 16%, transparent); color: var(--fire); border-radius: 99px; padding: 3px 10px; font-size: .82rem; font-weight: 700; white-space: nowrap; }

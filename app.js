@@ -2029,8 +2029,6 @@ function siguienteLlamaHtml(dias) {
 // ---------- Social: tu perfil con tus entrenos en cuadrícula ----------
 let entrenosVisibles = 12;        // fichas que se ven; «Ver más» enseña 12 más
 
-const MUSCULOS_FRENTE = ["pecho", "hombros", "biceps", "antebrazos", "abdominales", "cuadriceps"];
-const MUSCULOS_ESPALDA = ["espalda", "triceps", "gluteos", "isquios"];
 
 // Duración corta: «52 min» o «1 h 14 min»
 function duracionCorta(min) {
@@ -2043,16 +2041,13 @@ function duracionCorta(min) {
 // Se dibuja de frente o de espalda según dónde haya más series.
 function siluetaSesion(s) {
   const series = seriesEfectivasPorGrupo([s]);
-  let frente = 0, espalda = 0;
-  for (const g of MUSCULOS_FRENTE) frente += series[g];
-  for (const g of MUSCULOS_ESPALDA) espalda += series[g];
   const acento = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#9B7EFF";
   function color(g) {
     if (series[g] >= 3) return acento;              // trabajado de verdad
     if (series[g] > 0) return acento + "59";        // solo de apoyo: el mismo color, más transparente
     return "none";
   }
-  return mapaCorporal(color, "", espalda > frente ? "espalda" : "frente");
+  return mapaCorporal(color, "", ladoDeSesion(s));
 }
 
 // Silueta de un entreno solo de cardio: el cuerpo apagado y el corazón encendido

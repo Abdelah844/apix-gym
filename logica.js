@@ -2455,6 +2455,26 @@ function nivelMusculo(g, porSemana) {
   return "bien";
 }
 
+// Lado del cuerpo que se enseña en la ficha de un entreno: el del músculo con más series.
+// Solo cuenta el músculo principal de cada ejercicio. Si hay empate, gana el lado con más series en total.
+const MUSCULOS_DETRAS = ["espalda", "triceps", "gluteos", "isquios", "gemelos"];
+function ladoDeSesion(s) {
+  const series = {};
+  let maximo = 0, delante = 0, detras = 0;
+  for (const e of s.ejercicios) {
+    const g = buscarEj(e.id).grupo;
+    const n = e.series.filter(serieValida).length;
+    series[g] = (series[g] || 0) + n;
+    maximo = Math.max(maximo, series[g]);
+    if (MUSCULOS_DETRAS.includes(g)) detras += n; else delante += n;
+  }
+  const masTrabajados = Object.keys(series).filter(function (g) { return series[g] === maximo; });
+  const deDetras = masTrabajados.filter(function (g) { return MUSCULOS_DETRAS.includes(g); }).length;
+  if (deDetras === 0) return "frente";
+  if (deDetras === masTrabajados.length) return "espalda";
+  return detras > delante ? "espalda" : "frente";
+}
+
 function seriesEfectivasPorGrupo(sesiones) {
   const v = {};
   for (const g in GRUPOS) v[g] = 0;

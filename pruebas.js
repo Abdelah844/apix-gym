@@ -1325,6 +1325,15 @@ const PRUEBAS = [
     const r = validarImport(exportarDatos());
     return (r.ok && r.datos.medidas.length === 1) || r.msg;
   }],
+  ["3.1 Social", "La ficha enseña el lado del músculo que más has entrenado", function () {
+    estadoPrueba();
+    const tres = [[20, 10], [20, 10], [20, 10]];
+    function lado(ids) { return ladoDeSesion({ ejercicios: ids.map(function (id) { return { id: id, series: tres.map(function (x) { return { peso: x[0], reps: x[1], hecha: true, tipo: "normal" }; }) }; }) }); }
+    if (lado(["jalon", "remo-polea", "remo-barra", "curl-barra", "curl-mancuernas"]) !== "espalda") return "Espalda y bíceps sale de frente";
+    if (lado(["press-banca", "press-inclinado-mancuernas", "press-hombro-mancuernas", "extension-cuerda"]) !== "frente") return "Pecho, hombro y tríceps sale de espaldas";
+    if (lado(["curl-femoral-sentado", "extension-cuadriceps", "prensa"]) !== "frente") return "Pierna con más cuádriceps sale de espaldas";
+    return lado(["gemelos-maquina"]) === "espalda" || "Gemelos sale de frente";
+  }],
   ["2.7 Apix", "Nochebuena, Navidad, Nochevieja y Año Nuevo tienen cada uno su frase", function () {
     const frases = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"].map(fraseDeFiesta);
     if (frases.some(function (f) { return !f; })) return "Falta alguna: " + frases.join(" | ");
