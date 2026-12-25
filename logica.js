@@ -2455,6 +2455,50 @@ function nivelMusculo(g, porSemana) {
   return "bien";
 }
 
+// ---------- Corregir un entreno ya guardado ----------
+// Se trabaja sobre una copia (el «borrador»). El entreno de verdad solo cambia al pulsar «Guardar cambios».
+function borradorCorreccion(s) {
+  const copia = JSON.parse(JSON.stringify({ id: s.id, duracion: s.duracion, ejercicios: s.ejercicios }));
+  copia.inicial = JSON.stringify([copia.duracion, copia.ejercicios]);      // para saber si has cambiado algo
+  return copia;
+}
+function hayCorrecciones(b) { return JSON.stringify([b.duracion, b.ejercicios]) !== b.inicial; }
+
+// Añade una serie igual que la última de ese ejercicio
+function anadirSerieBorrador(b, ei) {
+  const series = b.ejercicios[ei].series;
+  const ultima = series[series.length - 1] || { peso: 0, reps: 10 };
+  series.push({ peso: ultima.peso, reps: ultima.reps || 10, rpe: null, hecha: true, sospechosa: false, confirmada: false });
+}
+
+// Pasa el borrador al entreno. Devuelve "" si va bien, o el fallo (y entonces no cambia nada).
+function aplicarCorreccion(s, b) {
+  if (!Number.isInteger(b.duracion) || b.duracion < 1 || b.duracion > 600) return "La duración debe estar entre 1 y 600 minutos.";
+  const quedan = b.ejercicios.filter(function (e) { return !e.quitado; });
+  if (!quedan.some(function (e) { return e.series.some(function (x) { return x.hecha; }); })) return "Tiene que quedar al menos una serie hecha. Si quieres borrar el entreno, usa «Eliminar esta sesión».";
+  for (const e of quedan) for (let i = 0; i < e.series.length; i++) {
+    const x = e.series[i], fallo = validarValores(x.peso, x.reps, x.hecha);
+    if (fallo) return buscarEj(e.id).nombre + ", serie " + (i + 1) + ": " + fallo;
+  }
+  for (const e of quedan) {
+    const original = s.ejercicios.find(function (o) { return o.id === e.id; });
+    // Una serie añadida ahora y sin marcar no se guarda
+    e.series = e.series.filter(function (x, i) { return x.hecha || (original && i < original.series.length); });
+    e.series.forEach(function (x, i) {
+      const antes = original && original.series[i];
+      if (antes && antes.peso === x.peso && antes.reps === x.reps && antes.hecha === x.hecha) return;
+      const v = x.hecha ? validarSerie(e.id, x.peso, x.reps) : { nivel: "ok", msg: "" };
+      x.sospechosa = v.nivel === "aviso"; x.aviso = v.msg; x.confirmada = false;
+      estado.metricas.correcciones++;
+    });
+    delete e.quitado;
+  }
+  s.duracion = b.duracion;
+  s.ejercicios = quedan;
+  recalcularHistorial();
+  return "";
+}
+
 // Lado del cuerpo que se enseña en la ficha de un entreno: el del músculo con más series.
 // Solo cuenta el músculo principal de cada ejercicio. Si hay empate, gana el lado con más series en total.
 const MUSCULOS_DETRAS = ["espalda", "triceps", "gluteos", "isquios", "gemelos"];

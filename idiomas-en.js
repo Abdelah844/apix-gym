@@ -3772,5 +3772,15 @@ TRADUCCIONES.en = {
 "Enciende tu llama": "Light your flame",
 "Entrena {n} días esta semana y empieza tu racha.": "Train {n} days this week and start your streak.",
 "Llevas {n} de {n} entrenos esta semana.": "{n} of {n} workouts done this week.",
-"Llama naranja": "Orange flame"
+"Llama naranja": "Orange flame",
+"Hecha": "Done",
+"✓ Entreno corregido": "✓ Workout updated",
+"Tienes cambios sin guardar. Pulsa otra vez para salir sin guardarlos.": "You have unsaved changes. Tap again to leave without saving.",
+"La duración debe estar entre {n} y {n} minutos.": "Duration must be between {n} and {n} minutes.",
+"Tiene que quedar al menos una serie hecha. Si quieres borrar el entreno, usa «Eliminar esta sesión».": "At least one completed set must remain. To delete the workout, use “Delete this session”.",
+"{n} minutos menos": "{n} minutes less",
+"{n} minutos más": "{n} minutes more",
+"Peso de la serie {n}": "Weight for set {n}",
+"Repeticiones de la serie {n}": "Reps for set {n}",
+"Serie {n} hecha": "Set {n} done"
 };

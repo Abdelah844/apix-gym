@@ -935,6 +935,21 @@ img.foto-fallida { visibility: hidden; }
 .ficha-ent { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 8px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-align: left; }
 .ficha-ent > .row { position: absolute; top: 8px; left: 9px; }
 .ficha-ent .silueta { width: 100%; height: auto; max-height: 176px; margin-top: 14px; }
+/* Corregir un entreno */
+.corr-tiempo { gap: 8px; }
+.corr-tiempo input { width: 76px; text-align: center; font-weight: 700; padding: 8px 4px; }
+.corr-fila { display: grid; grid-template-columns: 34px minmax(0,1fr) minmax(0,1fr) 48px; gap: 8px; align-items: center; background: var(--surface2); border-radius: 12px; padding: 5px 6px; text-align: center; }
+.corr-fila input { min-height: 46px; text-align: center; font-weight: 700; font-size: 1.05rem; padding: 6px 4px; background: var(--surface); }
+.corr-fila .tick { width: 48px; }
+.corr-fila.done { background: color-mix(in srgb, var(--good) 13%, var(--surface2)); }
+.corr-fila.done .tick { background: var(--good); color: var(--on-good); }
+.corr-cab { background: none; padding: 0 6px; font-size: .74rem; font-weight: 700; color: var(--muted); }
+.corr-quitado { text-decoration: line-through; }
+.corr-pie { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); padding: 12px 0 calc(20px + env(safe-area-inset-bottom, 0px)); }
+.corregir input { appearance: textfield; -moz-appearance: textfield; }
+.corregir input::-webkit-inner-spin-button, .corregir input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.corr-tiempo .icon-btn { font-size: 1.5rem; font-weight: 700; }
+.corr-pie .err:empty { display: none; }
 /* El nombre ocupa hasta dos líneas; la duración va siempre abajo, a la misma altura en toda la fila */
 .ficha-nombre { width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
 .ficha-ent > .muted { margin-top: auto; }

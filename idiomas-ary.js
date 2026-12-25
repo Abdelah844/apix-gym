@@ -3772,5 +3772,15 @@ TRADUCCIONES.ary = {
 "Enciende tu llama": "شعل الشعلة ديالك",
 "Entrena {n} días esta semana y empieza tu racha.": "تمرن {n} أيام هاد السيمانة وبدا السلسلة ديالك.",
 "Llevas {n} de {n} entrenos esta semana.": "درتي {n} من {n} تمارين هاد السيمانة.",
-"Llama naranja": "الشعلة البرتقالية"
+"Llama naranja": "الشعلة البرتقالية",
+"Hecha": "تدار",
+"✓ Entreno corregido": "✓ تصلح التمرين",
+"Tienes cambios sin guardar. Pulsa otra vez para salir sin guardarlos.": "عندك تغييرات ما تسجلوش. ضغط مرة أخرى باش تخرج بلا ما تسجلهم.",
+"La duración debe estar entre {n} y {n} minutos.": "المدة خاصها تكون بين {n} و {n} دقيقة.",
+"Tiene que quedar al menos una serie hecha. Si quieres borrar el entreno, usa «Eliminar esta sesión».": "خاص تبقى على الأقل سيري وحدة مدارة. إلا بغيتي تمسح التمرين، استعمل «مسح هاد الحصة».",
+"{n} minutos menos": "{n} دقايق ناقصة",
+"{n} minutos más": "{n} دقايق زايدة",
+"Peso de la serie {n}": "وزن السيري {n}",
+"Repeticiones de la serie {n}": "تكرارات السيري {n}",
+"Serie {n} hecha": "السيري {n} تدارت"
 };

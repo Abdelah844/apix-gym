@@ -1334,6 +1334,32 @@ const PRUEBAS = [
     if (lado(["curl-femoral-sentado", "extension-cuadriceps", "prensa"]) !== "frente") return "Pierna con más cuádriceps sale de espaldas";
     return lado(["gemelos-maquina"]) === "espalda" || "Gemelos sale de frente";
   }],
+  ["Corregir entreno", "Cambia la duración, añade una serie, quita un ejercicio y recalcula los récords", function () {
+    estadoPrueba();
+    sesionPrueba("2026-12-01", [["press-banca", [[60, 10], [60, 10]]], ["curl-barra", [[20, 10]]]]);
+    const s = estado.sesiones[0], b = borradorCorreccion(s);
+    b.duracion = 65; b.ejercicios[1].quitado = true;
+    b.ejercicios[0].series[1].peso = 62.5; anadirSerieBorrador(b, 0);
+    anadirSerieBorrador(b, 0); b.ejercicios[0].series[3].hecha = false;       // añadida por error y desmarcada: no se guarda
+    if (s.duracion !== 60 || s.ejercicios[0].series[1].peso !== 60) return "Cambia el entreno antes de guardar";
+    const fallo = aplicarCorreccion(s, b);
+    if (fallo) return fallo;
+    if (s.duracion !== 65 || s.ejercicios.length !== 1 || s.ejercicios[0].series.length !== 3) return "No guarda los cambios: " + JSON.stringify(s);
+    if (s.ejercicios[0].series[2].peso !== 62.5 || s.ejercicios[0].series[2].reps !== 10) return "La serie nueva no copia la anterior";
+    return "quitado" in s.ejercicios[0] ? "Guarda datos de más" : validarEsquema(estado).length === 0 || validarEsquema(estado).join();
+  }],
+  ["Corregir entreno", "Con un dato imposible o sin nada dentro, no cambia nada", function () {
+    estadoPrueba();
+    sesionPrueba("2026-12-01", [["press-banca", [[60, 10]]]]);
+    const s = estado.sesiones[0], antes = JSON.stringify(s);
+    let b = borradorCorreccion(s); b.ejercicios[0].series[0].reps = 0;
+    if (!aplicarCorreccion(s, b)) return "Acepta 0 repeticiones";
+    b = borradorCorreccion(s); b.duracion = 0;
+    if (!aplicarCorreccion(s, b)) return "Acepta 0 minutos";
+    b = borradorCorreccion(s); b.ejercicios[0].quitado = true;
+    if (!aplicarCorreccion(s, b)) return "Deja el entreno vacío";
+    return JSON.stringify(s) === antes || "Ha cambiado el entreno";
+  }],
   ["2.7 Apix", "Nochebuena, Navidad, Nochevieja y Año Nuevo tienen cada uno su frase", function () {
     const frases = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"].map(fraseDeFiesta);
     if (frases.some(function (f) { return !f; })) return "Falta alguna: " + frases.join(" | ");

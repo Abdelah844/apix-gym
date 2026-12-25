@@ -124,6 +124,12 @@ const ACCIONES = {
   "cerrar-hoja": function () {
     // Cerrar la pantalla de ordenar en mitad de un entreno también guarda el orden nuevo
     if ($("listaOrden") && ordenTemp && !ordenTemp.alCambiar && ordenTemp.orden.some(function (k, pos) { return k !== pos; })) { ordenTemp.alGuardar(ordenTemp.orden); return; }
+    // Si estás corrigiendo un entreno y has cambiado algo, la primera vez avisa y no se cierra
+    if ($("corrDuracion") && correccion) {
+      leerCorreccion();
+      if (hayCorrecciones(correccion) && !correccion.avisado) { correccion.avisado = true; $("edError").textContent = "Tienes cambios sin guardar. Pulsa otra vez para salir sin guardarlos."; return; }
+      correccion = null;
+    }
     cerrarHoja(); confirmar = ""; pintar(); },
   "abrir-ajustes": function () { confirmar = ""; hojaAjustes(""); },
   // Abre una pantalla de Ajustes ("cuenta", "perfil"...) o vuelve al menú (vacío)
@@ -1166,30 +1172,18 @@ const ACCIONES = {
     mensaje("Datos importados", "Se han importado " + estado.sesiones.length + " entrenos.");
   },
   "editar-sesion": function (id) { hojaEditarSesion(id); },
-  "guardar-edicion": function (id) {
-    const s = estado.sesiones.find(function (x) { return x.id === id; });
-    // Primero se valida todo con la MISMA regla que al registrar e importar; si algo es imposible, no se cambia nada
-    for (let ei = 0; ei < s.ejercicios.length; ei++) {
-      for (let si = 0; si < s.ejercicios[ei].series.length; si++) {
-        const p = pesoDesdeVista(parseFloat($("ed-p-" + ei + "-" + si).value)), r = Number($("ed-r-" + ei + "-" + si).value);
-        const hecha = $("ed-h-" + ei + "-" + si).checked;
-        const m = validarValores(p, r, hecha);
-        if (m) { $("edError").textContent = buscarEj(s.ejercicios[ei].id).nombre + ", serie " + (si + 1) + ": " + m; return; }
-      }
-    }
-    s.ejercicios.forEach(function (e, ei) {
-      e.series.forEach(function (x, si) {
-        const p = pesoDesdeVista(parseFloat($("ed-p-" + ei + "-" + si).value)), r = Number($("ed-r-" + ei + "-" + si).value);
-        const hecha = $("ed-h-" + ei + "-" + si).checked;
-        if (p !== x.peso || r !== x.reps || hecha !== x.hecha) {
-          estado.metricas.correcciones++;
-          const v = hecha ? validarSerie(e.id, p, r) : { nivel: "ok", msg: "" };
-          x.sospechosa = v.nivel === "aviso"; x.aviso = v.msg; x.confirmada = false;
-        }
-        x.peso = p; x.reps = r; x.hecha = hecha;
-      });
-    });
-    recalcularHistorial(); guardar(); hojaSesion(id);
+  "corr-tiempo": function (min) { leerCorreccion(); correccion.duracion = Math.min(600, Math.max(5, (correccion.duracion || 0) + Number(min))); pintarCorreccion(); },
+  "corr-hecha": function (ei, si) { leerCorreccion(); const x = correccion.ejercicios[ei].series[si]; x.hecha = !x.hecha; pintarCorreccion(); },
+  "corr-serie": function (ei) { leerCorreccion(); anadirSerieBorrador(correccion, Number(ei)); pintarCorreccion(); },
+  "corr-quitar": function (ei) { leerCorreccion(); const x = correccion.ejercicios[ei]; if (x.quitado) delete x.quitado; else x.quitado = true; pintarCorreccion(); },
+  "corr-cancelar": function () { const id = correccion.id; correccion = null; hojaSesion(id); },
+  "guardar-edicion": function () {
+    leerCorreccion();
+    const id = correccion.id;
+    const fallo = aplicarCorreccion(estado.sesiones.find(function (x) { return x.id === id; }), correccion);
+    if (fallo) { $("edError").textContent = fallo; return; }
+    correccion = null;
+    guardar(); hojaSesion(id); toast("✓ Entreno corregido", "ok");
   },
   "copiar-export": function () {
     const t = $("exportTxt");

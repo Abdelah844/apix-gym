@@ -3225,21 +3225,54 @@ function hojaSesion(id) {
 }
 
 // ---------- Corregir un entreno guardado ----------
+// Corregir un entreno: se ve como al entrenar (kg, repeticiones y ✓)
+let correccion = null;        // copia del entreno que estás corrigiendo
 function hojaEditarSesion(id) {
-  const s = estado.sesiones.find(function (x) { return x.id === id; });
-  let h = cabeceraHoja("Corregir entreno", esc(s.diaNombre) + " · " + fechaBonita(s.fecha)) + '<div class="stack"><p class="muted small">Al guardar se recalculan el volumen, los récords y los rangos.</p>';
-  s.ejercicios.forEach(function (e, ei) {
-    h += '<div class="card stack tight"><h3>' + esc(buscarEj(e.id).nombre) + '</h3>';
+  correccion = borradorCorreccion(estado.sesiones.find(function (x) { return x.id === id; }));
+  pintarCorreccion();
+}
+
+function pintarCorreccion() {
+  const s = estado.sesiones.find(function (x) { return x.id === correccion.id; });
+  const altura = $("hojaContenido").scrollTop;
+  const seguia = !!$("corrDuracion");               // al añadir o quitar algo, la pantalla no salta arriba
+  let h = cabeceraHoja("Corregir entreno", esc(s.diaNombre) + " · " + fechaBonita(s.fecha)) + '<div class="stack corregir">' +
+    '<div class="card row between"><label for="corrDuracion"><b>Duración</b></label><div class="row corr-tiempo">' +
+      '<button class="icon-btn" data-act="corr-tiempo" data-a="-5" aria-label="5 minutos menos">−</button>' +
+      '<input id="corrDuracion" type="number" inputmode="numeric" min="1" max="600" value="' + correccion.duracion + '"><span class="muted">min</span>' +
+      '<button class="icon-btn" data-act="corr-tiempo" data-a="5" aria-label="5 minutos más">+</button></div></div>';
+  correccion.ejercicios.forEach(function (e, ei) {
+    const nombre = esc(buscarEj(e.id).nombre);
+    if (e.quitado) {
+      h += '<div class="card row between"><span class="muted grow corr-quitado">' + nombre + '</span><button class="btn-txt small" data-act="corr-quitar" data-a="' + ei + '">Deshacer</button></div>';
+      return;
+    }
+    h += '<div class="card stack tight"><div class="row between"><h3 class="grow">' + nombre + '</h3><button class="btn-txt small btn-danger" data-act="corr-quitar" data-a="' + ei + '">Quitar</button></div>' +
+      '<div class="corr-fila corr-cab"><span>Serie</span><span>' + unidadPeso() + '</span><span>Reps</span><span>Hecha</span></div>';
     e.series.forEach(function (x, si) {
-      h += '<div class="row small"><span style="width:56px">Serie ' + (si + 1) + '</span>' +
-        '<input type="number" step="0.5" min="0" value="' + pesoVista(x.peso) + '" id="ed-p-' + ei + '-' + si + '" aria-label="Kilos" style="padding:8px">' +
-        '<span>kg ×</span><input type="number" min="0" value="' + x.reps + '" id="ed-r-' + ei + '-' + si + '" aria-label="Repeticiones" style="padding:8px">' +
-        '<label class="row small" style="gap:4px"><input type="checkbox" id="ed-h-' + ei + '-' + si + '"' + (x.hecha ? " checked" : "") + ' style="width:18px;height:18px">hecha</label></div>';
+      const lugar = ' data-e="' + ei + '" data-s="' + si + '"';
+      h += '<div class="corr-fila' + (x.hecha ? " done" : "") + '"><b class="num">' + (si + 1) + '</b>' +
+        '<input class="corr-peso" type="number" inputmode="decimal" step="0.5" min="0"' + lugar + ' value="' + pesoVista(x.peso) + '" aria-label="Peso de la serie ' + (si + 1) + '">' +
+        '<input class="corr-reps" type="number" inputmode="numeric" min="0"' + lugar + ' value="' + x.reps + '" aria-label="Repeticiones de la serie ' + (si + 1) + '">' +
+        '<button class="tick" data-act="corr-hecha" data-a="' + ei + '" data-b="' + si + '" aria-pressed="' + x.hecha + '" aria-label="Serie ' + (si + 1) + ' hecha">' + I.check + '</button></div>';
     });
-    h += '</div>';
+    h += '<button class="btn-txt small" data-act="corr-serie" data-a="' + ei + '">+ Añadir serie</button></div>';
   });
-  h += '<p class="err" id="edError"></p><button class="btn" data-act="guardar-edicion" data-a="' + id + '">Guardar cambios</button><button class="btn-sec full" data-act="ver-sesion" data-a="' + id + '">Cancelar</button></div>';
+  h += '<div class="corr-pie"><p class="err" id="edError" role="alert"></p><div class="row" style="gap:10px">' +
+    '<button class="btn-sec" data-act="corr-cancelar">Cancelar</button><button class="btn grow" data-act="guardar-edicion">Guardar cambios</button></div></div></div>';
   abrirHoja(h);
+  if (seguia) $("hojaContenido").scrollTop = altura;
+}
+
+// Lo que has escrito en las casillas pasa al borrador
+function leerCorreccion() {
+  correccion.duracion = Math.round(Number($("corrDuracion").value));
+  $("hojaContenido").querySelectorAll(".corr-peso, .corr-reps").forEach(function (casilla) {
+    if (casilla.value === casilla.defaultValue) return;                    // sin tocar: se queda el valor exacto
+    const x = correccion.ejercicios[casilla.dataset.e].series[casilla.dataset.s];
+    if (casilla.classList.contains("corr-peso")) x.peso = pesoDesdeVista(parseFloat(casilla.value));
+    else x.reps = Number(casilla.value);
+  });
 }
 
 // ---------- Importar ----------

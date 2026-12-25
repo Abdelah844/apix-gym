@@ -3772,5 +3772,15 @@ TRADUCCIONES.fr = {
 "Enciende tu llama": "Allume ta flamme",
 "Entrena {n} días esta semana y empieza tu racha.": "Entraîne-toi {n} jours cette semaine et commence ta série.",
 "Llevas {n} de {n} entrenos esta semana.": "Séances cette semaine : {n} sur {n}.",
-"Llama naranja": "Flamme orange"
+"Llama naranja": "Flamme orange",
+"Hecha": "Faite",
+"✓ Entreno corregido": "✓ Séance corrigée",
+"Tienes cambios sin guardar. Pulsa otra vez para salir sin guardarlos.": "Tu as des modifications non enregistrées. Appuie encore pour quitter sans enregistrer.",
+"La duración debe estar entre {n} y {n} minutos.": "La durée doit être entre {n} et {n} minutes.",
+"Tiene que quedar al menos una serie hecha. Si quieres borrar el entreno, usa «Eliminar esta sesión».": "Il doit rester au moins une série faite. Pour supprimer la séance, utilise « Supprimer cette séance ».",
+"{n} minutos menos": "{n} minutes de moins",
+"{n} minutos más": "{n} minutes de plus",
+"Peso de la serie {n}": "Poids de la série {n}",
+"Repeticiones de la serie {n}": "Répétitions de la série {n}",
+"Serie {n} hecha": "Série {n} faite"
 };
