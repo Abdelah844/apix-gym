@@ -2033,10 +2033,21 @@ function siluetaSesion(s) {
   return mapaCorporal(color, "", espalda > frente ? "espalda" : "frente");
 }
 
+// Silueta de un entreno solo de cardio: el cuerpo apagado y el corazón encendido
+function siluetaCardio() {
+  const cuerpo = mapaCorporal(function () { return "none"; }, "", "frente");
+  const mujer = cuerpoElegido() === "mujer";       // su pecho está un poco más abajo y es más estrecho
+  const alto = ALTO_CUERPO * (mujer ? 0.243 : 0.215);
+  const corazon = '<g transform="translate(' + ANCHO_CUERPO * 0.51 + ' ' + alto + ') scale(' + (mujer ? 13 : 18) + ')" fill="var(--accent)">' +
+    '<circle r="26" opacity=".16"/><circle r="17" opacity=".22"/>' +
+    '<path transform="scale(.62)" d="M0 -5C-4 -13 -17 -11 -17 -1C-17 8 -7 14 0 20C7 14 17 8 17 -1C17 -11 4 -13 0 -5Z"/></g>';
+  return cuerpo.replace("</svg>", corazon + "</svg>");
+}
+
 // Una ficha de la cuadrícula: fecha, silueta y duración. Al tocarla se abre el entreno.
 function fichaEntreno(s) {
   const partes = s.fecha.split("-");               // "2026-10-28" → "28/10"
-  const dibujo = soloCardio(s) ? '<span class="ficha-cardio" aria-hidden="true">🏃</span>' : siluetaSesion(s);
+  const dibujo = soloCardio(s) ? siluetaCardio() : siluetaSesion(s);
   // Nombre corto del día («Lunes · Pecho» → «Pecho»; «Día 2 · Pierna» → «Pierna»)
   const trozos = (s.diaNombre || "").split("·");
   const nombre = trozos[trozos.length - 1].trim();
