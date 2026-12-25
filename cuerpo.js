@@ -114,9 +114,11 @@ function cuerpoElegido() {
   return estado && estado.ajustes.cuerpo === "mujer" ? "mujer" : "hombre";
 }
 
-// Las sombras de un cuerpo: por delante y por detrás
+// Las sombras de un cuerpo: por delante y por detrás.
+// OJO: si cambias una imagen, cámbiale también el nombre. Si no, los móviles siguen enseñando la que tienen guardada.
 function imagenesCuerpo(sexo) {
-  return ["fotos/cuerpo-" + sexo + "-frente.webp", "fotos/cuerpo-" + sexo + "-espalda.webp"];
+  const frente = sexo === "hombre" ? "hombre-frente-2" : "mujer-frente";
+  return ["fotos/cuerpo-" + frente + ".webp", "fotos/cuerpo-" + sexo + "-espalda.webp"];
 }
 
 // Una figura. «accion» es lo que pasa al tocar un músculo; vacía → dibujo sin botones.

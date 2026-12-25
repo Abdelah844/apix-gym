@@ -176,7 +176,7 @@ Desde la versión 2.5 todos los ejercicios tienen foto. Tres de ellas son **foto
 
 - **Origen:** js-rich-body-highlighter 0.1.1 — https://www.npmjs.com/package/js-rich-body-highlighter
 - **Licencia:** MIT. Permite usarlo, cambiarlo y venderlo dentro de la app, siempre que se incluya el aviso de abajo (también va dentro de `cuerpo.js`).
-- **Cambios hechos:** colores de la app, músculos agrupados en nuestros 12 grupos, imágenes convertidas en sombras transparentes, y en la mujer también las proporciones, el pelo, los aductores y la parte de fuera del muslo.
+- **Cambios hechos:** colores de la app, músculos agrupados en nuestros 12 grupos, imágenes convertidas en sombras transparentes, la zona de la pelvis del hombre alisada, y en la mujer también las proporciones, el pelo, los aductores y la parte de fuera del muslo.
 - **Aviso:** el autor del paquete no explica cómo hizo los dibujos. Conviene revisarlo si algún día cambia la licencia o el paquete.
 
 ```
