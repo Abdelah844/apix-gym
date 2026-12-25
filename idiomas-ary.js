@@ -3604,7 +3604,7 @@ TRADUCCIONES.ary = {
 "Color principal de la app.": "اللون الرئيسي ديال التطبيق.",
 "Violeta": "بنفسجي",
 "Acero y rojo": "حديد وحمر",
-"Negro y naranja": "كحل وليموني",
+"Negro y azul": "كحل وزرق",
 "Grafito y lima": "رمادي وأخضر فاتح",
 "Enviar informe del fallo": "صيفط تقرير على الخطأ",
   "📋 Entrenador (Pro)": "📋 المدرب (Pro)",

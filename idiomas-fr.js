@@ -3604,7 +3604,7 @@ TRADUCCIONES.fr = {
 "Color principal de la app.": "Couleur principale de l'app.",
 "Violeta": "Violet",
 "Acero y rojo": "Acier et rouge",
-"Negro y naranja": "Noir et orange",
+"Negro y azul": "Noir et bleu",
 "Grafito y lima": "Graphite et citron vert",
 "Enviar informe del fallo": "Envoyer un rapport d'erreur",
   "📋 Entrenador (Pro)": "📋 Coach (Pro)",

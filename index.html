@@ -56,14 +56,14 @@
    En tema claro solo cambia el color principal. En tema oscuro también el fondo, que pasa a negro.
    Los selectores con [data-theme="dark"] pesan más que los de tema claro: por eso van en dos bloques. */
 :root[data-estilo="rojo"]    { --accent: #C62D22; --accent-soft: rgba(198,45,34,.12); --on-accent: #FFFFFF; --edge: rgba(198,45,34,.14); }
-:root[data-estilo="naranja"] { --accent: #B54400; --accent-soft: rgba(181,68,0,.12); --on-accent: #FFFFFF; --edge: rgba(181,68,0,.14); }
+:root[data-estilo="azul"]    { --accent: #0A5CC2; --accent-soft: rgba(10,92,194,.12); --on-accent: #FFFFFF; --edge: rgba(10,92,194,.14); }
 :root[data-estilo="lima"]    { --accent: #436B00; --accent-soft: rgba(67,107,0,.12); --on-accent: #FFFFFF; --edge: rgba(67,107,0,.16); }
 :root[data-theme="dark"][data-estilo="rojo"] {
   --bg:#0A0A0B; --surface:#141416; --surface2:#1C1C1F; --surface3:#26262A; --fg:#F2F2F2; --muted:#8E8E95; --line:#222226;
   --edge:rgba(255,255,255,.06); --accent:#F24C3F; --accent-soft:rgba(242,76,63,.14); --on-accent:#1A0503; --glow:rgba(242,76,63,.35); }
-:root[data-theme="dark"][data-estilo="naranja"] {
-  --bg:#0B0A09; --surface:#151311; --surface2:#1E1B18; --surface3:#29251F; --fg:#F5F1EC; --muted:#958D84; --line:#24201C;
-  --edge:rgba(255,255,255,.06); --accent:#FF6B1A; --accent-soft:rgba(255,107,26,.14); --on-accent:#140800; --glow:rgba(255,107,26,.35); }
+:root[data-theme="dark"][data-estilo="azul"] {
+  --bg:#080A0D; --surface:#101419; --surface2:#171C23; --surface3:#212832; --fg:#EEF3F8; --muted:#87919D; --line:#1D232B;
+  --edge:rgba(255,255,255,.06); --accent:#2F8DFF; --accent-soft:rgba(47,141,255,.14); --on-accent:#00101F; --glow:rgba(47,141,255,.35); }
 :root[data-theme="dark"][data-estilo="lima"] {
   --bg:#0B0C0C; --surface:#141616; --surface2:#1B1E1E; --surface3:#252929; --fg:#EEF2EE; --muted:#8B938D; --line:#202424;
   --edge:rgba(255,255,255,.06); --accent:#B8F135; --accent-soft:rgba(184,241,53,.13); --on-accent:#0D1400; --glow:rgba(184,241,53,.30); }
@@ -71,9 +71,9 @@
   :root:not([data-theme="light"])[data-estilo="rojo"] {
     --bg:#0A0A0B; --surface:#141416; --surface2:#1C1C1F; --surface3:#26262A; --fg:#F2F2F2; --muted:#8E8E95; --line:#222226;
     --edge:rgba(255,255,255,.06); --accent:#F24C3F; --accent-soft:rgba(242,76,63,.14); --on-accent:#1A0503; --glow:rgba(242,76,63,.35); }
-  :root:not([data-theme="light"])[data-estilo="naranja"] {
-    --bg:#0B0A09; --surface:#151311; --surface2:#1E1B18; --surface3:#29251F; --fg:#F5F1EC; --muted:#958D84; --line:#24201C;
-    --edge:rgba(255,255,255,.06); --accent:#FF6B1A; --accent-soft:rgba(255,107,26,.14); --on-accent:#140800; --glow:rgba(255,107,26,.35); }
+  :root:not([data-theme="light"])[data-estilo="azul"] {
+    --bg:#080A0D; --surface:#101419; --surface2:#171C23; --surface3:#212832; --fg:#EEF3F8; --muted:#87919D; --line:#1D232B;
+    --edge:rgba(255,255,255,.06); --accent:#2F8DFF; --accent-soft:rgba(47,141,255,.14); --on-accent:#00101F; --glow:rgba(47,141,255,.35); }
   :root:not([data-theme="light"])[data-estilo="lima"] {
     --bg:#0B0C0C; --surface:#141616; --surface2:#1B1E1E; --surface3:#252929; --fg:#EEF2EE; --muted:#8B938D; --line:#202424;
     --edge:rgba(255,255,255,.06); --accent:#B8F135; --accent-soft:rgba(184,241,53,.13); --on-accent:#0D1400; --glow:rgba(184,241,53,.30); }
