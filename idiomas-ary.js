@@ -3764,5 +3764,13 @@ TRADUCCIONES.ary = {
 "Son {n} menos que el mes anterior.": "نقصتي ب {n} على الشهر اللي قبل.",
 "Igual que el mes anterior.": "بحال الشهر اللي قبل.",
 "Hoy las pesas pueden esperar. Disfruta del día. 🎁": "اليوم الحديد يقدر يتسنى. استمتع بنهارك. 🎁",
-"Último día del año. Mira hasta dónde has llegado. 🥳": "آخر نهار ف العام. شوف فين وصلتي. 🥳"
+"Último día del año. Mira hasta dónde has llegado. 🥳": "آخر نهار ف العام. شوف فين وصلتي. 🥳",
+"Lo próximo que consigues": "اللي جاي غادي تربحو",
+"Te faltan {n} días": "بقا ليك {n} يوم",
+"Te falta {n} día": "بقا ليك {n} يوم",
+"Tienes la llama máxima": "عندك أعلى شعلة",
+"Enciende tu llama": "شعل الشعلة ديالك",
+"Entrena {n} días esta semana y empieza tu racha.": "تمرن {n} أيام هاد السيمانة وبدا السلسلة ديالك.",
+"Llevas {n} de {n} entrenos esta semana.": "درتي {n} من {n} تمارين هاد السيمانة.",
+"Llama naranja": "الشعلة البرتقالية"
 };

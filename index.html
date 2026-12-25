@@ -889,10 +889,28 @@ img.foto-fallida { visibility: hidden; }
 .paso-llama.actual { font-size: 2.3rem; }
 .paso-llama.actual small { color: var(--fg); font-weight: 700; }
 .paso-llama.bloqueada { opacity: .35; filter: grayscale(1); }
+/* Ventana «Tu racha»: llama y número grandes, y la siguiente llama que vas a conseguir */
+.racha-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 0 6px; }
+.racha-hero .llama-gigante { font-size: 5.4rem; }
+.racha-hero .apagada { filter: grayscale(1); opacity: .5; }
+.racha-numero { font-family: var(--display); font-weight: 700; font-size: 5rem; line-height: 1; color: var(--fire); margin-top: 6px; }
+.racha-dias-txt { font-size: 1.2rem; }
+.siguiente-llama { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.premio-llama { font-size: 3.4rem; line-height: 1; }
+.barra-llama { height: 14px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
+.barra-llama i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--fire), var(--c)); }
+.camino-racha { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; border-top: 1px solid var(--line); padding-top: 14px; }
+.camino-racha .paso-llama { gap: 6px; font-size: 1.7rem; }
+.camino-racha .paso-llama.actual { font-size: 2.3rem; }
+.camino-racha small { font-size: .82rem; font-weight: 700; }
+.camino-racha .por-llegar .llama-emoji { opacity: .5; }
+.semana-grande div { font-size: .85rem; }
+.semana-grande i { width: 34px; height: 34px; }
 .camino-texto { opacity: 0; animation: sube-texto .5s ease-out 1.7s forwards; }
 @media (prefers-reduced-motion: reduce) { .camino-llamas, .camino-texto { animation: none; opacity: 1; } }
 /* Color de la llama según los días de racha (30 roja, 100 azul, 300 morada, 500 dorada).
    Cada nivel cambia el color --fire y le pone un filtro al emoji 🔥 para cambiarle el color. */
+.llama-naranja { --llama-filtro: none; }
 .llama-roja { --fire: #F0443A; --llama-filtro: hue-rotate(-28deg) saturate(2.2) brightness(.95); }
 .llama-azul { --fire: #3D8BFF; --llama-filtro: hue-rotate(190deg); }
 .llama-morada { --fire: #A66BFF; --llama-filtro: hue-rotate(245deg); }

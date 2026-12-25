@@ -3764,5 +3764,13 @@ TRADUCCIONES.en = {
 "Son {n} menos que el mes anterior.": "That’s {n} fewer than the month before.",
 "Igual que el mes anterior.": "The same as the month before.",
 "Hoy las pesas pueden esperar. Disfruta del día. 🎁": "The weights can wait today. Enjoy the day. 🎁",
-"Último día del año. Mira hasta dónde has llegado. 🥳": "Last day of the year. Look how far you’ve come. 🥳"
+"Último día del año. Mira hasta dónde has llegado. 🥳": "Last day of the year. Look how far you’ve come. 🥳",
+"Lo próximo que consigues": "What you’ll earn next",
+"Te faltan {n} días": "{n} days to go",
+"Te falta {n} día": "{n} day to go",
+"Tienes la llama máxima": "You have the top flame",
+"Enciende tu llama": "Light your flame",
+"Entrena {n} días esta semana y empieza tu racha.": "Train {n} days this week and start your streak.",
+"Llevas {n} de {n} entrenos esta semana.": "{n} of {n} workouts done this week.",
+"Llama naranja": "Orange flame"
 };

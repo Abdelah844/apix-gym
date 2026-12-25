@@ -3764,5 +3764,13 @@ TRADUCCIONES.fr = {
 "Son {n} menos que el mes anterior.": "C’est {n} de moins que le mois précédent.",
 "Igual que el mes anterior.": "Comme le mois précédent.",
 "Hoy las pesas pueden esperar. Disfruta del día. 🎁": "Aujourd’hui, les poids peuvent attendre. Profite de ta journée. 🎁",
-"Último día del año. Mira hasta dónde has llegado. 🥳": "Dernier jour de l’année. Regarde le chemin parcouru. 🥳"
+"Último día del año. Mira hasta dónde has llegado. 🥳": "Dernier jour de l’année. Regarde le chemin parcouru. 🥳",
+"Lo próximo que consigues": "Ta prochaine récompense",
+"Te faltan {n} días": "Plus que {n} jours",
+"Te falta {n} día": "Plus que {n} jour",
+"Tienes la llama máxima": "Tu as la flamme maximale",
+"Enciende tu llama": "Allume ta flamme",
+"Entrena {n} días esta semana y empieza tu racha.": "Entraîne-toi {n} jours cette semaine et commence ta série.",
+"Llevas {n} de {n} entrenos esta semana.": "Séances cette semaine : {n} sur {n}.",
+"Llama naranja": "Flamme orange"
 };

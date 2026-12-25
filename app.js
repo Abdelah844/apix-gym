@@ -1987,21 +1987,43 @@ function hojaRacha() {
   let mensaje;
   if (r.faltan === 0) mensaje = "Esta semana ya cuenta. ¡Racha a salvo!";
   else mensaje = "Llevas " + r.hechos + " de " + r.minimo + " entrenos esta semana. Con " + r.faltan + " más, la racha sigue.";
-  // Color de la llama y cuánto falta para el siguiente
+  if (r.dias === 0) mensaje = "Llevas " + r.hechos + " de " + r.minimo + " entrenos esta semana.";
   const llama = llamaDeRacha(r.dias);
-  const siguiente = siguienteLlama(r.dias);
-  let textoLlama = "Llama " + llama.nombre + " · el color máximo";
-  if (siguiente) textoLlama = "Llama " + llama.nombre + " · a los " + siguiente.dias + " días se vuelve " + siguiente.nombre;
   abrirHoja(cabeceraHoja("Tu racha", "Constancia") +
     '<div class="stack ' + llama.clase + '">' +
-      '<div class="row" style="gap:14px"><span class="racha-grande" aria-hidden="true">🔥</span><div>' +
-        '<div class="big-num num" style="color:var(--fire)">' + r.dias + ' <span class="muted" style="font-size:1rem">' + plural(r.dias, "día", "días") + '</span></div>' +
-        '<p class="muted small">' + r.semanas + ' ' + plural(r.semanas, "semana seguida", "semanas seguidas") + '</p></div></div>' +
-      '<div class="week">' + semana + '</div>' +
-      '<div class="card"><p class="small">' + mensaje + '</p></div>' +
-      '<p class="small" style="color:var(--fire)">' + textoLlama + '</p>' +
-      '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' días.</p>' +
+      '<div class="racha-hero" style="--c:' + llama.color + '"><span class="llama-gigante' + (r.dias ? "" : " apagada") + '" aria-hidden="true">🔥</span>' +
+        '<div class="racha-numero num">' + r.dias + '</div><b class="racha-dias-txt">' + plural(r.dias, "día", "días") + '</b>' +
+        (r.semanas ? '<p class="muted">' + r.semanas + ' ' + plural(r.semanas, "semana seguida", "semanas seguidas") + '</p>' : "") + '</div>' +
+      siguienteLlamaHtml(r.dias) +
+      '<div class="card stack tight"><h3>Esta semana</h3><div class="week semana-grande">' + semana + '</div>' +
+        '<p' + (r.faltan === 0 ? ' style="color:var(--good);font-weight:700"' : "") + '>' + mensaje + '</p>' +
+        '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' días.</p></div>' +
     '</div>');
+}
+
+// Lo que vas a conseguir: la siguiente llama, cuánto te falta y el camino de los 5 colores
+function siguienteLlamaHtml(dias) {
+  const actual = llamaDeRacha(dias);
+  const siguiente = siguienteLlama(dias);
+  let camino = "";
+  LLAMAS.forEach(function (l) {
+    let clase = "paso-llama", dato = '<small class="num">' + (l.dias || 1) + '</small>';
+    if (dias > 0 && l === actual) { clase += " actual"; dato = '<small>Ahora</small>'; }
+    else if (l.dias < actual.dias) dato = '<small>✓</small>';
+    else clase += " por-llegar";
+    camino += '<div class="' + clase + '"><span class="llama-emoji ' + (l.clase || "llama-naranja") + '" aria-hidden="true">🔥</span>' + dato + '</div>';
+  });
+  const pasos = '<div class="camino-racha">' + camino + '</div>';
+  if (dias === 0) return '<div class="card stack"><p class="label">Lo próximo que consigues</p><h2>Enciende tu llama</h2>' +
+    '<p>Entrena ' + minimoSemanal() + ' días esta semana y empieza tu racha.</p>' + pasos + '</div>';
+  if (!siguiente) return '<div class="card stack tight"><h3>Tienes la llama máxima</h3>' + pasos + '</div>';
+  const faltan = siguiente.dias - dias;
+  const parte = Math.round((dias - actual.dias) / (siguiente.dias - actual.dias) * 100);
+  return '<div class="card stack siguiente-llama" style="--c:' + siguiente.color + '"><p class="label">Lo próximo que consigues</p>' +
+    '<div class="row" style="gap:14px"><span class="llama-emoji premio-llama ' + siguiente.clase + '" aria-hidden="true">🔥</span>' +
+      '<div class="grow"><h2>Llama ' + siguiente.nombre + '</h2><p>' + plural(faltan, "Te falta", "Te faltan") + ' ' + faltan + ' ' + plural(faltan, "día", "días") + '</p></div></div>' +
+    '<div class="barra-llama"><i style="width:' + Math.max(4, parte) + '%"></i></div>' +
+    '<p class="muted small">Si mantienes la racha, llegas el ' + fechaBonita(sumarDias(hoy(), faltan)) + '.</p>' + pasos + '</div>';
 }
 
 // ---------- Social: tu perfil con tus entrenos en cuadrícula ----------
