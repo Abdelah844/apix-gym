@@ -1348,6 +1348,14 @@ const PRUEBAS = [
     if (s.ejercicios[0].series[2].peso !== 62.5 || s.ejercicios[0].series[2].reps !== 10) return "La serie nueva no copia la anterior";
     return "quitado" in s.ejercicios[0] ? "Guarda datos de más" : validarEsquema(estado).length === 0 || validarEsquema(estado).join();
   }],
+  ["Apix", "Al tocarlo hay frases de sobra, sin repetir, y pide no decepcionarlo", function () {
+    for (const k of ["toque", "toqueChulo"]) {
+      const lista = MENSAJES_APIX[k];
+      if (new Set(lista).size !== lista.length) return "Hay frases repetidas en " + k;
+      if (!lista.some(function (m) { return m.indexOf("No decepciones a Apix") === 0; })) return "Falta «No decepciones a Apix» en " + k;
+    }
+    return MENSAJES_APIX.toque.length >= 22 || "Pocas frases: " + MENSAJES_APIX.toque.length;
+  }],
   ["Corregir entreno", "Con un dato imposible o sin nada dentro, no cambia nada", function () {
     estadoPrueba();
     sesionPrueba("2026-12-01", [["press-banca", [[60, 10]]]]);

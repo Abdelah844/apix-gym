@@ -3782,5 +3782,17 @@ TRADUCCIONES.en = {
 "{n} minutos más": "{n} minutes more",
 "Peso de la serie {n}": "Weight for set {n}",
 "Repeticiones de la serie {n}": "Reps for set {n}",
-"Serie {n} hecha": "Set {n} done"
+"Serie {n} hecha": "Set {n} done",
+"No decepciones a Apix. 🥺": "Don't let Apix down. 🥺",
+"Te estaba esperando. ¿Empezamos?": "I was waiting for you. Shall we start?",
+"Yo cuento las series, tú pones la fuerza.": "I count the sets, you bring the strength.",
+"Shhh… estaba soñando con tu próximo récord.": "Shhh… I was dreaming about your next record.",
+"¿Me has traído un batido?": "Did you bring me a shake?",
+"He intentado levantar tu mancuerna. Mejor te la dejo a ti.": "I tried to lift your dumbbell. I'd better leave it to you.",
+"Guarda el móvil y a por la siguiente. Yo no me muevo de aquí.": "Put your phone away and go for the next one. I'm not going anywhere.",
+"Creo en ti. Y yo no me equivoco casi nunca.": "I believe in you. And I'm almost never wrong.",
+"No decepciones a Apix. Se entera de todo. 👀": "Don't let Apix down. He finds out about everything. 👀",
+"¿Has venido a entrenar o a hacerme cosquillas?": "Did you come to train or to tickle me?",
+"Las pesas no se levantan solas. Ya lo he comprobado.": "The weights don't lift themselves. I've checked.",
+"Yo ya he calentado. ¿Y tú?": "I've already warmed up. Have you?"
 };

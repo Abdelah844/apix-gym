@@ -3782,5 +3782,17 @@ TRADUCCIONES.fr = {
 "{n} minutos más": "{n} minutes de plus",
 "Peso de la serie {n}": "Poids de la série {n}",
 "Repeticiones de la serie {n}": "Répétitions de la série {n}",
-"Serie {n} hecha": "Série {n} faite"
+"Serie {n} hecha": "Série {n} faite",
+"No decepciones a Apix. 🥺": "Ne déçois pas Apix. 🥺",
+"Te estaba esperando. ¿Empezamos?": "Je t'attendais. On commence ?",
+"Yo cuento las series, tú pones la fuerza.": "Je compte les séries, tu apportes la force.",
+"Shhh… estaba soñando con tu próximo récord.": "Chut… je rêvais de ton prochain record.",
+"¿Me has traído un batido?": "Tu m'as apporté un shake ?",
+"He intentado levantar tu mancuerna. Mejor te la dejo a ti.": "J'ai essayé de soulever ton haltère. Je préfère te la laisser.",
+"Guarda el móvil y a por la siguiente. Yo no me muevo de aquí.": "Range ton téléphone et passe à la suivante. Je ne bouge pas d'ici.",
+"Creo en ti. Y yo no me equivoco casi nunca.": "Je crois en toi. Et je ne me trompe presque jamais.",
+"No decepciones a Apix. Se entera de todo. 👀": "Ne déçois pas Apix. Il est au courant de tout. 👀",
+"¿Has venido a entrenar o a hacerme cosquillas?": "Tu es là pour t'entraîner ou pour me chatouiller ?",
+"Las pesas no se levantan solas. Ya lo he comprobado.": "Les poids ne se soulèvent pas tout seuls. J'ai vérifié.",
+"Yo ya he calentado. ¿Y tú?": "Moi, je suis déjà échauffé. Et toi ?"
 };

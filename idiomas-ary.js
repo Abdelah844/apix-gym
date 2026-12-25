@@ -3782,5 +3782,17 @@ TRADUCCIONES.ary = {
 "{n} minutos más": "{n} دقايق زايدة",
 "Peso de la serie {n}": "وزن السيري {n}",
 "Repeticiones de la serie {n}": "تكرارات السيري {n}",
-"Serie {n} hecha": "السيري {n} تدارت"
+"Serie {n} hecha": "السيري {n} تدارت",
+"No decepciones a Apix. 🥺": "ما تخيبش ظن Apix. 🥺",
+"Te estaba esperando. ¿Empezamos?": "كنت كنتسناك. نبداو؟",
+"Yo cuento las series, tú pones la fuerza.": "أنا كنحسب السيريات، ونتا عليك القوة.",
+"Shhh… estaba soñando con tu próximo récord.": "ششش… كنت كنحلم بالريكور الجاي ديالك.",
+"¿Me has traído un batido?": "جبتي ليا شي شيك؟",
+"He intentado levantar tu mancuerna. Mejor te la dejo a ti.": "جربت نهز الدمبل ديالك. نخليه ليك حسن.",
+"Guarda el móvil y a por la siguiente. Yo no me muevo de aquí.": "خبي التيليفون وزيد للي جاية. أنا ما غاديش نتحرك من هنا.",
+"Creo en ti. Y yo no me equivoco casi nunca.": "كنتيق فيك. وأنا قليل فين كنغلط.",
+"No decepciones a Apix. Se entera de todo. 👀": "ما تخيبش ظن Apix. راه كيعرف كلشي. 👀",
+"¿Has venido a entrenar o a hacerme cosquillas?": "جيتي تتدرب ولا تزغزغني؟",
+"Las pesas no se levantan solas. Ya lo he comprobado.": "الأوزان ما كيتهزوش بوحدهم. راني تأكدت.",
+"Yo ya he calentado. ¿Y tú?": "أنا راني سخنت. ونتا؟"
 };
