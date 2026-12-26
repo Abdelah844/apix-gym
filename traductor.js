@@ -504,6 +504,7 @@ function traducirFrase(frase) {
   // 1. Tal cual, cambiando los números por {n}
   const numeros = [];
   const clave = frase.replace(/\d+(?:[.,]\d+)?/g, function (n) { numeros.push(n); return "{n}"; });
+  if (numeros.length && traductorDicc[frase] !== undefined) return traductorDicc[frase];     // guardado con su número (p. ej. «1RM»)
   const encontrado = traductorDicc[clave];
   if (encontrado !== undefined) {
     let k = 0;
@@ -541,12 +542,12 @@ function traducirFrase(frase) {
   // Con " · " basta con que se conozca alguna parte; con los demás tienen que conocerse todas.
   // La " y " de las listas («Glúteos y Isquiotibiales») se cambia por la del idioma («and», «et»…)
   const Y = { en: " and ", fr: " et ", ary: " و " }[IDIOMA_ACTUAL] || " y ";
-  for (const sep of [" · ", ", ", " / ", " y "]) {
+  for (const sep of [" · ", ", ", " / ", " y ", " e "]) {
     if (frase.indexOf(sep) < 0) continue;
     const partes = frase.split(sep);
     let conocidas = 0;
     const trad = partes.map(function (p) { const t = traducirFrase(p); if (t !== null) conocidas++; return t === null ? p : t; });
-    if (sep === " · " ? conocidas > 0 : conocidas === partes.length) return trad.join(sep === " y " ? Y : sep);
+    if (sep === " · " ? conocidas > 0 : conocidas === partes.length) return trad.join(sep === " y " || sep === " e " ? Y : sep);
   }
   // 6. Con un punto al final (por ejemplo, el último elemento de una lista): se prueba sin él
   if (frase.length > 1 && frase.charAt(frase.length - 1) === ".") {

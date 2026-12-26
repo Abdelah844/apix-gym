@@ -201,6 +201,8 @@ function calendarioPorDefecto(n) {
 // ---------- Unidades: todo se GUARDA en kg; si eliges libras, solo cambia lo que ves y escribes ----------
 const KG_A_LB = 2.20462;
 function usaLibras() { return !!(typeof estado !== "undefined" && estado && estado.ajustes && estado.ajustes.unidad === "lb"); }
+// Une dos nombres: «Pecho y Espalda», pero «Glúteos e Isquiotibiales»
+function unirConY(a, b) { return a + (/^h?[ií]/i.test(b) ? " e " : " y ") + b; }
 function unidadPeso() { return usaLibras() ? "lb" : "kg"; }
 // kg guardados → número que ves (en libras se redondea a media libra)
 function pesoVista(kg) { if (!usaLibras() || typeof kg !== "number") return kg; return Math.round(kg * KG_A_LB * 2) / 2; }

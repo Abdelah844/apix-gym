@@ -1358,7 +1358,7 @@ function consejoGlobal(pg) {
   const sinDatos = GRUPOS_PRINCIPALES.filter(function (g) { return puntosGrupo(g) === null; });
   if (sinDatos.length) return "Para subir, entrena también: " + sinDatos.map(function (g) { return GRUPOS[g]; }).join(", ");
   const grupos = GRUPOS_PRINCIPALES.map(function (g) { return { g: g, p: puntosGrupo(g) }; }).sort(function (a, b) { return a.p - b.p; });
-  return "Para subir, mejora tus músculos más flojos: " + grupos.slice(0, 2).map(function (x) { return GRUPOS[x.g]; }).join(" y ") + ".";
+  return "Para subir, mejora tus músculos más flojos: " + unirConY(GRUPOS[grupos[0].g], GRUPOS[grupos[1].g]) + ".";
 }
 
 // Aviso (una sola vez) a quien ya tenía entrenos: los rangos ahora son más exigentes

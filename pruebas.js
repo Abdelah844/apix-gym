@@ -1881,6 +1881,10 @@ const PRUEBAS = [
     if (pesoEn("2026-02-01") !== 65) return "No ha cogido la lista nueva (65)";
     return true;
   }],
+  ["2.9 Idiomas", "Une dos nombres con «y», o con «e» si el segundo empieza por i", function () {
+    if (unirConY("Glúteos", "Isquiotibiales") !== "Glúteos e Isquiotibiales") return unirConY("Glúteos", "Isquiotibiales");
+    return unirConY("Pecho", "Espalda") === "Pecho y Espalda" || unirConY("Pecho", "Espalda");
+  }],
   ["2.9 Idiomas", "Traduce textos con números, con nombres y deja igual lo desconocido", function () {
     if (typeof tr !== "function") return true;          // sin traductor (no debería pasar)
     const antes = IDIOMA_ACTUAL;
@@ -1892,6 +1896,8 @@ const PRUEBAS = [
       if (tr("  Guardar  ") !== "  Save  ") return "No respeta los espacios";
       if (tr("Texto que no existe 123") !== "Texto que no existe 123") return "Cambia lo desconocido";
       if (tr("Pecho · Mancuernas · Básico") !== "Chest · Dumbbells · Basic") return "Partes con ·";
+      if (tr("Solo 2 días") !== "Just 2 days") return "Texto guardado con su número: " + tr("Solo 2 días");
+      if (tr("Glúteos e Isquiotibiales") !== "Glutes and Hamstrings") return "Lista con «e»: " + tr("Glúteos e Isquiotibiales");
       probar("fr");
       if (tr("Serie 3") !== "Série 3") return "Francés: " + tr("Serie 3");
       probar("es");

@@ -37,7 +37,7 @@ function ejerciciosImagen(s) {
     for (const x of hechas) if (unaRM(x.peso, x.reps) > unaRM(mejor.peso, mejor.reps)) mejor = x;
     const ej = buscarEj(e.id);
     return { nombre: tr(ej ? ej.nombre : e.id), series: hechas.length,
-      mejor: mejor.peso > 0 ? numero(mejor.peso) + " kg × " + mejor.reps : mejor.reps + " reps" };
+      mejor: mejor.peso > 0 ? numero(pesoVista(mejor.peso)) + " " + unidadPeso() + " × " + mejor.reps : mejor.reps + " reps" };
   }).filter(Boolean);
 }
 
@@ -79,7 +79,7 @@ async function crearImagenEntreno(s) {
   for (const l of lineas.slice(0, 2)) { ctx.fillText(l, 80, y); y += 96; }
 
   // 5. Tres cifras: duración, series y kg
-  const cifras = [[s.duracion, tr("min")], [s.seriesEfectivas, tr("series")], [miles(s.volumen), "kg"]];
+  const cifras = [[s.duracion, tr("min")], [s.seriesEfectivas, tr("series")], [miles(pesoVista(s.volumen)), unidadPeso()]];
   const anchoCaja = (W - 160 - 40) / 3; y += 30;
   cifras.forEach(function (c, i) {
     const x = 80 + i * (anchoCaja + 20);
