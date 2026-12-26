@@ -5,17 +5,18 @@
 // Cuenta para la racha y para Apix, pero no para los rangos de fuerza.
 // =====================================================
 
-// Qué se puede apuntar en cada actividad: km (distancia), nivel (resistencia) e inc (inclinación)
+// Qué se puede apuntar en cada actividad: km (distancia), nivel (resistencia) e inc (inclinación).
+// ritmo: además de los km/h, se enseñan los minutos por kilómetro (corriendo y andando se mide así)
 const CARDIO = [
-  { id: "cinta-correr", nombre: "Correr en cinta", icono: "🏃", km: true, inc: true },
-  { id: "cinta-andar", nombre: "Andar en cinta", icono: "🚶", km: true, inc: true },
+  { id: "cinta-correr", nombre: "Correr en cinta", icono: "🏃", km: true, ritmo: true, inc: true },
+  { id: "cinta-andar", nombre: "Andar en cinta", icono: "🚶", km: true, ritmo: true, inc: true },
   { id: "bici", nombre: "Bici estática", icono: "🚴", km: true, nivel: true },
   { id: "eliptica", nombre: "Elíptica", icono: "🌀", km: true, nivel: true },
   { id: "remo", nombre: "Remo (máquina)", icono: "🚣", km: true, nivel: true },
   { id: "escaladora", nombre: "Escaladora", icono: "🪜", nivel: true },
   { id: "comba", nombre: "Comba", icono: "🪢" },
-  { id: "correr", nombre: "Correr fuera", icono: "🌳", km: true },
-  { id: "caminar", nombre: "Caminar", icono: "👟", km: true },
+  { id: "correr", nombre: "Correr fuera", icono: "🌳", km: true, ritmo: true },
+  { id: "caminar", nombre: "Caminar", icono: "👟", km: true, ritmo: true },
   { id: "nadar", nombre: "Nadar", icono: "🏊", km: true },
   { id: "hiit", nombre: "HIIT / circuito", icono: "🔥" }
 ];
@@ -70,6 +71,85 @@ function cardioHtml(c) {
   if (c.nivel) partes.push('<span>nivel ' + c.nivel + '</span>');
   if (c.inc) partes.push('<span>' + String(c.inc).replace(".", ",") + ' %</span>');
   return partes.join(" · ");
+}
+
+// Velocidad que se enseña (km/h o mi/h) con 1 decimal. Sin distancia no hay velocidad: null
+function velocidadVista(c) {
+  if (!c.km || !c.min) return null;
+  const distancia = usaMillas() ? c.km * KM_A_MI : c.km;
+  return Math.round(distancia / (c.min / 60) * 10) / 10;
+}
+
+// Minutos que tardas en hacer 1 km (o 1 milla): "5:21". Solo corriendo o andando
+function ritmoVista(c) {
+  const tipo = buscarCardio(c.id);
+  if (!tipo || !tipo.ritmo || !c.km || !c.min) return "";
+  const distancia = usaMillas() ? c.km * KM_A_MI : c.km;
+  const segundos = Math.round(c.min * 60 / distancia);
+  return Math.floor(segundos / 60) + ":" + String(segundos % 60).padStart(2, "0");
+}
+
+// ¿Se pueden comparar las velocidades? Solo con distancia en los dos y la misma inclinación y nivel
+function mismaDificultad(a, b) {
+  return !!a.km && !!b.km && (a.inc || 0) === (b.inc || 0) && (a.nivel || 0) === (b.nivel || 0);
+}
+
+// Frase que compara un cardio con el anterior del mismo tipo: { texto, mejor }. Sin nada que comparar: null
+function compararCardio(c, antes) {
+  if (!antes || !c.min) return null;
+  if (mismaDificultad(c, antes)) {
+    const cambio = Math.round((velocidadVista(c) - velocidadVista(antes)) * 10) / 10;
+    if (cambio === 0) return { texto: "Igual de rápido que la última vez", mejor: false };
+    return { texto: String(Math.abs(cambio)).replace(".", ",") + " " + unidadDistancia() + "/h más " + (cambio > 0 ? "rápido" : "lento") + " que la última vez", mejor: cambio > 0 };
+  }
+  const minutos = c.min - antes.min;
+  if (minutos === 0) return { texto: "El mismo tiempo que la última vez", mejor: false };
+  return { texto: Math.abs(minutos) + " min " + (minutos > 0 ? "más" : "menos") + " que la última vez", mejor: minutos > 0 };
+}
+
+// Todos los cardios válidos de una lista de sesiones, del más antiguo al más nuevo
+function cardiosDe(lista) {
+  const todos = [];
+  for (const s of lista) for (const c of (s.cardio || [])) if (cardioValido(c)) todos.push(c);
+  return todos;
+}
+
+// Las actividades que más haces (de tus últimos 30 cardios), con lo que hiciste la última vez en cada una
+function cardioHabitual(cuantas) {
+  const nuevos = cardiosDe(estado.sesiones).reverse().slice(0, 30);
+  const veces = {}, ultimos = [];
+  for (const c of nuevos) {
+    if (!veces[c.id]) { veces[c.id] = 0; ultimos.push(c); }
+    veces[c.id]++;
+  }
+  // Si empatan, va antes la más reciente (sort respeta el orden que ya tenían)
+  return ultimos.sort(function (a, b) { return veces[b.id] - veces[a.id]; }).slice(0, cuantas);
+}
+
+// Minutos de cardio de cada una de las últimas semanas: [{ lunes, min }], la última es la actual
+function cardioPorSemana(cuantas) {
+  const semanas = [];
+  for (let i = cuantas - 1; i >= 0; i--) semanas.push({ lunes: sumarDias(lunesDe(hoy()), -7 * i), min: 0 });
+  for (const s of estado.sesiones) {
+    const semana = semanas.find(function (x) { return x.lunes === lunesDe(s.fecha); });
+    if (semana) semana.min += totalCardio(s).min;
+  }
+  return semanas;
+}
+
+// La actividad con distancia que más has hecho: la primera vez y la última (para ver si vas más rápido)
+function mejoraCardio(lista) {
+  const conDistancia = cardiosDe(lista).filter(function (c) { return c.km; });
+  const porTipo = {};
+  for (const c of conDistancia) porTipo[c.id] = (porTipo[c.id] || []).concat([c]);
+  let elegidos = [];
+  for (const id in porTipo) {
+    const ultimo = porTipo[id][porTipo[id].length - 1];
+    const iguales = porTipo[id].filter(function (c) { return mismaDificultad(c, ultimo); });
+    if (iguales.length > elegidos.length) elegidos = iguales;
+  }
+  if (elegidos.length < 2) return null;
+  return { id: elegidos[0].id, antes: elegidos[0], ahora: elegidos[elegidos.length - 1] };
 }
 
 // Total de minutos y km de cardio de una sesión

@@ -706,31 +706,82 @@ function cardioSesionHtml(a) {
 }
 
 // Hoja para apuntar un cardio. destino: "sesion" (al entreno en curso) o "suelto" (entreno solo de cardio)
+// Tiene dos pasos: primero eliges la actividad (id vacío) y después pones los datos
 let formCardio = { destino: "suelto", id: "" };
 function hojaCardio(destino) {
-  if (destino) formCardio = { destino: destino, id: estado.ajustes.ultimoCardio || "" };
-  const tipo = buscarCardio(formCardio.id);
-  const viejo = formCardio.editar >= 0 ? estado.activa.cardio[formCardio.editar] : null;      // el que se está editando
-  function valor(v) { return viejo && v ? ' value="' + String(v).replace(".", ",") + '"' : ""; }
-  let h = cabeceraHoja(viejo ? "Editar cardio" : "Apuntar cardio", formCardio.destino === "sesion" ? "Al final del entreno" : "Entreno de cardio") + '<div class="stack">' +
-    '<div class="cardio-tipos">' + CARDIO.map(function (c) {
-      return '<button class="cardio-tipo' + (c.id === formCardio.id ? " on" : "") + '" data-act="cardio-tipo" data-a="' + c.id + '"><span class="ico">' + c.icono + '</span><span>' + c.nombre + '</span></button>';
-    }).join("") + '</div>';
-  if (tipo) {
-    const anterior = ultimoCardio(tipo.id);
-    h += '<div class="card stack tight"><p class="label">' + tipo.icono + ' <span>' + tipo.nombre + '</span></p>' +
-      (anterior ? '<p class="muted small">La última vez: <span class="num">' + cardioHtml(anterior) + '</span></p>' : "") +
-      '<div class="grid2"><label class="f">Minutos<input id="cMin" type="number" inputmode="numeric" min="1" max="300" placeholder="' + (anterior ? anterior.min : 20) + '"' + valor(viejo && viejo.min) + '></label>' +
-      (tipo.km ? '<label class="f">' + (usaMillas() ? "Millas (opcional)" : "Km (opcional)") + '<input id="cKm" type="text" inputmode="decimal" placeholder="' + (anterior && anterior.km ? String(distVista(anterior.km)).replace(".", ",") : "—") + '"' + valor(viejo && viejo.km && distVista(viejo.km)) + '></label>' : "") +
-      (tipo.nivel ? '<label class="f">Nivel (opcional)<input id="cNivel" type="number" inputmode="numeric" min="1" max="30" placeholder="' + (anterior && anterior.nivel ? anterior.nivel : "—") + '"' + valor(viejo && viejo.nivel) + '></label>' : "") +
-      (tipo.inc ? '<label class="f">Inclinación % (opcional)<input id="cInc" type="text" inputmode="decimal" placeholder="' + (anterior && anterior.inc ? String(anterior.inc).replace(".", ",") : "—") + '"' + valor(viejo && viejo.inc) + '></label>' : "") +
-      '</div><p class="err" id="cardioError"></p>' +
-      '<button class="btn" data-act="guardar-cardio">' + (viejo ? "Guardar cambios" : formCardio.destino === "sesion" ? "Añadir al entreno" : "Guardar cardio") + '</button></div>';
-    if (formCardio.destino === "suelto") h += '<p class="muted small">Cuenta como entreno para tu racha y para Apix. No cambia tus rangos de fuerza.</p>';
-  } else {
-    h += '<p class="muted small">Elige qué has hecho.</p>';
+  if (destino) formCardio = { destino: destino, id: "" };
+  const titulo = cabeceraHoja(formCardio.editar >= 0 ? "Editar cardio" : "Apuntar cardio", formCardio.destino === "sesion" ? "Al final del entreno" : "Entreno de cardio");
+  abrirHoja(titulo + '<div class="stack">' + (buscarCardio(formCardio.id) ? cardioDatosHtml() : cardioElegirHtml()) + '</div>');
+  actualizarRitmo();
+}
+
+// Paso 1: lo que sueles hacer y, debajo, el resto de actividades
+function cardioElegirHtml() {
+  const habitual = cardioHabitual(3);
+  let h = "";
+  if (habitual.length) {
+    h += '<p class="label">Lo que sueles hacer</p>' + habitual.map(function (c) {
+      const tipo = buscarCardio(c.id);
+      return '<button class="cardio-rep" data-act="cardio-tipo" data-a="' + c.id + '"><span class="ico" aria-hidden="true">' + tipo.icono + '</span>' +
+        '<span class="grow"><b>' + tipo.nombre + '</b><span class="muted small num">' + cardioCifrasHtml(c) + '</span></span><span class="fl">Repetir</span></button>';
+    }).join("") + '<p class="label" style="margin-top:6px">Otra actividad</p>';
+  } else h += '<p class="muted small">Elige qué has hecho.</p>';
+  const resto = CARDIO.filter(function (c) { return !habitual.some(function (x) { return x.id === c.id; }); });
+  return h + '<div class="cardio-tipos">' + resto.map(function (c) {
+    return '<button class="cardio-tipo" data-act="cardio-tipo" data-a="' + c.id + '"><span class="ico" aria-hidden="true">' + c.icono + '</span><span>' + c.nombre + '</span></button>';
+  }).join("") + '</div>';
+}
+
+// "30 min · 5,3 km": lo mismo que cardioHtml, pero sin el nombre de la actividad
+function cardioCifrasHtml(c) { return cardioHtml(c).split(" · ").slice(1).join(" · "); }
+
+// Paso 2: los datos, ya rellenos con los de la última vez, y tu velocidad
+function cardioDatosHtml() {
+  const tipo = buscarCardio(formCardio.id), anterior = ultimoCardio(tipo.id);
+  const editado = formCardio.editar >= 0 ? estado.activa.cardio[formCardio.editar] : null;
+  const datos = editado && editado.id === tipo.id ? editado : (anterior || { min: 20 });
+  // Una fila con − y +. El número también se puede tocar para escribirlo
+  function fila(id, texto, valor, unidad, paso) {
+    const v = valor || valor === 0 ? String(valor).replace(".", ",") : "";
+    return '<div><label class="label" for="' + id + '">' + texto + '</label><div class="cardio-paso">' +
+      '<button data-act="cardio-paso" data-a="' + id + '" data-b="-' + paso + '" aria-label="Menos">−</button>' +
+      '<div><input id="' + id + '" class="num" type="text" inputmode="' + (paso < 1 ? "decimal" : "numeric") + '" maxlength="5" placeholder="—" autocomplete="off" value="' + v + '"><span class="muted small">' + unidad + '</span></div>' +
+      '<button data-act="cardio-paso" data-a="' + id + '" data-b="' + paso + '" aria-label="Más">+</button></div></div>';
   }
-  abrirHoja(h + '</div>');
+  let h = '<div class="card cardio-act"><span class="ico" aria-hidden="true">' + tipo.icono + '</span><div class="grow"><b>' + tipo.nombre + '</b>' +
+    (anterior ? '<p class="muted small"><span>La última vez:</span> <span class="num">' + cardioCifrasHtml(anterior) + '</span></p>' : "") +
+    '</div><button class="btn-txt small" data-act="cardio-otra">Cambiar</button></div>' +
+    fila("cMin", "Tiempo", formCardio.min || datos.min, "min", 1);
+  if (tipo.km) h += fila("cKm", "Distancia (opcional)", distVista(datos.km), unidadDistancia(), 0.1);
+  if (tipo.nivel) h += fila("cNivel", "Nivel (opcional)", datos.nivel, "", 1);
+  if (tipo.inc) h += fila("cInc", "Inclinación (opcional)", datos.inc, "%", 0.5);
+  h += '<div class="card stack tight" id="cardioRitmo" hidden></div><p class="err" id="cardioError"></p>' +
+    '<button class="btn full" data-act="guardar-cardio">' + (editado ? "Guardar cambios" : formCardio.destino === "sesion" ? "Añadir al entreno" : "Guardar cardio") + '</button>';
+  if (formCardio.destino === "suelto") h += '<p class="muted small">Cuenta como entreno para tu racha y para Apix. No cambia tus rangos de fuerza.</p>';
+  return h;
+}
+
+// Lo que hay escrito ahora mismo en el formulario
+function leerCardio() {
+  const leer = function (id) { return $(id) ? $(id).value : ""; };
+  return crearCardio(formCardio.id, leer("cMin"), leer("cKm"), leer("cNivel"), leer("cInc"));
+}
+
+// Velocidad, ritmo y comparación con la última vez: cambian mientras escribes
+function actualizarRitmo() {
+  const caja = $("cardioRitmo");
+  if (!caja) return;
+  $("cardioError").textContent = "";       // al corregir el dato, se quita el aviso
+  const c = leerCardio();
+  const valido = cardioValido(c), v = velocidadVista(c), ritmo = ritmoVista(c), r = compararCardio(c, ultimoCardio(c.id));
+  let h = "";
+  if (v) {
+    h += '<div class="cardio-cifras"><div><b class="num">' + numero(v) + '</b><span class="muted small">' + unidadDistancia() + '/h</span></div>' +
+      (ritmo ? '<div><b class="num">' + ritmo + '</b><span class="muted small">' + (usaMillas() ? "min por milla" : "min por km") + '</span></div>' : "") + '</div>';
+  }
+  if (r) h += '<p class="small" style="text-align:center;color:' + (r.mejor ? "var(--good)" : "var(--muted)") + '">' + r.texto + '</p>';
+  caja.hidden = !valido || !h;
+  caja.innerHTML = h;
 }
 
 // El último cardio de ese tipo (para poner de ejemplo lo que hiciste)
@@ -1672,10 +1723,30 @@ function recordsRecientesHtml() {
 function cardioProgresoHtml(ses) {
   const c = cardioDeSesiones(ses);
   if (!c.min) return "";
-  return '<div class="card stack tight"><p class="label">🏃 Cardio</p><div class="grid3">' +
-    '<div><div class="big-num num">' + c.min + '</div><p class="muted small">min</p></div>' +
-    '<div><div class="big-num num">' + (c.km ? String(distVista(c.km)).replace(".", ",") : "—") + '</div><p class="muted small">' + unidadDistancia() + '</p></div>' +
-    '<div><div class="big-num num">' + c.veces + '</div><p class="muted small">' + (c.veces === 1 ? "día" : "días") + '</p></div></div></div>';
+  const semanas = cardioPorSemana(periodo === 28 ? 4 : 12);
+  const mas = Math.max.apply(null, semanas.map(function (x) { return x.min; }).concat([1]));
+  const esta = semanas[semanas.length - 1].min, pasada = semanas[semanas.length - 2].min;
+  let h = '<div class="card stack"><div class="row between"><h3>Cardio</h3><span class="muted small num"><span>' + c.min + ' min</span>' +
+    (c.km ? ' · <span>' + distTexto(c.km) + '</span>' : "") + ' · <span>' + c.veces + (c.veces === 1 ? " día" : " días") + '</span></span></div>';
+  // Una barra por semana. Con 12 semanas solo caben las fechas de la primera y la de ahora
+  h += '<div class="cardio-barras' + (semanas.length > 4 ? " muchas" : "") + '">' + semanas.map(function (x, i) {
+    const ultima = i === semanas.length - 1;
+    const pie = ultima ? "Ahora" : (semanas.length === 4 || i === 0 ? fechaBonita(x.lunes) : "\u00A0");
+    return '<div class="' + (ultima ? "on" : "") + '"><b class="num">' + (x.min || "") + '</b><i style="height:' + Math.round(x.min / mas * 70) + 'px"></i><span class="muted">' + pie + '</span></div>';
+  }).join("") + '</div><p class="muted small">Minutos por semana</p>';
+  if (pasada && esta > pasada) h += '<p class="small">' + (esta - pasada) + ' min más que la semana pasada.</p>';
+  else if (pasada && esta < pasada) h += '<p class="small">Te faltan ' + (pasada - esta) + ' min para igualar la semana pasada.</p>';
+  // ¿Vas más rápido? De la primera a la última vez del periodo
+  const m = mejoraCardio(ses);
+  if (m) {
+    const conRitmo = ritmoVista(m.ahora) !== "";
+    const ver = function (x) { return conRitmo ? ritmoVista(x) : numero(velocidadVista(x)); };
+    const mejor = velocidadVista(m.ahora) > velocidadVista(m.antes);
+    const unidad = conRitmo ? (usaMillas() ? "min por milla" : "min por km") : unidadDistancia() + "/h";
+    h += '<div class="cardio-mejora"><div><b>' + buscarCardio(m.id).nombre + '</b><p class="muted small">De la primera a la última vez</p></div>' +
+      '<div style="text-align:right"><b class="num" dir="ltr">' + ver(m.antes) + ' → <span' + (mejor ? ' style="color:var(--good)"' : "") + '>' + ver(m.ahora) + '</span></b><p class="muted small">' + unidad + '</p></div></div>';
+  }
+  return h + '</div>';
 }
 
 // Ventana: evolución de un ejercicio (se abre al tocar un ejercicio clave)

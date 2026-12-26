@@ -1104,17 +1104,21 @@ const ACCIONES = {
     formCardio = { destino: "sesion", id: estado.activa.cardio[Number(i)].id, editar: Number(i) };
     hojaCardio();
   },
-  "cardio-tipo": function (id) {
-    const min = $("cMin") ? $("cMin").value : "";      // que no se pierdan los minutos ya escritos
-    formCardio.id = id; hojaCardio();
-    if ($("cMin")) { $("cMin").value = min; if (!min) $("cMin").focus(); }
+  "cardio-tipo": function (id) { formCardio.id = id; hojaCardio(); },
+  // «Cambiar»: vuelve a la lista sin perder los minutos que ya has puesto
+  "cardio-otra": function () { formCardio.min = leerCardio().min; formCardio.id = ""; hojaCardio(); },
+  // Botones − y +
+  "cardio-paso": function (id, paso) {
+    const n = parseFloat($(id).value.replace(",", ".")) || 0;
+    const minimo = id === "cMin" ? 1 : 0, maximo = { cMin: 300, cKm: 100, cNivel: 30, cInc: 30 }[id];
+    const nuevo = Math.round(Math.min(maximo, Math.max(minimo, n + Number(paso))) * 10) / 10;
+    $(id).value = nuevo ? numero(nuevo) : "";           // en 0, el dato opcional se queda vacío
+    actualizarRitmo();
   },
   "guardar-cardio": function () {
-    const leer = function (id) { return $(id) ? $(id).value : ""; };
-    const c = crearCardio(formCardio.id, leer("cMin"), leer("cKm"), leer("cNivel"), leer("cInc"));
+    const c = leerCardio();
     const error = errorCardio(c);
     if (error) { $("cardioError").textContent = tr(error); return; }
-    estado.ajustes.ultimoCardio = c.id;
     if (formCardio.destino === "sesion" && estado.activa) {
       copiaSesion();
       if (formCardio.editar >= 0) estado.activa.cardio[formCardio.editar] = c;
@@ -2013,3 +2017,20 @@ document.addEventListener("visibilitychange", function () {
   // Solo en Inicio, sin ventanas abiertas y sin entreno en marcha, para no cortarte nada
   if (tab === "inicio" && $("hoja").hidden && !(estado && estado.activa)) pintar();
 });
+
+// Cardio: la velocidad se calcula mientras escribes
+document.addEventListener("input", function (ev) {
+  if (ev.target.closest && ev.target.closest(".cardio-paso")) actualizarRitmo();
+});
+// Si dejas pulsado − o +, sigue sumando (para no tocar 20 veces)
+let tPaso = null;
+function soltarPaso() { clearTimeout(tPaso); clearInterval(tPaso); tPaso = null; }
+document.addEventListener("pointerdown", function (ev) {
+  const b = ev.target.closest ? ev.target.closest("[data-act='cardio-paso']") : null;
+  if (!b) return;
+  soltarPaso();
+  tPaso = setTimeout(function () {
+    tPaso = setInterval(function () { if (!b.isConnected) soltarPaso(); else ACCIONES["cardio-paso"](b.dataset.a, b.dataset.b); }, 90);
+  }, 450);
+});
+for (const tipo of ["pointerup", "pointercancel", "blur"]) window.addEventListener(tipo, soltarPaso);

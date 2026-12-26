@@ -1497,6 +1497,46 @@ const PRUEBAS = [
     if (indiceSiguienteDia() !== siguiente) return "El cardio ha cambiado el siguiente día de la rutina";
     return (validarEsquema(estado).length === 0 && s1.diaNombre === "Cardio") || "Datos no válidos: " + validarEsquema(estado)[0];
   }],
+  ["3.4 Cardio", "Calcula la velocidad y el ritmo, también en millas, y solo si hay distancia", function () {
+    estadoPrueba();
+    const c = crearCardio("cinta-correr", "30", "5,6", "", "");
+    if (velocidadVista(c) !== 11.2) return "Velocidad mal: " + velocidadVista(c);
+    if (ritmoVista(c) !== "5:21") return "Ritmo mal: " + ritmoVista(c);
+    if (ritmoVista(crearCardio("bici", "30", "12", "", "")) !== "") return "En la bici no va el ritmo por km";
+    if (velocidadVista(crearCardio("comba", "10", "", "", "")) !== null) return "La comba no tiene velocidad";
+    if (ritmoVista(crearCardio("correr", "60", "10,003", "", "")) !== "6:00") return "Redondea mal los segundos";
+    estado.ajustes.unidadDistancia = "mi";
+    const m = crearCardio("correr", "30", "3", "", "");
+    const bien = velocidadVista(m) === 6 && ritmoVista(m) === "10:00";
+    estado.ajustes.unidadDistancia = "km";
+    return bien || "Millas mal: " + velocidadVista(m) + " " + ritmoVista(m);
+  }],
+  ["3.4 Cardio", "Compara con la última vez: velocidad si es comparable y, si no, minutos", function () {
+    estadoPrueba();
+    const antes = crearCardio("cinta-correr", "30", "5,3", "", "");
+    const t = function (min, km, inc) { const r = compararCardio(crearCardio("cinta-correr", min, km, "", inc), antes); return r.texto + "|" + r.mejor; };
+    if (t("30", "5,6", "") !== "0,6 km/h más rápido que la última vez|true") return "Más rápido: " + t("30", "5,6", "");
+    if (t("30", "5", "") !== "0,6 km/h más lento que la última vez|false") return "Más lento: " + t("30", "5", "");
+    if (t("30", "5,3", "") !== "Igual de rápido que la última vez|false") return "Igual: " + t("30", "5,3", "");
+    if (t("40", "5", "8") !== "10 min más que la última vez|true") return "Con otra inclinación no se compara la velocidad: " + t("40", "5", "8");
+    if (t("20", "", "") !== "10 min menos que la última vez|false") return "Sin distancia: " + t("20", "", "");
+    if (t("30", "", "") !== "El mismo tiempo que la última vez|false") return "Mismo tiempo: " + t("30", "", "");
+    if (compararCardio(crearCardio("comba", "0"), antes) !== null) return "Compara sin minutos";
+    return compararCardio(crearCardio("comba", "10"), null) === null || "Compara sin una vez anterior";
+  }],
+  ["3.4 Cardio", "Enseña primero lo que más haces y los minutos de cada semana", function () {
+    estadoPrueba();
+    const pon = function (dias, id, min, km) { estado.sesiones.push({ id: "k" + dias + id, fecha: sumarDias(hoy(), -dias), diaIndex: null, diaNombre: "Cardio", duracion: min, ejercicios: [], cardio: [crearCardio(id, String(min), km, "", "")], prs: [] }); };
+    if (cardioHabitual(3).length !== 0) return "Sin cardio no debería haber nada habitual";
+    pon(21, "bici", 30, "12"); pon(15, "cinta-correr", 20, "3,2"); pon(14, "comba", 10, ""); pon(7, "cinta-correr", 25, "4,2"); pon(0, "cinta-correr", 30, "5,3");
+    const h = cardioHabitual(2).map(function (c) { return c.id + c.min; }).join();
+    if (h !== "cinta-correr30,comba10") return "Lo habitual sale mal: " + h;
+    const s = cardioPorSemana(4);
+    if (s.length !== 4 || s[3].min !== 30 || s[2].min !== 25 || s[3].lunes !== lunesDe(hoy())) return "Semanas mal: " + JSON.stringify(s);
+    const m = mejoraCardio(estado.sesiones);
+    if (!m || m.id !== "cinta-correr" || m.antes.min !== 20 || m.ahora.min !== 30) return "Mejora mal: " + JSON.stringify(m);
+    return mejoraCardio(estado.sesiones.slice(0, 1)) === null || "Con una sola vez no se puede hablar de mejora";
+  }],
   ["3.4 Cardio", "Un entreno con solo cardio se puede terminar y lo guarda", function () {
     estadoPrueba();
     estado.activa = { inicio: Date.now() - 20 * 60000, diaIndex: null, diaNombre: "Entreno libre", ejercicios: [], cardio: [crearCardio("eliptica", "20", "", "5", "")] };
