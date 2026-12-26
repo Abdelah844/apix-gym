@@ -977,16 +977,8 @@ img.foto-fallida { visibility: hidden; }
 @keyframes rayos-salen { to { opacity: .5; } }
 @keyframes sube-texto { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .insignia-vieja { display: none; } .insignia-nueva, .ascenso-nombre, .ascenso-cambio, .ascenso-mapa, .ascenso-boton, .ascenso-insignias .rayos { animation: none !important; opacity: 1; } .ascenso-insignias .rayos { opacity: .4; } }
-.logros-inicio { display: flex; align-items: center; gap: 14px; width: 100%; }
-.logro-ico { font-size: 1.7rem; line-height: 1; flex: none; width: 40px; text-align: center; }
-.barra-logro { height: 6px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
-.barra-logro i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
-.logros-lista { display: grid; gap: 10px; }
-.logro { display: flex; gap: 12px; align-items: center; background: var(--surface2); border-radius: 14px; padding: 12px; opacity: .75; }
-.logro.hecho { opacity: 1; border: 1px solid var(--accent); }
-.logro h3 { font-size: .95rem; }
-.logro .barra-logro { margin: 6px 0 2px; }
-.logros-nuevos { border-color: var(--accent); }
+.barra-avance { height: 6px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
+.barra-avance i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .dia-plegado { padding: 14px 16px; }
 .dia-plegado summary { display: flex; align-items: center; gap: 10px; list-style: none; color: inherit; padding: 0; }
 .dia-plegado summary::-webkit-details-marker { display: none; }

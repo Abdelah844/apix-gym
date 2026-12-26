@@ -1728,19 +1728,12 @@ const PRUEBAS = [
     if (recordatorioPendiente(new Date(2026, 10, 16, 7, 0, 0)) !== null) return "Avisa antes de la hora";
     return recordatorioPendiente(new Date(2026, 10, 16, 7, 20, 0)) !== null || "No avisa después de la hora";
   }],
-  ["2.8 Logros", "Los logros se consiguen al llegar a su meta y no se repiten", function () {
+  ["2.8 Logros", "Ya no hay logros, pero los que tenías guardados no se borran", function () {
+    if (typeof LOGROS !== "undefined" || typeof revisarLogros !== "undefined") return "Quedan restos de los logros";
     crearDemo();
-    estado.logros = {};
-    const d = datosLogros();
-    const nuevos = revisarLogros();
-    if (d.entrenos < 10) return "La demo debería tener al menos 10 entrenos";
-    if (!estado.logros["entrenos-1"] || !estado.logros["entrenos-10"]) return "Faltan logros de entrenos";
-    if (estado.logros["entrenos-100"]) return "Logro de 100 entrenos sin tenerlos";
-    if (nuevos.length !== Object.keys(estado.logros).length) return "Los nuevos no coinciden con los guardados";
-    if (revisarLogros().length !== 0) return "Un logro se ha dado dos veces";
-    const sig = siguienteLogro();
-    if (!sig || estado.logros[sig.logro.id]) return "El siguiente logro ya estaba conseguido";
-    return new Set(LOGROS.map(function (l) { return l.id; })).size === LOGROS.length || "Hay logros con el mismo id";
+    estado.logros = { "entrenos-10": "2026-12-01" };
+    guardar();
+    return JSON.parse(JSON.stringify(estado)).logros["entrenos-10"] === "2026-12-01" || "Se han perdido los logros guardados";
   }],
   ["2.7 Guía", "Cada ejercicio explica cómo apuntar su peso según el material", function () {
     estadoPrueba();

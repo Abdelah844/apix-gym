@@ -691,12 +691,10 @@ const ACCIONES = {
     pararDescanso();
     const semana = lunesDe(hoy());
     const rachaAntes = (sesionesPorSemana()[semana] || 0) >= minimoSemanal();
-    revisarLogros();                                 // los que ya tenías de antes no cuentan como nuevos
     const etapaAntes = etapaApix();
     const r = terminarSesion();
     r.etapaNueva = (!r.vacio && !r.duplicado && etapaApix() > etapaAntes) ? etapaApix() : null;   // ¿Apix ha evolucionado?
-    r.logros = (r.vacio || r.duplicado) ? [] : revisarLogros();     // logros conseguidos con este entreno
-    if (r.logros.length) guardar();
+    guardar();                                       // guarda también la etapa nueva de Apix
     sincronizarAvisosPush();                         // hoy ya has entrenado: se quita el aviso de hoy
     const rachaAhora = (sesionesPorSemana()[semana] || 0) >= minimoSemanal();
     pilaDeshacer = []; sesionRecuperada = false;
@@ -856,7 +854,6 @@ const ACCIONES = {
   // Tutorial de bienvenida
   "tuto-sig": function () { if (pasoTutorial < PASOS_TUTORIAL.length - 1) mostrarTutorial(pasoTutorial + 1); else cerrarTutorial(); },
   "tuto-saltar": function () { cerrarTutorial(); },
-  "ver-logros": function () { hojaLogros(); },
   "ver-etapas": function () { hojaEtapas(); },
   "cerrar-aviso-rangos": function () { estado.ajustes.rangosV3Visto = true; guardar(); pintar(); },
   "cerrar-mes-apix": function () { estado.ajustes.resumenMesVisto = mesParaCompartir(); guardar(); pintar(); },
@@ -1127,10 +1124,9 @@ const ACCIONES = {
       return;
     }
     // Entreno solo de cardio: se guarda ya, como un entreno terminado
-    revisarLogros();
     const etapaAntes = etapaApix();
     const sesion = guardarCardioSuelto(c);
-    const r = { sesion: sesion, anterior: null, ascensos: [], logros: revisarLogros(), etapaNueva: etapaApix() > etapaAntes ? etapaApix() : null };
+    const r = { sesion: sesion, anterior: null, ascensos: [], etapaNueva: etapaApix() > etapaAntes ? etapaApix() : null };
     guardar(); sincronizarAvisosPush();
     tab = "inicio"; pintar();
     sonar("fin");

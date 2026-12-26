@@ -503,7 +503,7 @@ function pintarInicio() {
     '<div class="card"><p class="label">Entrenos</p><div class="big-num num">' + estado.sesiones.length + '</div><p class="muted small">en total</p></div>' +
   '</div>';
 
-  // Último entreno (los récords recientes y los logros están en Progreso)
+  // Último entreno (los récords recientes están en Progreso)
   if (ultima) {
     h += '<div class="card stack tight"><button class="stack tight" data-act="ver-sesion" data-a="' + ultima.id + '" style="text-align:left;width:100%;padding:0"><div class="row between"><p class="label">Último entreno</p><span class="muted small">' + fechaBonita(ultima.fecha) + '</span></div>' +
       '<h3>' + esc(ultima.diaNombre) + '</h3><p class="muted num">' + lineaSesion(ultima) +
@@ -917,11 +917,11 @@ function textoRachaSemana(hechos, meta, minimo, racha) {
 // Línea bajo la tarjeta de Apix: en qué etapa está y cuánto falta para la siguiente
 function etapaApixHtml() {
   const e = etapaApix(), d = datosEtapa(), sig = ETAPAS_APIX[e + 1];
-  if (!sig) return '<button class="etapa-apix" data-act="ver-etapas"><span class="label">Apix ' + ETAPAS_APIX[e].nombre + '</span><span class="barra-logro grow"><i style="width:100%"></i></span><span class="muted small">¡Etapa máxima!</span></button>';
+  if (!sig) return '<button class="etapa-apix" data-act="ver-etapas"><span class="label">Apix ' + ETAPAS_APIX[e].nombre + '</span><span class="barra-avance grow"><i style="width:100%"></i></span><span class="muted small">¡Etapa máxima!</span></button>';
   const partes = requisitosEtapa(e + 1, d);
   const media = partes.reduce(function (t, x) { return t + x.parte; }, 0) / partes.length;
   return '<button class="etapa-apix" data-act="ver-etapas"><span class="label">Apix ' + ETAPAS_APIX[e].nombre + '</span>' +
-    '<span class="barra-logro grow"><i style="width:' + Math.round(media * 100) + '%"></i></span>' +
+    '<span class="barra-avance grow"><i style="width:' + Math.round(media * 100) + '%"></i></span>' +
     '<span class="muted small">Siguiente: ' + sig.nombre + ' →</span></button>';
 }
 // Los requisitos de una etapa, con lo que llevas y si ya lo cumples
@@ -980,39 +980,6 @@ function resumenSemanaApixHtml() {
   return '<div class="card resumen-semana">' + apixSVG(semana.length >= meta ? "orgulloso" : "anima", "s") +
     '<div class="grow stack tight"><div class="row between"><p class="label">Tu semana con Apix</p><button class="btn-txt small" data-act="cerrar-semana-apix" aria-label="Cerrar">✕</button></div>' +
     frases.map(function (f) { return '<p class="small">' + esc(f) + '</p>'; }).join("") + '</div></div>';
-}
-
-// ---------- Logros ----------
-// Tarjeta pequeña de Inicio: cuántos llevas y el siguiente más cercano
-function logrosInicioHtml() {
-  revisarLogros();                       // quien ya entrenaba antes de existir los logros los recibe sin aviso
-  const hechos = LOGROS.filter(function (l) { return estado.logros[l.id]; }).length;
-  const sig = siguienteLogro();
-  let h = '<button class="card logros-inicio" data-act="ver-logros" style="text-align:left"><span class="logro-ico" aria-hidden="true">' + (sig ? sig.logro.icono : "🏅") + '</span>' +
-    '<div class="grow stack tight"><div class="row between"><p class="label">Logros</p><span class="muted small num">' + hechos + ' / ' + LOGROS.length + '</span></div>';
-  if (sig) {
-    h += '<p class="small"><b>' + sig.logro.texto + '</b></p>' +
-      '<div class="barra-logro"><i style="width:' + Math.round(sig.parte * 100) + '%"></i></div>' +
-      '<p class="muted small num">' + Math.min(sig.llevas, sig.logro.meta) + ' / ' + sig.logro.meta + '</p>';
-  } else h += '<p class="small"><b>¡Los tienes todos!</b></p>';
-  return h + '</div></button>';
-}
-
-// Ventana con todos los logros: conseguidos (con su fecha) y pendientes (con lo que falta)
-function hojaLogros() {
-  revisarLogros();
-  const d = datosLogros();
-  const hechos = LOGROS.filter(function (l) { return estado.logros[l.id]; }).length;
-  let h = cabeceraHoja("Logros", hechos + " / " + LOGROS.length) + '<div class="logros-lista">';
-  for (const l of LOGROS) {
-    const fecha = estado.logros[l.id];
-    h += '<div class="logro' + (fecha ? " hecho" : "") + '"><span class="logro-ico" aria-hidden="true">' + (fecha ? l.icono : "🔒") + '</span>' +
-      '<div class="grow"><h3>' + l.nombre + '</h3><p class="muted small">' + l.texto + '</p>' +
-      (fecha ? '<p class="small" style="color:var(--good)">✓ ' + fechaBonita(fecha) + '</p>'
-             : '<div class="barra-logro"><i style="width:' + Math.round(Math.min(1, d[l.tipo] / l.meta) * 100) + '%"></i></div><p class="muted small num">' + Math.min(d[l.tipo], l.meta) + ' / ' + l.meta + '</p>') +
-      '</div></div>';
-  }
-  abrirHoja(h + '</div>');
 }
 
 // Ventana de confirmación antes de terminar (para no terminar sin querer)
@@ -1650,7 +1617,7 @@ function pintarProgreso() {
     $("app").innerHTML = h.replace(/<div class="seg mini">[\s\S]*?<\/div>/, "") +
       '<div class="card stack"><p class="label">Tu progreso</p><h3>Aquí verás cómo mejoras</h3>' +
       '<p class="muted">Tras tu primer entreno aparecerán tus cifras, tus ejercicios clave, los músculos que trabajas y tu constancia.</p>' +
-      '<button class="btn full" data-tab="entrenar">Ir a entrenar</button></div>' + retosHtml() + logrosInicioHtml() + '</div>';
+      '<button class="btn full" data-tab="entrenar">Ir a entrenar</button></div>' + retosHtml() + '</div>';
     return;
   }
   h += cifrasPeriodoHtml(ses, prev);
@@ -1666,7 +1633,6 @@ function pintarProgreso() {
   h += calendarioConstanciaHtml();
   h += cardioProgresoHtml(ses);
   h += retosHtml();              // tus retos personales (antes estaban en Social)
-  h += logrosInicioHtml();       // logros: cuántos llevas y cuál es el siguiente
 
   $("app").innerHTML = h + '</div>';
 }
@@ -1845,7 +1811,7 @@ function htmlPesoObjetivo() {
   return '<div class="card stack"><div class="row between"><p class="label">Peso objetivo</p><button class="btn-txt small" data-act="abrir-peso-objetivo">Cambiar</button></div>' +
     '<div class="row between" style="align-items:baseline"><span><b class="num" style="font-size:1.6rem">' + numero(pesoVista(d.actual)) + '</b> <span class="muted">→ ' + numero(pesoVista(d.meta)) + ' ' + u + '</span></span>' +
     (d.conseguido ? "" : '<span class="muted small">Te faltan ' + numero(pesoVista(d.falta)) + ' ' + u + '</span>') + '</div>' +
-    '<span class="barra-logro"><i style="width:' + d.pct + '%"></i></span><p class="small">' + texto + '</p></div>';
+    '<span class="barra-avance"><i style="width:' + d.pct + '%"></i></span><p class="small">' + texto + '</p></div>';
 }
 
 function hojaPesoObjetivo() {
@@ -3430,10 +3396,6 @@ function hojaResumen(r) {
     h += '<div class="card evolucion">' + apixSVG("celebra", "", r.etapaNueva) + '<div><p class="label">¡Apix ha evolucionado!</p><h3>Ahora es ' + ETAPAS_APIX[r.etapaNueva].nombre + '</h3>' +
       '<p class="muted small">' + (ETAPAS_APIX[r.etapaNueva + 1] ? "Muy poca gente llega hasta aquí. Siguiente etapa: " + ETAPAS_APIX[r.etapaNueva + 1].nombre + "." : "Ha llegado a la etapa máxima. ¡Eres una leyenda!") + '</p></div></div>';
   }
-  if (r.logros && r.logros.length) {
-    h += '<div class="card logros-nuevos"><h3>🏅 Logro conseguido</h3><div class="list">' + r.logros.map(function (l) {
-      return '<div class="item"><span class="logro-ico" aria-hidden="true">' + l.icono + '</span><span class="grow"><b>' + l.nombre + '</b><span class="muted small" style="display:block">' + l.texto + '</span></span></div>'; }).join("") + '</div></div>';
-  }
   if (s.enRevision) h += '<div class="card" style="border-color:var(--warn)"><p class="small"><b>' + s.enRevision + ' serie(s) en revisión.</b> No cuentan para los rangos hasta que las confirmes en el historial.</p></div>';
   if (s.prs.length) {
     h += '<div class="card"><h3>Récords</h3><div class="list">' + s.prs.map(function (id) { return '<div class="item"><span class="grow">' + esc(buscarEj(id).nombre) + '</span><span class="pill pr">Nuevo</span></div>'; }).join("") + '</div></div>';
@@ -3627,7 +3589,7 @@ function hojaAjustes(seccion) {
     h = cabeza("Notificaciones") + '<div class="stack" data-ajustes><div class="card stack tight">' +
       chk("nRec", n.recordatorios, "Recordatorio los días de entreno") + chk("nRacha", n.racha !== false, "Aviso si tu racha está en peligro") + chk("nReto", n.retos !== false, "Aviso del último día de un reto") +
       // Antes eran tres casillas (récords, ascensos y resumen semanal): ahora una sola
-      chk("nLogros", n.records || n.rangos || n.semanal, "Avisos de logros: récords, ascensos y resumen semanal") +
+      chk("nLogros", n.records || n.rangos || n.semanal, "Avisos de récords, ascensos y resumen semanal") +
       '<label class="f">Hora del recordatorio<select id="nHora">' + opciones([[8, "8:00"], [10, "10:00"], [12, "12:00"], [16, "16:00"], [17, "17:00"], [18, "18:00"], [19, "19:00"], [20, "20:00"]], n.hora || 18) + '</select></label>' +
       '<button class="btn-sec" data-act="activar-avisos">' + (permisoAvisos() === "granted" ? "✓ Avisos activados en este móvil · Probar" : "Activar avisos en este móvil") + '</button>' +
       '<p class="muted small">' + (permisoAvisos() === "denied" ? "Has bloqueado los avisos. Actívalos en los ajustes del navegador." : (permisoAvisos() === "no" ? "Este navegador no permite avisos. En iPhone, instala la app en la pantalla de inicio." : (pushActivo() ? "Te llegan a esa hora aunque tengas la app cerrada. Máximo 1 al día." : "Llegan si abres la app ese día o la tienes en segundo plano. Máximo 1 al día."))) + '</p>' +
