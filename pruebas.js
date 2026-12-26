@@ -1885,6 +1885,11 @@ const PRUEBAS = [
     if (unirConY("Glúteos", "Isquiotibiales") !== "Glúteos e Isquiotibiales") return unirConY("Glúteos", "Isquiotibiales");
     return unirConY("Pecho", "Espalda") === "Pecho y Espalda" || unirConY("Pecho", "Espalda");
   }],
+  ["Idiomas", "La darija está en beta: solo sale si se elige, nunca por el idioma del móvil", function () {
+    if (idiomaDelMovil("ar-MA") !== "en" || idiomaDelMovil("ar-EG") !== "en" || idiomaDelMovil("ary") !== "en") return "Un móvil en árabe no debe abrirse en darija";
+    if (idiomaDelMovil("fr-MA") !== "fr" || idiomaDelMovil("ca-ES") !== "es" || idiomaDelMovil("es") !== "es" || idiomaDelMovil("de") !== "en") return "Los demás idiomas han cambiado";
+    return /beta/.test(IDIOMAS.ary) || "Falta la palabra beta en la lista de idiomas";
+  }],
   ["2.9 Idiomas", "Traduce textos con números, con nombres y deja igual lo desconocido", function () {
     if (typeof tr !== "function") return true;          // sin traductor (no debería pasar)
     const antes = IDIOMA_ACTUAL;
