@@ -37,7 +37,7 @@ function ejerciciosImagen(s) {
     for (const x of hechas) if (unaRM(x.peso, x.reps) > unaRM(mejor.peso, mejor.reps)) mejor = x;
     const ej = buscarEj(e.id);
     return { nombre: tr(ej ? ej.nombre : e.id), series: hechas.length,
-      mejor: mejor.peso > 0 ? numero(pesoVista(mejor.peso)) + " " + unidadPeso() + " × " + mejor.reps : mejor.reps + " reps" };
+      mejor: mejor.peso > 0 ? decimales(numero(pesoVista(mejor.peso))) + " " + unidadPeso() + " × " + mejor.reps : mejor.reps + " reps" };
   }).filter(Boolean);
 }
 

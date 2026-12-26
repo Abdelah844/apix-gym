@@ -1896,6 +1896,8 @@ const PRUEBAS = [
       if (tr("  Guardar  ") !== "  Save  ") return "No respeta los espacios";
       if (tr("Texto que no existe 123") !== "Texto que no existe 123") return "Cambia lo desconocido";
       if (tr("Pecho · Mancuernas · Básico") !== "Chest · Dumbbells · Basic") return "Partes con ·";
+      if (decimales("42,5 kg y 1,250") !== "42.5 kg y 1,250") return "Decimales en inglés: " + decimales("42,5 kg y 1,250");
+      if (tr("Desmarcar serie 2") !== "Untick set 2") return "Desmarcar serie";
       if (tr("Solo 2 días") !== "Just 2 days") return "Texto guardado con su número: " + tr("Solo 2 días");
       if (tr("Glúteos e Isquiotibiales") !== "Glutes and Hamstrings") return "Lista con «e»: " + tr("Glúteos e Isquiotibiales");
       probar("fr");
