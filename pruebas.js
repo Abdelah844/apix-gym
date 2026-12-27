@@ -1711,6 +1711,13 @@ const PRUEBAS = [
     const m2 = estadoMascota();
     return m2.humor === "celebra" || m2.humor === "campeon" || "Un récord de hoy no se celebra: " + m2.humor;
   }],
+  ["Apix", "Dos Apix iguales a la vez no comparten el color del cuerpo (si se esconde uno, el otro se sigue viendo)", function () {
+    const uno = apixSVG("celebra"), dos = apixSVG("celebra");
+    const idUno = uno.split('Gradient id="')[1].split('"')[0], idDos = dos.split('Gradient id="')[1].split('"')[0];
+    if (idUno === idDos) return "Los dos usan " + idUno;
+    if (uno.indexOf("url(#" + idUno + ")") < 0 || dos.indexOf("url(#" + idDos + ")") < 0) return "El cuerpo no usa su propio color";
+    return true;
+  }],
   ["3.0 Etapas de Apix", "Apix solo evoluciona si cumples entrenos, racha y rango, y nunca baja", function () {
     crearDemo(); estado.modo = "normal"; estado.apixEtapa = 0;
     const d = datosEtapa();

@@ -993,6 +993,7 @@ function etapaAmigo(p) {
 // ---------- Dibujo de Apix ----------
 // Bolita suave morada con brillo, bracitos y patitas.
 // Según el humor cambian los ojos, las cejas, la boca y algún complemento.
+let numeroApix = 0;                                  // cuántos Apix se han dibujado
 function apixSVG(humor, tam, etapa) {
   const h = humor || "contento";
   if (etapa === undefined) etapa = etapaApix();       // sin decir etapa, tu Apix
@@ -1005,7 +1006,8 @@ function apixSVG(humor, tam, etapa) {
   if (enfadado) { claro = "#FF9A9A"; medio = "#FF4D4D"; borde = "#C81E2E"; }
   if (feliz) { claro = "#FFF4B8"; medio = "#FFD23F"; borde = "#E0A100"; }
   const tinta = "#1F2B2B";                            // ojos, cejas y boca
-  const id = "kg-" + h + "-" + etapa;                 // id del degradado (uno por humor y etapa)
+  numeroApix++;
+  const id = "kg-" + h + "-" + etapa + "-" + numeroApix;   // id del degradado: uno por dibujo. Si dos Apix lo comparten y se esconde el primero, el otro se queda sin cuerpo
   // Las primeras etapas se dibujan más pequeñas: así se nota que crece
   const escala = [0.8, 0.88, 0.95, 1, 1][etapa] || 1;
 
