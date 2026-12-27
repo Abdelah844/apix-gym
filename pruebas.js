@@ -1890,6 +1890,36 @@ const PRUEBAS = [
     if (idiomaDelMovil("fr-MA") !== "fr" || idiomaDelMovil("ca-ES") !== "es" || idiomaDelMovil("es") !== "es" || idiomaDelMovil("de") !== "en") return "Los demás idiomas han cambiado";
     return /beta/.test(IDIOMAS.ary) || "Falta la palabra beta en la lista de idiomas";
   }],
+  ["Mascota", "Chulo y Entrenador tienen al menos 4 frases para que cambien cada hora, todas traducidas", function () {
+    const listas = { lunes: MENSAJES_APIX_CHULO.lunes, pierna: MENSAJES_APIX_CHULO.piernaHecha, dia: MENSAJES_APIX_CHULO.animaDia, series: MENSAJES_APIX_CHULO.orgulloso,
+      libre: MENSAJES_APIX_CHULO.contento, parado: BURLAS_APIX.sinEntrenar, consejos: CONSEJOS_ENTRENADOR, seriesE: MENSAJES_APIX_ENTRENADOR.orgulloso, libreE: MENSAJES_APIX_ENTRENADOR.contento };
+    const idiomaAntes = IDIOMA_ACTUAL;
+    const datos = { nombre: "Abde", dia: "Pecho", ejercicio: buscarEj("press-banca").nombre.toLowerCase() };
+    try {
+      for (const k in listas) if (listas[k].length < 4 || new Set(listas[k]).size !== listas[k].length) return "Pocas frases o repetidas: " + k;
+      for (const idioma of ["en", "fr", "ary"]) {
+        IDIOMA_ACTUAL = idioma; traductorDicc = null; traductorCache.clear();
+        for (const k in listas) for (const m of listas[k]) {
+          const f = rellenar(m, datos);
+          if (f.indexOf("{") >= 0) return "Hueco sin rellenar: " + f;
+          const t = tr(f);
+          if (t === f || t.toLowerCase().indexOf(datos.ejercicio) >= 0) return "Sin traducir en " + idioma + ": " + f + " → " + t;
+        }
+      }
+      return true;
+    } finally { IDIOMA_ACTUAL = idiomaAntes; traductorDicc = null; traductorCache.clear(); }
+  }],
+  ["Mascota", "El Entrenador alterna tu objetivo y un consejo cada hora", function () {
+    const DateReal = Date, vistos = [];
+    try {
+      for (let h = 0; h < 24; h++) {
+        Date = class extends DateReal { getHours() { return h; } };
+        vistos.push(tocaConsejo() ? consejoEntrenador("2026-12-28") : "objetivo");
+      }
+    } finally { Date = DateReal; }
+    for (let h = 1; h < 24; h++) if (vistos[h] === vistos[h - 1]) return "Repite a las " + h;
+    return new Set(vistos).size === CONSEJOS_ENTRENADOR.length + 1 || "No salen todos los consejos";
+  }],
   ["2.9 Idiomas", "Traduce textos con números, con nombres y deja igual lo desconocido", function () {
     if (typeof tr !== "function") return true;          // sin traductor (no debería pasar)
     const antes = IDIOMA_ACTUAL;

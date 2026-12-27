@@ -291,13 +291,20 @@ function fraseDeFiesta(fecha) { return FRASES_FIESTA[fecha.slice(5)] || ""; }
 // Las mismas situaciones con el carácter «Chulo» (vacila, pero sin pasarse).
 // Si una situación no está aquí, el chulo usa la frase normal (p. ej. con molestias nunca vacila).
 // Frases del carácter Entrenador (Apix Pro): directas, concretas y sin adornos
+// Consejos cortos del Entrenador: se turnan con tu objetivo del día
+const CONSEJOS_ENTRENADOR = [
+  "Antes de empezar, mira qué peso hiciste la última vez.",
+  "Baja el peso controlando, sin dejarlo caer.",
+  "Si la técnica se rompe, la serie ha terminado.",
+  "Sube el peso poco a poco: el salto más pequeño también cuenta."
+];
 const MENSAJES_APIX_ENTRENADOR = {
   anima: [
     "Hoy toca entrenar. Calienta 5 minutos y empieza por el ejercicio más pesado.",
     "Sesión de hoy: técnica limpia y una repetición más que la última vez.",
     "Hoy se entrena. Descansa entre 1,5 y 3 minutos en los ejercicios grandes.",
     "Objetivo de hoy: terminar todas las series con 1–2 reps en reserva."
-  ],
+  ].concat(CONSEJOS_ENTRENADOR),
   animaDia: [
     "Hoy toca {dia}. Empieza por {ejercicio} y apunta cada serie.",
     "Plan de hoy: {dia}. Primer ejercicio: {ejercicio}. Calienta con 2 series ligeras."
@@ -308,11 +315,17 @@ const MENSAJES_APIX_ENTRENADOR = {
   ],
   contento: [
     "Sin entreno programado hoy. Si te apetece, 20 minutos de cardio suave.",
-    "Hoy no hay sesión. Revisa tu progreso y prepara la de mañana."
+    "Hoy no hay sesión. Revisa tu progreso y prepara la de mañana.",
+    "Sin sesión hoy. Un paseo de 30 minutos ayuda a recuperar.",
+    "Día sin plan. Buen momento para revisar tu rutina.",
+    "Elige tus días de entreno en el calendario y te preparo cada sesión."
   ],
   orgulloso: [
     "Sesión registrada, pero dejaste series sin hacer. La próxima vez, completa el plan.",
-    "Bien por ir. La próxima vez, termina todas las series antes de subir peso."
+    "Bien por ir. La próxima vez, termina todas las series antes de subir peso.",
+    "Sesión incompleta. Si te faltó tiempo, haz primero los ejercicios grandes.",
+    "Faltaron series. Si te pasa a menudo, quita un ejercicio de ese día.",
+    "Sesión registrada. Un plan más corto y completo vale más que uno largo a medias."
   ],
   campeon: [
     "Sesión completa. Ahora proteína y 7–9 horas de sueño: así se recupera el músculo.",
@@ -338,7 +351,10 @@ const MENSAJES_APIX_CHULO = {
   ],
   animaDia: [
     "Hoy toca {dia}. Ni se te ocurra saltártelo. 😏",
-    "Toca {dia}. Empiezas con {ejercicio}… a ver si esta vez le subes algo."
+    "Toca {dia}. Empiezas con {ejercicio}… a ver si esta vez le subes algo.",
+    "{dia}. Lo pone en tu rutina, a mí no me mires. 😏",
+    "Hoy {dia}. Tienes cita con {ejercicio}, y no hay prisa.",
+    "Toca {dia}. Cuanto antes empieces, antes me callo."
   ],
   celebra: [
     "Vaya, {peso} en {ejercicio}. Al final no eras tan flojo. 😏",
@@ -354,7 +370,10 @@ const MENSAJES_APIX_CHULO = {
   ],
   orgulloso: [
     "Has entrenado, pero te has dejado series. Medio aplauso. 👏",
-    "Bien… pero si acabas todas las series no me tendrás que oír."
+    "Bien… pero si acabas todas las series no me tendrás que oír.",
+    "Las series que faltan te mandan recuerdos.",
+    "Casi completo. «Casi», qué palabra tan fea. 😏",
+    "Has venido, que ya es algo. Terminar era la otra mitad."
   ],
   descanso: [
     "Hoy toca descanso. No te acostumbres. 😏",
@@ -372,16 +391,19 @@ const MENSAJES_APIX_CHULO = {
   ],
   contento: [
     "¿Qué pasa, {nombre}? ¿Hoy vienes a entrenar o a mirarme?",
-    "Soy Apix y tengo más constancia que tú. De momento. 😏"
+    "Soy Apix y tengo más constancia que tú. De momento. 😏",
+    "Aquí estoy, {nombre}. Esperando. Como siempre. 😏",
+    "Sin plan para hoy. Qué casualidad, ¿no?",
+    "Puedes entrenar o seguir tocándome. Yo cobro lo mismo."
   ],
-  lunes: ["Lunes. El día favorito del press de banca… y de nadie más."],
-  piernaHecha: ["Mañana andarás como un pingüino. Merecido."]
+  lunes: ["Lunes. El día favorito del press de banca… y de nadie más.", "Lunes. Ibas a empezar el lunes, ¿no? Pues es hoy. 😏", "Es lunes para todos. Tú, además, tienes pesas.", "Semana nueva. Las excusas de la pasada ya han caducado."],
+  piernaHecha: ["Mañana andarás como un pingüino. Merecido.", "Pierna hecha. Mañana, las escaleras y tú tendréis una charla.", "Has hecho pierna y sigues de pie. Me sorprende.", "Hoy pierna. Mañana, sentarte será tu último ejercicio. 😈"]
 };
 
 // ---------- Apix chulo ----------
 // Frases de vacile en tono de colega. Solo salen si en Ajustes eliges «Carácter de Apix: Chulo».
 const BURLAS_APIX = {
-  sinEntrenar: ["¿Hola? ¿Sigues vivo o te has fusionado con el sofá?", "He visto caracoles con más constancia."],
+  sinEntrenar: ["¿Hola? ¿Sigues vivo o te has fusionado con el sofá?", "He visto caracoles con más constancia.", "Tus mancuernas han preguntado por ti. Les he dicho que no sé nada.", "Empezaba a pensar que te habías cambiado de app.", "Me estaba acostumbrando al silencio. Venga, a entrenar."],
   rachaUci: ["Tu racha está en la UCI. Yo que tú iría a visitarla."],
   sinPierna: ["Otra vez sin pierna… vas camino de ser un flamenco."],
   pechoOtraVez: ["Pecho otra vez, ¿no? Qué sorpresa."],
@@ -521,6 +543,12 @@ function estancado(id) {
 }
 function kgTexto(n) { return String(Math.round(n * 100) / 100).replace(".", ","); }
 // Entrenador: frase del día con el objetivo del primer ejercicio que toca, o un aviso si te has estancado
+function tocaConsejo() { return new Date().getHours() % 2 === 1; }   // horas impares: consejo; pares: tu objetivo
+function consejoEntrenador(fecha) {
+  // Cada dos horas toca el siguiente consejo de la lista, y cada día se empieza por uno distinto
+  const dia = Math.round(new Date(fecha + "T12:00:00").getTime() / 86400000);
+  return CONSEJOS_ENTRENADOR[(dia + Math.floor(new Date().getHours() / 2)) % CONSEJOS_ENTRENADOR.length];
+}
 function planEntrenador() {
   const r = estado.rutina;
   if (!r || !r.dias || !r.dias.length) return null;
@@ -862,8 +890,9 @@ function estadoMascotaBase() {
     if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.viernes, hoyF) };
     // Entrenador (Apix Pro): objetivo concreto con tus datos
     if (apixEntrenador()) {
+      // Una hora sale tu objetivo y la siguiente un consejo, para que no diga lo mismo todo el día
       const plan = planEntrenador();
-      if (plan) return { humor: "anima", mensaje: plan };
+      if (plan) return { humor: "anima", mensaje: tocaConsejo() ? consejoEntrenador(hoyF) : plan };
     }
     // Por la mañana temprano o por la noche, habla de la hora
     const hora = new Date().getHours();
