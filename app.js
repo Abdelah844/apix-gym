@@ -228,6 +228,7 @@ function pintarBienvenida() {
       avisoDatosRotos() + inv.html +
       '<div class="ventajas">' + v + '</div>' +
       '<button class="btn" data-act="ir-registro">' + inv.boton + '</button>' +
+      '<p class="muted small nota-perfil">Se guarda en este móvil. Luego puedes crear una cuenta gratis para no perder tus entrenos.</p>' +
       '<button class="btn-sec full" data-act="abrir-cuenta" data-a="entrar">☁️ Ya tengo cuenta: iniciar sesión</button>' +
       '<button class="btn-txt" data-act="usar-demo">Entrar como invitado</button>' +
       '<a class="muted small" href="privacidad.html">Privacidad y condiciones de uso</a>' +
@@ -3481,6 +3482,19 @@ function hojaResumen(r) {
     (s.compartida ? '<button class="btn-txt small" disabled>✓ En tu diario</button>' : '<button class="btn-txt small" data-act="compartir-sesion" data-a="' + s.id + '">Guardar también en mi diario</button>') + '</div>' +
     '<button class="btn-sec full" data-act="cerrar-hoja">Cerrar</button></div>';
   abrirHoja(h);
+}
+
+// Tras el PRIMER entreno, al cerrar el resumen: se ofrece la cuenta (una sola vez).
+// ofrecerCuenta se pone a true en "terminar-si" (eventos.js)
+let ofrecerCuenta = false;
+function hojaGuardaEntreno() {
+  abrirHoja(cabeceraHoja("Guarda tu entreno", "") + '<div class="stack guarda-entreno">' +
+    (estado.ajustes.mascota !== false ? '<div class="apix-guarda">' + apixSVG("feliz") + '</div>' : "") +
+    '<p><b>Tu primer entreno solo está en este móvil.</b></p>' +
+    '<p class="muted">Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.</p>' +
+    '<button class="btn full" data-act="abrir-cuenta" data-a="crear">Crear cuenta gratis</button>' +
+    '<button class="btn-sec full" data-act="cerrar-hoja">Ahora no</button>' +
+    '<p class="muted small">También puedes hacerlo más adelante en Ajustes.</p></div>');
 }
 
 // ---------- Grupo muscular ----------

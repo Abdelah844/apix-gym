@@ -1305,6 +1305,19 @@ const PRUEBAS = [
     if (!r.ok) return r.msg;
     return (cambioMedida("brazo") === 1.5 && cambioMedida("cintura") === -1 && cambioMedida("muslo") === null && validarEsquema(estado).length === 0) || [cambioMedida("brazo"), cambioMedida("cintura"), validarEsquema(estado)].join(" | ");
   }],
+  ["Cuenta", "La cuenta se ofrece solo al acabar el primer entreno (ni a invitados ni con más entrenos)", function () {
+    const antes = estado.sesiones, modo = estado.modo;
+    const una = antes.length ? antes[0] : { id: "x1", fecha: hoy(), diaNombre: "Día", ejercicios: [{ id: "press-banca", series: [{ peso: 40, reps: 8, hecha: true }] }], seriesEfectivas: 1, volumen: 320, prs: [], duracion: 30 };
+    const otra = Object.assign({}, una, { id: "x2" });
+    let mal = "";
+    estado.modo = "real";
+    estado.sesiones = []; if (tocaOfrecerCuenta()) mal = "Sin entrenos no se ofrece";
+    estado.sesiones = [una]; if (!tocaOfrecerCuenta()) mal = "Con el primer entreno sí se ofrece";
+    estado.sesiones = [una, otra]; if (tocaOfrecerCuenta()) mal = "Con dos entrenos ya no se ofrece";
+    estado.sesiones = [una]; estado.modo = "demo"; if (tocaOfrecerCuenta()) mal = "A un invitado no se le ofrece";
+    estado.sesiones = antes; estado.modo = modo;
+    return mal || true;
+  }],
   ["2.7 Copia", "Pide copia cada 14 días, y nunca en la demo ni sin entrenos", function () {
     estadoPrueba();
     if (necesitaCopia()) return "Sin entrenos no debería pedir";

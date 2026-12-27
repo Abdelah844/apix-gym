@@ -3817,5 +3817,10 @@ TRADUCCIONES.en = {
 "Minutos por semana": "Minutes per week",
 "{n} min más que la semana pasada.": "{n} min more than last week.",
 "Te faltan {n} min para igualar la semana pasada.": "{n} min to go to match last week.",
-"De la primera a la última vez": "From the first time to the last"
+"De la primera a la última vez": "From the first time to the last",
+"Se guarda en este móvil. Luego puedes crear una cuenta gratis para no perder tus entrenos.": "It's saved on this phone. Later you can create a free account so you don't lose your workouts.",
+"Guarda tu entreno": "Save your workout",
+"Tu primer entreno solo está en este móvil.": "Your first workout is only on this phone.",
+"Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.": "With a free account it's saved to the cloud. If you change phone or delete the app, you get everything back.",
+"También puedes hacerlo más adelante en Ajustes.": "You can also do it later in Settings."
 };

@@ -130,7 +130,9 @@ const ACCIONES = {
       if (hayCorrecciones(correccion) && !correccion.avisado) { correccion.avisado = true; $("edError").textContent = "Tienes cambios sin guardar. Pulsa otra vez para salir sin guardarlos."; return; }
       correccion = null;
     }
-    cerrarHoja(); confirmar = ""; pintar(); },
+    cerrarHoja(); confirmar = ""; pintar();
+    if (ofrecerCuenta) { ofrecerCuenta = false; hojaGuardaEntreno(); }   // acabas de cerrar el resumen de tu primer entreno
+  },
   "abrir-ajustes": function () { confirmar = ""; hojaAjustes(""); },
   // Abre una pantalla de Ajustes ("cuenta", "perfil"...) o vuelve al menú (vacío)
   "ajustes-seccion": function (s) { confirmar = ""; hojaAjustes(s || ""); },
@@ -704,6 +706,7 @@ const ACCIONES = {
     sonar(r.ascensos.length ? "rango" : (r.sesion.prs.length ? "record" : "fin"));
     apixDice("celebra", apixEntrenador() ? FRASES_ENTRENADOR.fin : (apixChulo() ? FRASES_CHULO_ENTRENO.fin : "¡Entreno completado! Hoy has cumplido. 🔥"), 3000);
     if (!rachaAntes && rachaAhora) setTimeout(function () { sonar("racha"); }, duracionSonido(r.ascensos.length ? "rango" : "record") * 1000 + 300);
+    ofrecerCuenta = tocaOfrecerCuenta();
     if (r.sesion.prs.length || r.ascensos.length) celebrar(r);
     else hojaResumen(r);
     compartirConAmigosAlTerminar(r.sesion);

@@ -3817,5 +3817,10 @@ TRADUCCIONES.ary = {
 "Minutos por semana": "الدقايق ف السيمانة",
 "{n} min más que la semana pasada.": "{n} دقيقة كثر من السيمانة اللي فاتت.",
 "Te faltan {n} min para igualar la semana pasada.": "باقي ليك {n} دقيقة باش توصل للسيمانة اللي فاتت.",
-"De la primera a la última vez": "من المرة الأولى لآخر مرة"
+"De la primera a la última vez": "من المرة الأولى لآخر مرة",
+"Se guarda en este móvil. Luego puedes crear una cuenta gratis para no perder tus entrenos.": "كيتحفظ ف هاد التيليفون. من بعد تقدر دير كونط فابور باش ما يضيعوش ليك الحصص.",
+"Guarda tu entreno": "حفظ الحصة ديالك",
+"Tu primer entreno solo está en este móvil.": "الحصة الأولى ديالك كاينة غير ف هاد التيليفون.",
+"Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.": "بكونط فابور كتحفظ ف السحابة. إلا بدلتي التيليفون ولا مسحتي التطبيق، كترجّع كلشي.",
+"También puedes hacerlo más adelante en Ajustes.": "تقدر ديرها حتى من بعد ف الإعدادات."
 };

@@ -1627,6 +1627,12 @@ function cambioMedida(campo) {
 
 // ---------- Copia de seguridad ----------
 // Pide hacer copia si hay entrenos y han pasado los días elegidos (14 por defecto) desde la última o desde que lo pospusiste
+// ¿Se ofrece crear la cuenta? Solo al acabar el PRIMER entreno, sin cuenta y sin ser invitado
+function tocaOfrecerCuenta() {
+  if (estado.modo === "demo") return false;
+  if (typeof conectado === "function" && conectado()) return false;
+  return sesionesValidas().length === 1;
+}
 function necesitaCopia() {
   if (estado.modo === "demo" || sesionesValidas().length === 0) return false;
   if (typeof conectado === "function" && conectado()) return false;      // con cuenta en la nube ya se guarda solo

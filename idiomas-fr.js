@@ -3817,5 +3817,10 @@ TRADUCCIONES.fr = {
 "Minutos por semana": "Minutes par semaine",
 "{n} min más que la semana pasada.": "{n} min de plus que la semaine dernière.",
 "Te faltan {n} min para igualar la semana pasada.": "Il te manque {n} min pour égaler la semaine dernière.",
-"De la primera a la última vez": "De la première à la dernière fois"
+"De la primera a la última vez": "De la première à la dernière fois",
+"Se guarda en este móvil. Luego puedes crear una cuenta gratis para no perder tus entrenos.": "C'est enregistré sur ce téléphone. Tu pourras ensuite créer un compte gratuit pour ne pas perdre tes séances.",
+"Guarda tu entreno": "Enregistre ta séance",
+"Tu primer entreno solo está en este móvil.": "Ta première séance est seulement sur ce téléphone.",
+"Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.": "Avec un compte gratuit, elle est enregistrée dans le cloud. Si tu changes de téléphone ou supprimes l'appli, tu récupères tout.",
+"También puedes hacerlo más adelante en Ajustes.": "Tu peux aussi le faire plus tard dans les Réglages."
 };
