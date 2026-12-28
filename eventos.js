@@ -1238,14 +1238,33 @@ const ACCIONES = {
     navigator.clipboard.writeText(t.value).then(function () { $("copiaOk").textContent = "Copiado."; })
       .catch(function () { t.select(); $("copiaOk").textContent = "Texto seleccionado: cópialo con Ctrl+C o mantén pulsado."; });
   },
-  "cerrar-sesion": async function () {
-    // Si hay cuenta en la nube, también se cierra allí. Los datos siguen guardados en este móvil.
-    if (conectado()) {
-      await salirNube();
-      socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
-    }
+  "cerrar-sesion": function () {
+    if (conectado()) { hojaCerrarSesion(""); return; }
+    // Sin cuenta, los datos solo están en este móvil: no se borra nada
     cerrarHoja(); pararDescanso(); $("tabs").hidden = true;
     $("app").innerHTML = '<div class="welcome">' + insignia(8, "logo") + '<h1>Sesión cerrada</h1><p class="muted">Tus datos siguen guardados en este dispositivo.</p><button class="btn" data-act="volver-a-entrar">Volver a entrar</button></div>';
+  },
+  // Con cuenta: primero se guarda todo en la nube y, solo si ha ido bien, se vacía este móvil
+  "cerrar-sesion-si": async function () {
+    let fallo = estado.activa ? falloCerrarSesion({ ok: true }, estado, nube) : "";
+    if (fallo) { hojaCerrarSesion(fallo); return; }
+    const boton = document.querySelector('[data-act="cerrar-sesion-si"]');
+    if (boton) { boton.disabled = true; boton.textContent = tr("Guardando tus entrenos…"); }
+    // Al subir la copia se puede apuntar otro cambio pequeño: se repite hasta que no quede nada pendiente
+    let r = await sincronizarNube();
+    for (let i = 0; i < 3 && r.ok && r.hecho !== "elegir" && (nube.pendiente || nubeOcupada); i++) {
+      await new Promise(function (ok) { setTimeout(ok, 400); });
+      r = await sincronizarNube();
+    }
+    if (r.ok && r.hecho === "elegir") { hojaConflictoNube(r.copia); return; }
+    fallo = nubeOcupada ? falloCerrarSesion({ ok: false }, estado, nube) : falloCerrarSesion(r, estado, nube);
+    if (fallo) { hojaCerrarSesion(fallo); return; }
+    await borrarAvisosPush();
+    await salirNube();
+    socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
+    estado = null; borrarAlmacenamiento(); tab = "inicio";
+    cerrarHoja(); pararDescanso(); pintar(); window.scrollTo(0, 0);
+    toast("✓ Sesión cerrada", "ok");
   },
   "volver-a-entrar": function () { pintar(); },
   "borrar-todo": async function () {
@@ -1333,6 +1352,7 @@ const ACCIONES = {
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Sesión iniciada", "ok");
     await sincronizarYAvisar(true);
+    sincronizarAvisosPush();                         // al cerrar sesión se quitaron los avisos de este móvil
     invitacionPendienteNube();
   },
   "cuenta-olvido": async function () {

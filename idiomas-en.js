@@ -3835,5 +3835,12 @@ TRADUCCIONES.en = {
 "Escribe el código que te hemos enviado.": "Enter the code we sent you.",
 "El código no es correcto o ha caducado. Revísalo o pide otro.": "The code is wrong or has expired. Check it or ask for another one.",
 "✓ Código enviado otra vez": "✓ Code sent again",
-"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "Your account is active. Go back to the Apix Gym app and log in with your email and password. You can close this tab."
+"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "Your account is active. Go back to the Apix Gym app and log in with your email and password. You can close this tab.",
+"¿Cerrar sesión?": "Log out?",
+"Tus entrenos, tu rutina y tus rangos se quedan guardados en tu cuenta": "Your workouts, routine and ranks stay saved in your account",
+"Para volver a verlos, inicia sesión con tu correo y tu contraseña. Las fotos de progreso no se suben: se quedan solo en este móvil.": "To see them again, log in with your email and password. Progress photos aren't uploaded: they stay only on this phone.",
+"Guardando tus entrenos…": "Saving your workouts…",
+"✓ Sesión cerrada": "✓ Logged out",
+"Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.": "You have a workout in progress. Finish or discard it before logging out.",
+"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "Your latest changes couldn't be saved. Check your connection and try again. Nothing has been deleted."
 };

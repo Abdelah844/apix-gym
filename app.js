@@ -3853,6 +3853,15 @@ function hojaCuenta(modo, aviso) {
 }
 
 // Escribir el código que llega por correo. tipo: "signup" (cuenta nueva) o "recovery" (contraseña olvidada)
+function hojaCerrarSesion(fallo) {
+  abrirHoja(cabeceraHoja("¿Cerrar sesión?", "Cuenta en la nube") + '<div class="stack">' +
+    '<p>Tus entrenos, tu rutina y tus rangos se quedan guardados en tu cuenta <b>' + esc(nube.email) + '</b>.</p>' +
+    '<p class="muted small">Para volver a verlos, inicia sesión con tu correo y tu contraseña. Las fotos de progreso no se suben: se quedan solo en este móvil.</p>' +
+    (fallo ? '<p class="err">' + fallo + '</p>' : "") +
+    '<button class="btn full" data-act="cerrar-sesion-si">Cerrar sesión</button>' +
+    '<button class="btn-txt" data-act="cerrar-hoja">Cancelar</button></div>');
+}
+
 function hojaCodigo(email, tipo) {
   const frase = tipo === "recovery" ? "Si tienes cuenta, te llegará un código a" : "Te hemos enviado un código a";
   abrirHoja(cabeceraHoja("Escribe el código", "Cuenta en la nube") + '<div class="stack">' +

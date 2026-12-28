@@ -1900,6 +1900,15 @@ const PRUEBAS = [
     if (mensajeErrorNube(null, 0).indexOf("Sin conexión") < 0) return "Sin internet";
     return mensajeErrorNube({ msg: "email rate limit exceeded" }, 429).indexOf("Espera") >= 0 || "Límite";
   }],
+  ["2.8 Nube", "Al cerrar sesión no se borra nada si queda algo sin guardar", function () {
+    const e = { activa: null }, n = { token: "t", pendiente: false };
+    if (falloCerrarSesion({ ok: true, hecho: "nada" }, e, n) !== "") return "No deja cerrar con todo guardado";
+    if (!falloCerrarSesion({ ok: false }, e, n)) return "Cierra sin internet";
+    if (!falloCerrarSesion({ ok: true, hecho: "subir" }, e, { token: "t", pendiente: true })) return "Cierra con cambios pendientes";
+    if (!falloCerrarSesion({ ok: true, hecho: "elegir" }, e, n)) return "Cierra sin elegir copia";
+    if (!falloCerrarSesion({ ok: true }, e, { token: "", pendiente: false })) return "Cierra con la sesión caducada";
+    return !!falloCerrarSesion({ ok: true }, { activa: {} }, n) || "Cierra con un entreno a medias";
+  }],
   ["2.8 Nube", "Una copia de la nube con datos rotos no sustituye los del móvil", function () {
     estadoPrueba();
     const antes = estado.perfil.nombre, guardada = nube;

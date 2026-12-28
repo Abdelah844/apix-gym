@@ -3835,5 +3835,12 @@ TRADUCCIONES.fr = {
 "Escribe el código que te hemos enviado.": "Saisis le code que nous t'avons envoyé.",
 "El código no es correcto o ha caducado. Revísalo o pide otro.": "Le code est incorrect ou a expiré. Vérifie-le ou demandes-en un autre.",
 "✓ Código enviado otra vez": "✓ Code renvoyé",
-"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "Ton compte est activé. Reviens dans l'appli Apix Gym et connecte-toi avec ton e-mail et ton mot de passe. Tu peux fermer cet onglet."
+"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "Ton compte est activé. Reviens dans l'appli Apix Gym et connecte-toi avec ton e-mail et ton mot de passe. Tu peux fermer cet onglet.",
+"¿Cerrar sesión?": "Se déconnecter ?",
+"Tus entrenos, tu rutina y tus rangos se quedan guardados en tu cuenta": "Tes séances, ta routine et tes rangs restent enregistrés dans ton compte",
+"Para volver a verlos, inicia sesión con tu correo y tu contraseña. Las fotos de progreso no se suben: se quedan solo en este móvil.": "Pour les revoir, connecte-toi avec ton e-mail et ton mot de passe. Les photos de progression ne sont pas envoyées : elles restent seulement sur ce téléphone.",
+"Guardando tus entrenos…": "Enregistrement de tes séances…",
+"✓ Sesión cerrada": "✓ Déconnecté",
+"Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.": "Tu as une séance en cours. Termine-la ou abandonne-la avant de te déconnecter.",
+"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "Tes derniers changements n'ont pas pu être enregistrés. Vérifie ta connexion et réessaie. Rien n'a été supprimé."
 };

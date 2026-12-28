@@ -3835,5 +3835,12 @@ TRADUCCIONES.ary = {
 "Escribe el código que te hemos enviado.": "كتب الكود اللي صيفطنا ليك.",
 "El código no es correcto o ha caducado. Revísalo o pide otro.": "الكود غالط ولا سالا الوقت ديالو. راجعو ولا طلب واحد آخر.",
 "✓ Código enviado otra vez": "✓ تصيفط الكود مرة أخرى",
-"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "الكونط ديالك تفعّل. رجع لتطبيق Apix Gym ودخل بالإيميل والمودباس ديالك. تقدر تسد هاد الصفحة."
+"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "الكونط ديالك تفعّل. رجع لتطبيق Apix Gym ودخل بالإيميل والمودباس ديالك. تقدر تسد هاد الصفحة.",
+"¿Cerrar sesión?": "تخرج من الكونط؟",
+"Tus entrenos, tu rutina y tus rangos se quedan guardados en tu cuenta": "الحصص والبرنامج والرتب ديالك كيبقاو محفوظين ف الكونط",
+"Para volver a verlos, inicia sesión con tu correo y tu contraseña. Las fotos de progreso no se suben: se quedan solo en este móvil.": "باش تشوفهم مرة أخرى، دخل بالإيميل والمودباس ديالك. تصاور التقدم ما كيطلعوش: كيبقاو غير ف هاد التيليفون.",
+"Guardando tus entrenos…": "كنحفظو الحصص ديالك…",
+"✓ Sesión cerrada": "✓ خرجتي",
+"Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.": "عندك حصة ما كملتيهاش. كملها ولا حيدها قبل ما تخرج.",
+"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "ما قدرناش نحفظو آخر التغييرات. شوف الكونيكسيون وعاود جرب. ما تمسح والو."
 };

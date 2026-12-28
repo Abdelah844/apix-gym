@@ -202,6 +202,14 @@ async function cambiarContrasenaNube(contrasena) {
   return r.ok ? { ok: true } : { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
 }
 
+// ¿Se puede vaciar el móvil al cerrar sesión? Devuelve "" si todo está a salvo en la nube, o el motivo para no hacerlo
+function falloCerrarSesion(r, e, n) {
+  if (e && e.activa) return "Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.";
+  if (!n || !n.token) return "Tu sesión ha caducado. Vuelve a iniciar sesión.";
+  if (!r.ok || r.hecho === "elegir" || n.pendiente) return "No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.";
+  return "";
+}
+
 // Cerrar sesión en la nube: los datos SIGUEN en este móvil
 async function salirNube() {
   if (conectado()) await pedirNube("/auth/v1/logout", "POST");
