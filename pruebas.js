@@ -1330,6 +1330,40 @@ const PRUEBAS = [
     estado.ajustes.copiaPospuesta = hoy();
     return !necesitaCopia() || "Pospuesta hoy: no debería pedir";
   }],
+  ["2.7 Copia", "Un número imposible en una serie sin marcar no estropea la copia (ni la de la nube)", function () {
+    estadoPrueba(); sesionPrueba("2026-10-01", [["press-banca", [[60, 10]]]]);
+    const e = { id: "press-banca", nota: "", series: [{ peso: 60, reps: 10, rpe: null, hecha: true }, { peso: 800, reps: 10, rpe: null, hecha: false }, { peso: 60, reps: 99, rpe: null, hecha: false }, { peso: NaN, reps: NaN, rpe: null, hecha: false }] };
+    estado.activa = { inicio: Date.now() - 3600000, diaIndex: 0, diaNombre: "Prueba", ejercicios: [e] };
+    const r = terminarSesion();
+    if (!r.sesion) return "No termina: " + JSON.stringify(r).slice(0, 80);
+    if (validarEsquema(estado).length) return "Guarda datos no válidos: " + validarEsquema(estado)[0];
+    if (!validarImport(exportarDatos()).ok) return "La copia recién hecha no se puede restaurar";
+    // Copias antiguas que ya lo tienen dentro
+    const vieja = JSON.parse(exportarDatos()); const s = vieja.datos.sesiones[1].ejercicios[0].series;
+    s[1].peso = 800; s[2].reps = 99; s[3].peso = null;
+    const v = validarImport(JSON.stringify(vieja));
+    if (!v.ok) return "No restaura una copia antigua: " + v.msg;
+    const x = v.datos.sesiones[1].ejercicios[0].series;
+    return (x[0].peso === 60 && x[0].reps === 10 && x[0].hecha && x[1].peso === 0) || "Cambia la serie buena: " + JSON.stringify(x);
+  }],
+  ["2.7 Copia", "Una copia estropeada nunca revienta al importarla: avisa", function () {
+    estadoPrueba(); sesionPrueba("2026-10-01", [["press-banca", [[60, 10]]]]);
+    const copia = function (cambia) { const d = JSON.parse(exportarDatos()); cambia(d.datos); return JSON.stringify(d); };
+    const rotas = [copia(function (d) { d.sesiones[0] = null; }), copia(function (d) { d.sesiones.push(null); }), copia(function (d) { d.sesiones[0].ejercicios = null; }),
+      copia(function (d) { d.sesiones[0].ejercicios[0] = null; }), copia(function (d) { d.pesoCorporal = [null]; }), copia(function (d) { d.rutina = { dias: [null] }; })];
+    for (let i = 0; i < rotas.length; i++) {
+      try { const r = validarImport(rotas[i]); if (r.ok || !r.msg) return "Acepta la copia rota " + i; } catch (e) { return "Revienta con la copia " + i + ": " + e.message; }
+    }
+    return validarImport(exportarDatos()).ok || "No acepta una buena";
+  }],
+  ["2.7 Colores", "La letra del avatar se lee sobre cualquier color de perfil", function () {
+    const luz = function (h) { const v = [1, 3, 5].map(function (i) { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    for (const color of COLORES_PERFIL) {
+      const a = luz(color), b = luz(letraSobre(color)), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (k < 3) return color + ": " + k.toFixed(1);
+    }
+    return true;
+  }],
   ["2.7 Copia", "Una copia exportada se puede restaurar (y el descanso de 75 s ya no la rompe)", function () {
     estadoPrueba();
     estado.ajustes.descanso = 75;

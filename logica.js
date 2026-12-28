@@ -276,7 +276,19 @@ function estadoVacio(perfil) {
 
 // ---------- Migraciones entre versiones del formato ----------
 // Cada paso convierte los datos de una versión a la siguiente. Nunca se salta ninguno.
+// Una serie SIN marcar puede tener un número imposible (escribir 800 en vez de 80 y dejarla sin hacer).
+// Se pone a 0: no cuenta para nada, pero si se guardara así, la copia entera no se podría restaurar.
+function arreglarSeriesPendientes(ejercicios) {
+  for (const e of (Array.isArray(ejercicios) ? ejercicios : [])) for (const s of (e && Array.isArray(e.series) ? e.series : [])) {
+    if (!s || s.hecha) continue;
+    if (validarValores(s.peso, 0, false)) s.peso = 0;
+    if (validarValores(0, s.reps, false)) s.reps = 0;
+  }
+}
+
 function migrarDatos(d) {
+  for (const s of (Array.isArray(d.sesiones) ? d.sesiones : [])) if (s) arreglarSeriesPendientes(s.ejercicios);
+  if (d.activa) arreglarSeriesPendientes(d.activa.ejercicios);
   const v = d.version || 1;
   if (v < 2) {
     // v1 → v2: ajustes nuevos, lista de evitados
@@ -420,7 +432,11 @@ function exportarDatos() {
   return JSON.stringify({ formato: "apex-gym", version: VERSION_DATOS, exportado: new Date().toISOString(), datos: estado }, null, 1);
 }
 
+// Si la copia está tan estropeada que no se puede ni revisar, se avisa en vez de quedarse parada
 function validarImport(texto) {
+  try { return revisarImport(texto); } catch (e) { return { ok: false, msg: "La copia está dañada y no se puede usar. Tus datos siguen como estaban." }; }
+}
+function revisarImport(texto) {
   let d;
   try { d = JSON.parse(texto); } catch (e) { return { ok: false, msg: "El texto no es un JSON válido." }; }
   if (d && d.formato === "apex-gym") {
@@ -1970,6 +1986,7 @@ function terminarSesion() {
     return { id: e.id, series: e.series.map(function (s) { const x = { peso: s.peso, reps: s.reps, rpe: s.rpe, hecha: s.hecha, sospechosa: !!s.sospechosa, confirmada: !!s.confirmada, aviso: s.aviso || "" }; if (s.tipo) x.tipo = s.tipo; return x; }),
       nota: e.nota, molestias: !!e.molestias, cambio: !!e.cambio };
   });
+  arreglarSeriesPendientes(ejercicios);
 
   const ultima = estado.sesiones[estado.sesiones.length - 1];
   const cardio = (a.cardio || []).filter(cardioValido);

@@ -390,6 +390,19 @@ async function datosUsuarioNube() {
 let socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
 
 // Cómo has personalizado tu perfil social (frase, color e icono del avatar, y si enseñas tus marcas)
+// Color de la letra encima de un color de fondo: blanca, o casi negra si el fondo es claro y no se leería
+// Acepta "#22B8CF" y "hsl(186 62% 52%)"
+function letraSobre(color) {
+  let rgb;
+  const h = String(color).match(/^hsl\((\d+) (\d+)% (\d+)%\)$/);
+  if (h) {
+    const s = h[2] / 100, l = h[3] / 100, a = s * Math.min(l, 1 - l);
+    rgb = [0, 8, 4].map(function (n) { const k = (n + h[1] / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); });
+  } else rgb = [1, 3, 5].map(function (i) { return parseInt(String(color).slice(i, i + 2), 16) / 255; });
+  const v = rgb.map(function (x) { return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+  const luz = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  return 1.05 / (luz + 0.05) >= 3 ? "#FFFFFF" : "#0E0820";
+}
 const COLORES_PERFIL = ["#8A5CFF", "#FF4D8D", "#FF8A3D", "#F2B01E", "#2ECC8F", "#22B8CF", "#4A7DFF", "#8D99AE"];
 const ICONOS_PERFIL = ["💪", "🔥", "🏋️", "⚡", "👑", "🦁", "🐺", "🦍", "🐯", "🦅", "🐉", "🥷", "🤖", "🚀", "🎯", "🧠"];
 function miPerfilSocial() {

@@ -581,7 +581,7 @@ input, select, textarea { font-size: 16px; }
 .flechas-orden { display: flex; gap: 6px; }
 .flechas-orden button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--surface3); color: var(--fg); font-size: .95rem; cursor: pointer; }
 .flechas-orden button:disabled { opacity: .3; cursor: default; }
-.flechas-orden button:active:not(:disabled) { background: var(--accent); color: #fff; }
+.flechas-orden button:active:not(:disabled) { background: var(--accent); color: var(--on-accent); }
 .fila-orden.recien { outline: 1px solid var(--accent); }
 .chip-orden { color: var(--accent); border-color: var(--accent); }
 .asa { touch-action: none; -webkit-touch-callout: none; cursor: grab; font-size: 1.5rem; line-height: 1; color: var(--muted); padding: 12px 10px; user-select: none; -webkit-user-select: none; }
@@ -763,7 +763,7 @@ input.codigo { direction: ltr; text-align: center; font-family: "Chakra Petch", 
 .semana-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .semana-dia { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .semana-dia .letra { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; background: var(--surface2); color: var(--muted); }
-.semana-dia.toca .letra { background: var(--accent); color: #fff; }
+.semana-dia.toca .letra { background: var(--accent); color: var(--on-accent); }
 .semana-dia.hoy .letra { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 .semana-dia .hora { font-size: .68rem; color: var(--muted); min-height: 1em; }
 .semana-fila { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }

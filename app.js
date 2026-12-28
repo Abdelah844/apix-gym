@@ -2352,7 +2352,7 @@ function avatarColor(nombre, extra, de) {
   if (est && fotoValida(est.foto)) return '<span class="avatar de-color con-foto' + (extra ? " " + extra : "") + '"><img src="' + est.foto + '" alt=""></span>';
   const color = est && COLORES_PERFIL.includes(est.color) ? est.color : colorUsuario(nombre);
   const dentro = est && ICONOS_PERFIL.includes(est.icono) ? est.icono : esc((nombre || "?")[0]).toUpperCase();
-  return '<span class="avatar de-color' + (extra ? " " + extra : "") + '" style="background:' + color + '" data-no-traducir>' + dentro + '</span>';
+  return '<span class="avatar de-color' + (extra ? " " + extra : "") + '" style="background:' + color + ';color:' + letraSobre(color) + '" data-no-traducir>' + dentro + '</span>';
 }
 
 // Una publicación de la nube: autor, resumen del entreno y reacciones
@@ -2382,7 +2382,7 @@ function hojaEditarPerfil(nueva) {
   const colorVista = perfilEd.color || colorUsuario(usuario);
   let h = cabeceraHoja("Editar perfil", "\u200E@" + esc(usuario)) + '<div class="stack">' +
     '<div class="editar-vista">' + (perfilEd.foto ? '<span class="avatar de-color con-foto grande"><img src="' + perfilEd.foto + '" alt=""></span>'
-      : '<span class="avatar de-color grande" style="background:' + colorVista + '" data-no-traducir>' + (perfilEd.icono || esc(usuario[0]).toUpperCase()) + '</span>') + '</div>' +
+      : '<span class="avatar de-color grande" style="background:' + colorVista + ';color:' + letraSobre(colorVista) + '" data-no-traducir>' + (perfilEd.icono || esc(usuario[0]).toUpperCase()) + '</span>') + '</div>' +
     '<div class="card stack tight"><h3>Foto de perfil</h3><div class="grid2">' +
       '<label class="btn-sec small boton-foto">📷 ' + (perfilEd.foto ? "Cambiar foto" : "Elegir o hacer foto") + '<input type="file" accept="image/*" data-foto-perfil hidden></label>' +
       (perfilEd.foto ? '<button class="btn-sec small" data-act="perfil-quitar-foto">Quitar foto</button>' : '<span></span>') + '</div>' +
