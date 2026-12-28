@@ -4498,7 +4498,7 @@ function permisoAvisos() {
 function mostrarAviso(titulo, texto) {
   if (permisoAvisos() !== "granted") return false;
   titulo = tr(titulo); texto = tr(texto);          // los avisos no pasan por la pantalla: se traducen aquí
-  const op = { body: texto, icon: "iconos/icono-192.png", badge: "iconos/icono-192.png", tag: "apix-recordatorio" };
+  const op = { body: texto, icon: "iconos/icono-192.png", badge: "iconos/aviso-96.png", tag: "apix-recordatorio" };
   if (navigator.serviceWorker && navigator.serviceWorker.controller) {
     navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(titulo, op); });
   } else {

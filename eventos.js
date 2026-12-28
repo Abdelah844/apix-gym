@@ -24,6 +24,51 @@ document.addEventListener("click", function (ev) {
   if (accion) accion(a, bb, c, b);
 });
 
+// ---------- Botón Atrás de Android ----------
+// Sin esto, Atrás sacaba de la app aunque hubiera una ventana abierta.
+// Idea: por cada cosa abierta se añade un paso al historial del navegador. Al pulsar Atrás se quita
+// un paso y se cierra lo de encima. Solo en Android: el iPhone no tiene ese botón.
+const ES_ANDROID = /android/i.test(navigator.userAgent);
+let pasosAtras = 0, atrasIgnorar = false;
+function capasAhora() {
+  return capasAtras({
+    celebra: !$("celebra").hidden, tutorial: !$("tutorial").hidden, guia: !$("guia").hidden, hoja: !$("hoja").hidden,
+    registro: !!document.querySelector('[data-act="crear-perfil"]'), tab: estado && estado.perfil ? tab : "inicio"
+  });
+}
+// Se llama después de cada toque: deja tantos pasos como cosas abiertas
+function ajustarAtras() {
+  if (!ES_ANDROID || atrasIgnorar) return;
+  const abiertas = capasAhora().length;
+  while (pasosAtras < abiertas) { pasosAtras++; history.pushState({ apix: pasosAtras }, ""); }
+  if (pasosAtras > abiertas) {                    // se cerró con un botón de la app: sobran pasos
+    atrasIgnorar = true;
+    const sobran = pasosAtras - abiertas;
+    pasosAtras = abiertas;
+    history.go(-sobran);
+  }
+}
+function cerrarCapa(capa) {
+  if (capa === "celebra") ACCIONES["ver-resumen"]();
+  else if (capa === "tutorial") ACCIONES["tuto-saltar"]();
+  else if (capa === "guia") ACCIONES["guia-saltar"]();
+  else if (capa === "hoja") ACCIONES["cerrar-hoja"]();
+  else if (capa === "registro") { const v = document.querySelector('[data-act="volver-bienvenida"], [data-act="volver-a-entrar"]'); if (v) ACCIONES[v.dataset.act](); }
+  else if (capa === "tab") irA("inicio");
+}
+if (ES_ANDROID) {
+  // Al recargar, el navegador recuerda los pasos de antes: se empieza a contar desde ahí
+  pasosAtras = (history.state && history.state.apix) || 0;
+  document.addEventListener("click", function () { setTimeout(ajustarAtras, 0); });
+  window.addEventListener("popstate", function (ev) {
+    if (atrasIgnorar) { atrasIgnorar = false; setTimeout(ajustarAtras, 0); return; }
+    pasosAtras = (ev.state && ev.state.apix) || 0;
+    const capas = capasAhora();
+    if (capas.length) cerrarCapa(capas[0]);
+    setTimeout(ajustarAtras, 0);
+  });
+}
+
 // Cerrar la hoja tocando el fondo oscuro
 $("hoja").addEventListener("click", function (ev) { if (ev.target.id === "hoja") ACCIONES["cerrar-hoja"](); });
 
@@ -45,7 +90,7 @@ const ACCIONES = {
     avisoInstalar.userChoice.then(function () { avisoInstalar = null; hojaAjustes(); });
   },
   // ---------- Bienvenida y registro ----------
-  "ir-registro": function () { pintarRegistro(); },
+  "ir-registro": function () { pintarRegistro(); window.scrollTo(0, 0); },   // si no, el formulario se abría por la mitad
   "volver-bienvenida": function () { pintarBienvenida(); },
   // Invitado: primero se pregunta el nombre (se puede dejar vacío) y luego se entra empezando de cero
   "usar-demo": function () {

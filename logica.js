@@ -1627,6 +1627,18 @@ function cambioMedida(campo) {
 
 // ---------- Copia de seguridad ----------
 // Pide hacer copia si hay entrenos y han pasado los días elegidos (14 por defecto) desde la última o desde que lo pospusiste
+// Botón Atrás de Android: qué cosas hay abiertas, de la de más arriba a la de más abajo.
+// Cada pulsación cierra la primera. Si la lista está vacía, Atrás sale de la app.
+function capasAtras(v) {
+  const capas = [];
+  if (v.celebra) capas.push("celebra");
+  if (v.tutorial) capas.push("tutorial");
+  if (v.guia) capas.push("guia");
+  if (v.hoja) capas.push("hoja");
+  if (v.registro) capas.push("registro");
+  if (v.tab !== "inicio") capas.push("tab");
+  return capas;
+}
 // ¿Se ofrece crear la cuenta? Solo al acabar el PRIMER entreno, sin cuenta y sin ser invitado
 function tocaOfrecerCuenta() {
   if (estado.modo === "demo") return false;

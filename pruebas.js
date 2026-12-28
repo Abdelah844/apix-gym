@@ -1724,6 +1724,15 @@ const PRUEBAS = [
     const m2 = estadoMascota();
     return m2.humor === "celebra" || m2.humor === "campeon" || "Un récord de hoy no se celebra: " + m2.humor;
   }],
+  ["Android", "El botón Atrás cierra lo de encima, luego vuelve a Inicio y solo al final sale de la app", function () {
+    const nada = { celebra: false, tutorial: false, guia: false, hoja: false, registro: false, tab: "inicio" };
+    const con = function (x) { return capasAtras(Object.assign({}, nada, x)).join(","); };
+    if (con({}) !== "") return "En Inicio sin nada abierto debe salir de la app";
+    if (con({ tab: "rangos" }) !== "tab") return "Desde otra pestaña debe volver a Inicio";
+    if (con({ tab: "entrenar", hoja: true }) !== "hoja,tab") return "Primero la ventana y luego la pestaña";
+    if (con({ hoja: true, celebra: true }) !== "celebra,hoja") return "La celebración va por encima de la ventana";
+    return con({ registro: true }) === "registro" || "Desde el formulario vuelve a la bienvenida";
+  }],
   ["Apix", "Los mensajes de Apix al entrenar dan tiempo a leerlos (entre 4 y 8 segundos, más si son largos)", function () {
     const corto = tiempoMensaje("¡Buena serie!"), largo = tiempoMensaje("¡RÉCORD PERSONAL!|80 kg × 8. Eso antes no lo levantabas.");
     if (corto < 4000) return "El corto dura solo " + corto;
