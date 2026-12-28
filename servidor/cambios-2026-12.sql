@@ -35,3 +35,7 @@ select cron.schedule('limpiar-cuentas-sin-confirmar', '17 4 * * *', $c$
   where email_confirmed_at is null and phone_confirmed_at is null and last_sign_in_at is null
     and greatest(created_at, coalesce(confirmation_sent_at, created_at)) < now() - interval '7 days'
 $c$);
+
+-- 4. El historial de las tareas programadas no se vacía solo: con la tarea de cada 5 segundos llegó a 816 MB
+--    (el plan gratis de Supabase permite 500 MB). Se guarda solo el último día.
+select cron.schedule('limpiar-historial-tareas', '47 3 * * *', $c$delete from cron.job_run_details where start_time < now() - interval '1 day'$c$);
