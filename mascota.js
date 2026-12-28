@@ -53,7 +53,7 @@ const MENSAJES_APIX = {
     "¡Nuevo récord en {ejercicio}: {peso}! El trabajo de estas semanas se nota.",
     "¡{nombre}, récord en {ejercicio}! {peso}. Esto hay que celebrarlo.",
     "{peso} en {ejercicio}… ¡Eso es un récord! Hoy has superado a tu yo de ayer.",
-    "¡Récord! {ejercicio} con {peso}. Ahora come bien, que te lo has ganado.",
+    "¡Récord en {ejercicio}: {peso}! Ahora come bien, que te lo has ganado.",
     "¡{peso} en {ejercicio}! Apúntatelo: hoy eres más fuerte que nunca."
   ],
   orgulloso: [
@@ -274,7 +274,7 @@ const MENSAJES_APIX = {
     "Día de pierna hecho. Hoy subir escaleras será un deporte extremo.",
     "Pierna completada: lo que muchos se saltan, tú lo has hecho. 🦵",
     "Piernas fuertes, base fuerte. Hoy te has ganado una buena cena.",
-    "Has hecho pierna. Mañana tus escaleras te van a recordar. 😅"
+    "Has hecho pierna. Mañana te vas a acordar en las escaleras. 😅"
   ],
   entrenoLargo: [
     "Buen trabajo, pero no hace falta vivir en el gimnasio. A veces menos es más.",
@@ -392,7 +392,7 @@ const MENSAJES_APIX_CHULO = {
     "Día libre. Disfruta del sofá, que mañana te quiero ver sudar.",
     "Descansa, campeón. Bueno, campeón… ya veremos.",
     "Día de descanso. Intenta no descansar también de comer bien. 😏",
-    "Descanso. Los músculos crecen hoy, no tú en el sofá. 😏",
+    "Descanso. Hoy crecen tus músculos, aunque tú no te muevas del sofá. 😏",
     "Hoy libras. Mañana no te escapas.",
     "Día libre. Aprovecha para dormir, que buena falta te hace.",
     "Descansa, que mañana te toca sufrir un poco. 😈"
@@ -409,7 +409,7 @@ const MENSAJES_APIX_CHULO = {
     "Puedes entrenar o seguir tocándome. Yo cobro lo mismo."
   ],
   lunes: ["Lunes. El día favorito del press de banca… y de nadie más.", "Lunes. Ibas a empezar el lunes, ¿no? Pues es hoy. 😏", "Es lunes para todos. Tú, además, tienes pesas.", "Semana nueva. Las excusas de la pasada ya han caducado."],
-  piernaHecha: ["Mañana andarás como un pingüino. Merecido.", "Pierna hecha. Mañana, las escaleras y tú tendréis una charla.", "Has hecho pierna y sigues de pie. Me sorprende.", "Hoy pierna. Mañana, sentarte será tu último ejercicio. 😈"]
+  piernaHecha: ["Mañana andarás como un pingüino. Merecido.", "Pierna hecha. Mañana, las escaleras y tú tendréis una charla.", "Has hecho pierna y sigues de pie. Me sorprende.", "Hoy pierna. Mañana, sentarte será tu ejercicio más difícil. 😈"]
 };
 
 // ---------- Apix chulo ----------

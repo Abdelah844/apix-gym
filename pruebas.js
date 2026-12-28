@@ -2006,6 +2006,23 @@ const PRUEBAS = [
       return true;
     } finally { IDIOMA_ACTUAL = idiomaAntes; traductorDicc = null; traductorCache.clear(); }
   }],
+  ["Mascota", "Todas las frases de Apix salen enteras en inglés y francés, sin trozos en español", function () {
+    const idiomaAntes = IDIOMA_ACTUAL, malas = [];
+    const enEspanol = /[¡¿]|(^|[\s«“])(entrenos?|semanas?|hoy|racha|pero|para|con|los|una|del|tus?|que|esta)(?=[\s.,:;!?…»”]|$)/i;
+    try {
+      for (const idioma of ["en", "fr"]) {
+        IDIOMA_ACTUAL = idioma; traductorDicc = null; traductorCache.clear();
+        for (const grupo of [MENSAJES_APIX, MENSAJES_APIX_CHULO, MENSAJES_APIX_ENTRENADOR, MENSAJES_APIX_ENTRENADOR_DATOS, FRASES_ENTRENADOR, BURLAS_APIX, FRASES_CHULO_ENTRENO, FRASES_FIESTA])
+          for (const k in grupo) for (const m of [].concat(grupo[k])) {
+            const conPeso = grupo === MENSAJES_APIX_ENTRENADOR_DATOS || grupo === FRASES_ENTRENADOR;
+            const f = rellenar(m, { nombre: "Abde", n: 3, dias: 4, racha: 5, semanas: 4, dia: "Pecho y tríceps", ejercicio: buscarEj("press-banca").nombre[k === "celebra" ? "toLowerCase" : "toString"](),
+              peso: conPeso ? "40" : "40 kg × 5", falta: "2", unidad: "entrenos", reto: "entrenos en el periodo", min: 8, max: 12, reps: 10, kg: 900, series: 12, rm: "52" });
+            for (const trozo of f.split("|")) { const t = tr(trozo); const sinTu = idioma === "fr" ? t.replace(/\btu\b/gi, "").replace(/\bque\b/gi, "") : t; if (t === trozo || enEspanol.test(sinTu)) malas.push(idioma + ": " + t); }
+          }
+      }
+      return !malas.length || malas.length + " mal: " + malas.slice(0, 6).join(" | ");
+    } finally { IDIOMA_ACTUAL = idiomaAntes; traductorDicc = null; traductorCache.clear(); }
+  }],
   ["Mascota", "El Entrenador alterna tu objetivo y un consejo cada hora", function () {
     const DateReal = Date, vistos = [];
     try {

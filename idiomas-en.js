@@ -3221,7 +3221,7 @@ TRADUCCIONES.en = {
 "Semana nueva. Las excusas de la pasada ya han caducado.": "New week. Last week's excuses have expired.",
 "Pierna hecha. Mañana, las escaleras y tú tendréis una charla.": "Legs done. Tomorrow, you and the stairs will have a little chat.",
 "Has hecho pierna y sigues de pie. Me sorprende.": "You trained legs and you're still standing. I'm surprised.",
-"Hoy pierna. Mañana, sentarte será tu último ejercicio. 😈": "Legs today. Tomorrow, sitting down will be your last exercise. 😈",
+"Hoy pierna. Mañana, sentarte será tu ejercicio más difícil. 😈": "Legs today. Tomorrow, sitting down will be your hardest exercise. 😈",
 "Las series que faltan te mandan recuerdos.": "The sets you skipped say hi.",
 "Casi completo. «Casi», qué palabra tan fea. 😏": "Almost complete. “Almost”, what an ugly word. 😏",
 "Has venido, que ya es algo. Terminar era la otra mitad.": "You showed up, that's something. Finishing was the other half.",
@@ -3429,7 +3429,7 @@ TRADUCCIONES.en = {
 "Tu excusa de hoy ya la he oído. Tres veces. 😏": "I’ve already heard today’s excuse. Three times. 😏",
 "El gimnasio no se va a mover. Tú sí deberías.": "The gym isn’t going to move. You should.",
 "Entreno completo. Me voy a tener que buscar otra cosa de la que quejarme.": "Full workout. I’ll have to find something else to complain about.",
-"Día de descanso. Intenta no descansar también de comer bien. 😏": "Rest day. Try not to take a rest from eating well too. 😏",
+"Día de descanso. Intenta no descansar también de comer bien. 😏": "Rest day. But eating well doesn't get a day off. 😏",
 "Lunes. El día favorito del press de banca… y de nadie más.": "Monday. Bench press’s favourite day… and nobody else’s.",
 "Mañana andarás como un pingüino. Merecido.": "Tomorrow you’ll walk like a penguin. Well deserved.",
 "Novedades": "What’s new",
@@ -3858,5 +3858,7 @@ TRADUCCIONES.en = {
 "Es sábado y te faltan {n} entrenos para la racha: uno hoy y otro mañana. ¿Te animas?": "It's Saturday and you need {n} more workouts for your streak: one today and one tomorrow. Are you up for it?",
 "Hoy has hecho cardio, y también cuenta para la racha. ¡Bien!": "You did cardio today, and it counts towards your streak too. Nice!",
 "Año nuevo. Hoy puede empezar una racha nueva. 🎆": "New year. A new streak can start today. 🎆",
-"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "You lost your streak, but it was only one week. Train today and we'll start another."
+"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "You lost your streak, but it was only one week. Train today and we'll start another.",
+"¿Qué tal esa molestia? Si sigue, hoy mejor menos peso o cambia el ejercicio.": "How's that discomfort? If it's still there, use less weight today or switch the exercise.",
+"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "Listen to your body: discomfort isn't an injury, but don't push through it either."
 };

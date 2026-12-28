@@ -3221,7 +3221,7 @@ TRADUCCIONES.ary = {
 "Semana nueva. Las excusas de la pasada ya han caducado.": "سيمانة جديدة. الأعذار ديال السيمانة اللي فاتت سالاو.",
 "Pierna hecha. Mañana, las escaleras y tú tendréis una charla.": "الرجلين تدارو. غدا عندك هضرة مع الدروج.",
 "Has hecho pierna y sigues de pie. Me sorprende.": "خدمتي الرجلين ومازال واقف. فاجأتيني.",
-"Hoy pierna. Mañana, sentarte será tu último ejercicio. 😈": "اليوم الرجلين. غدا، الگلاس غادي يكون آخر تمرين ديالك. 😈",
+"Hoy pierna. Mañana, sentarte será tu ejercicio más difícil. 😈": "اليوم الرجلين. غدا، الجلسة غادي تكون أصعب تمرين ليك. 😈",
 "Las series que faltan te mandan recuerdos.": "السيريات اللي بقاو كيسلمو عليك.",
 "Casi completo. «Casi», qué palabra tan fea. 😏": "تقريبا كاملة. «تقريبا»، شحال خايبة هاد الكلمة. 😏",
 "Has venido, que ya es algo. Terminar era la otra mitad.": "جيتي، وهادي بعدا حاجة. باش تكمل كان هو النص الآخر.",
@@ -3858,5 +3858,7 @@ TRADUCCIONES.ary = {
 "Es sábado y te faltan {n} entrenos para la racha: uno hoy y otro mañana. ¿Te animas?": "اليوم السبت وخاصك {n} تداريب للسلسلة: وحدة اليوم ووحدة غدا. واش تقدر؟",
 "Hoy has hecho cardio, y también cuenta para la racha. ¡Bien!": "اليوم درتي الكارديو، وحتى هو كيتحسب ف السلسلة. مزيان!",
 "Año nuevo. Hoy puede empezar una racha nueva. 🎆": "عام جديد. اليوم تقدر تبدا سلسلة جديدة. 🎆",
-"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "ضيعتي السلسلة، ولكن كانت غير ديال سيمانة وحدة. تدرب اليوم ونبداو وحدة أخرى."
+"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "ضيعتي السلسلة، ولكن كانت غير ديال سيمانة وحدة. تدرب اليوم ونبداو وحدة أخرى.",
+"¿Qué tal esa molestia? Si sigue, hoy mejor menos peso o cambia el ejercicio.": "كيف داك الألم؟ إلا باقي، نقص الوزن اليوم ولا بدل التمرين.",
+"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "سمع لجسمك: الألم الخفيف ماشي إصابة، ولكن ما تزيرش عليه."
 };
