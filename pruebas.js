@@ -1724,6 +1724,13 @@ const PRUEBAS = [
     const m2 = estadoMascota();
     return m2.humor === "celebra" || m2.humor === "campeon" || "Un récord de hoy no se celebra: " + m2.humor;
   }],
+  ["Apix", "Los mensajes de Apix al entrenar dan tiempo a leerlos (entre 4 y 8 segundos, más si son largos)", function () {
+    const corto = tiempoMensaje("¡Buena serie!"), largo = tiempoMensaje("¡RÉCORD PERSONAL!|80 kg × 8. Eso antes no lo levantabas.");
+    if (corto < 4000) return "El corto dura solo " + corto;
+    if (largo <= corto) return "El largo debería durar más";
+    if (tiempoMensaje("a".repeat(500)) !== 8000) return "Ninguno debería pasar de 8 segundos";
+    return tiempoMensaje("Hola", 6000) === 6000 || "Si se pide más tiempo, se respeta";
+  }],
   ["Apix", "Dos Apix iguales a la vez no comparten el color del cuerpo (si se esconde uno, el otro se sigue viendo)", function () {
     const uno = apixSVG("celebra"), dos = apixSVG("celebra");
     const idUno = uno.split('Gradient id="')[1].split('"')[0], idDos = dos.split('Gradient id="')[1].split('"')[0];

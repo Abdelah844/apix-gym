@@ -4340,7 +4340,7 @@ function apixDice(humor, texto, ms) {
   void el.offsetWidth;                       // reinicia la animación si ya estaba en pantalla
   el.className = "entra humor-" + humor;
   clearTimeout(tApix);
-  tApix = setTimeout(function () { el.hidden = true; }, ms || 2200);
+  tApix = setTimeout(function () { el.hidden = true; }, tiempoMensaje(texto, ms));   // si lo tocas, se quita antes
 }
 function fraseSerie() { fraseN = (fraseN + 1) % FRASES_SERIE.length; return FRASES_SERIE[fraseN]; }
 
