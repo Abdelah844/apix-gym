@@ -3822,5 +3822,18 @@ TRADUCCIONES.en = {
 "Guarda tu entreno": "Save your workout",
 "Tu primer entreno solo está en este móvil.": "Your first workout is only on this phone.",
 "Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.": "With a free account it's saved to the cloud. If you change phone or delete the app, you get everything back.",
-"También puedes hacerlo más adelante en Ajustes.": "You can also do it later in Settings."
+"También puedes hacerlo más adelante en Ajustes.": "You can also do it later in Settings.",
+"Escribe el código": "Enter the code",
+"Te hemos enviado un código a": "We've sent a code to",
+"Si tienes cuenta, te llegará un código a": "If you have an account, a code will arrive at",
+"Código del correo": "Code from the email",
+"Confirmar": "Confirm",
+"¿No lo ves? Mira en «Spam». Puede tardar un minuto.": "Can't see it? Check your spam folder. It can take a minute.",
+"Enviar otro código": "Send another code",
+"Enviarme un código": "Send me a code",
+"Comprobando…": "Checking…",
+"Escribe el código que te hemos enviado.": "Enter the code we sent you.",
+"El código no es correcto o ha caducado. Revísalo o pide otro.": "The code is wrong or has expired. Check it or ask for another one.",
+"✓ Código enviado otra vez": "✓ Code sent again",
+"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "Your account is active. Go back to the Apix Gym app and log in with your email and password. You can close this tab."
 };

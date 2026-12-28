@@ -47,6 +47,7 @@ function mensajeErrorNube(datos, status) {
   // P0429 = el límite por IP de nuestras funciones de la base de datos (comprobar_limite)
   if (t.indexOf("rate limit") >= 0 || t.indexOf("over_email_send_rate_limit") >= 0 || t.indexOf("p0429") >= 0 || t.indexOf("demasiadas peticiones") >= 0 || status === 429) return "Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.";
   if (t.indexOf("invalid") >= 0 && t.indexOf("email") >= 0) return "Ese correo no es válido.";
+  if (t.indexOf("otp_expired") >= 0 || t.indexOf("token has expired") >= 0) return "El código no es correcto o ha caducado. Revísalo o pide otro.";
   if (status === 401 || status === 403) return "Tu sesión ha caducado. Vuelve a iniciar sesión.";
   return "No se ha podido conectar con la nube (" + (status || "?") + "). Inténtalo más tarde.";
 }
@@ -140,6 +141,20 @@ async function crearCuentaNube(email, contrasena, usuario) {
 
 async function entrarNube(email, contrasena) {
   const r = await pedirNube("/auth/v1/token?grant_type=password", "POST", { email: email, password: contrasena }, null, true);
+  if (!r.ok || !r.datos || !r.datos.access_token) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
+  guardarSesionNube(r.datos);
+  return { ok: true };
+}
+
+// Deja solo los números del código del correo. Devuelve "" si no tiene entre 6 y 8.
+function limpiarCodigo(texto) {
+  const numeros = String(texto || "").replace(/\D/g, "");
+  return numeros.length >= 6 && numeros.length <= 8 ? numeros : "";
+}
+// Comprueba el código del correo. tipo: "signup" (cuenta nueva) o "recovery" (contraseña olvidada).
+// Si es correcto, Supabase devuelve la sesión y ya estás dentro.
+async function comprobarCodigoNube(email, codigo, tipo) {
+  const r = await pedirNube("/auth/v1/verify", "POST", { type: tipo, email: email, token: codigo }, null, true);
   if (!r.ok || !r.datos || !r.datos.access_token) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
   guardarSesionNube(r.datos);
   return { ok: true };

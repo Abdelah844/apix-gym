@@ -3822,5 +3822,18 @@ TRADUCCIONES.fr = {
 "Guarda tu entreno": "Enregistre ta séance",
 "Tu primer entreno solo está en este móvil.": "Ta première séance est seulement sur ce téléphone.",
 "Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.": "Avec un compte gratuit, elle est enregistrée dans le cloud. Si tu changes de téléphone ou supprimes l'appli, tu récupères tout.",
-"También puedes hacerlo más adelante en Ajustes.": "Tu peux aussi le faire plus tard dans les Réglages."
+"También puedes hacerlo más adelante en Ajustes.": "Tu peux aussi le faire plus tard dans les Réglages.",
+"Escribe el código": "Saisis le code",
+"Te hemos enviado un código a": "Nous avons envoyé un code à",
+"Si tienes cuenta, te llegará un código a": "Si tu as un compte, un code arrivera à",
+"Código del correo": "Code reçu par e-mail",
+"Confirmar": "Confirmer",
+"¿No lo ves? Mira en «Spam». Puede tardar un minuto.": "Tu ne le vois pas ? Regarde dans les spams. Ça peut prendre une minute.",
+"Enviar otro código": "Envoyer un autre code",
+"Enviarme un código": "M'envoyer un code",
+"Comprobando…": "Vérification…",
+"Escribe el código que te hemos enviado.": "Saisis le code que nous t'avons envoyé.",
+"El código no es correcto o ha caducado. Revísalo o pide otro.": "Le code est incorrect ou a expiré. Vérifie-le ou demandes-en un autre.",
+"✓ Código enviado otra vez": "✓ Code renvoyé",
+"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "Ton compte est activé. Reviens dans l'appli Apix Gym et connecte-toi avec ton e-mail et ton mot de passe. Tu peux fermer cet onglet."
 };

@@ -1724,6 +1724,14 @@ const PRUEBAS = [
     const m2 = estadoMascota();
     return m2.humor === "celebra" || m2.humor === "campeon" || "Un récord de hoy no se celebra: " + m2.humor;
   }],
+  ["Cuenta", "El código del correo se limpia (espacios al pegar) y se rechaza si le faltan números", function () {
+    if (limpiarCodigo(" 314 159 ") !== "314159") return "Debe quitar los espacios";
+    if (limpiarCodigo("31415") !== "") return "Con 5 números no vale";
+    if (limpiarCodigo("12345678") !== "12345678") return "También valen códigos de 8 números";
+    if (limpiarCodigo("") !== "") return "Vacío no vale";
+    const mal = mensajeErrorNube({ error_code: "otp_expired", msg: "Token has expired or is invalid" }, 403);
+    return mal.indexOf("código") >= 0 || "Un código mal escrito no debe decir: " + mal;
+  }],
   ["Android", "El botón Atrás cierra lo de encima, luego vuelve a Inicio y solo al final sale de la app", function () {
     const nada = { celebra: false, tutorial: false, guia: false, hoja: false, registro: false, tab: "inicio" };
     const con = function (x) { return capasAtras(Object.assign({}, nada, x)).join(","); };

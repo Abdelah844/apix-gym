@@ -3822,5 +3822,18 @@ TRADUCCIONES.ary = {
 "Guarda tu entreno": "حفظ الحصة ديالك",
 "Tu primer entreno solo está en este móvil.": "الحصة الأولى ديالك كاينة غير ف هاد التيليفون.",
 "Con una cuenta gratis se guarda en la nube. Si cambias de móvil o borras la app, lo recuperas todo.": "بكونط فابور كتحفظ ف السحابة. إلا بدلتي التيليفون ولا مسحتي التطبيق، كترجّع كلشي.",
-"También puedes hacerlo más adelante en Ajustes.": "تقدر ديرها حتى من بعد ف الإعدادات."
+"También puedes hacerlo más adelante en Ajustes.": "تقدر ديرها حتى من بعد ف الإعدادات.",
+"Escribe el código": "كتب الكود",
+"Te hemos enviado un código a": "صيفطنا كود ل",
+"Si tienes cuenta, te llegará un código a": "إلا عندك كونط، غادي يوصل كود ل",
+"Código del correo": "الكود ديال الإيميل",
+"Confirmar": "أكد",
+"¿No lo ves? Mira en «Spam». Puede tardar un minuto.": "ما بانش ليك؟ شوف ف «Spam». يقدر يتعطل دقيقة.",
+"Enviar otro código": "صيفط كود آخر",
+"Enviarme un código": "صيفطو ليا كود",
+"Comprobando…": "كنشوفو…",
+"Escribe el código que te hemos enviado.": "كتب الكود اللي صيفطنا ليك.",
+"El código no es correcto o ha caducado. Revísalo o pide otro.": "الكود غالط ولا سالا الوقت ديالو. راجعو ولا طلب واحد آخر.",
+"✓ Código enviado otra vez": "✓ تصيفط الكود مرة أخرى",
+"Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.": "الكونط ديالك تفعّل. رجع لتطبيق Apix Gym ودخل بالإيميل والمودباس ديالك. تقدر تسد هاد الصفحة."
 };

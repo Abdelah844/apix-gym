@@ -3844,7 +3844,7 @@ function hojaCuenta(modo, aviso) {
     '<input id="cPass" type="password" autocomplete="' + (modo === "entrar" ? "current-password" : "new-password") + '"></label>';
   if (modo === "crear") h += '<label class="check priv-ok"><input type="checkbox" id="cAcepto"><span>Acepto que mis datos de Apix Gym (perfil, entrenos, medidas y, si las apunto, lesiones o molestias) se guarden en la nube, según la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>';
   h += '<p class="err" id="cError"></p>';
-  const botones = { crear: ["cuenta-crear", "Crear cuenta"], entrar: ["cuenta-entrar", "Iniciar sesión"], olvido: ["cuenta-olvido", "Enviarme un correo"], nueva: ["cuenta-nueva", "Guardar contraseña"] };
+  const botones = { crear: ["cuenta-crear", "Crear cuenta"], entrar: ["cuenta-entrar", "Iniciar sesión"], olvido: ["cuenta-olvido", "Enviarme un código"], nueva: ["cuenta-nueva", "Guardar contraseña"] };
   h += '<button class="btn" id="cBoton" data-act="' + botones[modo][0] + '">' + botones[modo][1] + '</button>';
   if (modo === "entrar") h += '<button class="btn-txt" data-act="abrir-cuenta" data-a="olvido">¿Has olvidado la contraseña?</button>' +
     (estado ? '<button class="btn-txt" data-act="abrir-cuenta" data-a="crear">No tengo cuenta: crear una</button>' : "");
@@ -3852,15 +3852,16 @@ function hojaCuenta(modo, aviso) {
   abrirHoja(h + '</div>');
 }
 
-// Después de crear la cuenta: hay que pulsar el enlace del correo y volver
-function hojaConfirmarCorreo(email) {
-  abrirHoja(cabeceraHoja("Confirma tu correo", "Cuenta en la nube") + '<div class="stack">' +
-    '<p class="small">Te hemos enviado un email a <b>' + esc(email) + '</b> (mira también en «Spam»).</p>' +
-    '<div class="card stack tight"><p class="small"><b>1.</b> Abre el correo y pulsa <b>«Confirm your mail»</b>. Se abrirá una página del navegador que dice «Correo confirmado»: ciérrala.</p>' +
-    '<p class="small"><b>2.</b> Vuelve aquí y pulsa este botón:</p></div>' +
+// Escribir el código que llega por correo. tipo: "signup" (cuenta nueva) o "recovery" (contraseña olvidada)
+function hojaCodigo(email, tipo) {
+  const frase = tipo === "recovery" ? "Si tienes cuenta, te llegará un código a" : "Te hemos enviado un código a";
+  abrirHoja(cabeceraHoja("Escribe el código", "Cuenta en la nube") + '<div class="stack">' +
+    '<p>' + frase + ' <b>' + esc(email) + '</b></p>' +
+    '<input id="cCodigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="······" aria-label="Código del correo">' +
     '<p class="err" id="cError"></p>' +
-    '<button class="btn" id="cBoton" data-act="cuenta-ya-confirmada">Ya lo he confirmado</button>' +
-    '<button class="btn-txt" data-act="cuenta-reenviar">No me ha llegado: enviar otra vez</button></div>');
+    '<button class="btn full" id="cBoton" data-act="cuenta-codigo">Confirmar</button>' +
+    '<p class="muted small">¿No lo ves? Mira en «Spam». Puede tardar un minuto.</p>' +
+    '<button class="btn-txt" data-act="cuenta-reenviar">Enviar otro código</button></div>');
 }
 
 function hojaElegirUsuario() {

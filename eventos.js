@@ -1280,28 +1280,34 @@ const ACCIONES = {
     ocupado(false, "Crear cuenta");
     if (!r.ok) return errorCuenta(r.msg);
     if (estado) { estado.perfil.usuario = usuario; estado.ajustes.privacidadAceptada = hoy() + " v" + VERSION_PRIVACIDAD + " nube"; guardar(); }
-    if (r.confirmar) { cuentaEnEspera = { email: email, pass: pass }; hojaConfirmarCorreo(email); return; }
+    if (r.confirmar) { cuentaEnEspera = { email: email, pass: pass, tipo: "signup" }; hojaCodigo(email, "signup"); return; }
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Cuenta creada", "ok");
     await sincronizarYAvisar(true);
     invitacionPendienteNube();
   },
-  // Después de pulsar el enlace del correo, la persona vuelve a la app y pulsa este botón: entramos con su correo y contraseña
-  "cuenta-ya-confirmada": async function () {
+  // Escribe el código del correo: activa la cuenta nueva o deja elegir otra contraseña
+  "cuenta-codigo": async function () {
     if (!cuentaEnEspera) { hojaCuenta("entrar"); return; }
-    ocupado(true, "Entrando…");
-    const r = await entrarNube(cuentaEnEspera.email, cuentaEnEspera.pass);
-    ocupado(false, "Ya lo he confirmado");
-    if (!r.ok) return errorCuenta(r.msg);
+    const espera = cuentaEnEspera, codigo = limpiarCodigo($("cCodigo").value);
+    // Sin código y con cuenta nueva: puede que haya usado el enlace de un correo antiguo. Se prueba a entrar.
+    const porEnlace = !codigo && !$("cCodigo").value.trim() && espera.pass;
+    if (!codigo && !porEnlace) return errorCuenta("Escribe el código que te hemos enviado.");
+    ocupado(true, "Comprobando…");
+    const r = porEnlace ? await entrarNube(espera.email, espera.pass) : await comprobarCodigoNube(espera.email, codigo, espera.tipo);
+    ocupado(false, "Confirmar");
+    if (!r.ok) return errorCuenta(porEnlace ? "Escribe el código que te hemos enviado." : r.msg);
     cuentaEnEspera = null;
+    if (espera.tipo === "recovery") { nuevaPorCodigo = true; hojaCuenta("nueva", "Escribe tu nueva contraseña."); return; }
+    socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Cuenta activada", "ok");
     await sincronizarYAvisar(true);
     invitacionPendienteNube();
   },
   "cuenta-reenviar": async function () {
     if (!cuentaEnEspera) return;
-    const r = await reenviarNube(cuentaEnEspera.email);
-    if (r.ok) toast("✓ Correo enviado otra vez", "ok"); else errorCuenta(r.msg);
+    const r = cuentaEnEspera.tipo === "recovery" ? await olvidoNube(cuentaEnEspera.email) : await reenviarNube(cuentaEnEspera.email);
+    if (r.ok) toast("✓ Código enviado otra vez", "ok"); else errorCuenta(r.msg);
   },
   "cuenta-usuario": async function () {
     const usuario = $("cUsuario").value.trim().toLowerCase();
@@ -1321,7 +1327,7 @@ const ACCIONES = {
     ocupado(false, "Iniciar sesión");
     if (!r.ok) {
       // Si aún no ha confirmado el correo, le explicamos qué hacer
-      if (r.msg.indexOf("confirmar tu correo") >= 0) { cuentaEnEspera = { email: email, pass: pass }; hojaConfirmarCorreo(email); return; }
+      if (r.msg.indexOf("confirmar tu correo") >= 0) { cuentaEnEspera = { email: email, pass: pass, tipo: "signup" }; hojaCodigo(email, "signup"); return; }
       return errorCuenta(r.msg);
     }
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
@@ -1334,9 +1340,10 @@ const ACCIONES = {
     if (!correoValido(email)) return errorCuenta("Escribe tu correo electrónico.");
     ocupado(true, "Enviando…");
     const r = await olvidoNube(email);
-    ocupado(false, "Enviarme un correo");
+    ocupado(false, "Enviarme un código");
     if (!r.ok) return errorCuenta(r.msg);
-    mensaje("Revisa tu correo", "Si existe una cuenta con " + email + ", te llegará un email. Pulsa el enlace y elige una contraseña nueva.");
+    cuentaEnEspera = { email: email, tipo: "recovery" };
+    hojaCodigo(email, "recovery");
   },
   "cuenta-nueva": async function () {
     const pass = $("cPass").value;
@@ -1345,14 +1352,15 @@ const ACCIONES = {
     const r = await cambiarContrasenaNube(pass);
     ocupado(false, "Guardar contraseña");
     if (!r.ok) return errorCuenta(r.msg);
-    if (!enAppInstalada() && !estado) {
+    if (!enAppInstalada() && !estado && !nuevaPorCodigo) {
       // Estamos en el navegador (enlace del correo): la sesión no sirve en la app instalada
       await salirNube();
       pantallaVueltaCorreo("✓ Contraseña cambiada", "Ahora abre la app Apix Gym e inicia sesión con tu nueva contraseña. Ya puedes cerrar esta pestaña.");
       return;
     }
     cerrarHoja(); toast("✓ Contraseña cambiada", "ok");
-    await sincronizarYAvisar(false);
+    const avisar = nuevaPorCodigo; nuevaPorCodigo = false;
+    await sincronizarYAvisar(avisar);
   },
   "nube-sync": function () { sincronizarYAvisar(true); },
   "nube-salir": async function () {
@@ -1422,6 +1430,7 @@ async function compartirPendientes() {
 }
 
 // ---------- Ayudas para la cuenta ----------
+let nuevaPorCodigo = false;    // true si la contraseña nueva se elige tras escribir el código (no con un enlace)
 let cuentaEnEspera = null;     // correo y contraseña mientras se confirma el correo (solo en memoria, nunca se guardan)
 function correoValido(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
 function revisarCuenta(email, pass, nueva) {
@@ -1466,7 +1475,7 @@ async function procesarVueltaCorreo() {
   if (v.error) { mensaje("Enlace no válido", "El enlace ha caducado o ya se usó. Vuelve a pedirlo. (" + v.error + ")"); return true; }
   // Confirmar la cuenta desde el navegador: el correo ya queda confirmado; se entra desde la app
   if (v.tipo !== "recovery" && !enAppInstalada() && !estado) {
-    pantallaVueltaCorreo("✓ Correo confirmado", "Tu cuenta ya está activada. Vuelve a la app Apix Gym y pulsa «Ya lo he confirmado» (o inicia sesión con tu correo y contraseña). Ya puedes cerrar esta pestaña.");
+    pantallaVueltaCorreo("✓ Correo confirmado", "Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.");
     return true;
   }
   guardarSesionNube({ access_token: v.access_token, refresh_token: v.refresh_token, expires_in: v.expires_in });
