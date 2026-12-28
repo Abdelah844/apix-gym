@@ -411,7 +411,7 @@ function pintarInicio() {
       ((apix.humor === "anima" || apix.humor === "enfadado") && estado.rutina && !estado.activa ? '<button class="btn-txt small" data-act="empezar-dia" data-a="' + indiceSiguienteDia() + '">Vamos a entrenar →</button>' : "") +
       '</div></div>' + etapaApixHtml();
   }
-  h += resumenSemanaApixHtml();
+  h += avisoMudanzaHtml() + resumenSemanaApixHtml();
   // (El aviso de «los rangos ahora son más exigentes» solo sale en la pestaña Rangos)
 
   // Entreno en curso o entreno de hoy
@@ -3853,6 +3853,27 @@ function hojaCuenta(modo, aviso) {
 }
 
 // Escribir el código que llega por correo. tipo: "signup" (cuenta nueva) o "recovery" (contraseña olvidada)
+// ---------- La app cambia de dirección: aviso que solo sale en la dirección vieja ----------
+function avisoMudanzaHtml() {
+  if (!enDireccionVieja() || estado.activa) return "";
+  return '<div class="card stack tight"><p class="label" style="color:var(--accent)">Nos hemos mudado</p>' +
+    '<p>Apix Gym tiene una dirección nueva. Pásate y llévate tus entrenos.</p>' +
+    '<button class="btn-sec full" data-act="mudanza">Ver cómo</button></div>';
+}
+
+function hojaMudanza() {
+  const pasos = ["Abre la app nueva y añádela a la pantalla de inicio.", "Ábrela desde su icono e inicia sesión con tu correo y tu contraseña. Tus entrenos aparecerán solos.", "Activa los avisos y borra esta app."];
+  if (!conectado()) pasos.unshift("Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.");
+  let lista = "";
+  pasos.forEach(function (p, i) { lista += '<div class="row" style="align-items:flex-start;gap:12px"><b class="num" style="color:var(--accent)">' + (i + 1) + '</b><p class="grow">' + p + '</p></div>'; });
+  abrirHoja(cabeceraHoja("Nos hemos mudado", "Dirección nueva") + '<div class="stack">' +
+    '<p><b data-no-traducir>apixgym.pages.dev</b></p>' + lista +
+    '<p class="muted small">Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.</p>' +
+    (conectado() ? '<button class="btn full" data-act="mudanza-ir">Abrir la app nueva</button>'
+      : '<button class="btn full" data-act="abrir-cuenta" data-a="crear">Crear cuenta gratis</button><button class="btn-txt" data-act="ajustes-seccion" data-a="datos">Prefiero llevarme una copia en un archivo</button>') +
+    '</div>');
+}
+
 function hojaCerrarSesion(fallo) {
   abrirHoja(cabeceraHoja("¿Cerrar sesión?", "Cuenta en la nube") + '<div class="stack">' +
     '<p>Tus entrenos, tu rutina y tus rangos se quedan guardados en tu cuenta <b>' + esc(nube.email) + '</b>.</p>' +

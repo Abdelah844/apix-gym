@@ -2089,8 +2089,13 @@ function feedVisible() {
 // Cada persona comparte un enlace con un resumen de sus datos (rango, racha y mejores marcas).
 // Quien lo abre o pega el código lo añade como amigo. Para actualizarlo, se vuelve a enviar.
 // =====================================================
-// La dirección de la app sale de donde está abierta (así sigue bien si cambia el nombre del repositorio)
-const URL_APP = (typeof location !== "undefined" && /^https:/.test(location.protocol)) ? location.origin + location.pathname.replace(/[^/]*$/, "") : "https://abdelah844.github.io/apix-gym/";
+// Dirección nueva de la app (diciembre de 2026). En la vieja solo queda el aviso de la mudanza.
+const URL_NUEVA = "https://apixgym.pages.dev/";
+function enDireccionVieja() { return typeof location !== "undefined" && (location.hostname === "abdelah844.github.io" || (location.hostname === "localhost" && location.search === "?mudanza")); }
+// En la dirección vieja, quien no tiene nada guardado pasa directamente a la nueva. Devuelve adónde ir ("" = quedarse)
+function destinoMudanza(vieja, hayDatos, hash) { return vieja && !hayDatos ? URL_NUEVA + (hash || "") : ""; }
+// La dirección de la app sale de donde está abierta. Desde la vieja ya se comparte la nueva
+const URL_APP = (typeof location !== "undefined" && /^https:/.test(location.protocol) && !enDireccionVieja()) ? location.origin + location.pathname.replace(/[^/]*$/, "") : URL_NUEVA;
 const TABLA_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 // Texto → base64 "seguro para enlaces" (sin + / =). Primero se pasa a bytes UTF-8 para que funcionen las tildes.

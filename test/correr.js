@@ -104,7 +104,7 @@ comprobar("sw.js guarda todos los scripts de index.html", scripts.every(function
     rut.nombre = "Rutina ñ «prueba»";
     const corto = await codigoRutinaCorto(rut);
     const a = rutinaDesdeCodigo(codigoRutina(rut)), b = await rutinaDesdeEnlace(corto), viejo = await rutinaDesdeEnlace(codigoRutina(rut));
-    const mensaje = "Te paso mi rutina «" + rut.nombre + "». Ábrela en Apix Gym:\\nhttps://abdelah844.github.io/apix-gym/index.html#rutina=" + corto;
+    const mensaje = "Te paso mi rutina «" + rut.nombre + "». Ábrela en Apix Gym:\\nhttps://apixgym.pages.dev/#rutina=" + corto;
     return { cabe: mensaje.length < 1000, largo: mensaje.length, igual: !!b && JSON.stringify(a.rutina.dias) === JSON.stringify(b.rutina.dias) && b.rutina.nombre === rut.nombre,
       viejo: !!viejo && JSON.stringify(viejo.rutina.dias) === JSON.stringify(a.rutina.dias), roto: (await rutinaDesdeEnlace("zbasura!!")) === null };
   })()`, contexto);

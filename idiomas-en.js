@@ -3842,5 +3842,16 @@ TRADUCCIONES.en = {
 "Guardando tus entrenos…": "Saving your workouts…",
 "✓ Sesión cerrada": "✓ Logged out",
 "Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.": "You have a workout in progress. Finish or discard it before logging out.",
-"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "Your latest changes couldn't be saved. Check your connection and try again. Nothing has been deleted."
+"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "Your latest changes couldn't be saved. Check your connection and try again. Nothing has been deleted.",
+"Nos hemos mudado": "We've moved",
+"Apix Gym tiene una dirección nueva. Pásate y llévate tus entrenos.": "Apix Gym has a new address. Come over and bring your workouts.",
+"Ver cómo": "See how",
+"Dirección nueva": "New address",
+"Abre la app nueva y añádela a la pantalla de inicio.": "Open the new app and add it to your home screen.",
+"Ábrela desde su icono e inicia sesión con tu correo y tu contraseña. Tus entrenos aparecerán solos.": "Open it from its icon and log in with your email and password. Your workouts will appear by themselves.",
+"Activa los avisos y borra esta app.": "Turn on notifications and delete this app.",
+"Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.": "Create a free account here. That way your workouts are saved in the cloud and you can take them with you.",
+"Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "Progress photos don't move by themselves: save them before deleting this app.",
+"Abrir la app nueva": "Open the new app",
+"Prefiero llevarme una copia en un archivo": "I'd rather take a copy in a file"
 };

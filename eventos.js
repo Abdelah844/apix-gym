@@ -1266,6 +1266,15 @@ const ACCIONES = {
     cerrarHoja(); pararDescanso(); pintar(); window.scrollTo(0, 0);
     toast("✓ Sesión cerrada", "ok");
   },
+  "mudanza": function () { if (estado.modo === "demo") { location.href = URL_NUEVA; return; } hojaMudanza(); },   // el invitado no tiene nada que llevarse
+  // Antes de ir a la app nueva se guarda lo último en la nube y se quitan los avisos de esta (para no recibirlos dos veces)
+  "mudanza-ir": async function () {
+    const r = await sincronizarNube();
+    if (!r.ok) { mensaje("Nube", r.msg); return; }
+    if (r.hecho === "elegir") { hojaConflictoNube(r.copia); return; }
+    await borrarAvisosPush();
+    location.href = URL_NUEVA;
+  },
   "volver-a-entrar": function () { pintar(); },
   "borrar-todo": async function () {
     if (!pideConfirmar("borrar-todo", hojaAjustes)) return;
@@ -1968,6 +1977,11 @@ document.addEventListener("change", function (ev) {
 // ---------- Arranque ----------
 iniciarTraductor();       // idiomas: traduce la pantalla si no es español (traductor.js)
 cargar();
+// Mudanza: en la dirección vieja, si no hay nada guardado, se abre la nueva (con el mismo enlace de rutina o de amigo)
+let hayAlgoGuardado = !!estado || conectado() || !!leerRescate();
+try { hayAlgoGuardado = hayAlgoGuardado || !!localStorage.getItem(CLAVE_DANADO); } catch (e) { }
+const sitioNuevo = destinoMudanza(enDireccionVieja(), hayAlgoGuardado, location.hash);
+if (sitioNuevo && navigator.onLine) location.replace(sitioNuevo);
 rescateSemanal();
 // Otra ventana de la app ha guardado algo: si aquí no hay nada a medias, se carga
 window.addEventListener("storage", function (ev) {

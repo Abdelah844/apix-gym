@@ -3842,5 +3842,16 @@ TRADUCCIONES.ary = {
 "Guardando tus entrenos…": "كنحفظو الحصص ديالك…",
 "✓ Sesión cerrada": "✓ خرجتي",
 "Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.": "عندك حصة ما كملتيهاش. كملها ولا حيدها قبل ما تخرج.",
-"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "ما قدرناش نحفظو آخر التغييرات. شوف الكونيكسيون وعاود جرب. ما تمسح والو."
+"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "ما قدرناش نحفظو آخر التغييرات. شوف الكونيكسيون وعاود جرب. ما تمسح والو.",
+"Nos hemos mudado": "بدلنا العنوان",
+"Apix Gym tiene una dirección nueva. Pásate y llévate tus entrenos.": "Apix Gym عندو عنوان جديد. دوز ليه وجيب معاك الحصص ديالك.",
+"Ver cómo": "شوف كيفاش",
+"Dirección nueva": "عنوان جديد",
+"Abre la app nueva y añádela a la pantalla de inicio.": "حل التطبيق الجديد وزيدو ف الشاشة الرئيسية.",
+"Ábrela desde su icono e inicia sesión con tu correo y tu contraseña. Tus entrenos aparecerán solos.": "حلو من الأيقونة ودخل بالإيميل والمودباس ديالك. الحصص غادي يبانو بوحدهم.",
+"Activa los avisos y borra esta app.": "فعّل الإشعارات ومسح هاد التطبيق.",
+"Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.": "دير كونط فابور هنا. هكا الحصص كيتحفظو ف السحابة وتقدر تديهم معاك.",
+"Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "تصاور التقدم ما كيدوزوش بوحدهم: حفظهم قبل ما تمسح هاد التطبيق.",
+"Abrir la app nueva": "حل التطبيق الجديد",
+"Prefiero llevarme una copia en un archivo": "كنفضل ناخد نسخة ف ملف"
 };

@@ -3842,5 +3842,16 @@ TRADUCCIONES.fr = {
 "Guardando tus entrenos…": "Enregistrement de tes séances…",
 "✓ Sesión cerrada": "✓ Déconnecté",
 "Tienes un entreno a medias. Termínalo o descártalo antes de cerrar sesión.": "Tu as une séance en cours. Termine-la ou abandonne-la avant de te déconnecter.",
-"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "Tes derniers changements n'ont pas pu être enregistrés. Vérifie ta connexion et réessaie. Rien n'a été supprimé."
+"No se han podido guardar tus últimos cambios. Revisa tu conexión y prueba otra vez. No se ha borrado nada.": "Tes derniers changements n'ont pas pu être enregistrés. Vérifie ta connexion et réessaie. Rien n'a été supprimé.",
+"Nos hemos mudado": "On a déménagé",
+"Apix Gym tiene una dirección nueva. Pásate y llévate tus entrenos.": "Apix Gym a une nouvelle adresse. Rejoins-nous et emporte tes séances.",
+"Ver cómo": "Voir comment",
+"Dirección nueva": "Nouvelle adresse",
+"Abre la app nueva y añádela a la pantalla de inicio.": "Ouvre la nouvelle app et ajoute-la à l'écran d'accueil.",
+"Ábrela desde su icono e inicia sesión con tu correo y tu contraseña. Tus entrenos aparecerán solos.": "Ouvre-la depuis son icône et connecte-toi avec ton e-mail et ton mot de passe. Tes séances apparaîtront toutes seules.",
+"Activa los avisos y borra esta app.": "Active les notifications et supprime cette app.",
+"Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.": "Crée un compte gratuit ici. Tes séances seront enregistrées dans le cloud et tu pourras les emporter.",
+"Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "Les photos de progression ne se transfèrent pas toutes seules : enregistre-les avant de supprimer cette app.",
+"Abrir la app nueva": "Ouvrir la nouvelle app",
+"Prefiero llevarme una copia en un archivo": "Je préfère emporter une copie dans un fichier"
 };

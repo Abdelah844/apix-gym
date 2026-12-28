@@ -1909,6 +1909,12 @@ const PRUEBAS = [
     if (!falloCerrarSesion({ ok: true }, e, { token: "", pendiente: false })) return "Cierra con la sesión caducada";
     return !!falloCerrarSesion({ ok: true }, { activa: {} }, n) || "Cierra con un entreno a medias";
   }],
+  ["2.8 Nube", "La dirección vieja solo manda a la nueva si no hay nada guardado", function () {
+    if (destinoMudanza(false, false, "") !== "") return "Redirige desde la nueva";
+    if (destinoMudanza(true, true, "") !== "") return "Se lleva a quien tiene datos";
+    if (destinoMudanza(true, false, "#rutina=abc") !== "https://apixgym.pages.dev/#rutina=abc") return "Pierde el enlace";
+    return URL_NUEVA === "https://apixgym.pages.dev/" || "Dirección";
+  }],
   ["2.8 Nube", "Una copia de la nube con datos rotos no sustituye los del móvil", function () {
     estadoPrueba();
     const antes = estado.perfil.nombre, guardada = nube;
