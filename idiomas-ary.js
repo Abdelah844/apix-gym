@@ -3854,5 +3854,9 @@ TRADUCCIONES.ary = {
 "Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "تصاور التقدم ما كيدوزوش بوحدهم: حفظهم قبل ما تمسح هاد التطبيق.",
 "Abrir la app nueva": "حل التطبيق الجديد",
 "Prefiero llevarme una copia en un archivo": "كنفضل ناخد نسخة ف ملف",
-"Me he equivocado de correo": "غلطت ف الإيميل"
+"Me he equivocado de correo": "غلطت ف الإيميل",
+"Es sábado y te faltan {n} entrenos para la racha: uno hoy y otro mañana. ¿Te animas?": "اليوم السبت وخاصك {n} تداريب للسلسلة: وحدة اليوم ووحدة غدا. واش تقدر؟",
+"Hoy has hecho cardio, y también cuenta para la racha. ¡Bien!": "اليوم درتي الكارديو، وحتى هو كيتحسب ف السلسلة. مزيان!",
+"Año nuevo. Hoy puede empezar una racha nueva. 🎆": "عام جديد. اليوم تقدر تبدا سلسلة جديدة. 🎆",
+"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "ضيعتي السلسلة، ولكن كانت غير ديال سيمانة وحدة. تدرب اليوم ونبداو وحدة أخرى."
 };

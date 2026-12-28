@@ -813,7 +813,7 @@ const PRUEBAS = [
     const hoyN = (new Date().getDay() + 6) % 7;
     estado.perfil.diasSemana = [(hoyN + 1) % 7, (hoyN + 3) % 7];      // hoy es día de descanso
     const m = estadoMascota();
-    const lista = MENSAJES_APIX[["descansoManana", "descansoTarde", "descansoNoche"][tramoDelDia()]].map(function (x) { return rellenar(x, { nombre: nombreApix() }); });
+    const lista = (new Date().getHours() < 6 ? MENSAJES_APIX.descanso : MENSAJES_APIX[["descansoManana", "descansoTarde", "descansoNoche"][tramoDelDia()]]).map(function (x) { return rellenar(x, { nombre: nombreApix() }); });
     if (m.humor !== "descanso" || lista.indexOf(m.mensaje) < 0) return "La frase de descanso no es la de este momento del día: " + m.mensaje;
     // Las tres listas de descanso no comparten frases
     const todas = MENSAJES_APIX.descansoManana.concat(MENSAJES_APIX.descansoTarde, MENSAJES_APIX.descansoNoche);
@@ -1647,6 +1647,43 @@ const PRUEBAS = [
     estado.pesoCorporal = [{ fecha: hoy(), kg: 65 }];
     const b = datosPesoObjetivo(-1);
     return (b.pct === 50 && b.falta === 5 && b.sentido === "bien") || "Bajar de peso mal: " + JSON.stringify(b);
+  }],
+  ["Apix mensajes", "De madrugada no da los buenos días ni dice que se acaba el día", function () {
+    estadoPrueba();
+    if (fraseSegunHora(0) || fraseSegunHora(5)) return "De madrugada habla como si fuera por la mañana";
+    if (fraseSegunHora(8) !== "animaManana" || fraseSegunHora(22) !== "animaNoche" || fraseSegunHora(12)) return "Falla el resto del día";
+    if (frasesSegunTramo("descanso", 1).some(function (m) { return /Se acaba el día|Buenas noches/.test(m); })) return "A la 1:00 dice que se acaba el día";
+    return frasesSegunTramo("descanso", 22) === MENSAJES_APIX.descansoNoche || "Por la noche no usa las de noche";
+  }],
+  ["Apix mensajes", "Los consejos para salvar la racha caben en los días que quedan", function () {
+    estadoPrueba();
+    if (frasesRachaDescanso(1, 6).some(function (m) { return /pasado/.test(m); })) return "El sábado dice «mañana o pasado», y pasado ya es otra semana";
+    if (!frasesRachaDescanso(1, 3).some(function (m) { return /pasado/.test(m); })) return "Entre semana sí puede decirlo";
+    if (!frasesRachaDescanso(2, 6).every(function (m) { return /hoy/.test(m) && /mañana/.test(m); })) return "El sábado con 2 pendientes no avisa de que hoy también cuenta";
+    if (frasesRachaDescanso(2, 0) !== MENSAJES_APIX.descansoDomingo || frasesRachaDescanso(1, 0) !== MENSAJES_APIX.descansoDomingo1) return "Falla el domingo";
+    return !frasesAnimaRacha(0).some(function (m) { return /mañana/.test(m); }) || "El domingo habla de mañana";
+  }],
+  ["Apix mensajes", "Al tocarlo no te mete prisa si descansas, tienes molestias o ya has entrenado", function () {
+    estadoPrueba();
+    for (const caracter of ["amable", "chulo"]) {
+      estado.ajustes.apixCaracter = caracter;
+      for (const humor of ["cuida", "descanso", "campeon", "orgulloso", "celebra"]) for (let i = 0; i < 60; i++) {
+        const f = fraseAlTocar(humor);
+        if (!f || FRASES_DE_EMPUJE.includes(f)) return caracter + " con humor " + humor + ": " + f;
+      }
+    }
+    const todas = MENSAJES_APIX.toque.concat(MENSAJES_APIX.toqueChulo);
+    return FRASES_DE_EMPUJE.every(function (f) { return todas.includes(f); }) || "Hay una frase de empuje que ya no existe";
+  }],
+  ["Apix mensajes", "Con cardio no pide series; con 1 semana o 1 entreno habla en singular", function () {
+    estadoPrueba(); estado.ajustes.diasEntreno = [0, 1, 2, 3, 4, 5, 6];
+    estado.sesiones.push({ id: "c", fecha: hoy(), diaIndex: null, diaNombre: "Cardio", duracion: 30, ejercicios: [], prs: [], cardio: [crearCardio("eliptica", "30", "", "5", "")] });
+    if (sesionesValidas().length === 1) { const m = estadoMascota(); if (/series/.test(m.mensaje)) return "Cardio: " + m.mensaje; }
+    else return "El entreno de cardio no cuenta";
+    if (/semanas/.test(textoRachaPerdida(1)) || !/3 semanas/.test(textoRachaPerdida(3))) return "Racha: " + textoRachaPerdida(1);
+    const d = { reto: "entrenos en el periodo", falta: "1", unidad: "entrenos", dias: 5 };
+    if (/altan 1/.test(textoReto(d)) || !/2 entrenos/.test(textoReto(Object.assign({}, d, { falta: "2" })))) return "Reto: " + textoReto(d);
+    return fraseDeFiesta("2027-01-01") !== FRASES_FIESTA["01-01"] || "En Año Nuevo habla de una racha que no tienes";
   }],
   ["Apix mensajes", "Usa tu nombre, dice el día que toca y celebra el entreno número 10", function () {
     estadoPrueba({ nombre: "Abde Prueba" });

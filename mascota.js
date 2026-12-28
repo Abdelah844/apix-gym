@@ -92,6 +92,15 @@ const MENSAJES_APIX = {
     "Último entreno que pide la semana. ¿Lo tachamos hoy?",
     "Un solo entreno te separa de otra semana de racha. 🔥"
   ],
+  // Sábado de descanso con 2 entrenos pendientes: solo salen si hoy también se entrena
+  descansoSabado: [
+    "Es sábado y te faltan {n} entrenos para la racha: uno hoy y otro mañana. ¿Te animas?"
+  ],
+  // Entreno solo de cardio: no tiene series, así que no se le piden
+  cardioHecho: [
+    "Cardio hecho, {nombre}. El corazón también se entrena.",
+    "Hoy has hecho cardio, y también cuenta para la racha. ¡Bien!"
+  ],
   // Al tocar a Apix (va cambiando en cada toque)
   toque: [
     "¡Eh, que me haces cosquillas!",
@@ -286,7 +295,10 @@ const FRASES_FIESTA = {
   "12-31": "Último día del año. Mira hasta dónde has llegado. 🥳",
   "01-01": "Año nuevo, misma racha. Esta no se rompe. 🎆"
 };
-function fraseDeFiesta(fecha) { return FRASES_FIESTA[fecha.slice(5)] || ""; }
+function fraseDeFiesta(fecha) {
+  if (fecha.slice(5) === "01-01" && rachaSemanas() === 0) return "Año nuevo. Hoy puede empezar una racha nueva. 🎆";
+  return FRASES_FIESTA[fecha.slice(5)] || "";
+}
 
 // Las mismas situaciones con el carácter «Chulo» (vacila, pero sin pasarse).
 // Si una situación no está aquí, el chulo usa la frase normal (p. ej. con molestias nunca vacila).
@@ -663,10 +675,13 @@ function mensajeDelTramo(lista, fecha) {
   return lista[(dia * 7 + new Date().getHours()) % lista.length];
 }
 // Frases de descanso o de entreno completo según el momento del día (solo Apix amable; el chulo tiene las suyas)
-function frasesSegunTramo(clave) {
+// (de madrugada, de 0:00 a 5:59, salen las normales: el día acaba de empezar)
+function frasesSegunTramo(clave, hora) {
   if (apixEntrenador() && MENSAJES_APIX_ENTRENADOR[clave]) return MENSAJES_APIX_ENTRENADOR[clave];
   if (apixChulo() && MENSAJES_APIX_CHULO[clave]) return MENSAJES_APIX_CHULO[clave];
-  const tramo = tramoDelDia();
+  const h = hora === undefined ? new Date().getHours() : hora;
+  const tramo = tramoDelDia(h);
+  if (clave === "descanso" && h < 6) return MENSAJES_APIX.descanso;
   if (clave === "descanso") return MENSAJES_APIX[["descansoManana", "descansoTarde", "descansoNoche"][tramo]];
   if (clave === "campeon" && tramo === 0) return MENSAJES_APIX.campeonManana;
   if (clave === "campeon" && tramo === 2) return MENSAJES_APIX.campeonNoche;
@@ -689,23 +704,56 @@ function faltanParaRacha() {
 }
 
 // Frase al tocar a Apix: una distinta cada vez (no repite la anterior)
+// Si hoy descansas, tienes molestias o ya has entrenado, no salen las que te meten prisa.
+const FRASES_DE_EMPUJE = [
+  "Estoy listo cuando tú lo estés.", "Hoy tiene pinta de récord.", "Una serie más y te cuento un secreto.", "Te estaba esperando. ¿Empezamos?",
+  "Yo cuento las series, tú pones la fuerza.", "Guarda el móvil y a por la siguiente. Yo no me muevo de aquí.",
+  "¿Me tocas a mí en vez de tocar la barra? 😏", "Menos tocarme y más series.", "Vale, ya me has saludado. Ahora, a sudar.",
+  "¿Has venido a entrenar o a hacerme cosquillas?", "Las pesas no se levantan solas. Ya lo he comprobado.", "Yo ya he calentado. ¿Y tú?"
+];
 let ultimaFraseToque = -1;
-function fraseAlTocar() {
-  const lista = apixChulo() ? MENSAJES_APIX.toqueChulo : MENSAJES_APIX.toque;
+function fraseAlTocar(humor) {
+  const todas = apixChulo() ? MENSAJES_APIX.toqueChulo : MENSAJES_APIX.toque;
+  const tranquilo = ["cuida", "descanso", "campeon", "orgulloso", "celebra"].includes(humor);
+  const lista = tranquilo ? todas.filter(function (f) { return !FRASES_DE_EMPUJE.includes(f); }) : todas;
   let i = Math.floor(Math.random() * lista.length);
   if (i === ultimaFraseToque) i = (i + 1) % lista.length;
   ultimaFraseToque = i;
   return lista[i];
 }
 
+// Frases para salvar la racha en un día de descanso. dia: 0 = domingo … 6 = sábado.
+// La semana acaba el domingo: el consejo tiene que caber en los días que quedan.
+function frasesRachaDescanso(faltan, dia) {
+  if (dia === 0) return faltan === 1 ? MENSAJES_APIX.descansoDomingo1 : MENSAJES_APIX.descansoDomingo;
+  if (dia === 6 && faltan > 1) return MENSAJES_APIX.descansoSabado;
+  if (faltan > 1) return MENSAJES_APIX.descansoPeligro;
+  if (dia === 6) return MENSAJES_APIX.descansoPeligro1.filter(function (m) { return !m.includes("pasado"); });
+  return MENSAJES_APIX.descansoPeligro1;
+}
+// Lo mismo en un día de entreno: el domingo no habla de mañana, que ya es otra semana
+function frasesAnimaRacha(dia) {
+  return dia === 0 ? MENSAJES_APIX.animaRacha.filter(function (m) { return !m.includes("mañana"); }) : MENSAJES_APIX.animaRacha;
+}
+// Frases que hablan de la hora: por la mañana (6–9) o por la noche (21–23). "" si no toca.
+function fraseSegunHora(hora) {
+  if (hora >= 6 && hora < 10) return "animaManana";
+  return hora >= 21 ? "animaNoche" : "";
+}
+function textoRachaPerdida(semanas) {
+  if (semanas === 1) return "Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.";
+  return rellenar(mensajeDelDia(frasesApix("enfadado"), hoy()), { racha: semanas });
+}
+function textoReto(d) {
+  const ultimo = d.dias <= 1;
+  if (d.falta === "1" && d.unidad !== "%") return rellenar(ultimo ? "¡Último día para tu reto «{reto}»! Solo te falta 1." : "Solo te falta 1 para tu reto «{reto}». ¡Ya casi lo tienes!", d);
+  return rellenar(mensajeDelTramo(ultimo ? MENSAJES_APIX.retoUltimo : MENSAJES_APIX.reto, hoy()), d);
+}
+
 // Mensaje de Apix en un día de descanso: si la racha está en peligro, lo dice (en vez de «día libre»)
 function mensajeDescanso(hoyF) {
   const faltan = faltanParaRacha();
-  const domingo = new Date(hoyF + "T12:00:00").getDay() === 0;     // el domingo ya no hay «mañana» esa semana
-  if (domingo && faltan === 1) return mensajeDelTramo(MENSAJES_APIX.descansoDomingo1, hoyF);
-  if (domingo && faltan > 1) return rellenar(mensajeDelTramo(MENSAJES_APIX.descansoDomingo, hoyF), { n: faltan });
-  if (faltan === 1) return mensajeDelTramo(MENSAJES_APIX.descansoPeligro1, hoyF);
-  if (faltan > 1) return rellenar(mensajeDelTramo(MENSAJES_APIX.descansoPeligro, hoyF), { n: faltan });
+  if (faltan > 0) return rellenar(mensajeDelTramo(frasesRachaDescanso(faltan, new Date(hoyF + "T12:00:00").getDay()), hoyF), { n: faltan });
   return mensajeDelTramo(frasesSegunTramo("descanso"), hoyF);
 }
 
@@ -853,7 +901,7 @@ function estadoMascotaBase() {
   // 3. Racha perdida esta semana
   const perdida = rachaPerdida();
   if (perdida >= 1 && !(ultima && ultima.fecha === hoyF)) {
-    return { humor: "enfadado", mensaje: rellenar(mensajeDelDia(frasesApix("enfadado"), hoyF), { racha: perdida }) };
+    return { humor: "enfadado", mensaje: textoRachaPerdida(perdida) };
   }
   // 3a. (Chulo) Racha a punto de perderse
   if (apixChulo() && !(ultima && ultima.fecha === hoyF) && rachaEnUci()) {
@@ -864,13 +912,14 @@ function estadoMascotaBase() {
   const reto = retoUrgente();
   if (reto && !(ultima && ultima.fecha === hoyF) && (!esDescanso || datosReto(reto).dias <= 1)) {
     const d = datosReto(reto);
-    return { humor: "anima", mensaje: rellenar(mensajeDelTramo(d.dias <= 1 ? MENSAJES_APIX.retoUltimo : MENSAJES_APIX.reto, hoyF), d), accion: "ver-retos" };
+    return { humor: "anima", mensaje: textoReto(d), accion: "ver-retos" };
   }
   // 3c-0. Aún no ha hecho ningún entreno: puede empezar cualquier día, así que no le manda descansar
   if (esDescanso && faltaPrimerEntreno()) return { humor: "anima", mensaje: "Cuando quieras hacemos tu primer entreno. Yo te acompaño." };
   // 3c. Día de descanso: Apix descansa contigo
   if (esDescanso) return { humor: "descanso", mensaje: mensajeDescanso(hoyF) };
   // 4. Hoy ya has entrenado
+  if (ultima && ultima.fecha === hoyF && !ultima.ejercicios.length) return { humor: "orgulloso", mensaje: mensajeDelTramo(MENSAJES_APIX.cardioHecho, hoyF) };
   if (ultima && ultima.fecha === hoyF) return { humor: "orgulloso", mensaje: mensajeDelTramo(frasesApix("orgulloso"), hoyF) };
   // 5. Hoy toca entrenar (según tu calendario) y aún no lo has hecho
   // 4b. Recuerdo (fecha especial o mejora en tu ejercicio favorito)
@@ -879,7 +928,7 @@ function estadoMascotaBase() {
   if (cal.includes(hoyN)) {
     const faltan = faltanParaRacha();
     if (faltan === 1) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaRacha1, hoyF) };
-    if (faltan > 1) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(MENSAJES_APIX.animaRacha, hoyF), { n: faltan }) };
+    if (faltan > 1) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(frasesAnimaRacha((hoyN + 1) % 7), hoyF), { n: faltan }) };
     const dias = diasSinEntrenar();
     if (apixChulo() && dias !== null && dias >= 3) return { humor: "anima", mensaje: mensajeDelTramo(BURLAS_APIX.sinEntrenar, hoyF) };
     if (apixChulo() && sinPiernaUltimamente()) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinPierna, hoyF) };
@@ -895,9 +944,8 @@ function estadoMascotaBase() {
       if (plan) return { humor: "anima", mensaje: tocaConsejo() ? consejoEntrenador(hoyF) : plan };
     }
     // Por la mañana temprano o por la noche, habla de la hora
-    const hora = new Date().getHours();
-    if (hora < 10) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaManana, hoyF) };
-    if (hora >= 21) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaNoche, hoyF) };
+    const deLaHora = fraseSegunHora(new Date().getHours());
+    if (deLaHora) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX[deLaHora], hoyF) };
     // Si tienes rutina, dice qué día toca (2 de cada 3 días, para que no sea siempre igual)
     const toca = diaQueToca();
     const numDia = Math.round((new Date(hoyF + "T12:00:00") - new Date(hoyF.slice(0, 4) + "-01-01T12:00:00")) / 86400000);

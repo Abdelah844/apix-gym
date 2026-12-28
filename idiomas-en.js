@@ -3854,5 +3854,9 @@ TRADUCCIONES.en = {
 "Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "Progress photos don't move by themselves: save them before deleting this app.",
 "Abrir la app nueva": "Open the new app",
 "Prefiero llevarme una copia en un archivo": "I'd rather take a copy in a file",
-"Me he equivocado de correo": "I typed the wrong email"
+"Me he equivocado de correo": "I typed the wrong email",
+"Es sábado y te faltan {n} entrenos para la racha: uno hoy y otro mañana. ¿Te animas?": "It's Saturday and you need {n} more workouts for your streak: one today and one tomorrow. Are you up for it?",
+"Hoy has hecho cardio, y también cuenta para la racha. ¡Bien!": "You did cardio today, and it counts towards your streak too. Nice!",
+"Año nuevo. Hoy puede empezar una racha nueva. 🎆": "New year. A new streak can start today. 🎆",
+"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "You lost your streak, but it was only one week. Train today and we'll start another."
 };

@@ -3854,5 +3854,9 @@ TRADUCCIONES.fr = {
 "Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "Les photos de progression ne se transfèrent pas toutes seules : enregistre-les avant de supprimer cette app.",
 "Abrir la app nueva": "Ouvrir la nouvelle app",
 "Prefiero llevarme una copia en un archivo": "Je préfère emporter une copie dans un fichier",
-"Me he equivocado de correo": "Je me suis trompé d'e-mail"
+"Me he equivocado de correo": "Je me suis trompé d'e-mail",
+"Es sábado y te faltan {n} entrenos para la racha: uno hoy y otro mañana. ¿Te animas?": "C'est samedi et il te manque {n} séances pour ta série : une aujourd'hui et une demain. Tu te lances ?",
+"Hoy has hecho cardio, y también cuenta para la racha. ¡Bien!": "Tu as fait du cardio aujourd'hui, et ça compte aussi pour ta série. Bien !",
+"Año nuevo. Hoy puede empezar una racha nueva. 🎆": "Nouvelle année. Une nouvelle série peut commencer aujourd'hui. 🎆",
+"Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "Tu as perdu ta série, mais elle n'était que d'une semaine. Entraîne-toi aujourd'hui et on en commence une autre."
 };

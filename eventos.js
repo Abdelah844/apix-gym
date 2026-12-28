@@ -81,7 +81,7 @@ const ACCIONES = {
     if (boton) { boton.classList.remove("salta"); void boton.offsetWidth; boton.classList.add("salta"); }
     // Otra frase en el bocadillo
     const texto = document.querySelector(".apix-card .bocadillo p:not(.label)");
-    if (texto) texto.textContent = fraseAlTocar();
+    if (texto) texto.textContent = fraseAlTocar(humor);
   },
   "probar-sonido": function (nombre) { sonar(nombre); },
   "instalar-app": function () {
