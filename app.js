@@ -4360,7 +4360,7 @@ let tApix = null, fraseN = 0;
 const FRASES_SERIE = ["¡Una menos! 💪", "¡Bien hecho!", "¡Buena serie!", "Así se hace.", "¡Sigue así!", "¡Eso es constancia!", "Respira y a por la siguiente.",
   "Una serie más cerca de tu objetivo.", "Ni una repetición regalada.", "Así se construye el cuerpo que quieres.",
   "Una menos. Las pesas ya te tienen miedo."];
-function apixDice(humor, texto, ms) {
+function apixDice(humor, texto, ms, maximo) {
   if (!estado || estado.ajustes.mascota === false) return;
   const el = $("apixPop");
   if (!el) return;
@@ -4371,7 +4371,7 @@ function apixDice(humor, texto, ms) {
   void el.offsetWidth;                       // reinicia la animación si ya estaba en pantalla
   el.className = "entra humor-" + humor;
   clearTimeout(tApix);
-  tApix = setTimeout(function () { el.hidden = true; }, tiempoMensaje(texto, ms));   // si lo tocas, se quita antes
+  tApix = setTimeout(function () { el.hidden = true; }, tiempoMensaje(texto, ms, maximo));   // si lo tocas, se quita antes
 }
 function fraseSerie() { fraseN = (fraseN + 1) % FRASES_SERIE.length; return FRASES_SERIE[fraseN]; }
 

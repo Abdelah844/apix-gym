@@ -508,9 +508,9 @@ const ACCIONES = {
     if (record) {
       sonar("record");
       toast("🏆 ¡Récord personal! " + numero(s.peso) + " kg × " + s.reps, "pr");
-      if (apixEntrenador()) apixDice("celebra", rellenar(FRASES_ENTRENADOR.record, { peso: kgTexto(s.peso), reps: s.reps, rm: kgTexto(Math.round(unaRM(cargaSerie(buscarEj(e.id), s.peso, hoy()), s.reps))) }), 3200);
-      else if (apixChulo()) apixDice("celebra", FRASES_CHULO_ENTRENO.record + "|" + numero(s.peso) + " kg × " + s.reps, 3200);
-      else apixDice("celebra", "¡RÉCORD PERSONAL!|" + numero(s.peso) + " kg × " + s.reps + ". Eso antes no lo levantabas.", 3200);
+      if (apixEntrenador()) apixDice("celebra", rellenar(FRASES_ENTRENADOR.record, { peso: kgTexto(s.peso), reps: s.reps, rm: kgTexto(Math.round(unaRM(cargaSerie(buscarEj(e.id), s.peso, hoy()), s.reps))) }), 0, 4500);
+      else if (apixChulo()) apixDice("celebra", FRASES_CHULO_ENTRENO.record + "|" + numero(s.peso) + " kg × " + s.reps, 0, 4500);
+      else apixDice("celebra", "¡RÉCORD PERSONAL!|" + numero(s.peso) + " kg × " + s.reps + ". Eso antes no lo levantabas.", 0, 4500);
       mensajeEntreno = "¡Eso es! Nuevo récord. Sigue así.";
     } else {
       sonar("serie");

@@ -1746,6 +1746,7 @@ const PRUEBAS = [
     if (corto < 4000) return "El corto dura solo " + corto;
     if (largo <= corto) return "El largo debería durar más";
     if (tiempoMensaje("a".repeat(500)) !== 8000) return "Ninguno debería pasar de 8 segundos";
+    if (tiempoMensaje("¡RÉCORD PERSONAL!|80 kg × 8. Eso antes no lo levantabas.", 0, 4500) !== 4500) return "La frase de récord dura 4,5 segundos";
     return tiempoMensaje("Hola", 6000) === 6000 || "Si se pide más tiempo, se respeta";
   }],
   ["Apix", "Dos Apix iguales a la vez no comparten el color del cuerpo (si se esconde uno, el otro se sigue viendo)", function () {

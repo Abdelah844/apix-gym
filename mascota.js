@@ -995,9 +995,9 @@ function etapaAmigo(p) {
 // Según el humor cambian los ojos, las cejas, la boca y algún complemento.
 // Cuánto se queda en pantalla un mensaje de Apix al entrenar (en milisegundos).
 // Cuantas más letras, más tiempo: mínimo 4 segundos y máximo 8.
-function tiempoMensaje(texto, minimo) {
+function tiempoMensaje(texto, minimo, maximo) {
   const segunLetras = 3000 + String(texto).length * 60;
-  return Math.min(8000, Math.max(4000, minimo || 0, segunLetras));
+  return Math.min(maximo || 8000, Math.max(4000, minimo || 0, segunLetras));
 }
 
 let numeroApix = 0;                                  // cuántos Apix se han dibujado
