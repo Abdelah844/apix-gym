@@ -3860,5 +3860,17 @@ TRADUCCIONES.en = {
 "Año nuevo. Hoy puede empezar una racha nueva. 🎆": "New year. A new streak can start today. 🎆",
 "Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "You lost your streak, but it was only one week. Train today and we'll start another.",
 "¿Qué tal esa molestia? Si sigue, hoy mejor menos peso o cambia el ejercicio.": "How's that discomfort? If it's still there, use less weight today or switch the exercise.",
-"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "Listen to your body: discomfort isn't an injury, but don't push through it either."
+"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "Listen to your body: discomfort isn't an injury, but don't push through it either.",
+"Te faltan {n} entrenos para la racha de esta semana. Empieza hoy y vas sobrado.": "You need {n} workouts for this week's streak. Start today and you'll have time to spare.",
+"{n} entrenos y salvas la racha de esta semana. Ponte hoy con uno.": "{n} workouts and this week's streak is safe. Get one done today.",
+"Faltan {n} entrenos para salvar la racha. Si hoy cumples, mañana será más fácil.": "{n} workouts left to save your streak. If you train today, tomorrow will be easier.",
+"Para la racha solo te falta uno esta semana. ¿Lo hacemos hoy?": "You only need one more this week for your streak. Shall we do it today?",
+"Un entreno y ya tienes la racha de esta semana. Fácil, ¿no?": "One workout and this week's streak is yours. Easy, right?",
+"Hoy puedes dejar la racha a salvo con un solo entreno. ¿Vamos?": "One workout today and your streak is safe. Shall we?",
+"Día libre, pero la racha todavía pide {n} entrenos esta semana. Organízate bien.": "Day off, but your streak still needs {n} workouts this week. Plan it well.",
+"Hoy recarga pilas: aún te faltan {n} entrenos esta semana para la racha.": "Recharge today: you still need {n} workouts this week for your streak.",
+"Día libre. Mañana o pasado, {n} entreno y la racha está a salvo.": "Day off. Tomorrow or the day after, {n} workout and your streak is safe.",
+"Recupera hoy: te falta un único entreno para la racha de esta semana.": "Recover today: you need just one more workout for this week's streak.",
+"Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "Last day of the week and {n} workouts to go for your streak. A short one counts too.",
+"Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "Sunday, and you need {n} workout for your streak. A quick session saves it. 🔥"
 };

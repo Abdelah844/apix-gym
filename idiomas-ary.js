@@ -3860,5 +3860,17 @@ TRADUCCIONES.ary = {
 "Año nuevo. Hoy puede empezar una racha nueva. 🎆": "عام جديد. اليوم تقدر تبدا سلسلة جديدة. 🎆",
 "Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "ضيعتي السلسلة، ولكن كانت غير ديال سيمانة وحدة. تدرب اليوم ونبداو وحدة أخرى.",
 "¿Qué tal esa molestia? Si sigue, hoy mejor menos peso o cambia el ejercicio.": "كيف داك الألم؟ إلا باقي، نقص الوزن اليوم ولا بدل التمرين.",
-"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "سمع لجسمك: الألم الخفيف ماشي إصابة، ولكن ما تزيرش عليه."
+"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "سمع لجسمك: الألم الخفيف ماشي إصابة، ولكن ما تزيرش عليه.",
+"Te faltan {n} entrenos para la racha de esta semana. Empieza hoy y vas sobrado.": "خاصك {n} تداريب للسلسلة ديال هاد السيمانة. بدا اليوم وغادي يبقى ليك الوقت.",
+"{n} entrenos y salvas la racha de esta semana. Ponte hoy con uno.": "{n} تداريب وتنقذ السلسلة ديال هاد السيمانة. دير وحدة اليوم.",
+"Faltan {n} entrenos para salvar la racha. Si hoy cumples, mañana será más fácil.": "باقيين {n} تداريب باش تنقذ السلسلة. إلا تدربتي اليوم، غدا غادي يكون ساهل.",
+"Para la racha solo te falta uno esta semana. ¿Lo hacemos hoy?": "باقية ليك غير وحدة هاد السيمانة للسلسلة. نديروها اليوم؟",
+"Un entreno y ya tienes la racha de esta semana. Fácil, ¿no?": "تدريبة وحدة والسلسلة ديال هاد السيمانة ديالك. ساهلة، ياك؟",
+"Hoy puedes dejar la racha a salvo con un solo entreno. ¿Vamos?": "تدريبة وحدة اليوم والسلسلة ديالك محفوظة. يالله؟",
+"Día libre, pero la racha todavía pide {n} entrenos esta semana. Organízate bien.": "نهار الراحة، ولكن السلسلة باقي خاصها {n} تداريب هاد السيمانة. نظم راسك مزيان.",
+"Hoy recarga pilas: aún te faltan {n} entrenos esta semana para la racha.": "اليوم شحن الطاقة: باقي خاصك {n} تداريب هاد السيمانة للسلسلة.",
+"Día libre. Mañana o pasado, {n} entreno y la racha está a salvo.": "نهار الراحة. غدا ولا بعد غدا، تدريبة {n} والسلسلة محفوظة.",
+"Recupera hoy: te falta un único entreno para la racha de esta semana.": "رتاح اليوم: باقية ليك غير تدريبة وحدة للسلسلة ديال هاد السيمانة.",
+"Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "آخر نهار ف السيمانة وباقيين {n} تداريب للسلسلة. حتى القصيرة كتحسب.",
+"Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "اليوم الأحد، وباقية ليك تدريبة {n} للسلسلة. وحدة خفيفة وتنقذها. 🔥"
 };

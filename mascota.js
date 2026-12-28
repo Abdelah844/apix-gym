@@ -77,19 +77,19 @@ const MENSAJES_APIX = {
     "Hoy toca entrenar y esta semana te faltan {n} entrenos para salvar la racha. ¡Vamos!",
     "Te faltan {n} entrenos esta semana para salvar la racha. El de hoy es uno. ¡Vamos!",
     "La racha pide {n} entrenos más esta semana. Hoy toca, ¿empezamos?",
-    "Esta semana quedan {n} entrenos. Empieza hoy y vas sobrado.",
-    "{n} entrenos para cumplir la semana. El primero es el que más cuesta: hoy.",
+    "Te faltan {n} entrenos para la racha de esta semana. Empieza hoy y vas sobrado.",
+    "{n} entrenos y salvas la racha de esta semana. Ponte hoy con uno.",
     "La racha necesita {n} entrenos más. Cada uno cuenta, empezando por hoy.",
-    "Quedan {n} entrenos esta semana. Si hoy cumples, mañana será más fácil."
+    "Faltan {n} entrenos para salvar la racha. Si hoy cumples, mañana será más fácil."
   ],
   animaRacha1: [
     "Hoy toca entrenar: con este entreno salvas la racha de la semana. ¡Vamos!",
     "Solo te falta un entreno para salvar la racha de la semana. ¡Que sea hoy!",
     "Un entreno más y la racha está a salvo. ¡A por él!",
-    "Esta semana solo falta uno. Hazlo hoy y te olvidas.",
-    "Un entreno y la semana está cumplida. Fácil, ¿no?",
+    "Para la racha solo te falta uno esta semana. ¿Lo hacemos hoy?",
+    "Un entreno y ya tienes la racha de esta semana. Fácil, ¿no?",
     "La racha cuelga de un hilo: un entreno más y queda atada.",
-    "Último entreno que pide la semana. ¿Lo tachamos hoy?",
+    "Hoy puedes dejar la racha a salvo con un solo entreno. ¿Vamos?",
     "Un solo entreno te separa de otra semana de racha. 🔥"
   ],
   // Sábado de descanso con 2 entrenos pendientes: solo salen si hoy también se entrena
@@ -142,26 +142,26 @@ const MENSAJES_APIX = {
     "Hoy descansas, pero esta semana te faltan {n} entrenos para no perder la racha. ¡Mañana a por ello!",
     "Hoy toca descanso, pero ojo: te faltan {n} entrenos esta semana para la racha.",
     "Descansa hoy, pero ojo: quedan {n} entrenos esta semana para la racha.",
-    "Día libre, pero la semana todavía pide {n} entrenos. Organízate bien.",
-    "Hoy recarga pilas: esta semana aún tienes {n} entrenos pendientes."
+    "Día libre, pero la racha todavía pide {n} entrenos esta semana. Organízate bien.",
+    "Hoy recarga pilas: aún te faltan {n} entrenos esta semana para la racha."
   ],
   descansoPeligro1: [
     "Hoy descansas, pero esta semana te falta 1 entreno para no perder la racha. ¡Mañana a por ello!",
     "Hoy descansas, pero recuerda: falta un entreno esta semana para la racha.",
     "Hoy descansas. Solo queda 1 entreno esta semana para mantener la racha.",
-    "Día libre. Mañana o pasado, 1 entreno y la semana está hecha.",
-    "Recupera hoy: te falta un único entreno para cerrar la semana."
+    "Día libre. Mañana o pasado, 1 entreno y la racha está a salvo.",
+    "Recupera hoy: te falta un único entreno para la racha de esta semana."
   ],
   // Lo mismo, pero en domingo: es el último día de la semana
   descansoDomingo: [
     "Es el último día de la semana y te faltan {n} entrenos para no perder la racha. ¿Un entreno rápido hoy?",
-    "Último día de la semana: faltan {n} entrenos. Un entreno corto hoy cuenta igual.",
+    "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.",
     "Domingo y quedan {n} entrenos para la racha. ¿Salvamos lo que se pueda?"
   ],
   descansoDomingo1: [
     "Es el último día de la semana y te falta 1 entreno para no perder la racha. ¿Un entreno rápido hoy?",
     "Último día y falta 1 entreno. 20 minutos y la racha sigue viva.",
-    "Domingo, 1 entreno pendiente. Uno rápido y salvas la semana. 🔥"
+    "Domingo, y te falta 1 entreno para la racha. Uno rápido y la salvas. 🔥"
   ],
   // Día de descanso según el momento del día (Apix amable). Cambia de frase por la mañana, por la tarde y por la noche.
   descansoManana: [

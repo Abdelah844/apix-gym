@@ -3860,5 +3860,17 @@ TRADUCCIONES.fr = {
 "Año nuevo. Hoy puede empezar una racha nueva. 🎆": "Nouvelle année. Une nouvelle série peut commencer aujourd'hui. 🎆",
 "Has perdido la racha, pero era de una sola semana. Entrena hoy y empezamos otra.": "Tu as perdu ta série, mais elle n'était que d'une semaine. Entraîne-toi aujourd'hui et on en commence une autre.",
 "¿Qué tal esa molestia? Si sigue, hoy mejor menos peso o cambia el ejercicio.": "Comment va cette gêne ? Si elle est toujours là, mets moins de poids aujourd'hui ou change d'exercice.",
-"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "Écoute ton corps : une gêne n'est pas une blessure, mais il ne faut pas forcer non plus."
+"Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla.": "Écoute ton corps : une gêne n'est pas une blessure, mais il ne faut pas forcer non plus.",
+"Te faltan {n} entrenos para la racha de esta semana. Empieza hoy y vas sobrado.": "Il te manque {n} séances pour la série de cette semaine. Commence aujourd'hui et tu seras large.",
+"{n} entrenos y salvas la racha de esta semana. Ponte hoy con uno.": "{n} séances et la série de cette semaine est sauvée. Fais-en une aujourd'hui.",
+"Faltan {n} entrenos para salvar la racha. Si hoy cumples, mañana será más fácil.": "Il manque {n} séances pour sauver ta série. Si tu t'entraînes aujourd'hui, demain sera plus facile.",
+"Para la racha solo te falta uno esta semana. ¿Lo hacemos hoy?": "Il ne t'en faut plus qu'une cette semaine pour ta série. On la fait aujourd'hui ?",
+"Un entreno y ya tienes la racha de esta semana. Fácil, ¿no?": "Une séance et la série de cette semaine est à toi. Facile, non ?",
+"Hoy puedes dejar la racha a salvo con un solo entreno. ¿Vamos?": "Une seule séance aujourd'hui et ta série est sauvée. On y va ?",
+"Día libre, pero la racha todavía pide {n} entrenos esta semana. Organízate bien.": "Jour de repos, mais ta série demande encore {n} séances cette semaine. Organise-toi bien.",
+"Hoy recarga pilas: aún te faltan {n} entrenos esta semana para la racha.": "Recharge les batteries aujourd'hui : il te manque encore {n} séances cette semaine pour ta série.",
+"Día libre. Mañana o pasado, {n} entreno y la racha está a salvo.": "Jour de repos. Demain ou après-demain, {n} séance et ta série est sauvée.",
+"Recupera hoy: te falta un único entreno para la racha de esta semana.": "Récupère aujourd'hui : il ne te manque qu'une séance pour la série de cette semaine.",
+"Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "Dernier jour de la semaine et il manque {n} séances pour ta série. Une courte compte aussi.",
+"Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "Dimanche, et il te manque {n} séance pour ta série. Une séance rapide et tu la sauves. 🔥"
 };

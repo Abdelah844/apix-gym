@@ -1663,6 +1663,12 @@ const PRUEBAS = [
     if (frasesRachaDescanso(2, 0) !== MENSAJES_APIX.descansoDomingo || frasesRachaDescanso(1, 0) !== MENSAJES_APIX.descansoDomingo1) return "Falla el domingo";
     return !frasesAnimaRacha(0).some(function (m) { return /mañana/.test(m); }) || "El domingo habla de mañana";
   }],
+  ["Apix mensajes", "Cuando falta para la racha dice «racha», y no que la semana está terminada", function () {
+    // La racha pide 2 entrenos a la semana y tu plan puede pedir 4: con 1 de 4 hechos no se puede decir «último entreno de la semana»
+    for (const k of ["animaRacha", "animaRacha1", "descansoPeligro", "descansoPeligro1", "descansoSabado", "descansoDomingo", "descansoDomingo1"])
+      for (const m of MENSAJES_APIX[k]) if (!/racha/.test(m)) return k + ": " + m;
+    return true;
+  }],
   ["Apix mensajes", "Al tocarlo no te mete prisa si descansas, tienes molestias o ya has entrenado", function () {
     estadoPrueba();
     for (const caracter of ["amable", "chulo"]) {
