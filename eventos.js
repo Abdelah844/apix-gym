@@ -1308,7 +1308,13 @@ const ACCIONES = {
     ocupado(false, "Crear cuenta");
     if (!r.ok) return errorCuenta(r.msg);
     if (estado) { estado.perfil.usuario = usuario; estado.ajustes.privacidadAceptada = hoy() + " v" + VERSION_PRIVACIDAD + " nube"; guardar(); }
-    if (r.confirmar) { cuentaEnEspera = { email: email, pass: pass, tipo: "signup" }; hojaCodigo(email, "signup"); return; }
+    // Si repite el mismo correo con otra contraseña, el servidor se queda con la primera: se cambia al confirmar
+    if (r.confirmar) {
+      const otraPass = !!passAnterior[email] && passAnterior[email] !== pass;
+      passAnterior[email] = passAnterior[email] || pass;
+      cuentaEnEspera = { email: email, pass: pass, tipo: "signup", usuario: usuario, otraPass: otraPass };
+      hojaCodigo(email, "signup"); return;
+    }
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Cuenta creada", "ok");
     await sincronizarYAvisar(true);
@@ -1329,8 +1335,21 @@ const ACCIONES = {
     if (espera.tipo === "recovery") { nuevaPorCodigo = true; hojaCuenta("nueva", "Escribe tu nueva contraseña."); return; }
     socialNube = { cargado: false, cargando: false, error: "", amigos: [], recibidas: [], enviadas: [], posts: [] };
     cerrarHoja(); toast("✓ Cuenta activada", "ok");
+    if (espera.otraPass && !porEnlace) await cambiarContrasenaNube(espera.pass);
+    // Si se registró dos veces, el servidor puede tener el primer usuario que escribió: vale el último
+    if (espera.usuario) {
+      const u = await leerUsuarioNube();
+      if (u.ok && u.usuario !== espera.usuario) await ponerUsuarioNube(espera.usuario);
+    }
     await sincronizarYAvisar(true);
     invitacionPendienteNube();
+  },
+  // Vuelve al formulario para escribir bien el correo (el usuario sigue puesto)
+  "cuenta-otro-correo": function () {
+    const espera = cuentaEnEspera || { email: "", tipo: "signup" };
+    const modo = espera.tipo === "recovery" ? "olvido" : (espera.usuario ? "crear" : "entrar");
+    cuentaEnEspera = null; hojaCuenta(modo);
+    $("cEmail").value = espera.email; $("cEmail").focus();
   },
   "cuenta-reenviar": async function () {
     if (!cuentaEnEspera) return;
@@ -1460,6 +1479,7 @@ async function compartirPendientes() {
 
 // ---------- Ayudas para la cuenta ----------
 let nuevaPorCodigo = false;    // true si la contraseña nueva se elige tras escribir el código (no con un enlace)
+const passAnterior = {};       // primera contraseña que se envió con cada correo sin confirmar (solo en memoria)
 let cuentaEnEspera = null;     // correo y contraseña mientras se confirma el correo (solo en memoria, nunca se guardan)
 function correoValido(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
 function revisarCuenta(email, pass, nueva) {

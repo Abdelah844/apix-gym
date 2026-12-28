@@ -3853,5 +3853,6 @@ TRADUCCIONES.ary = {
 "Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.": "دير كونط فابور هنا. هكا الحصص كيتحفظو ف السحابة وتقدر تديهم معاك.",
 "Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "تصاور التقدم ما كيدوزوش بوحدهم: حفظهم قبل ما تمسح هاد التطبيق.",
 "Abrir la app nueva": "حل التطبيق الجديد",
-"Prefiero llevarme una copia en un archivo": "كنفضل ناخد نسخة ف ملف"
+"Prefiero llevarme una copia en un archivo": "كنفضل ناخد نسخة ف ملف",
+"Me he equivocado de correo": "غلطت ف الإيميل"
 };

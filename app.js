@@ -3891,7 +3891,8 @@ function hojaCodigo(email, tipo) {
     '<p class="err" id="cError"></p>' +
     '<button class="btn full" id="cBoton" data-act="cuenta-codigo">Confirmar</button>' +
     '<p class="muted small">¿No lo ves? Mira en «Spam». Puede tardar un minuto.</p>' +
-    '<button class="btn-txt" data-act="cuenta-reenviar">Enviar otro código</button></div>');
+    '<button class="btn-txt" data-act="cuenta-reenviar">Enviar otro código</button>' +
+    '<button class="btn-txt" data-act="cuenta-otro-correo">Me he equivocado de correo</button></div>');
 }
 
 function hojaElegirUsuario() {

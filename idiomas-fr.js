@@ -3853,5 +3853,6 @@ TRADUCCIONES.fr = {
 "Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.": "Crée un compte gratuit ici. Tes séances seront enregistrées dans le cloud et tu pourras les emporter.",
 "Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.": "Les photos de progression ne se transfèrent pas toutes seules : enregistre-les avant de supprimer cette app.",
 "Abrir la app nueva": "Ouvrir la nouvelle app",
-"Prefiero llevarme una copia en un archivo": "Je préfère emporter une copie dans un fichier"
+"Prefiero llevarme una copia en un archivo": "Je préfère emporter une copie dans un fichier",
+"Me he equivocado de correo": "Je me suis trompé d'e-mail"
 };
