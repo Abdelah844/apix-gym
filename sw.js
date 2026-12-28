@@ -5,7 +5,7 @@
 // Si cambias algún archivo, sube el número de VERSION para que los móviles descarguen la nueva.
 // =====================================================
 
-const VERSION = "apix-gym-2.54.157";
+const VERSION = "apix-gym-2.54.158";
 
 // Archivos que se guardan nada más instalar la app
 const ARCHIVOS = [
@@ -19,10 +19,22 @@ const ARCHIVOS = [
 //    nunca de la memoria del navegador, para no guardar una versión vieja.
 self.addEventListener("install", function (evento) {
   evento.waitUntil(caches.open(VERSION).then(function (cache) {
-    return cache.addAll(ARCHIVOS.map(function (url) { return new Request(url, { cache: "reload" }); }));
+    return Promise.all(ARCHIVOS.map(function (url) {
+      return fetch(new Request(url, { cache: "reload" })).then(function (r) {
+        if (!r.ok) throw new Error("No se ha podido descargar " + url);
+        return cache.put(url, sinRedireccion(r));
+      });
+    }));
   }));
   self.skipWaiting();
 });
+
+// Algunos servidores mandan "index.html" a "/" (una redirección). El navegador no deja abrir una página
+// con una copia redirigida, así que se guarda una copia limpia con el mismo contenido.
+function sinRedireccion(r) {
+  if (!r.redirected) return r;
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers });
+}
 
 // Las fotos de los ejercicios van en una caché aparte que NO se borra al actualizar la app:
 // así no hay que volver a descargarlas en cada versión y siguen viéndose sin internet.
@@ -92,7 +104,7 @@ self.addEventListener("fetch", function (evento) {
 
 function guardarCopia(peticion, respuesta, donde) {
   if (!respuesta || !respuesta.ok) return;
-  const copia = respuesta.clone();
+  const copia = sinRedireccion(respuesta.clone());
   caches.open(donde).then(function (cache) { cache.put(peticion, copia); });
 }
 

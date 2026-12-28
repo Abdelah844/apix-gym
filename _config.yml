@@ -8,3 +8,4 @@ exclude:
   - servidor/
   - test/
   - i18n/
+  - construir.sh
