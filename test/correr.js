@@ -87,6 +87,11 @@ scripts = scripts.filter(function (f) { return f.indexOf("'") < 0; });
 comprobar("Existen los archivos de los 3 idiomas", ["en", "fr", "ary"].every(function (c) { return fs.existsSync(path.join(raiz, "idiomas-" + c + ".js")); }), "falta algún idiomas-xx.js");
 comprobar("sw.js guarda todos los scripts de index.html", scripts.every(function (f) { return lista.includes(f); }), "añade a ARCHIVOS: " + scripts.filter(function (f) { return !lista.includes(f); }).join(", "));
 
+// Una ✕ suelta es muy estrecha: sin un ancho mínimo cuesta acertar con el dedo
+const equis = fs.readFileSync(path.join(raiz, "app.js"), "utf8").match(/<button[^>]*>✕<\/button>/g) || [];
+const css = fs.readFileSync(path.join(raiz, "index.html"), "utf8");
+comprobar("Todos los botones ✕ tienen al menos 44 px de ancho", equis.every(function (b) { return b.includes("cerrar-x"); }) && /\.cerrar-x \{[^}]*min-width: 48px/.test(css), "falta la clase cerrar-x");
+
 // Pruebas que necesitan esperar (async): se hacen al final
 (async function () {
   // Las apps Apix comparten el espacio sin internet: al actualizarse, cada una borra solo lo suyo

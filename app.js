@@ -1030,7 +1030,7 @@ function resumenSemanaApixHtml() {
   // 3. El plan
   frases.push(semana.length >= meta ? "La que viene, a por lo mismo: " + meta + " días." : "Para la que viene: " + meta + " días. ¡Tú puedes!");
   return '<div class="card resumen-semana">' + apixSVG(semana.length >= meta ? "orgulloso" : "anima", "s") +
-    '<div class="grow stack tight"><div class="row between"><p class="label">Tu semana con Apix</p><button class="btn-txt small" data-act="cerrar-semana-apix" aria-label="Cerrar">✕</button></div>' +
+    '<div class="grow stack tight"><div class="row between"><p class="label">Tu semana con Apix</p><button class="btn-txt small cerrar-x" data-act="cerrar-semana-apix" aria-label="Cerrar">✕</button></div>' +
     frases.map(function (f) { return '<p class="small">' + esc(f) + '</p>'; }).join("") + '</div></div>';
 }
 
@@ -1452,7 +1452,7 @@ function resumenMesApixHtml() {
   if (d.mejor) frases.push("Tu mejor avance: +" + (Math.round(d.mejor.sube * 10) / 10).toLocaleString(localeApp()) + " " + unidadPeso() + " en " + buscarEj(d.mejor.id).nombre + ".");
   const humor = antes && d.entrenos < antes ? "anima" : "contento";
   return '<div class="card resumen-apix">' + apixSVG(humor, "s") + '<div class="stack" style="gap:6px">' +
-    '<div class="row between"><p class="label">Tu mes de ' + nombreMes(mes) + '</p><button class="btn-txt small" data-act="cerrar-mes-apix" aria-label="Cerrar">✕</button></div>' +
+    '<div class="row between"><p class="label">Tu mes de ' + nombreMes(mes) + '</p><button class="btn-txt small cerrar-x" data-act="cerrar-mes-apix" aria-label="Cerrar">✕</button></div>' +
     '<p class="resumen-texto">' + frases.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join(" ") + '</p>' +
     '<button class="btn-sec compartir-mes" data-act="compartir-mes">📸 Compartir mi mes de ' + nombreMes(mes) + '</button></div></div>';
 }
