@@ -1697,6 +1697,14 @@ const PRUEBAS = [
     if (frasesRachaDescanso(2, 0) !== MENSAJES_APIX.descansoDomingo || frasesRachaDescanso(1, 0) !== MENSAJES_APIX.descansoDomingo1) return "Falla el domingo";
     return !frasesAnimaRacha(0).some(function (m) { return /mañana/.test(m); }) || "El domingo habla de mañana";
   }],
+  ["Apix mensajes", "Solo insiste con la racha cuando corre peligro, no toda la semana", function () {
+    const cal = [0, 1, 3, 4];     // lunes, martes, jueves y viernes
+    if (rachaUrge(1, 1, cal) || rachaUrge(2, 0, cal) || rachaUrge(1, 2, cal)) return "Insiste a principio de semana";
+    if (!rachaUrge(1, 4, cal) || !rachaUrge(1, 6, cal)) return "El viernes o el domingo tiene que avisar";
+    if (!rachaUrge(2, 3, cal)) return "El jueves con 2 pendientes y 2 días de entreno tiene que avisar";
+    if (!rachaUrge(2, 2, [0, 2])) return "Si no quedan días de entreno suficientes, tiene que avisar";
+    return !rachaUrge(0, 6, cal) || "Avisa sin que falte nada";
+  }],
   ["Apix mensajes", "Cuando falta para la racha dice «racha», y no que la semana está terminada", function () {
     // La racha pide 2 entrenos a la semana y tu plan puede pedir 4: con 1 de 4 hechos no se puede decir «último entreno de la semana»
     for (const k of ["animaRacha", "animaRacha1", "descansoPeligro", "descansoPeligro1", "descansoSabado", "descansoDomingo", "descansoDomingo1"])

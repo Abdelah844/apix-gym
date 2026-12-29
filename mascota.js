@@ -750,10 +750,19 @@ function textoReto(d) {
   return rellenar(mensajeDelTramo(ultimo ? MENSAJES_APIX.retoUltimo : MENSAJES_APIX.reto, hoy()), d);
 }
 
+// ¿La racha corre peligro de verdad? Solo entonces Apix habla de ella (si no, decía lo mismo media semana).
+// dia: 0 = lunes … 6 = domingo. Urge de viernes a domingo, o antes si ya no sobran días de entreno.
+function rachaUrge(faltan, dia, cal) {
+  if (faltan <= 0) return false;
+  if (dia >= 4) return true;
+  return cal.filter(function (d) { return d >= dia; }).length <= faltan;
+}
+
 // Mensaje de Apix en un día de descanso: si la racha está en peligro, lo dice (en vez de «día libre»)
 function mensajeDescanso(hoyF) {
   const faltan = faltanParaRacha();
-  if (faltan > 0) return rellenar(mensajeDelTramo(frasesRachaDescanso(faltan, new Date(hoyF + "T12:00:00").getDay()), hoyF), { n: faltan });
+  const diaSemana = (new Date(hoyF + "T12:00:00").getDay() + 6) % 7;
+  if (rachaUrge(faltan, diaSemana, diasDeEntreno())) return rellenar(mensajeDelTramo(frasesRachaDescanso(faltan, new Date(hoyF + "T12:00:00").getDay()), hoyF), { n: faltan });
   return mensajeDelTramo(frasesSegunTramo("descanso"), hoyF);
 }
 
@@ -926,7 +935,7 @@ function estadoMascotaBase() {
   const recuerdo = recuerdoApix(hoyF);
   if (recuerdo) return { humor: "orgulloso", mensaje: recuerdo };
   if (cal.includes(hoyN)) {
-    const faltan = faltanParaRacha();
+    const faltan = rachaUrge(faltanParaRacha(), hoyN, cal) ? faltanParaRacha() : 0;
     if (faltan === 1) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaRacha1, hoyF) };
     if (faltan > 1) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(frasesAnimaRacha((hoyN + 1) % 7), hoyF), { n: faltan }) };
     const dias = diasSinEntrenar();
