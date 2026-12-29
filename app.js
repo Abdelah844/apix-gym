@@ -149,7 +149,8 @@ function nombreRango(i) { return i === null || i === undefined ? "Sin rango" : R
 // tendencia (opcional): otra lista de valores que se dibuja como línea discontinua
 let contadorGrafica = 0;
 // marcarRecords: pinta en dorado cada punto que supera a todos los anteriores
-function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
+// elegido y dias (opcional): punto señalado y la fecha de cada punto, para poder tocarlos (acción «punto-graf»)
+function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords, elegido, dias) {
   if (valores.length < 2) return '<p class="muted">Necesitas al menos 2 registros para ver la gráfica.</p>';
   const W = 340, H = 170, mx = 36, mt = 14, mb = 26;
   const todos = tendencia ? valores.concat(tendencia) : valores;
@@ -173,9 +174,10 @@ function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
     tendencia.forEach(function (v, i) { ptsT += x(i).toFixed(1) + "," + y(v).toFixed(1) + " "; });
     s += '<polyline points="' + ptsT + '" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>';
   }
+  if (elegido !== undefined) s += '<line x1="' + x(elegido) + '" x2="' + x(elegido) + '" y1="' + mt + '" y2="' + (H - mb) + '" stroke="var(--fg)" stroke-opacity=".45" stroke-dasharray="3 3"/>';
   let maximo = -Infinity;
   valores.forEach(function (v, i) {
-    const ult = i === valores.length - 1;
+    const ult = i === (elegido === undefined ? valores.length - 1 : elegido);
     const record = Array.isArray(marcarRecords) ? marcarRecords[i] : (!!marcarRecords && i > 0 && v > maximo);
     if (v > maximo) maximo = v;
     if (record) s += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="8" fill="var(--oro)" fill-opacity=".25"/>';
@@ -186,7 +188,16 @@ function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
   const yTexto = baja && yUlt + 18 < H - mb ? yUlt + 18 : yUlt - 10;
   s += '<text x="' + mx + '" y="' + (H - 6) + '" font-size="10" fill="var(--muted)">' + etiquetas[0] + '</text>' +
     '<text x="' + (W - 10) + '" y="' + (H - 6) + '" font-size="10" text-anchor="end" fill="var(--muted)">' + etiquetas[etiquetas.length - 1] + '</text>' +
-    '<text x="' + (W - 10) + '" y="' + yTexto + '" paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="700" text-anchor="end" fill="var(--fg)">' + (Math.round(valores[valores.length - 1] * 10) / 10).toLocaleString(localeApp()) + ' ' + unidad + '</text>';
+(elegido !== undefined ? "" :
+    '<text x="' + (W - 10) + '" y="' + yTexto + '" paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="700" text-anchor="end" fill="var(--fg)">' + (Math.round(valores[valores.length - 1] * 10) / 10).toLocaleString(localeApp()) + ' ' + unidad + '</text>');
+  // Zonas para tocar: una franja de arriba abajo por punto, así no hay que acertar en el circulito
+  if (dias) {
+    const medio = (W - mx - 10) / (valores.length - 1) / 2;
+    dias.forEach(function (d, i) {
+      const desde = Math.max(0, x(i) - medio), hasta = Math.min(W, x(i) + medio);
+      s += '<rect class="toca-punto" data-act="punto-graf" data-a="' + d + '" x="' + desde + '" y="0" width="' + (hasta - desde) + '" height="' + H + '" fill="transparent" role="button" aria-label="' + etiquetas[i] + '"/>';
+    });
+  }
   return s + '</svg>';
 }
 
@@ -1757,6 +1768,15 @@ function resumenEvolucion(fechas, valores, unidad, record) {
     '<div class="stat"><p class="label">Tu récord</p><b class="num" style="font-size:1.35rem">' + numero(record.valor) + '</b><p class="muted small">' + fechaBonita(record.fecha) + '</p></div></div>';
 }
 
+let diaTocado = "";          // día elegido en la gráfica de un ejercicio ("" = el último)
+// Debajo de la gráfica: qué hiciste el día elegido (al abrir, el último)
+function detalleGrafica(fechas, records) {
+  const f = diaTocado && fechas.includes(diaTocado) ? diaTocado : fechas[fechas.length - 1];
+  if (!f) return "";
+  return '<div class="detalle-graf"><div class="row between"><b>' + fechaBonita(f) + '</b>' + (records.includes(f) ? '<span class="small" style="color:var(--oro);font-weight:700">★ Récord</span>' : "") + '</div>' +
+    '<div class="detalle-series">' + seriesDelDia(ejGrafica, f).map(function (s) { return '<span class="num">' + s + '</span>'; }).join("") + '</div></div>' +
+    '<p class="muted small" style="text-align:center">Toca otro punto para ver ese día.</p>';
+}
 function hojaEvolucion() {
   const hechos = ejerciciosHechos();
   if (!hechos.length) return;
@@ -1785,7 +1805,8 @@ function hojaEvolucion() {
       '<select data-cambio="ej-grafica" aria-label="Ejercicio">' + hechos.map(function (id) { return '<option value="' + id + '"' + (id === ejGrafica ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select>' +
       '<div class="seg">' + [["rm", "1RM"], ["peso", "Peso máx."], ["reps", "Reps máx."], ["tonelaje", "Tonelaje"]].map(function (o) { return '<button data-act="metrica" data-a="' + o[0] + '" class="' + (metrica === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>' +
       (ej.asistido && metrica === "peso" ? "" : resumenEvolucion(fechas, valores, unidades[metrica], { fecha: mejor, valor: vista(mejor) })) +   // en los asistidos, menos peso es mejor
-      graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, fechas.map(function (f) { return records.includes(f); })) +
+      graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, fechas.map(function (f) { return records.includes(f); }), diaTocado && fechas.includes(diaTocado) ? fechas.indexOf(diaTocado) : fechas.length - 1, fechas) +
+      (fechas.length > 1 ? detalleGrafica(fechas, records) : "") +
       (fechas.some(function (f) { return records.includes(f); }) ? '<p class="muted small"><span class="punto-oro"></span> Récord: ese día superaste todo lo anterior.</p>' : "") +
       (metrica === "rm" ? '<p class="muted small">1RM estimada con ' + FORMULAS_1RM[estado.ajustes.formula1RM || "epley"].nombre.replace(" (por defecto)", "") + '. Cámbiala en Ajustes.</p>' : "") +
       (metrica === "tonelaje" ? '<p class="muted small">Tonelaje externo de este ejercicio (kg × reps). ' + (ej.equipo === "corporal" ? "En este ejercicio no incluye tu peso corporal, así que puede ser 0." : "") + '</p>' : "") + '</div>';

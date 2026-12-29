@@ -464,6 +464,14 @@ function diasDeRecord(valores, menosEsMejor) {
   }
   return lista;
 }
+// Las series válidas de un ejercicio en un día, ya escritas: "35 kg × 7", "6 reps" (sin peso) o "20 kg de ayuda × 8"
+function seriesDelDia(id, fecha) {
+  const e = buscarEj(id);
+  return seriesDe(id).filter(function (s) { return s.fecha === fecha; }).map(function (s) {
+    if (e.asistido) return kgTexto(s.peso) + " kg" + " de ayuda × " + s.reps;
+    return s.peso > 0 ? kgTexto(s.peso) + " kg" + " × " + s.reps : s.reps + " reps";
+  });
+}
 // Líneas del eje en números redondos (6, 8, 10…), para que cada punto caiga donde toca
 function ejeGrafica(min, max) {
   if (max === min) { max += 1; min = Math.max(0, min - 1); }

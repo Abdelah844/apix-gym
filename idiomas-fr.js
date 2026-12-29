@@ -3873,5 +3873,6 @@ TRADUCCIONES.fr = {
 "Recupera hoy: te falta un único entreno para la racha de esta semana.": "Récupère aujourd'hui : il ne te manque qu'une séance pour la série de cette semaine.",
 "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "Dernier jour de la semaine et il manque {n} séances pour ta série. Une courte compte aussi.",
 "Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "Dimanche, et il te manque {n} séance pour ta série. Une séance rapide et tu la sauves. 🔥",
-"La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "La copie est endommagée et ne peut pas être utilisée. Tes données n'ont pas changé."
+"La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "La copie est endommagée et ne peut pas être utilisée. Tes données n'ont pas changé.",
+"Toca otro punto para ver ese día.": "Touche un autre point pour voir ce jour-là."
 };

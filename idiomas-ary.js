@@ -3873,5 +3873,6 @@ TRADUCCIONES.ary = {
 "Recupera hoy: te falta un único entreno para la racha de esta semana.": "رتاح اليوم: باقية ليك غير تدريبة وحدة للسلسلة ديال هاد السيمانة.",
 "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "آخر نهار ف السيمانة وباقيين {n} تداريب للسلسلة. حتى القصيرة كتحسب.",
 "Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "اليوم الأحد، وباقية ليك تدريبة {n} للسلسلة. وحدة خفيفة وتنقذها. 🔥",
-"La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "النسخة خاسرة وما يمكنش تستعمل. الداتا ديالك بقات كيف ما كانت."
+"La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "النسخة خاسرة وما يمكنش تستعمل. الداتا ديالك بقات كيف ما كانت.",
+"Toca otro punto para ver ese día.": "كليكي على نقطة أخرى باش تشوف داك النهار."
 };

@@ -535,6 +535,9 @@ input, select, textarea { font-size: 16px; }
 .stepper button { width: 32px; height: 32px; }
 .seg.mini button { min-height: 36px; }
 .btn-txt.small { min-height: 48px; }
+.detalle-graf { background: var(--surface2); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
+.detalle-series { display: flex; flex-wrap: wrap; gap: 6px; }
+.detalle-series span { background: var(--bg); border-radius: 99px; padding: 5px 11px; font-weight: 700; font-size: .85rem; }
 .cerrar-x { min-width: 48px; margin-left: -36px; justify-content: flex-end; }   /* se pulsa fácil sin ocupar más sitio que la ✕ */
 .stack .row.between:has(> .cerrar-x) { flex-wrap: nowrap; }   /* en móviles estrechos la ✕ bajaba a otra línea */
 .btn-reemplazar { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 8px 14px; min-height: 38px; border-radius: 99px;
@@ -727,6 +730,8 @@ input.codigo { direction: ltr; text-align: center; font-family: "Chakra Petch", 
 /* Gráficas: la línea se dibuja al aparecer y el área entra con un fundido */
 .graf-linea { stroke-dasharray: 1; stroke-dashoffset: 0; animation: graf-dibuja .9s ease-out; }
 .graf-area { animation: graf-aparece 1.1s ease-out; }
+.quieta .graf-linea, .quieta .graf-area { animation: none; }
+.toca-punto { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 @keyframes graf-dibuja { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes graf-aparece { 0%, 40% { opacity: 0; } 100% { opacity: 1; } }
 .punto-oro { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--oro); vertical-align: middle; }

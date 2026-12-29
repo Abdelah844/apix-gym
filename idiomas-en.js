@@ -3873,5 +3873,6 @@ TRADUCCIONES.en = {
 "Recupera hoy: te falta un único entreno para la racha de esta semana.": "Recover today: you need just one more workout for this week's streak.",
 "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "Last day of the week and {n} workouts to go for your streak. A short one counts too.",
 "Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "Sunday, and you need {n} workout for your streak. A quick session saves it. 🔥",
-"La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "The backup is damaged and can't be used. Your data hasn't changed."
+"La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "The backup is damaged and can't be used. Your data hasn't changed.",
+"Toca otro punto para ver ese día.": "Tap another point to see that day."
 };

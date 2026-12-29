@@ -821,8 +821,14 @@ const ACCIONES = {
   "compartir-mes": function () { compartirImagenMes(); },
   "sub-progreso": function (sub) { subProgreso = sub; pintarProgreso(); scrollTo(0, 0); },
   // Ejercicio clave tocado: se enseña su gráfica de 1RM
-  "ver-clave": function (id) { ejGrafica = id; metrica = "rm"; hojaEvolucion(); },
-  "ver-evolucion": function () { hojaEvolucion(); },
+  "ver-clave": function (id) { ejGrafica = id; metrica = "rm"; diaTocado = ""; hojaEvolucion(); },
+  "punto-graf": function (dia) {
+    const caja = $("hojaContenido"), altura = caja.scrollTop;
+    diaTocado = dia; hojaEvolucion();
+    caja.querySelector(".chart").classList.add("quieta");      // sin volver a dibujar la línea en cada toque
+    caja.scrollTop = altura;
+  },
+  "ver-evolucion": function () { diaTocado = ""; hojaEvolucion(); },
   // Músculo tocado en el mapa: se enseñan sus series por semana
   "grupo-progreso": function (g) { grupoVolumen = g; hojaSeriesMusculo(); },
   "metrica": function (m) { metrica = m; hojaEvolucion(); },
@@ -1608,7 +1614,7 @@ document.addEventListener("change", function (ev) {
     if (o.repMin > o.repMax) { if (d.k === "repMin") o.repMax = o.repMin; else o.repMin = o.repMax; }
     guardar(); hojaEditarDia(parseInt(d.e));
   }
-  if (d.cambio === "ej-grafica") { ejGrafica = t.value; hojaEvolucion(); }
+  if (d.cambio === "ej-grafica") { ejGrafica = t.value; diaTocado = ""; hojaEvolucion(); }
   if (t.id === "importArchivo" && t.files && t.files[0]) {
     const lector = new FileReader();
     lector.onload = function () { $("importTxt").value = lector.result; toast("Archivo cargado. Pulsa «Importar» para restaurar."); };

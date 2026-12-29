@@ -1704,6 +1704,14 @@ const PRUEBAS = [
     // En los asistidos, menos ayuda es mejor
     return diasDeRecord({ "2026-01-01": 35, "2026-01-02": 40, "2026-01-03": 30 }, true).join() === "2026-01-03" || "Falla en los asistidos";
   }],
+  ["Gráficas", "Al tocar un día salen sus series, con el peso y las repeticiones", function () {
+    estadoPrueba();
+    sesionPrueba("2026-10-01", [["press-banca", [[60, 10], [60, 8], [60, 5, null, false]]], ["dominadas", [[0, 6]]]]);
+    sesionPrueba("2026-10-03", [["press-banca", [[62.5, 7]]]]);
+    if (seriesDelDia("press-banca", "2026-10-01").join(" | ") !== "60 kg × 10 | 60 kg × 8") return "Press: " + seriesDelDia("press-banca", "2026-10-01").join(" | ");
+    if (seriesDelDia("press-banca", "2026-10-03").join() !== "62,5 kg × 7") return "Otro día: " + seriesDelDia("press-banca", "2026-10-03").join();
+    return seriesDelDia("dominadas", "2026-10-01").join() === "6 reps" || "Sin peso: " + seriesDelDia("dominadas", "2026-10-01").join();
+  }],
   ["Gráficas", "Los números del eje son exactos y todos los puntos caben", function () {
     for (const v of [[6, 10], [7, 7], [0, 0], [40, 42.5], [59.2, 60.1], [900, 4100], [0.5, 1], [99, 101], [12.3, 12.4]]) {
       const e = ejeGrafica(v[0], v[1]);
