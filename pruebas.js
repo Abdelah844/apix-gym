@@ -1697,6 +1697,23 @@ const PRUEBAS = [
     if (frasesRachaDescanso(2, 0) !== MENSAJES_APIX.descansoDomingo || frasesRachaDescanso(1, 0) !== MENSAJES_APIX.descansoDomingo1) return "Falla el domingo";
     return !frasesAnimaRacha(0).some(function (m) { return /mañana/.test(m); }) || "El domingo habla de mañana";
   }],
+  ["Gráficas", "El punto de récord mira todo el historial: igualar no es superar", function () {
+    const press = { "2026-11-07": 8, "2026-11-27": 10, "2026-12-04": 9, "2026-12-18": 10, "2026-12-21": 9 };
+    if (diasDeRecord(press).join() !== "2026-11-27") return "Marca " + diasDeRecord(press).join();
+    if (diasDeRecord({ "2026-01-01": 5, "2026-01-02": 6, "2026-01-03": 7 }).length !== 2) return "No marca los que sí superan";
+    // En los asistidos, menos ayuda es mejor
+    return diasDeRecord({ "2026-01-01": 35, "2026-01-02": 40, "2026-01-03": 30 }, true).join() === "2026-01-03" || "Falla en los asistidos";
+  }],
+  ["Gráficas", "Los números del eje son exactos y todos los puntos caben", function () {
+    for (const v of [[6, 10], [7, 7], [0, 0], [40, 42.5], [59.2, 60.1], [900, 4100], [0.5, 1], [99, 101], [12.3, 12.4]]) {
+      const e = ejeGrafica(v[0], v[1]);
+      if (e.min > v[0] || e.max < v[1]) return v + " no cabe en " + e.min + "–" + e.max;
+      if (e.marcas.length < 3 || e.marcas.length > 6) return v + ": " + e.marcas.length + " líneas";
+      for (const m of e.marcas) if (Math.abs(m * 100 - Math.round(m * 100)) > 1e-6) return v + ": marca rara " + m;
+      if (e.marcas[0] !== e.min || e.marcas[e.marcas.length - 1] !== e.max) return "Las marcas no llegan a los bordes";
+    }
+    return ejeGrafica(6, 10).marcas.every(Number.isInteger) || "Con repeticiones salen decimales";
+  }],
   ["Apix mensajes", "Solo insiste con la racha cuando corre peligro, no toda la semana", function () {
     const cal = [0, 1, 3, 4];     // lunes, martes, jueves y viernes
     if (rachaUrge(1, 1, cal) || rachaUrge(2, 0, cal) || rachaUrge(1, 2, cal)) return "Insiste a principio de semana";

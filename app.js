@@ -145,13 +145,7 @@ function colorTextoRango(i) {
 }
 function nombreRango(i) { return i === null || i === undefined ? "Sin rango" : RANGOS[i].nombre; }
 
-// ---------- Gráficas ----------
-// Número del eje: si la gráfica abarca poco (menos de 3 unidades), con un decimal para que no se repitan
-function numeroEje(v, rango) {
-  if (rango < 3) return (Math.round(v * 10) / 10).toLocaleString(localeApp());
-  return Math.round(v).toLocaleString(localeApp());
-}
-
+// marcarRecords: true (récords de lo que se dibuja) o una lista de sí/no por punto
 // tendencia (opcional): otra lista de valores que se dibuja como línea discontinua
 let contadorGrafica = 0;
 // marcarRecords: pinta en dorado cada punto que supera a todos los anteriores
@@ -159,18 +153,16 @@ function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
   if (valores.length < 2) return '<p class="muted">Necesitas al menos 2 registros para ver la gráfica.</p>';
   const W = 340, H = 170, mx = 36, mt = 14, mb = 26;
   const todos = tendencia ? valores.concat(tendencia) : valores;
-  let min = Math.min.apply(null, todos), max = Math.max.apply(null, todos);
-  if (max === min) { max += 1; min -= 1; }
-  const pad = (max - min) * 0.1; max += pad; min -= pad;
+  const eje = ejeGrafica(Math.min.apply(null, todos), Math.max.apply(null, todos));
+  const min = eje.min, max = eje.max;
   function x(i) { return mx + i * (W - mx - 10) / (valores.length - 1); }
   function y(v) { return mt + (max - v) * (H - mt - mb) / (max - min); }
   let pts = "";
   valores.forEach(function (v, i) { pts += x(i).toFixed(1) + "," + y(v).toFixed(1) + " "; });
   let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica de ' + valores.length + ' registros, de ' + (Math.round(valores[0] * 10) / 10) + ' a ' + (Math.round(valores[valores.length - 1] * 10) / 10) + ' ' + unidad + '">';
-  for (let k = 0; k <= 2; k++) {
-    const v = min + (max - min) * k / 2;
+  for (const v of eje.marcas) {
     s += '<line x1="' + mx + '" x2="' + (W - 10) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/>' +
-      '<text x="' + (mx - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + numeroEje(v, max - min) + '</text>';
+      '<text x="' + (mx - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + v.toLocaleString(localeApp()) + '</text>';
   }
   const idG = "graf" + (++contadorGrafica);
   s += '<defs><linearGradient id="' + idG + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".42"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
@@ -184,14 +176,17 @@ function graficaLinea(etiquetas, valores, unidad, tendencia, marcarRecords) {
   let maximo = -Infinity;
   valores.forEach(function (v, i) {
     const ult = i === valores.length - 1;
-    const record = !!marcarRecords && i > 0 && v > maximo;
+    const record = Array.isArray(marcarRecords) ? marcarRecords[i] : (!!marcarRecords && i > 0 && v > maximo);
     if (v > maximo) maximo = v;
     if (record) s += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="8" fill="var(--oro)" fill-opacity=".25"/>';
     s += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="' + (ult || record ? 5 : 3) + '" fill="' + (record ? "var(--oro)" : (ult ? "var(--pr)" : "var(--accent)")) + '"><title>' + etiquetas[i] + ': ' + (Math.round(v * 10) / 10) + ' ' + unidad + '</title></circle>';
   });
+  // El último valor va encima de su punto; si la línea viene de más arriba, debajo (si cabe) para que no lo tape
+  const yUlt = y(valores[valores.length - 1]), baja = y(valores[valores.length - 2]) < yUlt - 4;
+  const yTexto = baja && yUlt + 18 < H - mb ? yUlt + 18 : yUlt - 10;
   s += '<text x="' + mx + '" y="' + (H - 6) + '" font-size="10" fill="var(--muted)">' + etiquetas[0] + '</text>' +
     '<text x="' + (W - 10) + '" y="' + (H - 6) + '" font-size="10" text-anchor="end" fill="var(--muted)">' + etiquetas[etiquetas.length - 1] + '</text>' +
-    '<text x="' + (W - 10) + '" y="' + (y(valores[valores.length - 1]) - 10) + '" font-size="11" font-weight="700" text-anchor="end" fill="var(--fg)">' + (Math.round(valores[valores.length - 1] * 10) / 10).toLocaleString(localeApp()) + ' ' + unidad + '</text>';
+    '<text x="' + (W - 10) + '" y="' + yTexto + '" paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="700" text-anchor="end" fill="var(--fg)">' + (Math.round(valores[valores.length - 1] * 10) / 10).toLocaleString(localeApp()) + ' ' + unidad + '</text>';
   return s + '</svg>';
 }
 
@@ -1784,13 +1779,14 @@ function hojaEvolucion() {
     for (const f of dias) if (todos[f] > todos[mejor]) mejor = f;
     const fechas = dias.filter(function (f) { return enPeriodo(f, periodo); });      // solo lo que se dibuja
     const valores = fechas.map(vista);
+    const records = diasDeRecord(todos, ej.asistido && metrica === "peso");
     const unidades = { rm: unidadPeso(), peso: unidadPeso(), reps: "reps", tonelaje: unidadPeso() };
     h += '<div class="stack">' +
       '<select data-cambio="ej-grafica" aria-label="Ejercicio">' + hechos.map(function (id) { return '<option value="' + id + '"' + (id === ejGrafica ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select>' +
       '<div class="seg">' + [["rm", "1RM"], ["peso", "Peso máx."], ["reps", "Reps máx."], ["tonelaje", "Tonelaje"]].map(function (o) { return '<button data-act="metrica" data-a="' + o[0] + '" class="' + (metrica === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>' +
       (ej.asistido && metrica === "peso" ? "" : resumenEvolucion(fechas, valores, unidades[metrica], { fecha: mejor, valor: vista(mejor) })) +   // en los asistidos, menos peso es mejor
-      graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, true) +
-      '<p class="muted small"><span class="punto-oro"></span> Récord: ese día superaste todo lo anterior.</p>' +
+      graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, fechas.map(function (f) { return records.includes(f); })) +
+      (fechas.some(function (f) { return records.includes(f); }) ? '<p class="muted small"><span class="punto-oro"></span> Récord: ese día superaste todo lo anterior.</p>' : "") +
       (metrica === "rm" ? '<p class="muted small">1RM estimada con ' + FORMULAS_1RM[estado.ajustes.formula1RM || "epley"].nombre.replace(" (por defecto)", "") + '. Cámbiala en Ajustes.</p>' : "") +
       (metrica === "tonelaje" ? '<p class="muted small">Tonelaje externo de este ejercicio (kg × reps). ' + (ej.equipo === "corporal" ? "En este ejercicio no incluye tu peso corporal, así que puede ser 0." : "") + '</p>' : "") + '</div>';
   abrirHoja(cabeceraHoja(buscarEj(ejGrafica).nombre, "Evolución") + h);

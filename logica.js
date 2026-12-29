@@ -451,6 +451,29 @@ function revisarImport(texto) {
   return { ok: true, datos: d };
 }
 
+// ---------- Gráficas ----------
+// Días en los que superaste todo lo anterior. valores: { "2026-11-27": 10, … } de TODO el historial
+// (igualar tu marca no cuenta). En los ejercicios asistidos, menos kilos de ayuda es mejor.
+function diasDeRecord(valores, menosEsMejor) {
+  const dias = Object.keys(valores).sort(), lista = [];
+  let mejor = null;
+  for (const f of dias) {
+    const v = valores[f];
+    if (mejor !== null && (menosEsMejor ? v < mejor : v > mejor)) lista.push(f);
+    if (mejor === null || (menosEsMejor ? v < mejor : v > mejor)) mejor = v;
+  }
+  return lista;
+}
+// Líneas del eje en números redondos (6, 8, 10…), para que cada punto caiga donde toca
+function ejeGrafica(min, max) {
+  if (max === min) { max += 1; min = Math.max(0, min - 1); }
+  const bruto = (max - min) / 3, base = Math.pow(10, Math.floor(Math.log10(bruto)));
+  const paso = [1, 2, 5, 10].map(function (k) { return k * base; }).find(function (p) { return p >= bruto; });
+  const primero = Math.floor(min / paso + 1e-9), ultimo = Math.ceil(max / paso - 1e-9), marcas = [];
+  for (let k = primero; k <= ultimo; k++) marcas.push(Math.round(k * paso * 100) / 100);
+  return { min: marcas[0], max: marcas[marcas.length - 1], marcas: marcas };
+}
+
 // ---------- Ejercicios y peso corporal ----------
 
 function buscarEj(id) { return EJERCICIOS.find(function (e) { return e.id === id; }); }
