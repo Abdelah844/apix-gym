@@ -1887,29 +1887,10 @@ const PRUEBAS = [
     const novato = apixSVG("contento", "", 0), fuerte = apixSVG("contento", "", 2), leyenda = apixSVG("contento", "", 4);
     if (novato.indexOf("#3A2A1C") >= 0 || fuerte.indexOf("#3A2A1C") >= 0) return "El cinturón sale antes de Bestia";
     if (leyenda.indexOf("#D7263D") < 0 || leyenda.indexOf("#3A2A1C") < 0) return "A Leyenda le falta la capa o el cinturón";
-    return mejorRacha() >= rachaSemanas() || "La mejor racha es menor que la actual";
-  }],
-  ["2.8 Etapas de Apix", "La cinta se gana en Aprendiz: el Novato nunca la lleva y el Aprendiz no se la quita al completar", function () {
-    crearDemo();
-    const cinta = 'd="M22,46', corona = 'd="M47,24';
-    for (const h of ["contento", "anima", "orgulloso", "descanso", "cuida", "celebra", "campeon"]) {
-      if (apixSVG(h, "", 0).indexOf(cinta) >= 0) return "El Novato lleva cinta con humor " + h;
-      if (apixSVG(h, "", 1).split(cinta).length !== 2) return "El Aprendiz no lleva una sola cinta con humor " + h;
-    }
-    for (const h of ["celebra", "campeon"]) {
-      if (apixSVG(h, "", 0).indexOf(corona) >= 0 || apixSVG(h, "", 1).indexOf(corona) >= 0) return "Novato o Aprendiz llevan corona con " + h;
-      if (apixSVG(h, "", 2).indexOf(corona) < 0 || apixSVG(h, "", 3).indexOf(corona) < 0) return "Fuerte o Bestia pierden la corona con " + h;
-      if (apixSVG(h, "", 0).indexOf("#7FE0A8") < 0) return "Sin corona falta más confeti";
-    }
     // La mancuerna no se corta: con su giro ocupa 19 a cada lado y el dibujo empieza en -14
-    const m = apixSVG("contento", "", 3).match(/translate\((-?\d+),(-?\d+)\) rotate\(-18\)/);
+    const m = leyenda.match(/translate\((-?\d+),(-?\d+)\) rotate\(-18\)/);
     if (!m || Number(m[1]) - 19 < -14) return "La mancuerna se corta por la izquierda";
-    // Un Novato no habla de una cinta que aún no tiene
-    estado.sesiones = []; delete estado.apixEtapa; cacheEtapa = { clave: "", e: 0 };
-    if (etapaApix() !== 0) return "No es Novato";
-    estado.ajustes.apixCaracter = "normal";
-    for (let i = 0; i < 400; i++) if (fraseAlTocar("contento").indexOf("cinta") >= 0) return "El Novato habla de su cinta";
-    return true;
+    return mejorRacha() >= rachaSemanas() || "La mejor racha es menor que la actual";
   }],
   ["2.9 Mi semana", "Cada día de entreno avisa a su hora; sin hora, a la general de Ajustes", function () {
     crearDemo();

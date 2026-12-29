@@ -713,8 +713,7 @@ const FRASES_DE_EMPUJE = [
 ];
 let ultimaFraseToque = -1;
 function fraseAlTocar(humor) {
-  let todas = apixChulo() ? MENSAJES_APIX.toqueChulo : MENSAJES_APIX.toque;
-  if (etapaApix() === 0) todas = todas.filter(function (f) { return !f.includes("cinta"); });   // el Novato aún no la tiene
+  const todas = apixChulo() ? MENSAJES_APIX.toqueChulo : MENSAJES_APIX.toque;
   const tranquilo = ["cuida", "descanso", "campeon", "orgulloso", "celebra"].includes(humor);
   const lista = tranquilo ? todas.filter(function (f) { return !FRASES_DE_EMPUJE.includes(f); }) : todas;
   let i = Math.floor(Math.random() * lista.length);
@@ -1096,13 +1095,8 @@ function apixSVG(humor, tam, etapa) {
     '<path d="M60,-2 C64,5 71,8 70,16 C69,22 65,26 60,26 C55,26 51,22 50,16 C50,10 55,8 56,3 C58,6 59,8 60,10 C61,6 60,2 60,-2 Z" fill="#FF8A00"/>' +
     '<path d="M60,9 C63,13 66,16 65,20 C64,24 62,26 60,26 C58,26 56,24 55,20 C55,16 58,14 60,9 Z" fill="#FFD84A"/></g>';
   // Complementos
-  if (h === "anima" && etapa >= 2) s += '<path d="M22,46 Q60,34 98,46 L97,54 Q60,42 23,54 Z" fill="#FF8A3D"/><path d="M96,48 l13,-5 l-4,11 z" fill="#FF8A3D"/>';   // cinta de deporte (la de Aprendiz se pone en piezasEtapa; el Novato aún no la tiene)
-  // Novato y Aprendiz celebran con mucho confeti; la corona empieza en Fuerte
-  if (feliz && etapa < 2) s += [[14, 34, 2.5, "#FFD25A"], [104, 28, 2.5, "#FF8FB1"], [111, 50, 2, "#7FB8FF"], [4, 54, 2, "#FF8FB1"], [26, 16, 2, "#7FB8FF"],
-    [92, 10, 2, "#FFD25A"], [36, 2, 2, "#FF8FB1"], [118, 70, 2, "#FFD25A"], [0, 74, 2, "#7FE0A8"], [78, 0, 2, "#7FE0A8"]].map(function (c) {
-    return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="' + c[3] + '"/>';
-  }).join("");
-  if (feliz && etapa >= 2) s += '<path d="M47,24 L50,12 L56,19 L60,8 L64,19 L70,12 L73,24 Z" fill="#FFD25A" stroke="#C9971A" stroke-width="1.5" stroke-linejoin="round"/>' +
+  if (h === "anima") s += '<path d="M22,46 Q60,34 98,46 L97,54 Q60,42 23,54 Z" fill="#FF8A3D"/><path d="M96,48 l13,-5 l-4,11 z" fill="#FF8A3D"/>';   // cinta de deporte
+  if (h === "celebra" || h === "campeon") s += '<path d="M47,24 L50,12 L56,19 L60,8 L64,19 L70,12 L73,24 Z" fill="#FFD25A" stroke="#C9971A" stroke-width="1.5" stroke-linejoin="round"/>' +
                             '<circle cx="18" cy="34" r="2.5" fill="#FFD25A"/><circle cx="104" cy="30" r="2.5" fill="#FF8FB1"/><circle cx="108" cy="50" r="2" fill="#7FB8FF"/>';   // corona y confeti
   // Ojos
   if (h === "descanso") {
@@ -1138,9 +1132,9 @@ function apixSVG(humor, tam, etapa) {
 // Lo que Apix lleva puesto en cada etapa (va delante del cuerpo)
 function piezasEtapa(etapa, h, borde, medio) {
   let s = "";
-  const conCorona = etapa >= 2 && (h === "celebra" || h === "campeon");
+  const conCorona = h === "celebra" || h === "campeon";
   // Aprendiz en adelante: cinta naranja (si ya la lleva por su humor, no se repite; con corona no cabe)
-  if (etapa >= 1 && etapa < 4 && (h !== "anima" || etapa === 1) && h !== "enfadado" && !conCorona) s += '<path d="M22,46 Q60,34 98,46 L97,54 Q60,42 23,54 Z" fill="#FF8A3D"/><path d="M96,48 l13,-5 l-4,11 z" fill="#FF8A3D"/><path d="M98,50 l11,3 l-7,7 z" fill="#E86F22"/>';
+  if (etapa >= 1 && etapa < 4 && h !== "anima" && h !== "enfadado" && !conCorona) s += '<path d="M22,46 Q60,34 98,46 L97,54 Q60,42 23,54 Z" fill="#FF8A3D"/><path d="M96,48 l13,-5 l-4,11 z" fill="#FF8A3D"/><path d="M98,50 l11,3 l-7,7 z" fill="#E86F22"/>';
   // Fuerte en adelante: brazos con bíceps (tapan los bracitos)
   if (etapa >= 2) {
     const brazo = function (x, d) {
