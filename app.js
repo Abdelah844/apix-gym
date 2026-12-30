@@ -803,7 +803,7 @@ function ultimoCardio(id) {
 // "52 min · 15 series efectivas · 🏃 20 min" → cada trozo en su <span> para que se traduzca bien
 function lineaSesion(s) {
   const partes = ['<span>' + s.duracion + ' min</span>'];
-  if (s.ejercicios.length) partes.push('<span>' + s.seriesEfectivas + ' series efectivas</span>');
+  if (s.ejercicios.length) partes.push('<span>' + s.seriesEfectivas + ' ' + plural(s.seriesEfectivas, "serie", "series") + '</span>');
   const c = totalCardio(s);
   if (c.min && s.ejercicios.length) partes.push('<span>🏃 ' + c.min + ' min</span>');
   if (c.min && !s.ejercicios.length) partes.push('<span>' + (s.cardio || []).map(function (x) { return tr(buscarCardio(x.id).nombre); }).join(", ") + '</span>');
@@ -994,7 +994,7 @@ function requisitosEtapa(e, d) {
 // Ventana con las 5 etapas: las conseguidas a color y las siguientes en sombra
 function hojaEtapas() {
   const e = etapaApix(), d = datosEtapa();
-  let h = cabeceraHoja("Apix crece contigo", "Etapas") + '<p class="muted small" style="margin-bottom:12px">Para que Apix evolucione hay que cumplirlo todo: entrenos, constancia y fuerza. No es fácil: muy poca gente llega a Leyenda.</p><p class="small" style="color:var(--warn);margin:-4px 0 12px">⚠️ Desde Fuerte, si pierdes la racha, Apix vuelve a Aprendiz.</p><div class="etapas-lista">';
+  let h = cabeceraHoja("Apix crece contigo", "Etapas") + '<p class="muted small" style="margin-bottom:12px">Para que Apix evolucione hay que cumplirlo todo: entrenos, constancia y fuerza. No es fácil: muy poca gente llega a Leyenda.</p><p class="small" style="color:var(--warn);margin:-4px 0 12px">⚠️ Si pierdes la racha siendo Fuerte, Bestia o Leyenda, Apix vuelve a ser Aprendiz.</p><div class="etapas-lista">';
   ETAPAS_APIX.forEach(function (x, i) {
     const tiene = i <= e;
     h += '<div class="etapa' + (tiene ? " hecha" : "") + (i === e ? " actual" : "") + '">' + apixSVG(i === e ? "orgulloso" : "contento", "", i) +
@@ -1467,7 +1467,7 @@ function resumenMesApixHtml() {
 // Tarjeta "Tus ejercicios clave": los que más haces, con su marca y cuánto has subido
 function ejerciciosClaveHtml(clave) {
   if (!clave.length) return "";
-  let h = '<div class="card stack"><h3>Tus ejercicios clave</h3><p class="muted small">Tu 1RM estimado. Toca uno para ver su gráfica.</p>';
+  let h = '<div class="card stack"><h3>Tus ejercicios clave</h3><p class="muted small">El peso que podrías levantar una sola vez (1RM), calculado con tus series. Toca uno para ver su gráfica.</p>';
   for (const c of clave) {
     let cambio;
     if (c.veces < 2) cambio = '<span class="muted">1 entreno</span>';
@@ -1496,7 +1496,7 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
     mapaCorporal(colorDe, "grupo-progreso") +
     '<div class="row wrap leyenda"><span><i style="background:var(--danger)"></i>Poco</span><span><i style="background:var(--good)"></i>Bien</span><span><i style="background:var(--accent)"></i>Mucho</span></div>' +
     '<details><summary class="small">¿Qué significa?</summary>' +
-      '<p class="muted small">Series efectivas a la semana de cada músculo (media del periodo). Toca un músculo para ver sus semanas.</p>' +
+      '<p class="muted small">Series que haces a la semana de cada músculo (media del periodo). Toca un músculo para ver sus semanas.</p>' +
       '<p class="muted small">Para ganar músculo, lo normal es dar a cada músculo entre 6 y 20 series a la semana (menos en abdomen, antebrazos, gemelos y aductores).</p></details>' +
     '<details><summary class="small">Ver los números</summary>';
   let max = 1;
@@ -1505,7 +1505,7 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
     const v = Math.round(cuenta[g] / semanas * 10) / 10;
     h += '<div class="musculo"><span>' + GRUPOS[g] + '</span><div class="bar"><i style="width:' + (v / max * 100) + '%;background:' + colorDe(g) + '"></i></div><span class="num muted" style="text-align:right">' + v.toLocaleString(localeApp()) + '</span></div>';
   }
-  return h + '<p class="muted small">Directas cuentan 1 y como músculo secundario 0,5.</p></details></div>';
+  return h + '<p class="muted small">Una serie cuenta 1 para el músculo principal y 0,5 para los que ayudan.</p></details></div>';
 }
 
 // ---------- 6) Calendario de constancia: las últimas 12 semanas, un cuadrado por día ----------
@@ -1804,13 +1804,13 @@ function hojaEvolucion() {
     const unidades = { rm: unidadPeso(), peso: unidadPeso(), reps: "reps", tonelaje: unidadPeso() };
     h += '<div class="stack">' +
       '<select data-cambio="ej-grafica" aria-label="Ejercicio">' + hechos.map(function (id) { return '<option value="' + id + '"' + (id === ejGrafica ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select>' +
-      '<div class="seg">' + [["rm", "1RM"], ["peso", "Peso máx."], ["reps", "Reps máx."], ["tonelaje", "Tonelaje"]].map(function (o) { return '<button data-act="metrica" data-a="' + o[0] + '" class="' + (metrica === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="seg">' + [["rm", "1RM"], ["peso", "Peso máx."], ["reps", "Reps máx."], ["tonelaje", "Peso total"]].map(function (o) { return '<button data-act="metrica" data-a="' + o[0] + '" class="' + (metrica === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>' +
       (ej.asistido && metrica === "peso" ? "" : resumenEvolucion(fechas, valores, unidades[metrica], { fecha: mejor, valor: vista(mejor) })) +   // en los asistidos, menos peso es mejor
       graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, fechas.map(function (f) { return records.includes(f); }), diaTocado && fechas.includes(diaTocado) ? fechas.indexOf(diaTocado) : fechas.length - 1, fechas) +
       (fechas.length > 1 ? detalleGrafica(fechas, records) : "") +
       (fechas.some(function (f) { return records.includes(f); }) ? '<p class="muted small"><span class="punto-oro"></span> Récord: ese día superaste todo lo anterior.</p>' : "") +
-      (metrica === "rm" ? '<p class="muted small">1RM estimada con ' + FORMULAS_1RM[estado.ajustes.formula1RM || "epley"].nombre.replace(" (por defecto)", "") + '. Cámbiala en Ajustes.</p>' : "") +
-      (metrica === "tonelaje" ? '<p class="muted small">Tonelaje externo de este ejercicio (kg × reps). ' + (ej.equipo === "corporal" ? "En este ejercicio no incluye tu peso corporal, así que puede ser 0." : "") + '</p>' : "") + '</div>';
+      (metrica === "rm" ? '<p class="muted small">1RM: el peso que podrías levantar una sola vez. Se calcula con la fórmula ' + FORMULAS_1RM[estado.ajustes.formula1RM || "epley"].nombre.replace(" (por defecto)", "") + '. Cámbiala en Ajustes.</p>' : "") +
+      (metrica === "tonelaje" ? '<p class="muted small">Todo lo que has levantado ese día en este ejercicio: kg × repeticiones de cada serie, sumadas. ' + (ej.equipo === "corporal" ? "En este ejercicio no incluye tu peso corporal, así que puede ser 0." : "") + '</p>' : "") + '</div>';
   abrirHoja(cabeceraHoja(buscarEj(ejGrafica).nombre, "Evolución") + h);
 }
 
@@ -1875,7 +1875,7 @@ function hojaSeriesMusculo() {
     graficaSeries(lunes.map(function (l) { return l === lunesDe(hoy()) ? "Esta" : fechaBonita(l); }), lunes.map(function (l) { return porSemana[l]; }), grupoVolumen) +
     '<p class="muted small">' + (grupoVolumen ? "<span>- - Mínimo recomendado.</span> " : "") + '<span>A rayas, esta semana: aún no ha terminado.</span></p></div>';
 
-  abrirHoja(cabeceraHoja(grupoVolumen ? GRUPOS[grupoVolumen] : "Todo el cuerpo", "Series efectivas por semana") + h);
+  abrirHoja(cabeceraHoja(grupoVolumen ? GRUPOS[grupoVolumen] : "Todo el cuerpo", "Series por semana") + h);
 }
 
 // Tarjeta de peso corporal (pestaña Cuerpo)
@@ -2514,7 +2514,7 @@ function hojaPost(id, mantener) {
   let h = cabeceraHoja(esc(d.n), (x.mio ? "Tu entreno" : "\u200E@" + esc(x.autor)) + " · " + fechaBonita(x.fecha)) + '<div class="stack"><div class="grid3">' +
     '<div class="card"><p class="label">Duración</p><div class="big-num num">' + d.d + '</div><p class="muted small">min</p></div>' +
     '<div class="card"><p class="label">Ejercicios</p><div class="big-num num">' + d.e.length + '</div></div>' +
-    '<div class="card"><p class="label">Tonelaje</p><div class="big-num num">' + miles(pesoVista(d.v)) + '</div><p class="muted small">' + unidadPeso() + '</p></div></div>';
+    '<div class="card"><p class="label">Peso total</p><div class="big-num num">' + miles(pesoVista(d.v)) + '</div><p class="muted small">' + unidadPeso() + '</p></div></div>';
   for (const e of d.e) {
     const ej = buscarEj(e.i);
     h += '<div class="card stack tight"><div class="row between"><h3>' + esc(ej ? ej.nombre : e.i) + '</h3>' + ((d.p || []).indexOf(e.i) >= 0 ? '<span class="pill pr">Récord</span>' : "") + '</div>';
@@ -2862,7 +2862,7 @@ function hojaGenerador(reiniciar) {
       '<label class="f">Distribución<select id="gTipo">' + opciones(Object.keys(TIPOS_RUTINA).map(function (k) { return [k, TIPOS_RUTINA[k]]; }), g.tipo) + '</select></label>' +
       '<label class="f">Músculo prioritario<select id="gPrioridad"><option value="">Ninguno</option>' + Object.keys(GRUPOS).map(function (k) { return '<option value="' + k + '"' + (g.prioridad === k ? " selected" : "") + '>' + GRUPOS[k] + '</option>'; }).join("") + '</select></label>' +
       '<label class="f">Evitar ejercicios que contengan<input id="gEvitar" value="' + esc(g.evitar) + '"></label></div></details>' +
-      (estado.evitados.length || estado.noDisponibles.length ? '<p class="muted small">Se excluyen ' + (estado.evitados.length + estado.noDisponibles.length) + ' ejercicio(s) que no puedes hacer o no hay en tu gimnasio. <button class="btn-txt small" data-act="abrir-gimnasio">Mi gimnasio</button></p>' : "");
+      (estado.evitados.length || estado.noDisponibles.length ? '<p class="muted small">Ejercicios que no salen porque no puedes hacerlos o no los hay en tu gimnasio: ' + (estado.evitados.length + estado.noDisponibles.length) + '. <button class="btn-txt small" data-act="abrir-gimnasio">Mi gimnasio</button></p>' : "");
   }
   h += '<p class="err" id="gError"></p><div class="grid2">' +
     (pasoGen > 1 ? '<button class="btn-sec" data-act="gen-paso" data-a="-1">← Atrás</button>' : '<button class="btn-sec" data-act="cerrar-hoja">Cancelar</button>') +
@@ -2880,7 +2880,7 @@ function hojaPropuesta() {
     ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
-    (prob.length ? '<p class="muted small">' + prob.length + ' detalle(s) a revisar abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Pasa todas las comprobaciones de volumen, tiempo y recuperación.") + '</p>') + '</div>';
+    (prob.length ? '<p class="muted small">' + prob.length + ' ' + plural(prob.length, "cosa", "cosas") + ' que mejorar, abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Todo bien: series, tiempo y descanso entre días.") + '</p>') + '</div>';
   r.dias.forEach(function (d) {
     const di = r.dias.indexOf(d);
     h += '<div class="card stack tight"><div class="row between"><div><p class="label">' + NOMBRES_DIAS_SEMANA[r.calendario[di]] + '</p><h3>' + esc(d.nombre) + '</h3></div><span class="muted small num">~' + duracionDia(d, r.factorDuracion) + ' min</span></div>';
@@ -2888,7 +2888,7 @@ function hojaPropuesta() {
     h += '</div>';
   });
   const pr = prob;
-  let tipos = [["duracion", "Duración dentro de tu tiempo"], ["volumen-bajo", "Volumen suficiente por músculo"], ["volumen-alto", "Sin exceso de volumen"], ["recuperacion", "Recuperación entre días"]];
+  let tipos = [["duracion", "Duración dentro de tu tiempo"], ["volumen-bajo", "Suficientes series por músculo"], ["volumen-alto", "Sin demasiadas series"], ["recuperacion", "Recuperación entre días"]];
   if (r.famosa) tipos = [["vacio", "Ejercicios en todos los días"]];
   h += '<div class="card stack tight"><h3>Comprobaciones de la rutina completa</h3>';
   for (const t of tipos) {
@@ -2897,14 +2897,14 @@ function hojaPropuesta() {
     for (const x of fallos) h += '<p class="muted small" style="padding-left:30px">' + esc(x.msg) + '</p>';
   }
   if (!r.famosa) h += '<p class="muted small">La recuperación se comprueba con tu calendario: ' + r.calendario.map(function (x) { return NOMBRES_DIAS_SEMANA[x].toLowerCase(); }).join(", ") + '. Cuentan también los músculos que trabajan como secundarios.</p>';
-  if (r.factorDuracion !== 1) h += '<p class="muted small">Duraciones ajustadas a lo que tardas de verdad (× ' + String(r.factorDuracion).replace(".", ",") + ').</p>';
+  if (r.factorDuracion !== 1) h += '<p class="muted small">Los minutos están calculados con lo que tú sueles tardar.</p>';
   h += '</div>';
   h += '<div class="card"><h3 style="margin-bottom:6px">Series por semana</h3><p class="muted small" style="margin-bottom:6px">Recomendado para tu objetivo y nivel: unas ' + obj + ' por músculo.</p>';
   for (const g of GRUPOS_PRINCIPALES) {
     const pct = Math.min(100, v[g] / obj * 100);
     h += '<div class="musculo"><span>' + GRUPOS[g] + '</span><div class="bar' + (v[g] < obj * 0.6 ? " fire" : "") + '"><i style="width:' + pct + '%"></i></div><span class="num muted" style="text-align:right">' + Math.round(v[g]) + '</span></div>';
   }
-  h += '<p class="muted small" style="margin-top:6px">Los músculos secundarios cuentan como media serie. Duración estimada: 45 s por serie + descanso + 1,5 min de cambio entre ejercicios + 5 min de calentamiento + 3 min de aproximación por compuesto.</p></div>' +
+  h += '<p class="muted small" style="margin-top:6px">Los músculos que solo ayudan cuentan media serie. En los minutos entran las series, los descansos, el calentamiento y cambiar de un ejercicio a otro.</p></div>' +
     (estado.rutina && confirmar === "usar-propuesta" ? '<p class="small" style="color:var(--warn)"><b>Tu rutina actual «' + esc(estado.rutina.nombre) + '» se sustituirá.</b> Tus entrenos guardados no se borran.</p>' : "") +
     '<button class="btn" data-act="usar-propuesta">' + (estado.rutina ? (confirmar === "usar-propuesta" ? "Sí, sustituir mi rutina" : "Usar esta rutina") : "Usar esta rutina") + '</button>' +
     (r.compartida ? '</div>' : r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
@@ -3251,8 +3251,8 @@ function hojaSesion(id) {
   let h = cabeceraHoja(esc(s.diaNombre), fechaBonita(s.fecha)) + '<div class="stack">';
   if (s.ejercicios.length) {
     h += '<div class="grid3"><div class="card"><p class="label">Duración</p><div class="big-num num">' + s.duracion + '</div><p class="muted small">min</p></div>' +
-      '<div class="card"><p class="label">Series efectivas</p><div class="big-num num">' + s.seriesEfectivas + '</div>' + (s.enRevision ? '<p class="muted small">+' + s.enRevision + ' en revisión</p>' : "") + '</div>' +
-      '<div class="card"><p class="label">Tonelaje externo</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>';
+      '<div class="card"><p class="label">Series</p><div class="big-num num">' + s.seriesEfectivas + '</div>' + (s.enRevision ? '<p class="muted small">+' + s.enRevision + ' en revisión</p>' : "") + '</div>' +
+      '<div class="card"><p class="label">Peso total levantado</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>';
   } else {
     h += '<div class="grid2"><div class="card"><p class="label">Cardio</p><div class="big-num num">' + tc.min + '</div><p class="muted small">min</p></div>' +
       '<div class="card"><p class="label">Distancia</p><div class="big-num num">' + (tc.km ? String(distVista(tc.km)).replace(".", ",") : "—") + '</div><p class="muted small">' + unidadDistancia() + '</p></div></div>';
@@ -3266,7 +3266,7 @@ function hojaSesion(id) {
   for (const e of s.ejercicios) {
     h += '<div class="card stack tight"><div class="row between"><h3>' + esc(buscarEj(e.id).nombre) + '</h3>' + (s.prs.includes(e.id) ? '<span class="pill pr">Récord</span>' : "") + '</div>';
     e.series.forEach(function (x, i) {
-      h += '<div class="row between small' + (x.hecha ? "" : " muted") + '"><span>Serie ' + (i + 1) + (x.hecha ? "" : " (no hecha)") + '</span><span class="num">' + numero(x.peso) + ' kg × ' + x.reps + (x.rpe ? ' · RPE ' + String(x.rpe).replace(".", ",") : "") + '</span></div>';
+      h += '<div class="row between small' + (x.hecha ? "" : " muted") + '"><span>Serie ' + (i + 1) + (x.hecha ? "" : " (no hecha)") + '</span><span class="num">' + numero(x.peso) + ' kg × ' + x.reps + (x.rpe ? ' · esfuerzo ' + String(x.rpe).replace(".", ",") + ' de 10' : "") + '</span></div>';
       if (x.hecha && !serieValida(x)) h += '<div class="row small" style="color:var(--warn)"><span class="grow">⚠ En revisión: ' + esc(x.aviso || "") + '</span><button class="btn-txt small" data-act="confirmar-historial" data-a="' + s.id + '" data-b="' + e.id + '" data-c="' + i + '">Es correcto</button></div>';
     });
     if (e.nota) h += '<p class="muted small">Nota: ' + esc(e.nota) + '</p>';
@@ -3390,7 +3390,7 @@ function hojaRevisarOtraApp() {
       '<div class="stack tight" style="margin-top:8px"><p class="muted small">Si alguno no es el que hacías, cámbialo.</p>' +
       auto.map(function (n) { return selectorOtraApp(n, lista); }).join("") + '</div></details>';
   }
-  if (r.saltados) h += '<p class="muted small">' + r.saltados + ' entreno(s) ya estaban en Apix: no se repiten.</p>';
+  if (r.saltados) h += '<p class="muted small">' + r.saltados + (r.saltados === 1 ? ' entreno ya estaba en Apix: no se repite.</p>' : ' entrenos ya estaban en Apix: no se repiten.</p>');
   h += r.sesiones.length
     ? '<button class="btn" data-act="importar-otra-app">Importar ' + r.sesiones.length + ' entrenos</button>'
     : '<p class="err">No hay nada nuevo que importar.</p>';
@@ -3460,7 +3460,7 @@ function textoResumenApix(s, totalSeries) {
     for (const x of s.ejercicios) kg += volumenSeries(x.series.map(function (y) { return Object.assign({ hecha: true }, y); }));
     return texto + rellenar(sesionCompleta(s) ? FRASES_ENTRENADOR.resumenCompleto : FRASES_ENTRENADOR.resumenIncompleto, { series: totalSeries, kg: kg });
   }
-  if (sesionCompleta(s)) return texto + "Has hecho todas las series: ¡mira qué color me has puesto!";
+  if (sesionCompleta(s)) return texto + "Has hecho todas las series. ¡Por eso estoy amarillo!";
   if (s.prs.length) return texto + "¡Eres una máquina!";
   return totalSeries + " series hechas. Si la próxima vez acabas todas, me pondré amarillo.";
 }
@@ -3473,20 +3473,20 @@ function hojaResumen(r) {
     (s.ejercicios.length ? '<div class="grid2">' +
     '<div class="card"><p class="label">Duración</p><div class="big-num num">' + s.duracion + ' min</div></div>' +
     '<div class="card"><p class="label">Ejercicios</p><div class="big-num num">' + s.ejercicios.filter(function (e) { return e.series.some(function (x) { return x.hecha; }); }).length + '</div></div>' +
-    '<div class="card"><p class="label">Series efectivas</p><div class="big-num num">' + s.seriesEfectivas + '</div></div>' +
-    '<div class="card"><p class="label">Tonelaje externo</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>' : "") +
+    '<div class="card"><p class="label">Series</p><div class="big-num num">' + s.seriesEfectivas + '</div></div>' +
+    '<div class="card"><p class="label">Peso total levantado</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>' : "") +
     (totalCardio(s).min ? '<div class="card stack tight"><div class="row between"><h3>🏃 Cardio</h3><span class="muted small num">' + totalCardio(s).min + ' min</span></div>' +
       s.cardio.map(function (c) { return '<p class="small">' + cardioHtml(c) + '</p>'; }).join("") + '</div>' : "");
   if (r.anterior && s.ejercicios.length) {
     const ds = s.seriesEfectivas - r.anterior.seriesEfectivas;
-    h += '<div class="card"><p class="label">Frente a la última vez (' + fechaBonita(r.anterior.fecha) + ')</p><p class="num"><b style="color:' + (ds >= 0 ? "var(--good)" : "var(--danger)") + '">' + (ds >= 0 ? "+" : "") + ds + '</b> series efectivas</p>' +
-      '<p class="muted small">El tonelaje solo se compara ejercicio a ejercicio (en Progreso), porque un kilo en prensa no equivale a un kilo en curl.</p></div>';
+    h += '<div class="card"><p class="label">Frente a la última vez (' + fechaBonita(r.anterior.fecha) + ')</p><p class="num"><b style="color:' + (ds >= 0 ? "var(--good)" : "var(--danger)") + '">' + (ds >= 0 ? "+" : "") + ds + '</b> ' + plural(Math.abs(ds), "serie", "series") + '</p>' +
+      '<p class="muted small">El peso total no se compara aquí, porque no cuesta lo mismo mover un kilo en prensa que en curl. Lo tienes ejercicio a ejercicio en Progreso.</p></div>';
   }
   if (r.etapaNueva !== null && r.etapaNueva !== undefined) {
     h += '<div class="card evolucion">' + apixSVG("celebra", "", r.etapaNueva) + '<div><p class="label">¡Apix ha evolucionado!</p><h3>Ahora es ' + ETAPAS_APIX[r.etapaNueva].nombre + '</h3>' +
       '<p class="muted small">' + (ETAPAS_APIX[r.etapaNueva + 1] ? "Muy poca gente llega hasta aquí. Siguiente etapa: " + ETAPAS_APIX[r.etapaNueva + 1].nombre + "." : "Ha llegado a la etapa máxima. ¡Eres una leyenda!") + '</p></div></div>';
   }
-  if (s.enRevision) h += '<div class="card" style="border-color:var(--warn)"><p class="small"><b>' + s.enRevision + ' serie(s) en revisión.</b> No cuentan para los rangos hasta que las confirmes en el historial.</p></div>';
+  if (s.enRevision) h += '<div class="card" style="border-color:var(--warn)"><p class="small"><b>' + s.enRevision + ' ' + plural(s.enRevision, "serie", "series") + ' por confirmar.</b> El peso es muy raro. No cuenta para los rangos hasta que lo confirmes en el historial.</p></div>';
   if (s.prs.length) {
     h += '<div class="card"><h3>Récords</h3><div class="list">' + s.prs.map(function (id) { return '<div class="item"><span class="grow">' + esc(buscarEj(id).nombre) + '</span><span class="pill pr">Nuevo</span></div>'; }).join("") + '</div></div>';
   }
@@ -3497,7 +3497,7 @@ function hojaResumen(r) {
   h += '<div class="card stack tight"><h3>Compartir</h3>' +
     '<button class="btn full" data-act="compartir-entreno" data-a="' + s.id + '">📤 Compartir mi entreno</button>' +
     '<p class="muted small">' + (s.ejercicios.length ? "Va la imagen con tu entreno, tu rango y Apix, con un texto y el enlace de la app. Para WhatsApp, Instagram o TikTok." : "Va un texto con tu entreno y el enlace de la app.") + '</p>' +
-    (s.compartida ? '<button class="btn-txt small" disabled>✓ En tu diario</button>' : '<button class="btn-txt small" data-act="compartir-sesion" data-a="' + s.id + '">Guardar también en mi diario</button>') + '</div>' +
+    '</div>' +
     '<button class="btn-sec full" data-act="cerrar-hoja">Cerrar</button></div>';
   abrirHoja(h);
 }
@@ -3550,12 +3550,13 @@ function hojaRangoEj(id) {
   if (ri < RANGOS.length - 1) {
     const sig = RANGOS[ri + 1];
     if (sig.min > topePorSesiones(n)) {
-      falta = "Necesitas " + sesionesParaDesbloquear(n) + " sesión(es) más con este ejercicio para poder subir a " + sig.nombre + ". El tope evita subir de rango con un solo día bueno.";
+      const mas = sesionesParaDesbloquear(n);
+      falta = "Haz este ejercicio " + (mas === 1 ? "un día más" : mas + " días más") + " para poder subir a " + sig.nombre + ". Así nadie sube de rango por un solo día bueno.";
     } else {
       const rmN = rmParaPuntos(id, sig.min);
       const reps = e.reps[0] + 2;
       const peso = redondearA(pesoParaRM(id, rmN, reps), 0.5);
-      falta = "Para " + sig.nombre + " necesitas una 1RM estimada de " + kg(rmN) + ". Por ejemplo: " + (e.asistido ? kg(peso) + " de ayuda × " + reps : (peso > 0 ? kg(peso) + (e.cuerpo ? " de lastre" : "") + " × " + reps : reps + " reps")) + ".";
+      falta = "Para " + sig.nombre + " necesitas una fuerza estimada de " + kg(rmN) + " a una repetición. Te vale, por ejemplo: " + (e.asistido ? kg(peso) + " de ayuda × " + reps : (peso > 0 ? kg(peso) + (e.cuerpo ? " de lastre" : "") + " × " + reps : reps + " reps")) + ".";
     }
   }
   const fechas = [];
@@ -4537,7 +4538,7 @@ function pideConfirmar(clave, repintar) {
 
 function textoSesion(s) {
   if (!s.ejercicios.length) return "Hizo " + totalCardio(s).min + " min de cardio";
-  return "Completó " + s.diaNombre + " · " + s.seriesEfectivas + " series efectivas" + (s.prs.length ? " · " + s.prs.length + " " + plural(s.prs.length, "récord", "récords") : "");
+  return "Completó " + s.diaNombre + " · " + s.seriesEfectivas + " " + plural(s.seriesEfectivas, "serie", "series") + (s.prs.length ? " · " + s.prs.length + " " + plural(s.prs.length, "récord", "récords") : "");
 }
 
 // ---------- Avisos locales (recordatorios) ----------

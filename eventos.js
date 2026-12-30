@@ -564,7 +564,7 @@ const ACCIONES = {
   },
   "drop-set": function (ei) {
     const e = estado.activa.ejercicios[ei];
-    if (e.series.some(function (x) { return x.tipo && !x.hecha; })) { toast("Primero completa la serie especial que ya tienes"); return; }
+    if (e.series.some(function (x) { return x.tipo && !x.hecha; })) { toast("Termina antes la serie descendente o de descanso-pausa que ya has añadido"); return; }
     const hechas = e.series.filter(function (s) { return s.hecha; });
     const base = hechas[hechas.length - 1];
     copiaSesion();
@@ -578,7 +578,7 @@ const ACCIONES = {
   },
   "rest-pause": function (ei) {
     const e = estado.activa.ejercicios[ei];
-    if (e.series.some(function (x) { return x.tipo && !x.hecha; })) { toast("Primero completa la serie especial que ya tienes"); return; }
+    if (e.series.some(function (x) { return x.tipo && !x.hecha; })) { toast("Termina antes la serie descendente o de descanso-pausa que ya has añadido"); return; }
     const hechas = e.series.filter(function (s) { return s.hecha; });
     const base = hechas[hechas.length - 1];
     copiaSesion();
@@ -785,18 +785,6 @@ const ACCIONES = {
   "cerrar-llama": function () { $("celebra").hidden = true; },
   "celebra-sig": function () { if (celebracion && celebracion.i < celebracion.pasos.length - 1) { celebracion.i++; pintarAscenso(); } },
   "sin-accion": function () { },
-  "compartir-sesion": function (id, x, y, boton) {
-    const s = estado.sesiones.find(function (z) { return z.id === id; });
-    if (!s) return;
-    if (!s.compartida) {
-      const r = publicar("entreno", textoSesion(s));
-      if (!r.ok) { toast(r.msg, "error"); return; }
-      for (const pr of s.prs) publicar("record", "Nuevo récord en " + buscarEj(pr).nombre);
-      s.compartida = true; guardar();
-    }
-    boton.textContent = "✓ En tu diario"; boton.disabled = true;
-    toast("✓ Guardado en tu diario (Social → Mi diario)", "ok");
-  },
   "borrar-sesion": function (id) {
     if (!pideConfirmar("borrar-sesion", function () { hojaSesion(id); })) return;
     estado.sesiones = estado.sesiones.filter(function (s) { return s.id !== id; });

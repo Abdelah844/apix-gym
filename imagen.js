@@ -195,7 +195,7 @@ async function crearImagenMes(d) {
   ctx.drawImage(apix, W - 360, 60, 280, 280);
 
   // 4. Cuatro cifras en dos filas
-  const cifras = [[d.entrenos, tr("entrenos")], [d.series, tr("series efectivas")], [d.prs, tr("récords")], [rachaSemanas(), tr("semanas de racha")]];
+  const cifras = [[d.entrenos, tr("entrenos")], [d.series, tr("series")], [d.prs, tr("récords")], [rachaSemanas(), tr("semanas de racha")]];
   const anchoCaja = (W - 160 - 30) / 2;
   let y = 420;
   cifras.forEach(function (c, i) {

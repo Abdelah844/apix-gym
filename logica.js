@@ -446,7 +446,7 @@ function revisarImport(texto) {
   if (!datosValidos(d)) return { ok: false, msg: "Faltan el perfil o el historial de sesiones." };
   d = migrarDatos(JSON.parse(JSON.stringify(d)));
   const errores = validarEsquema(d);
-  if (errores.length) return { ok: false, msg: errores[0] + (errores.length > 1 ? " (y " + (errores.length - 1) + " problema(s) más)" : "") };
+  if (errores.length) return { ok: false, msg: errores[0] + (errores.length > 1 ? " (y " + (errores.length - 1) + (errores.length === 2 ? " problema más)" : " problemas más)") : "") };
   d.activa = null;
   return { ok: true, datos: d };
 }
@@ -1233,8 +1233,8 @@ function validarRutina(r) {
   const v = volumenSemanal(r);
   // La rutina de postura trabaja a propósito solo espalda, hombro de atrás, glúteo y abdomen: no se avisa del reparto
   for (const g of (r.famosa === "postura" ? [] : GRUPOS_PRINCIPALES)) {
-    if (v[g] < objetivo * 0.7) problemas.push({ tipo: "volumen-bajo", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series/semana, por debajo de lo recomendado (" + objetivo + ")." });
-    if (v[g] > objetivo * 1.4) problemas.push({ tipo: "volumen-alto", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series/semana, demasiado volumen (" + objetivo + ")." });
+    if (v[g] < objetivo * 0.7) problemas.push({ tipo: "volumen-bajo", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series por semana. Son pocas: lo recomendado son unas " + objetivo + "." });
+    if (v[g] > objetivo * 1.4) problemas.push({ tipo: "volumen-alto", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series por semana. Son demasiadas: lo recomendado son unas " + objetivo + "." });
   }
   const cal = Array.isArray(r.calendario) && r.calendario.length === r.dias.length ? r.calendario : calendarioPorDefecto(r.dias.length);
   for (let i = 0; i < r.dias.length; i++) {
@@ -1243,7 +1243,7 @@ function validarRutina(r) {
     const a = r.dias[i], b = r.dias[sig];
     for (const g of GRUPOS_PRINCIPALES) {
       if (cargaDia(a, g) >= CARGA_FUERTE && cargaDia(b, g) >= CARGA_FUERTE) {
-        problemas.push({ tipo: "recuperacion", grupo: g, dia: sig, msg: GRUPOS[g] + " tiene carga alta el " + NOMBRES_DIAS_SEMANA[cal[i]].toLowerCase() + " (" + a.nombre + ") y el " + NOMBRES_DIAS_SEMANA[cal[sig]].toLowerCase() + " (" + b.nombre + "), días seguidos." });
+        problemas.push({ tipo: "recuperacion", grupo: g, dia: sig, msg: GRUPOS[g] + ": mucho trabajo el " + NOMBRES_DIAS_SEMANA[cal[i]].toLowerCase() + " (" + a.nombre + ") y el " + NOMBRES_DIAS_SEMANA[cal[sig]].toLowerCase() + " (" + b.nombre + "), que son días seguidos." });
       }
     }
   }
@@ -2435,7 +2435,7 @@ function recordatorioPendiente(ahora, paraPlan) {
     if (cal.includes(diaSemana)) {
       // Con hora puesta, Apix te dice qué día de la rutina te toca
       const dr = horaDeEntreno(diaSemana) ? diaRutinaDe(diaSemana) : null;
-      return { tipo: "entreno", titulo: "💪 Hoy toca entrenar", texto: dr ? "Es tu hora: te toca " + dr.nombre + ". ¡Vamos!" : "Hay que tener disciplina para el cuerpo que deseas." };
+      return { tipo: "entreno", titulo: "💪 Hoy toca entrenar", texto: dr ? "Es la hora de entrenar. Hoy: " + dr.nombre + ". ¡Vamos!" : "Hay que tener disciplina para conseguir el cuerpo que deseas." };
     }
   }
   return null;
@@ -2701,7 +2701,7 @@ function crearDemo() {
   estado.social.posts = [
     { id: "p-demo1", demo: true, autorId: "demo-marcos", autorNombre: "marcos_lift", tipo: "record", texto: "Nuevo récord en Sentadilla con barra: 120 kg × 5", fecha: fechaTexto(0), likes: ["demo-laura"], comentarios: [{ autorId: "demo-laura", autorNombre: "laura.fit", texto: "¡Bestia!", fecha: fechaTexto(0) }] },
     { id: "p-demo2", demo: true, autorId: "demo-laura", autorNombre: "laura.fit", tipo: "rango", texto: "Ha subido a Oro en Espalda", fecha: fechaTexto(1), likes: [], comentarios: [] },
-    { id: "p-demo3", demo: true, autorId: "demo-sara", autorNombre: "sara.trains", tipo: "entreno", texto: "Completó Día 3 · Torso · 18 series efectivas", fecha: fechaTexto(2), likes: [estado.perfil.uid], comentarios: [] }
+    { id: "p-demo3", demo: true, autorId: "demo-sara", autorNombre: "sara.trains", tipo: "entreno", texto: "Completó Día 3 · Torso · 18 series", fecha: fechaTexto(2), likes: [estado.perfil.uid], comentarios: [] }
   ];
   estado.social.retos = [
     { id: "r1", tipo: "entrenos", meta: 16, inicio: sumarDias(lunesActual, -42), fin: sumarDias(lunesActual, 6) }
