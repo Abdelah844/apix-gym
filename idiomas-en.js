@@ -3910,6 +3910,7 @@ TRADUCCIONES.en = {
 "Sin demasiadas series": "Not too many sets",
 "serie efectiva": "effective set",
 "{n} serie efectiva": "{n} effective set",
-"1RM estimado": "Estimated 1RM",
-"★ Récord": "★ Record"
+"★ Récord": "★ Record",
+"Tu 1RM estimado": "Your estimated 1RM",
+"Lo que podrías levantar una sola vez.": "What you could lift just once."
 };

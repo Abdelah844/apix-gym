@@ -472,12 +472,12 @@ function seriesDelDia(id, fecha) {
     return s.peso > 0 ? kgTexto(s.peso) + " kg" + " × " + s.reps : s.reps + " reps";
   });
 }
-// El número del día elegido en la gráfica, con su nombre: { nombre: "1RM estimado", valor: "26,7 kg" }
-function valorDelDia(metrica, valor) {
-  const nombres = { rm: "1RM estimado", peso: "Peso máx.", reps: "Reps máx.", tonelaje: "Peso total" };
-  const redondeo = metrica === "rm" ? 10 : 100;          // el 1RM es aproximado; el peso real, exacto (33,75)
-  const numero = (Math.round(valor * redondeo) / redondeo).toLocaleString(localeApp());
-  return { nombre: nombres[metrica], valor: numero + " " + (metrica === "reps" ? "reps" : unidadPeso()) };
+// En la tarjeta del día elegido: tu 1RM estimado y qué significa (solo en la pestaña 1RM)
+function lineaRm(metrica, valor) {
+  if (metrica !== "rm") return "";
+  const numero = (Math.round(valor * 10) / 10).toLocaleString(localeApp()) + " " + unidadPeso();
+  return '<div class="detalle-rm"><div class="row between"><span>Tu 1RM estimado</span><b class="num">' + numero + '</b></div>' +
+    '<p class="muted small">Lo que podrías levantar una sola vez.</p></div>';
 }
 // Líneas del eje en números redondos (6, 8, 10…), para que cada punto caiga donde toca
 function ejeGrafica(min, max) {

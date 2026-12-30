@@ -3910,6 +3910,7 @@ TRADUCCIONES.ary = {
 "Sin demasiadas series": "بلا سيريات بزاف",
 "serie efectiva": "سيرية فعالة",
 "{n} serie efectiva": "{n} سيرية فعالة",
-"1RM estimado": "1RM تقريبي",
-"★ Récord": "★ ريكورد"
+"★ Récord": "★ ريكورد",
+"Tu 1RM estimado": "الـ 1RM ديالك تقريباً",
+"Lo que podrías levantar una sola vez.": "الوزن اللي تقدر تهز مرة وحدة."
 };

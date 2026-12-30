@@ -3910,6 +3910,7 @@ TRADUCCIONES.fr = {
 "Sin demasiadas series": "Pas trop de séries",
 "serie efectiva": "série efficace",
 "{n} serie efectiva": "{n} série efficace",
-"1RM estimado": "1RM estimé",
-"★ Récord": "★ Record"
+"★ Récord": "★ Record",
+"Tu 1RM estimado": "Ton 1RM estimé",
+"Lo que podrías levantar una sola vez.": "Ce que tu pourrais soulever une seule fois."
 };
