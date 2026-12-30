@@ -1675,7 +1675,7 @@ TRADUCCIONES.en = {
 "Te falta": "You still need",
 "Te falta un {n} % de fuerza en este ejercicio.": "You’re {n} % short on strength in this exercise.",
 "Te hemos enviado un email a": "We’ve sent you an email at",
-"Te quedan {n} series sin hacer. No se guardarán.": "You have {n} sets left undone. They won’t be saved.",
+"Te quedan {n} series sin hacer. No contarán.": "You have {n} sets left undone. They won’t count.",
 "Termina": "Finish",
 "Terminar": "Finish",
 "Terminar dos veces no duplica la sesión": "Finishing twice doesn’t duplicate the session",
@@ -3925,5 +3925,13 @@ TRADUCCIONES.en = {
 "Se ha traído {n} entreno. Tus rangos, récords y racha ya lo tienen en cuenta.": "{n} workout imported. Your ranks, records and streak now include it.",
 "Se ha importado {n} entreno.": "{n} workout was imported.",
 "✓ Juntados: {n} entreno": "✓ Combined: {n} workout",
-"✓ Recuperados: {n} entreno": "✓ Restored: {n} workout"
+"✓ Recuperados: {n} entreno": "✓ Restored: {n} workout",
+"Este día no tiene ejercicios.": "This day has no exercises.",
+"entreno": "workout",
+"récord": "record",
+"semana de racha": "week streak",
+"Una semana cuenta si entrenas al menos {n} día.": "A week counts if you train at least {n} day.",
+"Entrena {n} día esta semana y empieza tu racha.": "Train {n} day this week and start your streak.",
+"Llevas {n} de {n} entreno esta semana. Con {n} más, la racha sigue.": "You’ve done {n} of {n} workout this week. {n} more and your streak continues.",
+"Llevas {n} de {n} entreno esta semana.": "{n} of {n} workout done this week."
 };

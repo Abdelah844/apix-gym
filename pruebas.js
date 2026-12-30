@@ -1268,6 +1268,38 @@ const PRUEBAS = [
     const m = recomendar("fondos", { series: 3, repMin: 6, repMax: 12, descanso: 90 }).motivo;
     return m === "Intenta sumar una repetición con buena técnica." || m;
   }],
+  ["Entreno", "La mejor serie de un entreno se elige bien sin peso y con ayuda", function () {
+    estadoPrueba();
+    const s = function (l) { return l.map(function (x) { return { peso: x[0], reps: x[1], hecha: true }; }); };
+    const sin = mejorSerieDe({ id: "fondos", series: s([[0, 6], [0, 12], [0, 9]]) }, hoy());
+    const asis = mejorSerieDe({ id: "dominadas-asistidas", series: s([[40, 8], [20, 8], [30, 8]]) }, hoy());
+    if (sin.reps !== 12) return "Sin peso: " + sin.reps + " reps";
+    return asis.peso === 20 || "Con ayuda, la mejor es la de menos ayuda: " + asis.peso;
+  }],
+  ["Apix", "Un récord sin peso no se celebra con «0 kg»", function () {
+    estadoPrueba();
+    sesionPrueba(sumarDias(hoy(), -7), [["fondos", [[0, 8]]]]);
+    sesionPrueba(hoy(), [["fondos", [[0, 12], [0, 10, null, false]]]]);
+    const m = estadoMascota().mensaje;
+    return m.indexOf("12 reps") >= 0 && !/(^|[^\d,])0 kg/.test(m) || m;
+  }],
+  ["Apix", "No presume de que ahora necesitas más ayuda", function () {
+    estadoPrueba();
+    let miercoles = hoy();
+    while (new Date(miercoles + "T12:00:00").getDay() !== 3) miercoles = sumarDias(miercoles, -1);
+    for (const d of [40, 35, 30]) sesionPrueba(sumarDias(miercoles, -d), [["dominadas-asistidas", [[20, 8]]]]);
+    for (const d of [5, 2]) sesionPrueba(sumarDias(miercoles, -d), [["dominadas-asistidas", [[40, 8]]]]);
+    const m = recuerdoApix(miercoles);
+    return m === null || m;
+  }],
+  ["Social", "La fecha de una publicación es la de tu reloj, no la de Londres", function () {
+    estadoPrueba();
+    const antes = nube; nube = { id: "yo" };
+    const local = new Date(2026, 11, 31, 0, 30);                    // las 00:30 en tu móvil
+    const p = postDeNube({ id: "1", autor: "yo", tipo: "entreno", texto: "", creado: local.toISOString(), me_gusta: [] }, function () { return null; });
+    nube = antes;
+    return p.fecha === "2026-12-31" || p.fecha;
+  }],
   ["Entreno", "Una marca se escribe bien: con kilos, sin peso o con ayuda", function () {
     const t = [textoMarca("press-banca", 62.5, 8), textoMarca("fondos", 0, 12), textoMarca("fondos", 10, 1), textoMarca("dominadas-asistidas", 20, 10), textoMarca("fondos", 0, 1)].join(" | ");
     return t === "62,5 kg × 8 | 12 reps | 10 kg × 1 | 20 kg de ayuda × 10 | 1 rep" || t;

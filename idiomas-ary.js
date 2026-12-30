@@ -1675,7 +1675,7 @@ TRADUCCIONES.ary = {
 "Te falta": "مازال خاصك",
 "Te falta un {n} % de fuerza en este ejercicio.": "ناقصك {n} % ديال القوة ف هاد التمرين.",
 "Te hemos enviado un email a": "صيفطنا ليك إيميل ل",
-"Te quedan {n} series sin hacer. No se guardarán.": "باقين ليك {n} سيريات ما درتيهمش. ما غاديش يتحفظو.",
+"Te quedan {n} series sin hacer. No contarán.": "باقين ليك {n} سيريات ما درتيهمش. ما غاديش يتحسبو.",
 "Termina": "سالي",
 "Terminar": "سالي",
 "Terminar dos veces no duplica la sesión": "إلا ساليتي جوج مرات الحصة ما كتعاودش",
@@ -3925,5 +3925,13 @@ TRADUCCIONES.ary = {
 "Se ha traído {n} entreno. Tus rangos, récords y racha ya lo tienen en cuenta.": "تجابت {n} حصة. الرتب والريكورات والسلسلة ديالك دابا كيحسبوها.",
 "Se ha importado {n} entreno.": "تدار الإمبور ل {n} حصة.",
 "✓ Juntados: {n} entreno": "✓ تجمعو: {n} حصة",
-"✓ Recuperados: {n} entreno": "✓ رجعو: {n} حصة"
+"✓ Recuperados: {n} entreno": "✓ رجعو: {n} حصة",
+"Este día no tiene ejercicios.": "هاد النهار ما فيه حتى تمرين.",
+"entreno": "حصة",
+"récord": "ريكورد",
+"semana de racha": "سيمانة ديال السلسلة",
+"Una semana cuenta si entrenas al menos {n} día.": "السيمانة كتحسب إلا تدربتي على الأقل {n} نهار.",
+"Entrena {n} día esta semana y empieza tu racha.": "تدرّب {n} نهار هاد السيمانة وبدا السلسلة ديالك.",
+"Llevas {n} de {n} entreno esta semana. Con {n} más, la racha sigue.": "درتي {n} من {n} حصة هاد السيمانة. ب {n} كثر، السلسلة كتكمل.",
+"Llevas {n} de {n} entreno esta semana.": "درتي {n} من {n} حصة هاد السيمانة."
 };

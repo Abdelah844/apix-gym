@@ -33,11 +33,9 @@ function ejerciciosImagen(s) {
   return s.ejercicios.map(function (e) {
     const hechas = e.series.filter(function (x) { return x.hecha && x.reps > 0; });
     if (!hechas.length) return null;
-    let mejor = hechas[0];
-    for (const x of hechas) if (unaRM(x.peso, x.reps) > unaRM(mejor.peso, mejor.reps)) mejor = x;
+    const mejor = mejorSerieDe(e, s.fecha) || hechas[0];
     const ej = buscarEj(e.id);
-    return { nombre: tr(ej ? ej.nombre : e.id), series: hechas.length,
-      mejor: mejor.peso > 0 ? decimales(numero(pesoVista(mejor.peso))) + " " + unidadPeso() + " × " + mejor.reps : mejor.reps + " reps" };
+    return { nombre: tr(ej.nombre), series: hechas.length, mejor: decimales(convertirUnidades(tr(textoMarca(e.id, mejor.peso, mejor.reps)))) };
   }).filter(Boolean);
 }
 
@@ -195,7 +193,7 @@ async function crearImagenMes(d) {
   ctx.drawImage(apix, W - 360, 60, 280, 280);
 
   // 4. Cuatro cifras en dos filas
-  const cifras = [[d.entrenos, tr("entrenos")], [d.series, tr("series efectivas")], [d.prs, tr("récords")], [rachaSemanas(), tr("semanas de racha")]];
+  const cifras = [[d.entrenos, tr(plural(d.entrenos, "entreno", "entrenos"))], [d.series, tr(plural(d.series, "serie efectiva", "series efectivas"))], [d.prs, tr(plural(d.prs, "récord", "récords"))], [rachaSemanas(), tr(plural(rachaSemanas(), "semana de racha", "semanas de racha"))]];
   const anchoCaja = (W - 160 - 30) / 2;
   let y = 420;
   cifras.forEach(function (c, i) {

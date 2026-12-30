@@ -898,9 +898,8 @@ function estadoMascotaBase() {
     const id = ultima.prs[0];
     const e = ultima.ejercicios.find(function (x) { return x.id === id; });
     const ej = buscarEj(id);
-    let mejor = null;
-    for (const s of e.series) if (serieValida(s) && (!mejor || unaRM(cargaSerie(ej, s.peso, ultima.fecha), s.reps) > unaRM(cargaSerie(ej, mejor.peso, ultima.fecha), mejor.reps))) mejor = s;
-    const peso = ej.asistido ? mejor.reps + " reps con " + String(mejor.peso).replace(".", ",") + " kg de ayuda" : String(mejor.peso).replace(".", ",") + " kg × " + mejor.reps;
+    const mejor = mejorSerieDe(e, ultima.fecha);
+    const peso = ej.asistido ? mejor.reps + " reps con " + kgTexto(mejor.peso) + " kg de ayuda" : textoPesoReps(mejor.peso, mejor.reps);
     return { humor: "celebra", mensaje: rellenar(mensajeDelDia(frasesApix("celebra"), hoyF), { peso: peso, ejercicio: ej.nombre.toLowerCase() }) };
   }
   // 2a. Has vuelto después de una semana o más sin entrenar
@@ -1174,7 +1173,7 @@ function recuerdoApix(hoyF) {
   // Una vez por semana (los miércoles): «hace un mes levantabas X; hoy, Y»
   if (new Date(hoyF + "T12:00:00").getDay() !== 3) return null;
   const veces = {};
-  for (const s of validas) for (const e of s.ejercicios) if (!buscarEj(e.id).corporal) veces[e.id] = (veces[e.id] || 0) + 1;
+  for (const s of validas) for (const e of s.ejercicios) if (buscarEj(e.id).equipo !== "corporal" && !buscarEj(e.id).asistido) veces[e.id] = (veces[e.id] || 0) + 1;
   const fav = Object.keys(veces).sort(function (a, b) { return veces[b] - veces[a]; })[0];
   if (!fav) return null;
   function mejorPeso(lista) {
@@ -1185,5 +1184,5 @@ function recuerdoApix(hoyF) {
   const antes = mejorPeso(validas.filter(function (s) { const d = diasEntre(s.fecha, hoyF); return d >= 28 && d <= 45; }));
   const ahora = mejorPeso(validas.filter(function (s) { return diasEntre(s.fecha, hoyF) < 14; }));
   if (!antes || ahora <= antes) return null;
-  return "Hace un mes tu mejor serie de " + buscarEj(fav).nombre.toLowerCase() + " era con " + String(antes).replace(".", ",") + " kg. Hoy, con " + String(ahora).replace(".", ",") + " kg. ¡Así se crece!";
+  return "Hace un mes tu mejor serie de " + buscarEj(fav).nombre.toLowerCase() + " era con " + kgTexto(antes) + " kg. Hoy, con " + kgTexto(ahora) + " kg. ¡Así se crece!";
 }

@@ -1049,7 +1049,7 @@ function hojaTerminar() {
   const faltan = total - hechas;
   abrirHoja(cabeceraHoja("¿Terminar el entreno?", esc(a.diaNombre)) + '<div class="stack">' +
     '<p>Llevas <b>' + hechas + ' de ' + total + ' series</b> en <b>' + tiempoEntreno() + '</b>.</p>' +
-    (faltan ? '<p class="small" style="color:var(--warn)">Te quedan ' + faltan + ' serie' + (faltan > 1 ? "s" : "") + ' sin hacer. No se guardarán.</p>' : '<p class="small" style="color:var(--good)">✓ Has completado todas las series.</p>') +
+    (faltan ? '<p class="small" style="color:var(--warn)">Te quedan ' + faltan + ' serie' + (faltan > 1 ? "s" : "") + ' sin hacer. No contarán.</p>' : '<p class="small" style="color:var(--good)">✓ Has completado todas las series.</p>') +
     '<button class="btn" data-act="terminar-si">Sí, terminar</button>' +
     '<button class="btn-sec full" data-act="cerrar-hoja">Seguir entrenando</button></div>');
 }
@@ -1770,7 +1770,7 @@ let diaTocado = "";          // día elegido en la gráfica de un ejercicio ("" 
 function detalleGrafica(fechas, records, valores) {
   const f = diaTocado && fechas.includes(diaTocado) ? diaTocado : fechas[fechas.length - 1];
   if (!f) return "";
-  return '<div class="detalle-graf"><div class="row between"><b>' + fechaBonita(f) + '</b>' + (records.includes(f) ? '<span class="small" style="color:var(--oro);font-weight:700">★ Récord</span>' : "") + '</div>' +
+  return '<div class="detalle-graf"><div class="row between"><b>' + fechaBonita(f) + '</b>' + (records.includes(f) ? '<span class="small" style="color:var(--warn);font-weight:700">★ Récord</span>' : "") + '</div>' +
     '<div class="detalle-series">' + seriesDelDia(ejGrafica, f).map(function (s) { return '<span class="num">' + s + '</span>'; }).join("") + '</div>' + lineaRm(metrica, valores[fechas.indexOf(f)]) + '</div>' +
     '<p class="muted small" style="text-align:center">Toca otro punto para ver ese día.</p>';
 }
@@ -2038,8 +2038,8 @@ function hojaRacha() {
   });
   let mensaje;
   if (r.faltan === 0) mensaje = "Esta semana ya cuenta. ¡Racha a salvo!";
-  else mensaje = "Llevas " + r.hechos + " de " + r.minimo + " entrenos esta semana. Con " + r.faltan + " más, la racha sigue.";
-  if (r.dias === 0) mensaje = "Llevas " + r.hechos + " de " + r.minimo + " entrenos esta semana.";
+  else mensaje = "Llevas " + r.hechos + " de " + r.minimo + " " + plural(r.minimo, "entreno", "entrenos") + " esta semana. Con " + r.faltan + " más, la racha sigue.";
+  if (r.dias === 0) mensaje = "Llevas " + r.hechos + " de " + r.minimo + " " + plural(r.minimo, "entreno", "entrenos") + " esta semana.";
   const llama = llamaDeRacha(r.dias);
   abrirHoja(cabeceraHoja("Tu racha", "Constancia") +
     '<div class="stack ' + llama.clase + '">' +
@@ -2049,7 +2049,7 @@ function hojaRacha() {
       siguienteLlamaHtml(r.dias) +
       '<div class="card stack tight"><h3>Esta semana</h3><div class="week semana-grande">' + semana + '</div>' +
         '<p' + (r.faltan === 0 ? ' style="color:var(--good);font-weight:700"' : "") + '>' + mensaje + '</p>' +
-        '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' días.</p></div>' +
+        '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' ' + plural(r.minimo, "día", "días") + '.</p></div>' +
     '</div>');
 }
 
@@ -2067,7 +2067,7 @@ function siguienteLlamaHtml(dias) {
   });
   const pasos = '<div class="camino-racha">' + camino + '</div>';
   if (dias === 0) return '<div class="card stack"><p class="label">Lo próximo que consigues</p><h2>Enciende tu llama</h2>' +
-    '<p>Entrena ' + minimoSemanal() + ' días esta semana y empieza tu racha.</p>' + pasos + '</div>';
+    '<p>Entrena ' + minimoSemanal() + ' ' + plural(minimoSemanal(), "día", "días") + ' esta semana y empieza tu racha.</p>' + pasos + '</div>';
   if (!siguiente) return '<div class="card stack tight"><h3>Tienes la llama máxima</h3>' + pasos + '</div>';
   const faltan = siguiente.dias - dias;
   const parte = Math.round((dias - actual.dias) / (siguiente.dias - actual.dias) * 100);

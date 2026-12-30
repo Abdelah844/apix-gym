@@ -487,6 +487,14 @@ function diasDeRecord(valores, menosEsMejor) {
 function seriesDelDia(id, fecha) {
   return seriesDe(id).filter(function (s) { return s.fecha === fecha; }).map(function (s) { return textoMarca(id, s.peso, s.reps); });
 }
+// La mejor serie hecha de un ejercicio en un entreno, por fuerza estimada (cuenta tu peso corporal y resta la ayuda)
+function mejorSerieDe(e, fecha) {
+  const ej = buscarEj(e.id);
+  const fuerza = function (x) { return unaRM(cargaSerie(ej, x.peso, fecha), x.reps); };
+  let mejor = null;
+  for (const x of e.series) if (serieValida(x) && (!mejor || fuerza(x) > fuerza(mejor) || (fuerza(x) === fuerza(mejor) && x.reps > mejor.reps))) mejor = x;
+  return mejor;
+}
 // Una marca escrita: "35 kg × 7", "6 reps" (sin peso) o "20 kg de ayuda × 8"
 function textoMarca(id, peso, reps) {
   if (buscarEj(id).asistido) return kgTexto(peso) + " kg de ayuda × " + reps;

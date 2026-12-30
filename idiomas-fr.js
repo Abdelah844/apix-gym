@@ -1675,7 +1675,7 @@ TRADUCCIONES.fr = {
 "Te falta": "Il te manque",
 "Te falta un {n} % de fuerza en este ejercicio.": "Il te manque {n} % de force sur cet exercice.",
 "Te hemos enviado un email a": "Nous t’avons envoyé un e-mail à",
-"Te quedan {n} series sin hacer. No se guardarán.": "Il te reste {n} séries non faites. Elles ne seront pas enregistrées.",
+"Te quedan {n} series sin hacer. No contarán.": "Il te reste {n} séries non faites. Elles ne compteront pas.",
 "Termina": "Termine",
 "Terminar": "Terminer",
 "Terminar dos veces no duplica la sesión": "Terminer deux fois ne duplique pas la séance",
@@ -3925,5 +3925,13 @@ TRADUCCIONES.fr = {
 "Se ha traído {n} entreno. Tus rangos, récords y racha ya lo tienen en cuenta.": "{n} séance importée. Tes rangs, records et ta série en tiennent déjà compte.",
 "Se ha importado {n} entreno.": "{n} séance a été importée.",
 "✓ Juntados: {n} entreno": "✓ Réunis : {n} séance",
-"✓ Recuperados: {n} entreno": "✓ Récupérés : {n} séance"
+"✓ Recuperados: {n} entreno": "✓ Récupérés : {n} séance",
+"Este día no tiene ejercicios.": "Ce jour n’a pas d’exercices.",
+"entreno": "séance",
+"récord": "record",
+"semana de racha": "semaine de série",
+"Una semana cuenta si entrenas al menos {n} día.": "Une semaine compte si tu t’entraînes au moins {n} jour.",
+"Entrena {n} día esta semana y empieza tu racha.": "Entraîne-toi {n} jour cette semaine et lance ta série.",
+"Llevas {n} de {n} entreno esta semana. Con {n} más, la racha sigue.": "Tu as fait {n} séance sur {n} cette semaine. Encore {n} et ta série continue.",
+"Llevas {n} de {n} entreno esta semana.": "{n} séance sur {n} faite cette semaine."
 };
