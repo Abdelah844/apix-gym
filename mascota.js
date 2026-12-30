@@ -391,7 +391,7 @@ const MENSAJES_APIX_CHULO = {
     "Hoy toca descanso. No te acostumbres. 😏",
     "Día libre. Disfruta del sofá, que mañana te quiero ver sudar.",
     "Descansa, campeón. Bueno, campeón… ya veremos.",
-    "Día de descanso. Intenta no descansar también de comer bien. 😏",
+    "Hoy descansas del gimnasio, pero no de comer bien. 😏",
     "Descanso. Hoy crecen tus músculos, aunque tú no te muevas del sofá. 😏",
     "Hoy libras. Mañana no te escapas.",
     "Día libre. Aprovecha para dormir, que buena falta te hace.",

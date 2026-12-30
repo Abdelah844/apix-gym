@@ -3427,7 +3427,7 @@ TRADUCCIONES.fr = {
 "Tu excusa de hoy ya la he oído. Tres veces. 😏": "Ton excuse du jour, je l’ai déjà entendue. Trois fois. 😏",
 "El gimnasio no se va a mover. Tú sí deberías.": "La salle ne va pas bouger. Toi, tu devrais.",
 "Entreno completo. Me voy a tener que buscar otra cosa de la que quejarme.": "Séance complète. Je vais devoir trouver autre chose pour râler.",
-"Día de descanso. Intenta no descansar también de comer bien. 😏": "Jour de repos. Mais bien manger, ça ne prend pas de repos. 😏",
+"Hoy descansas del gimnasio, pero no de comer bien. 😏": "Jour de repos. Mais bien manger, ça ne prend pas de repos. 😏",
 "Lunes. El día favorito del press de banca… y de nadie más.": "Lundi. Le jour préféré du développé couché… et de personne d’autre.",
 "Mañana andarás como un pingüino. Merecido.": "Demain tu marcheras comme un pingouin. Bien mérité.",
 "Novedades": "Nouveautés",

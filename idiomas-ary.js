@@ -3427,7 +3427,7 @@ TRADUCCIONES.ary = {
 "Tu excusa de hoy ya la he oído. Tres veces. 😏": "السبة ديال اليوم سمعتها. تلاتة ديال المرات. 😏",
 "El gimnasio no se va a mover. Tú sí deberías.": "الجيم ما غاديش يتحرك. نتا اللي خاصك تتحرك.",
 "Entreno completo. Me voy a tener que buscar otra cosa de la que quejarme.": "الحصة كاملة. غادي نقلب على شي حاجة أخرى نشكي منها.",
-"Día de descanso. Intenta no descansar también de comer bien. 😏": "نهار الراحة. حاول ما ترتاحش حتى من الماكلة المزيانة. 😏",
+"Hoy descansas del gimnasio, pero no de comer bien. 😏": "نهار الراحة. حاول ما ترتاحش حتى من الماكلة المزيانة. 😏",
 "Lunes. El día favorito del press de banca… y de nadie más.": "الثنين. النهار المفضل ديال البانش بريس… وما كاين حتى واحد آخر.",
 "Mañana andarás como un pingüino. Merecido.": "غدا غادي تمشي بحال البطريق. تستاهل.",
 "Novedades": "الجديد",

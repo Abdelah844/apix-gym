@@ -3427,7 +3427,7 @@ TRADUCCIONES.en = {
 "Tu excusa de hoy ya la he oído. Tres veces. 😏": "I’ve already heard today’s excuse. Three times. 😏",
 "El gimnasio no se va a mover. Tú sí deberías.": "The gym isn’t going to move. You should.",
 "Entreno completo. Me voy a tener que buscar otra cosa de la que quejarme.": "Full workout. I’ll have to find something else to complain about.",
-"Día de descanso. Intenta no descansar también de comer bien. 😏": "Rest day. But eating well doesn't get a day off. 😏",
+"Hoy descansas del gimnasio, pero no de comer bien. 😏": "Rest day. But eating well doesn't get a day off. 😏",
 "Lunes. El día favorito del press de banca… y de nadie más.": "Monday. Bench press’s favourite day… and nobody else’s.",
 "Mañana andarás como un pingüino. Merecido.": "Tomorrow you’ll walk like a penguin. Well deserved.",
 "Novedades": "What’s new",
