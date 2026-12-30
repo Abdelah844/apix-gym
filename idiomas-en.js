@@ -3907,5 +3907,7 @@ TRADUCCIONES.en = {
 "Los minutos están calculados con lo que tú sueles tardar.": "The minutes are worked out from how long you usually take.",
 "Todo bien: series, tiempo y descanso entre días.": "All good: sets, time and rest between days.",
 "Suficientes series por músculo": "Enough sets per muscle",
-"Sin demasiadas series": "Not too many sets"
+"Sin demasiadas series": "Not too many sets",
+"serie efectiva": "effective set",
+"{n} serie efectiva": "{n} effective set"
 };

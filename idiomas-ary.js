@@ -3907,5 +3907,7 @@ TRADUCCIONES.ary = {
 "Los minutos están calculados con lo que tú sueles tardar.": "الدقايق محسوبين على حساب شحال كتعطل عادة.",
 "Todo bien: series, tiempo y descanso entre días.": "كلشي مزيان: السيريات، الوقت والراحة بين الأيام.",
 "Suficientes series por músculo": "سيريات كافية لكل عضلة",
-"Sin demasiadas series": "بلا سيريات بزاف"
+"Sin demasiadas series": "بلا سيريات بزاف",
+"serie efectiva": "سيرية فعالة",
+"{n} serie efectiva": "{n} سيرية فعالة"
 };

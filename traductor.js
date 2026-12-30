@@ -42,6 +42,9 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["Completó {x} · {x} serie efectiva", "Completed {x} · {x} effective set", "A terminé {x} · {x} série efficace", "كمّلت {x} · {x} سيرية فعالة"],
+  ["Completó {x} · {x} serie efectiva · {x} récord", "Completed {x} · {x} effective set · {x} record", "A terminé {x} · {x} série efficace · {x} record", "كمّلت {x} · {x} سيرية فعالة · {x} ريكور"],
+  ["Completó {x} · {x} serie efectiva · {x} récords", "Completed {x} · {x} effective set · {x} records", "A terminé {x} · {x} série efficace · {x} records", "كمّلت {x} · {x} سيرية فعالة · {x} ريكورات"],
   ["Es la hora de entrenar. Hoy: {x}. ¡Vamos!", "Time to train. Today: {x}. Let's go!", "C'est l'heure de t'entraîner. Aujourd'hui : {x}. Allez !", "جا وقت التمرين. اليوم: {x}. يالله!"],
   ["Completó {x} · {x} serie", "Completed {x} · {x} set", "A terminé {x} · {x} série", "كمّلت {x} · {x} سيرية"],
   ["Completó {x} · {x} serie · {x} récord", "Completed {x} · {x} set · {x} record", "A terminé {x} · {x} série · {x} record", "كمّلت {x} · {x} سيرية · {x} ريكور"],

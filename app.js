@@ -803,7 +803,7 @@ function ultimoCardio(id) {
 // "52 min · 15 series efectivas · 🏃 20 min" → cada trozo en su <span> para que se traduzca bien
 function lineaSesion(s) {
   const partes = ['<span>' + s.duracion + ' min</span>'];
-  if (s.ejercicios.length) partes.push('<span>' + s.seriesEfectivas + ' ' + plural(s.seriesEfectivas, "serie", "series") + '</span>');
+  if (s.ejercicios.length) partes.push('<span>' + s.seriesEfectivas + ' ' + plural(s.seriesEfectivas, "serie efectiva", "series efectivas") + '</span>');
   const c = totalCardio(s);
   if (c.min && s.ejercicios.length) partes.push('<span>🏃 ' + c.min + ' min</span>');
   if (c.min && !s.ejercicios.length) partes.push('<span>' + (s.cardio || []).map(function (x) { return tr(buscarCardio(x.id).nombre); }).join(", ") + '</span>');
@@ -994,7 +994,7 @@ function requisitosEtapa(e, d) {
 // Ventana con las 5 etapas: las conseguidas a color y las siguientes en sombra
 function hojaEtapas() {
   const e = etapaApix(), d = datosEtapa();
-  let h = cabeceraHoja("Apix crece contigo", "Etapas") + '<p class="muted small" style="margin-bottom:12px">Para que Apix evolucione hay que cumplirlo todo: entrenos, constancia y fuerza. No es fácil: muy poca gente llega a Leyenda.</p><p class="small" style="color:var(--warn);margin:-4px 0 12px">⚠️ Si pierdes la racha siendo Fuerte, Bestia o Leyenda, Apix vuelve a ser Aprendiz.</p><div class="etapas-lista">';
+  let h = cabeceraHoja("Apix crece contigo", "Etapas") + '<p class="muted small" style="margin-bottom:12px">Para que Apix evolucione hay que cumplirlo todo: entrenos, constancia y fuerza. No es fácil: muy poca gente llega a Leyenda.</p><p class="small" style="color:var(--warn);margin:-4px 0 12px">⚠️ Desde Fuerte, si pierdes la racha, Apix vuelve a Aprendiz.</p><div class="etapas-lista">';
   ETAPAS_APIX.forEach(function (x, i) {
     const tiene = i <= e;
     h += '<div class="etapa' + (tiene ? " hecha" : "") + (i === e ? " actual" : "") + '">' + apixSVG(i === e ? "orgulloso" : "contento", "", i) +
@@ -1467,7 +1467,7 @@ function resumenMesApixHtml() {
 // Tarjeta "Tus ejercicios clave": los que más haces, con su marca y cuánto has subido
 function ejerciciosClaveHtml(clave) {
   if (!clave.length) return "";
-  let h = '<div class="card stack"><h3>Tus ejercicios clave</h3><p class="muted small">El peso que podrías levantar una sola vez (1RM), calculado con tus series. Toca uno para ver su gráfica.</p>';
+  let h = '<div class="card stack"><h3>Tus ejercicios clave</h3><p class="muted small">Tu 1RM estimado. Toca uno para ver su gráfica.</p>';
   for (const c of clave) {
     let cambio;
     if (c.veces < 2) cambio = '<span class="muted">1 entreno</span>';
@@ -1496,7 +1496,7 @@ function mapaProgresoHtml(cuenta, semanas, olvidados) {
     mapaCorporal(colorDe, "grupo-progreso") +
     '<div class="row wrap leyenda"><span><i style="background:var(--danger)"></i>Poco</span><span><i style="background:var(--good)"></i>Bien</span><span><i style="background:var(--accent)"></i>Mucho</span></div>' +
     '<details><summary class="small">¿Qué significa?</summary>' +
-      '<p class="muted small">Series que haces a la semana de cada músculo (media del periodo). Toca un músculo para ver sus semanas.</p>' +
+      '<p class="muted small">Series efectivas a la semana de cada músculo (media del periodo). Toca un músculo para ver sus semanas.</p>' +
       '<p class="muted small">Para ganar músculo, lo normal es dar a cada músculo entre 6 y 20 series a la semana (menos en abdomen, antebrazos, gemelos y aductores).</p></details>' +
     '<details><summary class="small">Ver los números</summary>';
   let max = 1;
@@ -1875,7 +1875,7 @@ function hojaSeriesMusculo() {
     graficaSeries(lunes.map(function (l) { return l === lunesDe(hoy()) ? "Esta" : fechaBonita(l); }), lunes.map(function (l) { return porSemana[l]; }), grupoVolumen) +
     '<p class="muted small">' + (grupoVolumen ? "<span>- - Mínimo recomendado.</span> " : "") + '<span>A rayas, esta semana: aún no ha terminado.</span></p></div>';
 
-  abrirHoja(cabeceraHoja(grupoVolumen ? GRUPOS[grupoVolumen] : "Todo el cuerpo", "Series por semana") + h);
+  abrirHoja(cabeceraHoja(grupoVolumen ? GRUPOS[grupoVolumen] : "Todo el cuerpo", "Series efectivas por semana") + h);
 }
 
 // Tarjeta de peso corporal (pestaña Cuerpo)
@@ -3251,7 +3251,7 @@ function hojaSesion(id) {
   let h = cabeceraHoja(esc(s.diaNombre), fechaBonita(s.fecha)) + '<div class="stack">';
   if (s.ejercicios.length) {
     h += '<div class="grid3"><div class="card"><p class="label">Duración</p><div class="big-num num">' + s.duracion + '</div><p class="muted small">min</p></div>' +
-      '<div class="card"><p class="label">Series</p><div class="big-num num">' + s.seriesEfectivas + '</div>' + (s.enRevision ? '<p class="muted small">+' + s.enRevision + ' en revisión</p>' : "") + '</div>' +
+      '<div class="card"><p class="label">Series efectivas</p><div class="big-num num">' + s.seriesEfectivas + '</div>' + (s.enRevision ? '<p class="muted small">+' + s.enRevision + ' en revisión</p>' : "") + '</div>' +
       '<div class="card"><p class="label">Peso total levantado</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>';
   } else {
     h += '<div class="grid2"><div class="card"><p class="label">Cardio</p><div class="big-num num">' + tc.min + '</div><p class="muted small">min</p></div>' +
@@ -3473,13 +3473,13 @@ function hojaResumen(r) {
     (s.ejercicios.length ? '<div class="grid2">' +
     '<div class="card"><p class="label">Duración</p><div class="big-num num">' + s.duracion + ' min</div></div>' +
     '<div class="card"><p class="label">Ejercicios</p><div class="big-num num">' + s.ejercicios.filter(function (e) { return e.series.some(function (x) { return x.hecha; }); }).length + '</div></div>' +
-    '<div class="card"><p class="label">Series</p><div class="big-num num">' + s.seriesEfectivas + '</div></div>' +
+    '<div class="card"><p class="label">Series efectivas</p><div class="big-num num">' + s.seriesEfectivas + '</div></div>' +
     '<div class="card"><p class="label">Peso total levantado</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>' : "") +
     (totalCardio(s).min ? '<div class="card stack tight"><div class="row between"><h3>🏃 Cardio</h3><span class="muted small num">' + totalCardio(s).min + ' min</span></div>' +
       s.cardio.map(function (c) { return '<p class="small">' + cardioHtml(c) + '</p>'; }).join("") + '</div>' : "");
   if (r.anterior && s.ejercicios.length) {
     const ds = s.seriesEfectivas - r.anterior.seriesEfectivas;
-    h += '<div class="card"><p class="label">Frente a la última vez (' + fechaBonita(r.anterior.fecha) + ')</p><p class="num"><b style="color:' + (ds >= 0 ? "var(--good)" : "var(--danger)") + '">' + (ds >= 0 ? "+" : "") + ds + '</b> ' + plural(Math.abs(ds), "serie", "series") + '</p>' +
+    h += '<div class="card"><p class="label">Frente a la última vez (' + fechaBonita(r.anterior.fecha) + ')</p><p class="num"><b style="color:' + (ds >= 0 ? "var(--good)" : "var(--danger)") + '">' + (ds >= 0 ? "+" : "") + ds + '</b> ' + plural(Math.abs(ds), "serie efectiva", "series efectivas") + '</p>' +
       '<p class="muted small">El peso total no se compara aquí, porque no cuesta lo mismo mover un kilo en prensa que en curl. Lo tienes ejercicio a ejercicio en Progreso.</p></div>';
   }
   if (r.etapaNueva !== null && r.etapaNueva !== undefined) {
@@ -4538,7 +4538,7 @@ function pideConfirmar(clave, repintar) {
 
 function textoSesion(s) {
   if (!s.ejercicios.length) return "Hizo " + totalCardio(s).min + " min de cardio";
-  return "Completó " + s.diaNombre + " · " + s.seriesEfectivas + " " + plural(s.seriesEfectivas, "serie", "series") + (s.prs.length ? " · " + s.prs.length + " " + plural(s.prs.length, "récord", "récords") : "");
+  return "Completó " + s.diaNombre + " · " + s.seriesEfectivas + " " + plural(s.seriesEfectivas, "serie efectiva", "series efectivas") + (s.prs.length ? " · " + s.prs.length + " " + plural(s.prs.length, "récord", "récords") : "");
 }
 
 // ---------- Avisos locales (recordatorios) ----------

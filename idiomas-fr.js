@@ -3907,5 +3907,7 @@ TRADUCCIONES.fr = {
 "Los minutos están calculados con lo que tú sueles tardar.": "Les minutes sont calculées d'après le temps que tu mets d'habitude.",
 "Todo bien: series, tiempo y descanso entre días.": "Tout est bon : séries, temps et repos entre les jours.",
 "Suficientes series por músculo": "Assez de séries par muscle",
-"Sin demasiadas series": "Pas trop de séries"
+"Sin demasiadas series": "Pas trop de séries",
+"serie efectiva": "série efficace",
+"{n} serie efectiva": "{n} série efficace"
 };
