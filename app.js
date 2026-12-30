@@ -1771,10 +1771,12 @@ function resumenEvolucion(fechas, valores, unidad, record) {
 
 let diaTocado = "";          // día elegido en la gráfica de un ejercicio ("" = el último)
 // Debajo de la gráfica: qué hiciste el día elegido (al abrir, el último)
-function detalleGrafica(fechas, records) {
+function detalleGrafica(fechas, records, valores) {
   const f = diaTocado && fechas.includes(diaTocado) ? diaTocado : fechas[fechas.length - 1];
   if (!f) return "";
+  const dato = valorDelDia(metrica, valores[fechas.indexOf(f)]);
   return '<div class="detalle-graf"><div class="row between"><b>' + fechaBonita(f) + '</b>' + (records.includes(f) ? '<span class="small" style="color:var(--oro);font-weight:700">★ Récord</span>' : "") + '</div>' +
+    '<div class="row between"><span class="muted small">' + dato.nombre + '</span><b class="num" style="font-size:1.35rem">' + dato.valor + '</b></div>' +
     '<div class="detalle-series">' + seriesDelDia(ejGrafica, f).map(function (s) { return '<span class="num">' + s + '</span>'; }).join("") + '</div></div>' +
     '<p class="muted small" style="text-align:center">Toca otro punto para ver ese día.</p>';
 }
@@ -1807,7 +1809,7 @@ function hojaEvolucion() {
       '<div class="seg">' + [["rm", "1RM"], ["peso", "Peso máx."], ["reps", "Reps máx."], ["tonelaje", "Peso total"]].map(function (o) { return '<button data-act="metrica" data-a="' + o[0] + '" class="' + (metrica === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>' +
       (ej.asistido && metrica === "peso" ? "" : resumenEvolucion(fechas, valores, unidades[metrica], { fecha: mejor, valor: vista(mejor) })) +   // en los asistidos, menos peso es mejor
       graficaLinea(fechas.map(fechaBonita), valores, unidades[metrica], null, fechas.map(function (f) { return records.includes(f); }), diaTocado && fechas.includes(diaTocado) ? fechas.indexOf(diaTocado) : fechas.length - 1, fechas) +
-      (fechas.length > 1 ? detalleGrafica(fechas, records) : "") +
+      (fechas.length > 1 ? detalleGrafica(fechas, records, valores) : "") +
       (fechas.some(function (f) { return records.includes(f); }) ? '<p class="muted small"><span class="punto-oro"></span> Récord: ese día superaste todo lo anterior.</p>' : "") +
       (metrica === "rm" ? '<p class="muted small">1RM: el peso que podrías levantar una sola vez. Se calcula con la fórmula ' + FORMULAS_1RM[estado.ajustes.formula1RM || "epley"].nombre.replace(" (por defecto)", "") + '. Cámbiala en Ajustes.</p>' : "") +
       (metrica === "tonelaje" ? '<p class="muted small">Todo lo que has levantado ese día en este ejercicio: kg × repeticiones de cada serie, sumadas. ' + (ej.equipo === "corporal" ? "En este ejercicio no incluye tu peso corporal, así que puede ser 0." : "") + '</p>' : "") + '</div>';

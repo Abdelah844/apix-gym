@@ -1712,6 +1712,15 @@ const PRUEBAS = [
     if (seriesDelDia("press-banca", "2026-10-03").join() !== "62,5 kg × 7") return "Otro día: " + seriesDelDia("press-banca", "2026-10-03").join();
     return seriesDelDia("dominadas", "2026-10-01").join() === "6 reps" || "Sin peso: " + seriesDelDia("dominadas", "2026-10-01").join();
   }],
+  ["Gráficas", "Debajo de la gráfica sale el valor del día tocado (tu 1RM estimado, por ejemplo)", function () {
+    estadoPrueba();
+    const rm = valorDelDia("rm", 26.67), peso = valorDelDia("peso", 20), reps = valorDelDia("reps", 10), total = valorDelDia("tonelaje", 600);
+    if (rm.nombre !== "1RM estimado" || rm.valor !== "26,7 kg") return "1RM: " + JSON.stringify(rm);
+    if (peso.nombre !== "Peso máx." || peso.valor !== "20 kg") return "Peso: " + JSON.stringify(peso);
+    if (valorDelDia("peso", 33.75).valor !== "33,75 kg") return "Discos pequeños: " + valorDelDia("peso", 33.75).valor;
+    if (reps.nombre !== "Reps máx." || reps.valor !== "10 reps") return "Reps: " + JSON.stringify(reps);
+    return total.nombre === "Peso total" && total.valor === "600 kg" || "Total: " + JSON.stringify(total);
+  }],
   ["Gráficas", "Los números del eje son exactos y todos los puntos caben", function () {
     for (const v of [[6, 10], [7, 7], [0, 0], [40, 42.5], [59.2, 60.1], [900, 4100], [0.5, 1], [99, 101], [12.3, 12.4]]) {
       const e = ejeGrafica(v[0], v[1]);

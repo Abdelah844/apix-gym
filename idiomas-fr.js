@@ -3909,5 +3909,7 @@ TRADUCCIONES.fr = {
 "Suficientes series por músculo": "Assez de séries par muscle",
 "Sin demasiadas series": "Pas trop de séries",
 "serie efectiva": "série efficace",
-"{n} serie efectiva": "{n} série efficace"
+"{n} serie efectiva": "{n} série efficace",
+"1RM estimado": "1RM estimé",
+"★ Récord": "★ Record"
 };

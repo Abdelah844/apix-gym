@@ -3909,5 +3909,7 @@ TRADUCCIONES.en = {
 "Suficientes series por músculo": "Enough sets per muscle",
 "Sin demasiadas series": "Not too many sets",
 "serie efectiva": "effective set",
-"{n} serie efectiva": "{n} effective set"
+"{n} serie efectiva": "{n} effective set",
+"1RM estimado": "Estimated 1RM",
+"★ Récord": "★ Record"
 };

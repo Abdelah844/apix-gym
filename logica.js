@@ -472,6 +472,13 @@ function seriesDelDia(id, fecha) {
     return s.peso > 0 ? kgTexto(s.peso) + " kg" + " × " + s.reps : s.reps + " reps";
   });
 }
+// El número del día elegido en la gráfica, con su nombre: { nombre: "1RM estimado", valor: "26,7 kg" }
+function valorDelDia(metrica, valor) {
+  const nombres = { rm: "1RM estimado", peso: "Peso máx.", reps: "Reps máx.", tonelaje: "Peso total" };
+  const redondeo = metrica === "rm" ? 10 : 100;          // el 1RM es aproximado; el peso real, exacto (33,75)
+  const numero = (Math.round(valor * redondeo) / redondeo).toLocaleString(localeApp());
+  return { nombre: nombres[metrica], valor: numero + " " + (metrica === "reps" ? "reps" : unidadPeso()) };
+}
 // Líneas del eje en números redondos (6, 8, 10…), para que cada punto caiga donde toca
 function ejeGrafica(min, max) {
   if (max === min) { max += 1; min = Math.max(0, min - 1); }

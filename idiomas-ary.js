@@ -3909,5 +3909,7 @@ TRADUCCIONES.ary = {
 "Suficientes series por músculo": "سيريات كافية لكل عضلة",
 "Sin demasiadas series": "بلا سيريات بزاف",
 "serie efectiva": "سيرية فعالة",
-"{n} serie efectiva": "{n} سيرية فعالة"
+"{n} serie efectiva": "{n} سيرية فعالة",
+"1RM estimado": "1RM تقريبي",
+"★ Récord": "★ رقم قياسي"
 };
