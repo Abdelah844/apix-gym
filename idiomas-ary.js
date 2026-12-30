@@ -3911,5 +3911,5 @@ TRADUCCIONES.ary = {
 "serie efectiva": "سيرية فعالة",
 "{n} serie efectiva": "{n} سيرية فعالة",
 "1RM estimado": "1RM تقريبي",
-"★ Récord": "★ رقم قياسي"
+"★ Récord": "★ ريكورد"
 };
