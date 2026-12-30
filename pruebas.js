@@ -1958,6 +1958,17 @@ const PRUEBAS = [
         for (const f of ["ⓘ " + c.corto, c.largo]) if (!dic[f.replace(/\d+/g, "{n}")]) return nombre + ": sin traducir «" + f + "»"; }
     return true;
   }],
+  ["2.8 Frases de Apix", "En descanso solo habla de mañana si mañana se entrena, y siempre queda alguna frase", function () {
+    const listas = { amable: ["descanso", "descansoManana", "descansoTarde", "descansoNoche"].map(function (k) { return MENSAJES_APIX[k]; }),
+      chulo: [MENSAJES_APIX_CHULO.descanso], entrenador: [MENSAJES_APIX_ENTRENADOR.descanso] };
+    for (const c in listas) for (const l of listas[c]) {
+      const f = frasesDescansoSinManana(l, false);
+      if (f.length < 2) return c + ": quedan pocas frases";
+      if (f.some(function (x) { return /mañana/i.test(x); })) return c + ": habla de mañana y mañana se descansa";
+      if (frasesDescansoSinManana(l, true).length !== l.length) return c + ": quita frases aunque mañana se entrena";
+    }
+    return true;
+  }],
   ["2.7 Guía", "Cada ejercicio explica cómo apuntar su peso según el material", function () {
     estadoPrueba();
     if (comoApuntar(buscarEj("curl-mancuernas")).corto.indexOf("UNA mancuerna") < 0) return "Mancuernas";

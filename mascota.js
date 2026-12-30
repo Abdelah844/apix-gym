@@ -8,7 +8,7 @@
 // {nombre} = tu nombre; {dia} = el día de tu rutina que toca; {ejercicio} = su primer ejercicio
 const MENSAJES_APIX = {
   anima: [
-    "Hoy toca. Tu yo del futuro te lo agradecerá.",
+    "Hoy toca entrenar. Tu yo del futuro te lo agradecerá.",
     "No hacen falta ganas, hace falta empezar.",
     "Un entreno más, un paso más cerca.",
     "Las pesas no se levantan solas.",
@@ -58,17 +58,17 @@ const MENSAJES_APIX = {
   ],
   orgulloso: [
     "Bien por entrenar hoy. Si la próxima vez acabas todas las series, me pondré amarillo.",
-    "Hoy has entrenado, ¡bien! Termina el entreno completo y verás cómo me pongo.",
+    "Hoy has entrenado, ¡bien! El día que hagas todas las series, me pondré amarillo de alegría.",
     "Entreno hecho, {nombre}. La próxima, todas las series y me pongo amarillo.",
     "Has venido, que es lo más difícil. La próxima vez, a por todas las series.",
     "Entreno hecho, aunque con series pendientes. La próxima, a por todas.",
-    "Has cumplido hoy. Si acabas todas las series la próxima vez, verás qué color."
+    "Bien hecho hoy. La próxima vez, haz todas las series y me pondré amarillo."
   ],
   campeon: [
-    "¡Entreno completo! Mira qué color me has puesto. Ahora toca comer bien y dormir.",
+    "¡Entreno completo! Me he puesto amarillo de alegría. Ahora toca comer bien y dormir.",
     "Todas las series hechas. Así se construye la constancia: ¡estoy que brillo!",
     "¡Entreno completo, {nombre}! Así se hace.",
-    "Todo hecho, sin dejar ni una serie. Me encanta este color. 💛",
+    "Todo hecho, sin dejar ni una serie. Por eso estoy amarillo. 💛",
     "Entreno completo. Hoy ya has ganado: ahora a descansar.",
     "Has terminado todo. Ahora proteína, agua y a dormir como un bebé."
   ],
@@ -77,7 +77,7 @@ const MENSAJES_APIX = {
     "Hoy toca entrenar y esta semana te faltan {n} entrenos para salvar la racha. ¡Vamos!",
     "Te faltan {n} entrenos esta semana para salvar la racha. El de hoy es uno. ¡Vamos!",
     "La racha pide {n} entrenos más esta semana. Hoy toca, ¿empezamos?",
-    "Te faltan {n} entrenos para la racha de esta semana. Empieza hoy y vas sobrado.",
+    "Te faltan {n} entrenos para la racha de esta semana. Empieza hoy y llegas a tiempo.",
     "{n} entrenos y salvas la racha de esta semana. Ponte hoy con uno.",
     "La racha necesita {n} entrenos más. Cada uno cuenta, empezando por hoy.",
     "Faltan {n} entrenos para salvar la racha. Si hoy cumples, mañana será más fácil."
@@ -88,7 +88,7 @@ const MENSAJES_APIX = {
     "Un entreno más y la racha está a salvo. ¡A por él!",
     "Para la racha solo te falta uno esta semana. ¿Lo hacemos hoy?",
     "Un entreno y ya tienes la racha de esta semana. Fácil, ¿no?",
-    "La racha cuelga de un hilo: un entreno más y queda atada.",
+    "La racha está en peligro: con un entreno más, la salvas.",
     "Hoy puedes dejar la racha a salvo con un solo entreno. ¿Vamos?",
     "Un solo entreno te separa de otra semana de racha. 🔥"
   ],
@@ -110,11 +110,11 @@ const MENSAJES_APIX = {
     "Hoy tiene pinta de récord.",
     "Si me sigues tocando, me pongo a hacer flexiones.",
     "Bebe agua, que se te olvida. 💧",
-    "¡Que me despeinas la cinta!",
+    "¡Cuidado, que me mueves la cinta!",
     "¿Sabías que llevo más días sin faltar que tú? Es broma… o no.",
     "Toc, toc. ¿Quién es? El día de pierna.",
     "¿Otra vez tú? Me caes bien.",
-    "Si tocarme diera puntos, ya serías Apex.",
+    "Si tocarme diera puntos, ya tendrías el rango Apex.",
     "Una serie más y te cuento un secreto.",
     "Mi ejercicio favorito: verte entrenar.",
     "No decepciones a Apix. 🥺",
@@ -173,7 +173,7 @@ const MENSAJES_APIX = {
   descansoTarde: [
     "Tarde libre. Unos estiramientos de 10 minutos te sentarían genial.",
     "Día libre. El músculo crece mientras descansas.",
-    "Hoy toca sofá, pero con permiso. 😴",
+    "Hoy puedes tirarte en el sofá: te lo has ganado. 😴",
     "Hoy descansas, {nombre}. Estira un poco y bebe agua. 💧"
   ],
   descansoNoche: [
@@ -198,7 +198,7 @@ const MENSAJES_APIX = {
     "Hoy toca descanso. Recuperar también es entrenar.",
     "Día libre. El músculo crece mientras descansas.",
     "Descansa bien hoy: mañana vuelves más fuerte.",
-    "Hoy toca sofá, pero con permiso. 😴",
+    "Hoy puedes tirarte en el sofá: te lo has ganado. 😴",
     "Hoy descansas, {nombre}. Estira un poco y bebe agua. 💧",
     "Día libre. Duerme bien esta noche: ahí es donde creces.",
     "Hoy el entreno es dormir bien. Sí, eso también cuenta."
@@ -207,7 +207,7 @@ const MENSAJES_APIX = {
   cuida: [
     "La última vez marcaste molestias. Hoy, con calma: si duele, para y consulta a un profesional.",
     "¿Qué tal esa molestia? Si sigue, hoy mejor menos peso o cambia el ejercicio.",
-    "Escucha a tu cuerpo: una molestia no es una lesión, pero tampoco hay que forzarla."
+    "Escucha a tu cuerpo: si algo te molesta, baja el peso o cambia de ejercicio."
   ],
   // Cuando las molestias se han marcado en el entreno de hoy
   cuidaHoy: [
@@ -248,7 +248,7 @@ const MENSAJES_APIX = {
     "¡Racha de {n} semanas! Pocos llegan hasta aquí, {nombre}."
   ],
   vuelta: [
-    "¡Has vuelto! Te echaba de menos. Hoy ya cuenta.",
+    "¡Has vuelto! Te echaba de menos. El entreno de hoy ya cuenta.",
     "¡Qué alegría verte otra vez, {nombre}! Lo importante es volver.",
     "¡Mira quién ha vuelto! Lo difícil ya está hecho.",
     "Volver es lo que importa. Hoy empieza otra racha."
@@ -256,7 +256,7 @@ const MENSAJES_APIX = {
   // Días de la semana (día de entreno y aún sin entrenar)
   lunes: [
     "Lunes de empezar fuerte. La semana es tuya.",
-    "Semana nueva, {nombre}. Empezar el lunes hace que el resto vaya solo.",
+    "Semana nueva, {nombre}. Si empiezas el lunes, el resto de la semana es más fácil.",
     "Lunes: el que entrena hoy tiene media semana ganada.",
     "Empieza la semana. Hoy toca demostrar que el finde no te ha ablandado.",
     "Nuevo lunes, nuevos récords por romper. ¿Vamos?"
@@ -282,7 +282,7 @@ const MENSAJES_APIX = {
     "Mucho rato hoy. Si puedes, descansa menos entre series y acabarás antes."
   ],
   entrenoTarde: [
-    "Entrenar tan tarde puede quitarte sueño. Mañana, si puedes, un poco antes.",
+    "Entrenar tan tarde puede quitarte sueño. La próxima vez, si puedes, un poco antes.",
     "Entreno nocturno hecho. Ahora cena ligera y a dormir pronto.",
     "Bien por entrenar, aunque sea tarde. Hoy, a la cama sin pantallas. 😴"
   ]
@@ -290,7 +290,7 @@ const MENSAJES_APIX = {
 
 // Fechas especiales: una frase distinta cada día ("mes-día")
 const FRASES_FIESTA = {
-  "12-24": "Hoy turrón con permiso. Mañana lo quemamos juntos. 🎄",
+  "12-24": "Hoy disfruta de la cena sin culpa. Las pesas te esperan. 🎄",
   "12-25": "Hoy las pesas pueden esperar. Disfruta del día. 🎁",
   "12-31": "Último día del año. Mira hasta dónde has llegado. 🥳",
   "01-01": "Año nuevo, misma racha. Esta no se rompe. 🎆"
@@ -315,7 +315,7 @@ const MENSAJES_APIX_ENTRENADOR = {
     "Hoy toca entrenar. Calienta 5 minutos y empieza por el ejercicio más pesado.",
     "Sesión de hoy: técnica limpia y una repetición más que la última vez.",
     "Hoy se entrena. Descansa entre 1,5 y 3 minutos en los ejercicios grandes.",
-    "Objetivo de hoy: terminar todas las series con 1–2 reps en reserva."
+    "Objetivo de hoy: terminar todas las series sintiendo que podrías hacer 1 o 2 repeticiones más."
   ].concat(CONSEJOS_ENTRENADOR),
   animaDia: [
     "Hoy toca {dia}. Empieza por {ejercicio} y apunta cada serie.",
@@ -327,7 +327,7 @@ const MENSAJES_APIX_ENTRENADOR = {
   ],
   contento: [
     "Sin entreno programado hoy. Si te apetece, 20 minutos de cardio suave.",
-    "Hoy no hay sesión. Revisa tu progreso y prepara la de mañana.",
+    "Hoy no hay sesión. Revisa tu progreso y prepara la próxima.",
     "Sin sesión hoy. Un paseo de 30 minutos ayuda a recuperar.",
     "Día sin plan. Buen momento para revisar tu rutina.",
     "Elige tus días de entreno en el calendario y te preparo cada sesión."
@@ -356,7 +356,7 @@ const MENSAJES_APIX_CHULO = {
   anima: [
     "Hoy toca entrenar. Y no, mirar vídeos de gimnasio no cuenta. 😏",
     "Las pesas no se levantan solas… ni mirándolas.",
-    "¿Entrenamos o seguimos haciendo scroll?",
+    "¿Entrenamos o seguimos mirando el móvil?",
     "Venga, {nombre}, que el sofá ya tiene tu forma.",
     "Tu excusa de hoy ya la he oído. Tres veces. 😏",
     "El gimnasio no se va a mover. Tú sí deberías."
@@ -365,7 +365,7 @@ const MENSAJES_APIX_CHULO = {
     "Hoy toca {dia}. Ni se te ocurra saltártelo. 😏",
     "Toca {dia}. Empiezas con {ejercicio}… a ver si esta vez le subes algo.",
     "{dia}. Lo pone en tu rutina, a mí no me mires. 😏",
-    "Hoy {dia}. Tienes cita con {ejercicio}, y no hay prisa.",
+    "Hoy {dia}. Tienes cita con {ejercicio}. No llegues tarde. 😏",
     "Toca {dia}. Cuanto antes empieces, antes me callo."
   ],
   celebra: [
@@ -382,7 +382,7 @@ const MENSAJES_APIX_CHULO = {
   ],
   orgulloso: [
     "Has entrenado, pero te has dejado series. Medio aplauso. 👏",
-    "Bien… pero si acabas todas las series no me tendrás que oír.",
+    "Bien… pero la próxima vez haz todas las series y no me oirás quejarme.",
     "Las series que faltan te mandan recuerdos.",
     "Casi completo. «Casi», qué palabra tan fea. 😏",
     "Has venido, que ya es algo. Terminar era la otra mitad."
@@ -406,9 +406,9 @@ const MENSAJES_APIX_CHULO = {
     "Soy Apix y tengo más constancia que tú. De momento. 😏",
     "Aquí estoy, {nombre}. Esperando. Como siempre. 😏",
     "Sin plan para hoy. Qué casualidad, ¿no?",
-    "Puedes entrenar o seguir tocándome. Yo cobro lo mismo."
+    "Puedes entrenar o seguir mirándome. A mí me da igual. Bueno, no. 😏"
   ],
-  lunes: ["Lunes. El día favorito del press de banca… y de nadie más.", "Lunes. Ibas a empezar el lunes, ¿no? Pues es hoy. 😏", "Es lunes para todos. Tú, además, tienes pesas.", "Semana nueva. Las excusas de la pasada ya han caducado."],
+  lunes: ["Lunes. A nadie le gustan los lunes. A las pesas, sí. 😏", "Lunes. Ibas a empezar el lunes, ¿no? Pues es hoy. 😏", "Es lunes para todos. Tú, además, tienes pesas.", "Semana nueva. Las excusas de la pasada ya han caducado."],
   piernaHecha: ["Mañana andarás como un pingüino. Merecido.", "Pierna hecha. Mañana, las escaleras y tú tendréis una charla.", "Has hecho pierna y sigues de pie. Me sorprende.", "Hoy pierna. Mañana, sentarte será tu ejercicio más difícil. 😈"]
 };
 
@@ -715,7 +715,9 @@ let ultimaFraseToque = -1;
 function fraseAlTocar(humor) {
   const todas = apixChulo() ? MENSAJES_APIX.toqueChulo : MENSAJES_APIX.toque;
   const tranquilo = ["cuida", "descanso", "campeon", "orgulloso", "celebra"].includes(humor);
-  const lista = tranquilo ? todas.filter(function (f) { return !FRASES_DE_EMPUJE.includes(f); }) : todas;
+  let lista = tranquilo ? todas.filter(function (f) { return !FRASES_DE_EMPUJE.includes(f); }) : todas;
+  const etapa = etapaApix();
+  if (etapa === 0 || etapa === 4) lista = lista.filter(function (f) { return !f.includes("cinta"); });   // Novato y Leyenda no la llevan
   let i = Math.floor(Math.random() * lista.length);
   if (i === ultimaFraseToque) i = (i + 1) % lista.length;
   ultimaFraseToque = i;
@@ -763,7 +765,12 @@ function mensajeDescanso(hoyF) {
   const faltan = faltanParaRacha();
   const diaSemana = (new Date(hoyF + "T12:00:00").getDay() + 6) % 7;
   if (rachaUrge(faltan, diaSemana, diasDeEntreno())) return rellenar(mensajeDelTramo(frasesRachaDescanso(faltan, new Date(hoyF + "T12:00:00").getDay()), hoyF), { n: faltan });
-  return mensajeDelTramo(frasesSegunTramo("descanso"), hoyF);
+  const mananaEntrena = diasDeEntreno().includes((diaSemana + 1) % 7);
+  return mensajeDelTramo(frasesDescansoSinManana(frasesSegunTramo("descanso"), mananaEntrena), hoyF);
+}
+// Si mañana también descansas, fuera las frases que hablan de entrenar mañana
+function frasesDescansoSinManana(lista, mananaEntrena) {
+  return mananaEntrena ? lista : lista.filter(function (f) { return !/mañana/i.test(f); });
 }
 
 function rellenar(texto, datos) {

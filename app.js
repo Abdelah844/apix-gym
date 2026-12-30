@@ -1027,14 +1027,15 @@ function resumenSemanaApixHtml() {
   const olvidados = GRUPOS_PRINCIPALES.filter(function (g) { return !tocados[g]; }).map(function (g) { return GRUPOS[g].toLowerCase(); });
   const frases = [];
   // 1. Cómo ha ido
-  if (!semana.length) frases.push("Esta semana no has entrenado. No pasa nada: lo importante es volver.");
+  if (!semana.length) frases.push(dS === 1 ? "La semana pasada no entrenaste. No pasa nada: lo importante es volver." : "Esta semana no has entrenado. No pasa nada: lo importante es volver.");
   else if (semana.length >= meta) frases.push("¡Semana cumplida! " + semana.length + " de " + meta + " entrenos" + (records ? " y " + records + (records === 1 ? " récord." : " récords.") : "."));
   else frases.push("Has entrenado " + semana.length + " de " + meta + " días" + (records ? " y has batido " + records + (records === 1 ? " récord." : " récords.") : "."));
   // 2. Qué ha mejorado o qué ha faltado
   if (semana.length && anterior.length && kilos(semana) > kilos(anterior) * 1.05) frases.push("Has movido un " + Math.round((kilos(semana) / kilos(anterior) - 1) * 100) + " % más de peso que la semana anterior.");
   else if (semana.length && olvidados.length && olvidados.length <= 4) frases.push("Te ha faltado trabajar: " + olvidados.join(", ") + ".");
   // 3. El plan
-  frases.push(semana.length >= meta ? "La que viene, a por lo mismo: " + meta + " días." : "Para la que viene: " + meta + " días. ¡Tú puedes!");
+  if (dS === 1) frases.push(semana.length >= meta ? "Esta semana, a por lo mismo: " + meta + " días." : "Esta semana: " + meta + " días. ¡Tú puedes!");
+  else frases.push(semana.length >= meta ? "La que viene, a por lo mismo: " + meta + " días." : "Para la que viene: " + meta + " días. ¡Tú puedes!");
   return '<div class="card resumen-semana">' + apixSVG(semana.length >= meta ? "orgulloso" : "anima", "s") +
     '<div class="grow stack tight"><div class="row between"><p class="label">Tu semana con Apix</p><button class="btn-txt small cerrar-x" data-act="cerrar-semana-apix" aria-label="Cerrar">✕</button></div>' +
     frases.map(function (f) { return '<p class="small">' + esc(f) + '</p>'; }).join("") + '</div></div>';
