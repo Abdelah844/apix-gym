@@ -152,7 +152,6 @@ TRADUCCIONES.en = {
 "Aprieta glúteos y abdomen.": "Squeeze your glutes and abs.",
 "Aprieta los glúteos arriba un segundo.": "Squeeze your glutes for a second at the top.",
 "Aprieta los glúteos arriba.": "Squeeze your glutes at the top.",
-"Apunta el número de la placa o los discos que cargues. Cada máquina es distinta: compárate siempre en la misma.": "Log the number on the stack or the plates you load. Every machine is different: always compare yourself on the same one.",
 "Apunta el número que marca la placa donde metes el pasador. Cada máquina es distinta: compárate siempre en la misma.": "Log the number on the plate where you put the pin. Every machine is different: always compare yourself on the same one.",
 "Apunta el peso de una sola mancuerna. Si coges dos de {n} kg, escribe {n}, no {n}.": "Log the weight of one dumbbell. If you pick up two {n} kg ones, write {n}, not {n}.",
 "Apunta el total: la barra más todos los discos. Ejemplo: barra de {n} kg + un disco de {n} a cada lado = {n} kg.": "Log the total: the bar plus all the plates. Example: {n} kg bar + one {n} kg plate on each side = {n} kg.",
@@ -679,7 +678,6 @@ TRADUCCIONES.en = {
 "Empuje, tirón y pierna (PPL)": "Push, pull and legs (PPL)",
 "En Android (Chrome): menú ⋮ → «Instalar aplicación». En iPhone (Safari): botón Compartir → «Añadir a pantalla de inicio».": "On Android (Chrome): menu ⋮ → “Install app”. On iPhone (Safari): Share button → “Add to Home Screen”.",
 "En días de descanso no presiona y con molestias pide calma": "On rest days it doesn’t push you and with discomfort it asks you to take it easy",
-"En el multipower apunta solo los discos (la barra guiada pesa poco y cambia según la máquina). Así siempre lo medirás igual.": "On the Smith machine log only the plates (the guided bar is light and varies by machine). That way you always measure it the same.",
 "En esta máquina los kg que escribes son": "On this machine the kg you write are",
 "En los ejercicios grandes con peso (sentadilla, press banca, peso muerto…). No cuentan para récords ni rangos.": "On big weighted lifts (squat, bench press, deadlift…). They don’t count for records or ranks.",
 "En {n} pasos, a tu medida": "In {n} steps, tailored to you",
@@ -3874,5 +3872,13 @@ TRADUCCIONES.en = {
 "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "Last day of the week and {n} workouts to go for your streak. A short one counts too.",
 "Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "Sunday, and you need {n} workout for your streak. A quick session saves it. 🔥",
 "La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "The backup is damaged and can't be used. Your data hasn't changed.",
-"Toca otro punto para ver ese día.": "Tap another point to see that day."
+"Toca otro punto para ver ese día.": "Tap another point to see that day.",
+"ⓘ Kg = la ayuda de la máquina. Menos ayuda = más difícil.": "ⓘ Kg = the machine's assistance. Less help = harder.",
+"ⓘ Kg = solo el peso extra ({n} si no usas).": "ⓘ Kg = only the extra weight ({n} if none).",
+"ⓘ Kg = el peso de UNA mancuerna.": "ⓘ Kg = the weight of ONE dumbbell.",
+"ⓘ Kg = el número de la placa en la columna de peso.": "ⓘ Kg = the number on the plate in the weight stack.",
+"ⓘ Kg = los discos de los dos lados (la barra guiada no se cuenta).": "ⓘ Kg = the plates on both sides (don't count the guided bar).",
+"ⓘ Kg = lo que marca la máquina. Si lleva discos, suma los dos lados.": "ⓘ Kg = what the machine shows. If it uses plates, add up both sides.",
+"En el multipower suma solo los discos de los dos lados: con {n} kg en cada lado, escribe {n}. La barra guiada no la cuentes, que pesa poco y cambia según la máquina.": "On the Smith machine add up only the plates on both sides: with {n} kg on each side, enter {n}. Don't count the guided bar: it's light and varies by machine.",
+"Apunta el número de la placa. Si la máquina lleva discos, súmalos todos: con {n} kg en cada lado, escribe {n}. Cada máquina es distinta: compárate siempre en la misma.": "Log the number on the stack. If the machine uses plates, add them all up: with {n} kg on each side, enter {n}. Every machine is different: always compare yourself on the same one."
 };

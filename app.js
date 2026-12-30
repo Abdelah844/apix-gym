@@ -1170,7 +1170,7 @@ function tarjetaEjercicio(ei) {
   const ultima = ultimaVez(e.id);
   const paso = pasoPeso(ej);
   h += (ej.asistido ? '<p class="small" style="color:var(--warn);margin-top:10px">Los kg son ayuda: cuantos menos, más difícil.</p>' : "") +
-    (sesionesValidas().length < 3 ? '<div class="ayuda-registro"><span>ⓘ ' + comoApuntar(ej).corto + '</span><button class="btn-txt small" data-act="guia-series">¿Cómo se apunta?</button></div>' : "") +
+    (ayudaPesoVisible(ej) ? '<div class="ayuda-registro"><span>ⓘ ' + comoApuntar(ej).corto + '</span><button class="btn-txt small" data-act="guia-series">¿Cómo se apunta?</button></div>' : "") +
     '<div class="tabla-series series-lista" role="table" aria-label="Series de ' + esc(ej.nombre) + '">' +
     '<div class="ts-cab" role="row"><span>Serie</span><span>Previa</span><span>' + (ej.asistido ? "Ayuda" : "Kg") + '</span><span>Reps</span><span></span></div>';
   e.series.forEach(function (x, j) {

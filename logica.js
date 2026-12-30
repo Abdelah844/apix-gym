@@ -1595,9 +1595,14 @@ function comoApuntar(e) {
   if (e.equipo === "corporal") return { corto: "Kg = solo el peso extra (0 si no usas).", largo: "Tu peso corporal ya lo cuenta la app. Apunta solo el lastre que añadas (cinturón, disco, mochila). Sin lastre, escribe 0." };
   if (e.equipo === "mancuernas") return { corto: "Kg = el peso de UNA mancuerna.", largo: "Apunta el peso de una sola mancuerna. Si coges dos de 12 kg, escribe 12, no 24." };
   if (e.equipo === "barra") return { corto: "Kg = barra + discos (la barra olímpica pesa 20 kg).", largo: "Apunta el total: la barra más todos los discos. Ejemplo: barra de 20 kg + un disco de 10 a cada lado = 40 kg." };
-  if (/multipower/.test(e.id)) return { corto: "Kg = los discos que pongas en la barra guiada.", largo: "En el multipower apunta solo los discos (la barra guiada pesa poco y cambia según la máquina). Así siempre lo medirás igual." };
+  if (/multipower/.test(e.id)) return { corto: "Kg = los discos de los dos lados (la barra guiada no se cuenta).", largo: "En el multipower suma solo los discos de los dos lados: con 10 kg en cada lado, escribe 20. La barra guiada no la cuentes, que pesa poco y cambia según la máquina." };
   if (e.equipo === "polea") return { corto: "Kg = el número de la placa en la columna de peso.", largo: "Apunta el número que marca la placa donde metes el pasador. Cada máquina es distinta: compárate siempre en la misma." };
-  return { corto: "Kg = el peso que marca la máquina.", largo: "Apunta el número de la placa o los discos que cargues. Cada máquina es distinta: compárate siempre en la misma." };
+  return { corto: "Kg = lo que marca la máquina. Si lleva discos, suma los dos lados.", largo: "Apunta el número de la placa. Si la máquina lleva discos, súmalos todos: con 25 kg en cada lado, escribe 50. Cada máquina es distinta: compárate siempre en la misma." };
+}
+// ¿Sale el aviso encima de las series? En tus 3 primeros entrenos, y las 3 primeras veces que usas cada máquina.
+function ayudaPesoVisible(e) {
+  if (sesionesValidas().length < 3) return true;
+  return e.equipo === "maquina" && !e.asistido && sesionesCon(e.id) < 3;
 }
 
 // ---------- Calculadora de discos ----------

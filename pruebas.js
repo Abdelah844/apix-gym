@@ -1933,6 +1933,31 @@ const PRUEBAS = [
     guardar();
     return JSON.parse(JSON.stringify(estado)).logros["entrenos-10"] === "2026-12-01" || "Se han perdido los logros guardados";
   }],
+  ["2.7 Guía", "En las máquinas con discos se avisa de sumar los dos lados, también en los otros idiomas", function () {
+    crearDemo();
+    for (const id of ["remo-maquina", "hack", "press-banca-multipower"]) {
+      const c = comoApuntar(buscarEj(id));
+      if (!/dos lados/.test(c.corto) || !/cada lado, escribe/.test(c.largo)) return "No avisa en " + id;
+    }
+    // El aviso sale las 3 primeras veces que haces una máquina, aunque lleves muchos entrenos
+    while (estado.sesiones.length < 5) estado.sesiones.push(JSON.parse(JSON.stringify(estado.sesiones[0])));
+    const base = JSON.parse(JSON.stringify(estado.sesiones));
+    const con = function (id, n) {
+      estado.sesiones = base.map(function (s) { s = JSON.parse(JSON.stringify(s)); s.ejercicios = s.ejercicios.filter(function (e) { return e.id !== id; });
+        if (!s.ejercicios.length) s.ejercicios = [{ id: "curl-martillo", series: [{ peso: 10, reps: 10, hecha: true }] }]; return s; });
+      for (let i = 0; i < n; i++) estado.sesiones[i].ejercicios.push({ id: id, series: [{ peso: 20, reps: 10, hecha: true }] });
+      return ayudaPesoVisible(buscarEj(id));
+    };
+    if (!con("hack", 0) || !con("hack", 2)) return "No sale en una máquina nueva";
+    if (con("hack", 3)) return "Sigue saliendo a la cuarta";
+    if (con("curl-mancuernas", 0)) return "Sale en mancuernas con muchos entrenos";
+    estado.sesiones = base.slice(0, 1);
+    if (!ayudaPesoVisible(buscarEj("curl-mancuernas"))) return "No sale en los primeros entrenos";
+    for (const [nombre, dic] of [["en", TRADUCCIONES.en], ["fr", TRADUCCIONES.fr]])
+      for (const e of EJERCICIOS) { const c = comoApuntar(e);
+        for (const f of ["ⓘ " + c.corto, c.largo]) if (!dic[f.replace(/\d+/g, "{n}")]) return nombre + ": sin traducir «" + f + "»"; }
+    return true;
+  }],
   ["2.7 Guía", "Cada ejercicio explica cómo apuntar su peso según el material", function () {
     estadoPrueba();
     if (comoApuntar(buscarEj("curl-mancuernas")).corto.indexOf("UNA mancuerna") < 0) return "Mancuernas";

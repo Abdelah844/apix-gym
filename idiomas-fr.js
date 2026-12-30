@@ -152,7 +152,6 @@ TRADUCCIONES.fr = {
 "Aprieta glúteos y abdomen.": "Serre les fessiers et les abdos.",
 "Aprieta los glúteos arriba un segundo.": "Serre les fessiers une seconde en haut.",
 "Aprieta los glúteos arriba.": "Serre les fessiers en haut.",
-"Apunta el número de la placa o los discos que cargues. Cada máquina es distinta: compárate siempre en la misma.": "Note le chiffre de la plaque ou les disques que tu charges. Chaque machine est différente : compare-toi toujours sur la même.",
 "Apunta el número que marca la placa donde metes el pasador. Cada máquina es distinta: compárate siempre en la misma.": "Note le chiffre de la plaque où tu mets la goupille. Chaque machine est différente : compare-toi toujours sur la même.",
 "Apunta el peso de una sola mancuerna. Si coges dos de {n} kg, escribe {n}, no {n}.": "Note le poids d’un seul haltère. Si tu prends deux haltères de {n} kg, écris {n}, pas {n}.",
 "Apunta el total: la barra más todos los discos. Ejemplo: barra de {n} kg + un disco de {n} a cada lado = {n} kg.": "Note le total : la barre plus tous les disques. Exemple : barre de {n} kg + un disque de {n} de chaque côté = {n} kg.",
@@ -679,7 +678,6 @@ TRADUCCIONES.fr = {
 "Empuje, tirón y pierna (PPL)": "Poussée, tirage et jambes (PPL)",
 "En Android (Chrome): menú ⋮ → «Instalar aplicación». En iPhone (Safari): botón Compartir → «Añadir a pantalla de inicio».": "Sur Android (Chrome) : menu ⋮ → « Installer l’application ». Sur iPhone (Safari) : bouton Partager → « Sur l’écran d’accueil ».",
 "En días de descanso no presiona y con molestias pide calma": "Les jours de repos il ne te presse pas et avec une gêne il te demande d’y aller doucement",
-"En el multipower apunta solo los discos (la barra guiada pesa poco y cambia según la máquina). Así siempre lo medirás igual.": "Sur la Smith machine, note seulement les disques (la barre guidée pèse peu et varie selon la machine). Ainsi tu mesures toujours pareil.",
 "En esta máquina los kg que escribes son": "Sur cette machine, les kg que tu écris sont",
 "En los ejercicios grandes con peso (sentadilla, press banca, peso muerto…). No cuentan para récords ni rangos.": "Sur les gros exercices avec charge (squat, développé couché, soulevé de terre…). Ils ne comptent ni pour les records ni pour les rangs.",
 "En {n} pasos, a tu medida": "En {n} étapes, sur mesure",
@@ -3874,5 +3872,13 @@ TRADUCCIONES.fr = {
 "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "Dernier jour de la semaine et il manque {n} séances pour ta série. Une courte compte aussi.",
 "Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "Dimanche, et il te manque {n} séance pour ta série. Une séance rapide et tu la sauves. 🔥",
 "La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "La copie est endommagée et ne peut pas être utilisée. Tes données n'ont pas changé.",
-"Toca otro punto para ver ese día.": "Touche un autre point pour voir ce jour-là."
+"Toca otro punto para ver ese día.": "Touche un autre point pour voir ce jour-là.",
+"ⓘ Kg = la ayuda de la máquina. Menos ayuda = más difícil.": "ⓘ Kg = l'aide de la machine. Moins d'aide = plus difficile.",
+"ⓘ Kg = solo el peso extra ({n} si no usas).": "ⓘ Kg = seulement le poids ajouté ({n} si aucun).",
+"ⓘ Kg = el peso de UNA mancuerna.": "ⓘ Kg = le poids d'UN SEUL haltère.",
+"ⓘ Kg = el número de la placa en la columna de peso.": "ⓘ Kg = le chiffre de la plaque sur la colonne de poids.",
+"ⓘ Kg = los discos de los dos lados (la barra guiada no se cuenta).": "ⓘ Kg = les disques des deux côtés (sans compter la barre guidée).",
+"ⓘ Kg = lo que marca la máquina. Si lleva discos, suma los dos lados.": "ⓘ Kg = ce qu'indique la machine. Avec des disques, additionne les deux côtés.",
+"En el multipower suma solo los discos de los dos lados: con {n} kg en cada lado, escribe {n}. La barra guiada no la cuentes, que pesa poco y cambia según la máquina.": "Sur la Smith machine, additionne seulement les disques des deux côtés : avec {n} kg de chaque côté, écris {n}. Ne compte pas la barre guidée : elle pèse peu et varie selon la machine.",
+"Apunta el número de la placa. Si la máquina lleva discos, súmalos todos: con {n} kg en cada lado, escribe {n}. Cada máquina es distinta: compárate siempre en la misma.": "Note le chiffre de la plaque. Si la machine utilise des disques, additionne-les tous : avec {n} kg de chaque côté, écris {n}. Chaque machine est différente : compare-toi toujours sur la même."
 };

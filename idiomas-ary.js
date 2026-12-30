@@ -152,7 +152,6 @@ TRADUCCIONES.ary = {
 "Aprieta glúteos y abdomen.": "زيّر الأرداف والبطن.",
 "Aprieta los glúteos arriba un segundo.": "زيّر الأرداف ثانية ف الفوق.",
 "Aprieta los glúteos arriba.": "زيّر الأرداف ف الفوق.",
-"Apunta el número de la placa o los discos que cargues. Cada máquina es distinta: compárate siempre en la misma.": "سجّل الرقم اللي ف البيل ولا الديسكات اللي كتحط. كل ماشينة كتختلف: ديما قارن راسك على نفس الماشينة.",
 "Apunta el número que marca la placa donde metes el pasador. Cada máquina es distinta: compárate siempre en la misma.": "سجّل الرقم ديال الديسك فين حطيتي الگوبيي. كل ماشينة كتختلف: ديما قارن راسك على نفس الماشينة.",
 "Apunta el peso de una sola mancuerna. Si coges dos de {n} kg, escribe {n}, no {n}.": "سجّل الوزن ديال هالتير وحدة. إلا خديتي جوج ديال {n} كيلو، كتب {n}، ماشي {n}.",
 "Apunta el total: la barra más todos los discos. Ejemplo: barra de {n} kg + un disco de {n} a cada lado = {n} kg.": "سجّل المجموع: البارا وجميع الديسكات. مثال: بارا ديال {n} كيلو + ديسك ديال {n} كيلو ف كل جيهة = {n} كيلو.",
@@ -679,7 +678,6 @@ TRADUCCIONES.ary = {
 "Empuje, tirón y pierna (PPL)": "دفع، جبد ورجلين (PPL)",
 "En Android (Chrome): menú ⋮ → «Instalar aplicación». En iPhone (Safari): botón Compartir → «Añadir a pantalla de inicio».": "ف Android (Chrome): المينيو ⋮ ← “Installer l'application”. ف iPhone (Safari): بوطونة بارطاجي ← “Sur l'écran d'accueil”.",
 "En días de descanso no presiona y con molestias pide calma": "ف أيام الراحة ما كيزيرش عليك وبالوجع كيقولك خودها بشوية",
-"En el multipower apunta solo los discos (la barra guiada pesa poco y cambia según la máquina). Así siempre lo medirás igual.": "ف الماشينة سميث سجّل غير الديسكات (البارا المڭيدية خفيفة وكتختلف على حساب الماشينة). هكا ديما كتقيسها بنفس الطريقة.",
 "En esta máquina los kg que escribes son": "ف هاد الماشينة الكيلوات اللي كتكتب هوما",
 "En los ejercicios grandes con peso (sentadilla, press banca, peso muerto…). No cuentan para récords ni rangos.": "ف التمارين الكبار بالوزن (سكوات، بانش بريس، ديدليفت…). ما كيتحسبوش ف الريكوردات ولا الرتب.",
 "En {n} pasos, a tu medida": "ف {n} خطوات، مقادة ليك",
@@ -3874,5 +3872,13 @@ TRADUCCIONES.ary = {
 "Último día de la semana y faltan {n} entrenos para la racha. Uno corto también cuenta.": "آخر نهار ف السيمانة وباقيين {n} تداريب للسلسلة. حتى القصيرة كتحسب.",
 "Domingo, y te falta {n} entreno para la racha. Uno rápido y la salvas. 🔥": "اليوم الأحد، وباقية ليك تدريبة {n} للسلسلة. وحدة خفيفة وتنقذها. 🔥",
 "La copia está dañada y no se puede usar. Tus datos siguen como estaban.": "النسخة خاسرة وما يمكنش تستعمل. الداتا ديالك بقات كيف ما كانت.",
-"Toca otro punto para ver ese día.": "كليكي على نقطة أخرى باش تشوف داك النهار."
+"Toca otro punto para ver ese día.": "كليكي على نقطة أخرى باش تشوف داك النهار.",
+"ⓘ Kg = la ayuda de la máquina. Menos ayuda = más difícil.": "ⓘ الكيلو = المساعدة ديال الماشينة. مساعدة قل = أصعب.",
+"ⓘ Kg = solo el peso extra ({n} si no usas).": "ⓘ الكيلو = غير الوزن الزايد ({n} إلا ما كاينش).",
+"ⓘ Kg = el peso de UNA mancuerna.": "ⓘ الكيلو = الوزن ديال دمبل واحد.",
+"ⓘ Kg = el número de la placa en la columna de peso.": "ⓘ الكيلو = الرقم ديال البيل.",
+"ⓘ Kg = los discos de los dos lados (la barra guiada no se cuenta).": "ⓘ الكيلو = الديسكات ديال الجوج جهات (بلا ما تحسب البارا المڭيدية).",
+"ⓘ Kg = lo que marca la máquina. Si lleva discos, suma los dos lados.": "ⓘ الكيلو = الرقم ديال الماشينة. إلا كانت بالديسكات، جمع الجوج جهات.",
+"En el multipower suma solo los discos de los dos lados: con {n} kg en cada lado, escribe {n}. La barra guiada no la cuentes, que pesa poco y cambia según la máquina.": "ف الماشينة سميث جمع غير الديسكات ديال الجوج جهات: ب {n} كيلو ف كل جهة، كتب {n}. ما تحسبش البارا المڭيدية، حيت خفيفة وكتختلف على حساب الماشينة.",
+"Apunta el número de la placa. Si la máquina lleva discos, súmalos todos: con {n} kg en cada lado, escribe {n}. Cada máquina es distinta: compárate siempre en la misma.": "سجّل الرقم ديال البيل. إلا كانت الماشينة بالديسكات، جمعهم كاملين: ب {n} كيلو ف كل جهة، كتب {n}. كل ماشينة كتختلف: ديما قارن راسك على نفس الماشينة."
 };
