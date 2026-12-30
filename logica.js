@@ -209,6 +209,13 @@ function pesoVista(kg) { if (!usaLibras() || typeof kg !== "number") return kg; 
 // número que escribes → kg que se guardan
 function pesoDesdeVista(v) { if (!usaLibras() || typeof v !== "number" || isNaN(v)) return v; return Math.round(v / KG_A_LB * 1000) / 1000; }
 
+// Lo escrito en una casilla de peso → kg. Si no la has tocado, el valor exacto de antes: en libras lo que ves
+// está redondeado, y leerlo otra vez cambiaba el peso solo (60 kg → 132,5 lb → 60,1 kg)
+function pesoEscrito(texto, alPintar, kgAntes) {
+  if (texto === alPintar && typeof kgAntes === "number") return kgAntes;
+  return pesoDesdeVista(parseFloat(String(texto).replace(",", ".")));
+}
+
 // Lo mismo para la distancia (se guarda en km) y las medidas corporales (se guardan en cm)
 const KM_A_MI = 0.621371, CM_A_IN = 0.393701;
 function ajusteUnidad(clave) { return typeof estado !== "undefined" && estado && estado.ajustes ? estado.ajustes[clave] : ""; }
@@ -452,6 +459,18 @@ function revisarImport(texto) {
 }
 
 // ---------- Gráficas ----------
+// ¿Está la fecha en los últimos «dias»? Con desplazar, en los «dias» justo anteriores (0 = todo)
+function enPeriodo(fecha, dias, desplazar) {
+  if (dias === 0) return !desplazar;
+  const desde = fechaTexto(dias * (desplazar ? 2 : 1) - 1);
+  const hasta = desplazar ? fechaTexto(dias) : hoy();
+  return fecha >= desde && fecha <= hasta;
+}
+// Días que enseña la gráfica de un ejercicio: los del periodo o, si hay menos de 2, todo su historial
+function fechasGrafica(dias, periodo) {
+  const dentro = dias.filter(function (f) { return enPeriodo(f, periodo); });
+  return dentro.length > 1 ? dentro : dias;
+}
 // Días en los que superaste todo lo anterior. valores: { "2026-11-27": 10, … } de TODO el historial
 // (igualar tu marca no cuenta). En los ejercicios asistidos, menos kilos de ayuda es mejor.
 function diasDeRecord(valores, menosEsMejor) {
@@ -1980,8 +1999,9 @@ function rutinaDesdeDatos(c) {
         cambios.push(e.nombre + " → " + buscarEj(id).nombre);
       }
       if (ejercicios.some(function (x) { return x.id === id; })) continue;
-      const n = function (x, def) { x = parseInt(x); return x > 0 && x < 100 ? x : def; };
-      ejercicios.push({ id: id, series: n(o[1], 3), repMin: n(o[2], 8), repMax: n(o[3], 12), descanso: n(o[4], 90) });
+      const n = function (x, def, min, max) { x = parseInt(x); return x >= min && x <= max ? x : def; };
+      const minimo = n(o[2], 8, 1, 50);
+      ejercicios.push({ id: id, series: n(o[1], 3, 1, 10), repMin: minimo, repMax: n(o[3], Math.max(minimo, 12), minimo, 50), descanso: n(o[4], 90, 15, 600) });
     }
     return { nombre: String(dia[0] || "Día").slice(0, 40), tipo: "completo", ejercicios: ejercicios };
   });

@@ -3916,5 +3916,14 @@ TRADUCCIONES.en = {
 "Serie descendente: más ayuda y sin descanso.": "Drop set: more assistance and no rest.",
 "pones más ayuda y sigues sin descansar.": "you add assistance and keep going without rest.",
 "{n} rep": "{n} rep",
-"Intenta sumar una repetición con buena técnica.": "Try to add one more rep with good technique."
+"Intenta sumar una repetición con buena técnica.": "Try to add one more rep with good technique.",
+"{n} ejercicio": "{n} exercise",
+"semana": "week",
+"Los cambios se guardan solos. ~{n} min con {n} ejercicio.": "Changes save automatically. ~{n} min with {n} exercise.",
+"{n} día · {n} ejercicios · ~{n} min por día": "{n} day · {n} exercises · ~{n} min per day",
+"{n} día entrenado en las últimas {n} semanas. ¡No rompas la cadena!": "{n} day trained in the last {n} weeks. Don't break the chain!",
+"Se ha traído {n} entreno. Tus rangos, récords y racha ya lo tienen en cuenta.": "{n} workout imported. Your ranks, records and streak now include it.",
+"Se ha importado {n} entreno.": "{n} workout was imported.",
+"✓ Juntados: {n} entreno": "✓ Combined: {n} workout",
+"✓ Recuperados: {n} entreno": "✓ Restored: {n} workout"
 };

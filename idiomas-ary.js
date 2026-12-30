@@ -3916,5 +3916,14 @@ TRADUCCIONES.ary = {
 "Serie descendente: más ayuda y sin descanso.": "دروب سيت: مساعدة كثر وبلا راحة.",
 "pones más ayuda y sigues sin descansar.": "كتزيد المساعدة وكتكمّل بلا راحة.",
 "{n} rep": "{n} ريب",
-"Intenta sumar una repetición con buena técnica.": "حاول تزيد ريب وحدة بتقنية مزيانة."
+"Intenta sumar una repetición con buena técnica.": "حاول تزيد ريب وحدة بتقنية مزيانة.",
+"{n} ejercicio": "{n} تمرين",
+"semana": "سيمانة",
+"Los cambios se guardan solos. ~{n} min con {n} ejercicio.": "التغييرات كيتسجلو بوحدهم. ~{n} دقيقة ب {n} تمرين.",
+"{n} día · {n} ejercicios · ~{n} min por día": "{n} نهار · {n} تمارين · ~{n} دقيقة ف النهار",
+"{n} día entrenado en las últimas {n} semanas. ¡No rompas la cadena!": "{n} نهار د التمرين ف {n} سيمانة اللي دازت. ما تقطعش السلسلة!",
+"Se ha traído {n} entreno. Tus rangos, récords y racha ya lo tienen en cuenta.": "تجابت {n} حصة. الرتب والريكورات والسلسلة ديالك دابا كيحسبوها.",
+"Se ha importado {n} entreno.": "تدار الإمبور ل {n} حصة.",
+"✓ Juntados: {n} entreno": "✓ تجمعو: {n} حصة",
+"✓ Recuperados: {n} entreno": "✓ رجعو: {n} حصة"
 };

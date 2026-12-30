@@ -1103,6 +1103,40 @@ const PRUEBAS = [
     estado.activa.actual = null;
     return fraseBolsillo(estado.activa).indexOf("Todas las series") >= 0 || "Al acabar: " + fraseBolsillo(estado.activa);
   }],
+  ["2.1 Rutina", "Compartir rutina conserva los descansos largos y no deja pasar números imposibles", function () {
+    estadoPrueba();
+    const r = { nombre: "Fuerza", objetivo: "fuerza", nivel: "intermedio", calendario: [0], dias: [{ nombre: "A", ejercicios: [
+      { id: "sentadilla", series: 5, repMin: 5, repMax: 5, descanso: 180 }, { id: "press-banca", series: 4, repMin: 6, repMax: 8, descanso: 120 },
+      { id: "curl-barra", series: 60, repMin: 20, repMax: 5, descanso: 5000 }] }] };
+    const e = rutinaDesdeCodigo(codigoRutina(r)).rutina.dias[0].ejercicios;
+    if (e[0].descanso !== 180 || e[1].descanso !== 120) return "Descansos: " + e[0].descanso + " y " + e[1].descanso;
+    return e[2].series <= 10 && e[2].repMax >= e[2].repMin && e[2].descanso <= 600 || JSON.stringify(e[2]);
+  }],
+  ["Progreso", "Ningún día se queda fuera al comparar un periodo con el anterior", function () {
+    const cuenta = { ahora: 0, antes: 0 };
+    for (let i = 0; i < 70; i++) {
+      const a = enPeriodo(fechaTexto(i), 28), b = enPeriodo(fechaTexto(i), 28, true);
+      if (a && b) return "El día −" + i + " cuenta dos veces";
+      if (a) cuenta.ahora++;
+      if (b) cuenta.antes++;
+    }
+    return cuenta.ahora === 28 && cuenta.antes === 28 || cuenta.ahora + " días contra " + cuenta.antes;
+  }],
+  ["Gráficas", "Un ejercicio que hace tiempo que no haces enseña todo su historial, no una gráfica vacía", function () {
+    const viejos = [fechaTexto(60), fechaTexto(53), fechaTexto(39)], mezcla = [fechaTexto(60), fechaTexto(10), fechaTexto(3)];
+    if (fechasGrafica(viejos, 28).length !== 3) return "Viejos: " + fechasGrafica(viejos, 28).length;
+    if (fechasGrafica(mezcla, 28).length !== 2) return "Con dos recientes, solo el periodo: " + fechasGrafica(mezcla, 28).length;
+    return fechasGrafica(mezcla, 0).length === 3 || "Con «Todo», todos";
+  }],
+  ["Entreno", "Si no tocas el número, el peso no cambia aunque uses libras", function () {
+    estadoPrueba();
+    estado.ajustes.unidad = "lb";
+    const igual = pesoEscrito("132,5", "132,5", 60), nuevo = pesoEscrito("135", "132,5", 60);
+    estado.ajustes.unidad = "kg";
+    if (igual !== 60) return "Sin tocar: " + igual;
+    if (Math.abs(nuevo - 61.235) > 0.01) return "135 lb: " + nuevo;
+    return pesoEscrito("62,5", "60", 60) === 62.5 || "En kilos: " + pesoEscrito("62,5", "60", 60);
+  }],
   ["2.1 Rutina", "Compartir rutina: el código se abre igual en otro móvil", function () {
     estadoPrueba();
     const r = generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 4, duracion: 60, tipo: "auto", prioridad: "", equipo: TODO_EQUIPO.slice(), evitar: "" });

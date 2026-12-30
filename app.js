@@ -311,7 +311,7 @@ function formPerfil(p, registro) {
     '<div class="grid3">' +
       '<label class="f">Edad<input id="fEdad" type="number" inputmode="numeric" value="' + esc(p.edad) + '"></label>' +
       '<label class="f">Altura (cm)<input id="fAltura" type="number" inputmode="numeric" placeholder="Ej.: 175" value="' + esc(p.altura) + '"></label>' +
-      '<label class="f">Peso (kg)<input id="fPeso" type="number" inputmode="decimal" step="0.1" value="' + esc(p.peso) + '"></label>' +
+      '<label class="f">Peso (' + unidadPeso() + ')<input id="fPeso" type="number" inputmode="decimal" step="0.1" value="' + esc(pesoVista(p.peso)) + '"></label>' +
     '</div>' +
     '<label class="f">Experiencia<select id="fExperiencia">' + opciones(OP_EXPERIENCIA, p.experiencia) + '</select></label>' +
     '<label class="f">Objetivo principal<select id="fObjetivo">' + opciones(OP_OBJETIVO, p.objetivo) + '</select></label>' +
@@ -336,7 +336,7 @@ function leerPerfil(edadActual) {
     nombre: $("fNombre").value.trim(),
     usuario: $("fUsuario").value.trim().toLowerCase().replace(/[^a-z0-9._]/g, ""),
     sexo: $("fSexo").value,
-    edad: parseInt($("fEdad").value), altura: parseInt($("fAltura").value), peso: parseFloat($("fPeso").value),
+    edad: parseInt($("fEdad").value), altura: parseInt($("fAltura").value), peso: pesoEscrito($("fPeso").value, $("fPeso").defaultValue, edadActual === undefined ? null : estado.perfil.peso),
     experiencia: $("fExperiencia").value, objetivo: $("fObjetivo").value,
     dias: parseInt($("fDias").value), duracion: parseInt($("fDuracion").value), lugar: $("fLugar").value,
     equipo: equipo, evitar: $("fEvitar").value.trim(), lesiones: $("fLesiones").value.trim()
@@ -441,7 +441,7 @@ function pintarInicio() {
     let proximo = "";
     if (descanso || hechoHoy) { for (let k = 1; k <= 7; k++) { const d = (hoyN + k) % 7; if (cal.includes(d)) { proximo = NOMBRES_DIAS_SEMANA[d].toLowerCase(); break; } } }
     const titulo = primero && !hechoHoy ? "Tu primer entreno" : hechoHoy ? "✓ Hoy ya has entrenado" + (proximo ? " · próximo: " + proximo : "") : (descanso ? "Hoy toca descanso · próximo: " + proximo : (pendiente ? "Pendiente del " + pendiente : "Entreno de hoy"));
-    h += '<div class="card hero stack tight"><div class="row between"><p class="label" style="color:' + (hechoHoy ? "var(--good)" : "var(--accent)") + '">' + titulo + '</p><span class="muted small" style="white-space:nowrap;flex:none">' + dia.ejercicios.length + ' ejercicios</span></div>' +
+    h += '<div class="card hero stack tight"><div class="row between"><p class="label" style="color:' + (hechoHoy ? "var(--good)" : "var(--accent)") + '">' + titulo + '</p><span class="muted small" style="white-space:nowrap;flex:none">' + dia.ejercicios.length + ' ' + plural(dia.ejercicios.length, "ejercicio", "ejercicios") + '</span></div>' +
       '<h2>' + esc(tituloSinDiaSemana(dia.nombre)) + '</h2>' + fotosDelDia(dia) +
       '<button class="' + (descanso || hechoHoy ? "btn-sec full" : "btn") + '" data-act="empezar-dia" data-a="' + idx + '">' + (hechoHoy ? "Entrenar otra vez hoy" : (descanso ? "Entrenar igualmente" : (primero ? "Empezar mi primer entreno" : "Empezar entrenamiento"))) + '</button></div>';
 
@@ -480,7 +480,7 @@ function pintarInicio() {
   // Una sola tarjeta: racha, anillo de la semana, días y rango global
   if (DUELOS_ACTIVOS && esPro()) h += tarjetaDuelo();      // duelo de entreno (de momento solo en el modo de prueba)
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
-    '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">semanas</span>' +
+    '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">' + plural(rachaSemanas(), "semana", "semanas") + '</span>' +
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
     '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal(), rachaSemanas()) + '</p></div>' +
     anilloSemana(semana, p.dias, minimoSemanal()) + '</div>' +
@@ -1390,12 +1390,6 @@ function colorGrupo(g) {
 // PANTALLA: PROGRESO
 // =====================================================
 
-function enPeriodo(fecha, dias, desplazar) {
-  if (dias === 0) return !desplazar;
-  const desde = fechaTexto(dias * (desplazar ? 2 : 1) - 1);
-  const hasta = desplazar ? fechaTexto(dias) : hoy();
-  return fecha >= desde && (desplazar ? fecha < hasta : fecha <= hasta);
-}
 
 // ---------- Progreso: ayudas para el resumen, los ejercicios clave y el mapa ----------
 
@@ -1531,7 +1525,7 @@ function calendarioConstanciaHtml() {
       h += '<span class="' + clase + '" title="' + fechaBonita(f) + '"></span>';
     }
   }
-  const texto = dias === 0 ? "Cada día que entrenes se pintará aquí." : dias + " días entrenados en las últimas 12 semanas. ¡No rompas la cadena!";
+  const texto = dias === 0 ? "Cada día que entrenes se pintará aquí." : dias + " " + plural(dias, "día entrenado", "días entrenados") + " en las últimas 12 semanas. ¡No rompas la cadena!";
   return h + '</div><p class="muted small">' + texto + '</p></div>';
 }
 
@@ -1800,7 +1794,7 @@ function hojaEvolucion() {
     const dias = Object.keys(todos).sort();
     let mejor = dias[0];
     for (const f of dias) if (todos[f] > todos[mejor]) mejor = f;
-    const fechas = dias.filter(function (f) { return enPeriodo(f, periodo); });      // solo lo que se dibuja
+    const fechas = fechasGrafica(dias, periodo);                                      // solo lo que se dibuja
     const valores = fechas.map(vista);
     const records = diasDeRecord(todos, ej.asistido && metrica === "peso");
     const unidades = { rm: unidadPeso(), peso: unidadPeso(), reps: "reps", tonelaje: unidadPeso() };
@@ -2881,7 +2875,7 @@ function hojaPropuesta() {
   let h = cabeceraHoja(r.compartida ? (r.autor ? esc(r.autor) + " te pasa su rutina" : "Te han pasado una rutina") : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
     ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
-    '<p class="small">' + r.dias.length + ' días · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
+    '<p class="small">' + r.dias.length + ' ' + plural(r.dias.length, "día", "días") + ' · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
     (prob.length ? '<p class="muted small">' + prob.length + ' ' + plural(prob.length, "cosa", "cosas") + ' que mejorar, abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Todo bien: series, tiempo y descanso entre días.") + '</p>') + '</div>';
   r.dias.forEach(function (d) {
     const di = r.dias.indexOf(d);
@@ -3038,7 +3032,7 @@ function hojaEditarDia(i) {
   const d = estado.rutina.dias[i];
   let h = cabeceraHoja("Editar día", esc(estado.rutina.nombre)) + '<div class="stack">' +
     '<label class="f">Nombre del día<input data-in="nombre-dia" data-e="' + i + '" value="' + esc(d.nombre) + '" maxlength="40"></label>' +
-    '<p class="muted small">Los cambios se guardan solos. ~' + duracionDia(d, factorDuracion()) + ' min con ' + d.ejercicios.length + ' ejercicios.</p>';
+    '<p class="muted small">Los cambios se guardan solos. ~' + duracionDia(d, factorDuracion()) + ' min con ' + d.ejercicios.length + ' ' + plural(d.ejercicios.length, "ejercicio", "ejercicios") + '.</p>';
   if (!d.ejercicios.length) h += '<div class="card" style="text-align:center"><p class="muted">Este día no tiene ejercicios.</p></div>';
   if (d.ejercicios.length > 1) h += '<button class="btn-reemplazar" data-act="ordenar-dia" data-a="' + i + '" style="margin-top:0">↕<span>Cambiar el orden</span></button>';
   d.ejercicios.forEach(function (o, k) {

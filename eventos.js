@@ -486,7 +486,7 @@ const ACCIONES = {
     if (!s.hecha) {
       for (const campo of ["peso", "reps"]) {
         const inp = document.querySelector('input[data-in="' + campo + '"][data-e="' + ei + '"][data-s="' + si + '"]');
-        const v = inp ? (campo === "peso" ? pesoDesdeVista(leerNumero(inp.value)) : parseInt(inp.value)) : NaN;
+        const v = inp ? (campo === "peso" ? pesoEscrito(inp.value, inp.defaultValue, s.peso) : parseInt(inp.value)) : NaN;
         if (inp && !isNaN(v) && v !== s[campo]) cambiarSerie(e, si, campo, v);
       }
     }
@@ -1153,7 +1153,7 @@ const ACCIONES = {
   // Botones − y +
   "cardio-paso": function (id, paso) {
     const n = parseFloat($(id).value.replace(",", ".")) || 0;
-    const minimo = id === "cMin" ? 1 : 0, maximo = { cMin: 300, cKm: 100, cNivel: 30, cInc: 30 }[id];
+    const minimo = id === "cMin" ? 1 : 0, maximo = { cMin: 300, cKm: usaMillas() ? 62 : 100, cNivel: 30, cInc: 30 }[id];
     const nuevo = Math.round(Math.min(maximo, Math.max(minimo, n + Number(paso))) * 10) / 10;
     $(id).value = nuevo ? numero(nuevo) : "";           // en 0, el dato opcional se queda vacío
     actualizarRitmo();
@@ -1204,7 +1204,7 @@ const ACCIONES = {
     estado.sesiones = estado.sesiones.concat(r.sesiones);
     recalcularHistorial(); guardar();
     otraApp = null; cerrarHoja(); tab = "inicio"; pintar();
-    mensaje("¡Entrenos importados!", "Se han traído " + r.sesiones.length + " entrenos. Tus rangos, récords y racha ya los tienen en cuenta.");
+    mensaje("¡Entrenos importados!", r.sesiones.length === 1 ? "Se ha traído 1 entreno. Tus rangos, récords y racha ya lo tienen en cuenta." : "Se han traído " + r.sesiones.length + " entrenos. Tus rangos, récords y racha ya los tienen en cuenta.");
   },
   "importar": function () {
     const r = validarImport($("importTxt").value);
@@ -1212,7 +1212,7 @@ const ACCIONES = {
     if (!pideConfirmar("importar", function () { $("hojaContenido").querySelector('[data-act="importar"]').textContent = "Pulsa otra vez para sustituir tus datos"; })) return;
     guardarRescate(estado, "sustituido");
     estado = r.datos; recalcularHistorial(); guardar(); cerrarHoja(); tab = "inicio"; pintar();
-    mensaje("Datos importados", "Se han importado " + estado.sesiones.length + " entrenos.");
+    mensaje("Datos importados", estado.sesiones.length === 1 ? "Se ha importado 1 entreno." : "Se han importado " + estado.sesiones.length + " entrenos.");
   },
   "editar-sesion": function (id) { hojaEditarSesion(id); },
   "corr-tiempo": function (min) { leerCorreccion(); correccion.duracion = Math.min(600, Math.max(5, (correccion.duracion || 0) + Number(min))); pintarCorreccion(); },
@@ -1426,7 +1426,7 @@ const ACCIONES = {
     if (!r.ok) { mensaje("No se han podido juntar", r.msg); return; }
     pintar();
     const s = await subirCopiaNube();
-    if (s.ok) toast("✓ Juntados: " + estado.sesiones.length + " entrenos", "ok"); else mensaje("No se ha podido subir", s.msg);
+    if (s.ok) toast("✓ Juntados: " + estado.sesiones.length + " " + plural(estado.sesiones.length, "entreno", "entrenos"), "ok"); else mensaje("No se ha podido subir", s.msg);
   },
   "usar-rescate": function () {
     if (estado && !pideConfirmar("usar-rescate", function () { hojaAjustes(); })) return;
@@ -1434,7 +1434,7 @@ const ACCIONES = {
     if (!r.ok) { mensaje("No se ha podido recuperar", r.msg); return; }
     try { localStorage.removeItem(CLAVE_DANADO); } catch (e) { }
     cerrarHoja(); tab = "inicio"; pintar();
-    toast("✓ Recuperados: " + estado.sesiones.length + " entrenos", "ok");
+    toast("✓ Recuperados: " + estado.sesiones.length + " " + plural(estado.sesiones.length, "entreno", "entrenos"), "ok");
   },
   "guardar-danado": function () { descargarCopia(localStorage.getItem(CLAVE_DANADO) || "", "apix-gym-danado-" + hoy() + ".txt"); },
   "nube-usar-movil": async function () {

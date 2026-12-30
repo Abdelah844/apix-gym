@@ -3916,5 +3916,14 @@ TRADUCCIONES.fr = {
 "Serie descendente: más ayuda y sin descanso.": "Série dégressive : plus d’aide et sans repos.",
 "pones más ayuda y sigues sin descansar.": "tu ajoutes de l’aide et tu continues sans repos.",
 "{n} rep": "{n} rep",
-"Intenta sumar una repetición con buena técnica.": "Essaie de faire une répétition de plus avec une bonne technique."
+"Intenta sumar una repetición con buena técnica.": "Essaie de faire une répétition de plus avec une bonne technique.",
+"{n} ejercicio": "{n} exercice",
+"semana": "semaine",
+"Los cambios se guardan solos. ~{n} min con {n} ejercicio.": "Les changements s’enregistrent tout seuls. ~{n} min avec {n} exercice.",
+"{n} día · {n} ejercicios · ~{n} min por día": "{n} jour · {n} exercices · ~{n} min par jour",
+"{n} día entrenado en las últimas {n} semanas. ¡No rompas la cadena!": "{n} jour d’entraînement ces {n} dernières semaines. Ne casse pas la chaîne !",
+"Se ha traído {n} entreno. Tus rangos, récords y racha ya lo tienen en cuenta.": "{n} séance importée. Tes rangs, records et ta série en tiennent déjà compte.",
+"Se ha importado {n} entreno.": "{n} séance a été importée.",
+"✓ Juntados: {n} entreno": "✓ Réunis : {n} séance",
+"✓ Recuperados: {n} entreno": "✓ Récupérés : {n} séance"
 };
