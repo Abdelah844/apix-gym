@@ -3912,5 +3912,9 @@ TRADUCCIONES.fr = {
 "{n} serie efectiva": "{n} série efficace",
 "★ Récord": "★ Record",
 "Tu 1RM estimado": "Ton 1RM estimé",
-"Lo que podrías levantar una sola vez.": "Ce que tu pourrais soulever une seule fois."
+"Lo que podrías levantar una sola vez.": "Ce que tu pourrais soulever une seule fois.",
+"Serie descendente: más ayuda y sin descanso.": "Série dégressive : plus d’aide et sans repos.",
+"pones más ayuda y sigues sin descansar.": "tu ajoutes de l’aide et tu continues sans repos.",
+"{n} rep": "{n} rep",
+"Intenta sumar una repetición con buena técnica.": "Essaie de faire une répétition de plus avec une bonne technique."
 };

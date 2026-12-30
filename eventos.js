@@ -506,11 +506,12 @@ const ACCIONES = {
     s.prVivo = record;
     const ejercicioAcabado = e.series.every(function (x) { return x.hecha; });
     if (record) {
+      const marca = textoMarca(e.id, s.peso, s.reps);
       sonar("record");
-      toast("🏆 ¡Récord personal! " + numero(s.peso) + " kg × " + s.reps, "pr");
-      if (apixEntrenador()) apixDice("celebra", rellenar(FRASES_ENTRENADOR.record, { peso: kgTexto(s.peso), reps: s.reps, rm: kgTexto(Math.round(unaRM(cargaSerie(buscarEj(e.id), s.peso, hoy()), s.reps))) }), 0, 4500);
-      else if (apixChulo()) apixDice("celebra", FRASES_CHULO_ENTRENO.record + "|" + numero(s.peso) + " kg × " + s.reps, 0, 4500);
-      else apixDice("celebra", "¡RÉCORD PERSONAL!|" + numero(s.peso) + " kg × " + s.reps + ". Eso antes no lo levantabas.", 0, 4500);
+      toast("🏆 ¡Récord personal! " + marca, "pr");
+      if (apixEntrenador()) apixDice("celebra", rellenar(FRASES_ENTRENADOR.record, { marca: marca, rm: kgTexto(Math.round(unaRM(cargaSerie(buscarEj(e.id), s.peso, hoy()), s.reps))) }), 0, 4500);
+      else if (apixChulo()) apixDice("celebra", FRASES_CHULO_ENTRENO.record + "|" + marca, 0, 4500);
+      else apixDice("celebra", "¡RÉCORD PERSONAL!|" + marca + ". " + (s.peso > 0 && !buscarEj(e.id).asistido ? "Eso antes no lo levantabas." : "Eso antes no te salía."), 0, 4500);
       mensajeEntreno = "¡Eso es! Nuevo récord. Sigue así.";
     } else {
       sonar("serie");
@@ -566,15 +567,15 @@ const ACCIONES = {
     const e = estado.activa.ejercicios[ei];
     if (e.series.some(function (x) { return x.tipo && !x.hecha; })) { toast("Termina antes la serie descendente o de descanso-pausa que ya has añadido"); return; }
     const hechas = e.series.filter(function (s) { return s.hecha; });
-    const base = hechas[hechas.length - 1];
+    const base = hechas[hechas.length - 1], ej = buscarEj(e.id);
+    const peso = pesoDescendente(ej, base.peso);
+    if (peso === null) return;
     copiaSesion();
-    const paso = pasoPeso(buscarEj(e.id));
-    const peso = Math.max(0, Math.round(base.peso * 0.8 / paso) * paso);     // un 20 % menos, redondeado a tus discos
     const pos = e.series.indexOf(base) + 1;
     e.series.splice(pos, 0, { peso: peso, reps: base.reps, rpe: null, hecha: false, tipo: "drop" });
     e.foco = pos; estado.activa.actual = parseInt(ei);
     pararDescanso(); guardar(); pintarSesion();
-    toast("Serie descendente: baja a " + numero(peso) + " kg y sigue sin descansar");
+    toast("Serie descendente: " + (ej.asistido ? "sube la ayuda" : "baja") + " a " + numero(peso) + " kg y sigue sin descansar");
   },
   "rest-pause": function (ei) {
     const e = estado.activa.ejercicios[ei];
@@ -618,11 +619,11 @@ const ACCIONES = {
   },
   "copiar-anterior": function (ei, si) {
     const e = estado.activa.ejercicios[ei];
-    const ultima = ultimaVez(e.id);
-    if (!ultima || !ultima.series[si]) return;
+    const antes = seriePrevia(e, parseInt(si));
+    if (!antes) return;
     copiaSesion();
-    cambiarSerie(e, parseInt(si), "peso", ultima.series[si].peso);
-    cambiarSerie(e, parseInt(si), "reps", ultima.series[si].reps);
+    cambiarSerie(e, parseInt(si), "peso", antes.peso);
+    cambiarSerie(e, parseInt(si), "reps", antes.reps);
     guardar(); pintarSesion();
   },
   "confirmar-serie": function (ei, si) {

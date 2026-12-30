@@ -59,6 +59,7 @@ const PATRONES = [
   ["(y {x} problema más)", "(and {x} more problem)", "(et {x} autre problème)", "(و{x} مشكل آخر)"],
   ["(y {x} problemas más)", "(and {x} more problems)", "(et {x} autres problèmes)", "(و{x} مشاكل أخرى)"],
   ["{x} kg × {x} · esfuerzo {x} de 10", "{x} kg × {x} · effort {x} out of 10", "{x} kg × {x} · effort {x} sur 10", "{x} كيلو × {x} · مجهود {x} من 10"],
+  ["{x} · esfuerzo {x} de 10", "{x} · effort {x} out of 10", "{x} · effort {x} sur 10", "{x} · مجهود {x} من 10"],
   ["{x} récord nuevo. Has hecho todas las series. ¡Por eso estoy amarillo!", "{x} new record. You did every set. That's why I'm yellow!", "{x} nouveau record. Tu as fait toutes les séries. C'est pour ça que je suis jaune !", "{x} ريكور جديد. درتي السيريات كاملين. على داكشي أنا صفر!"],
   ["{x} récords nuevos. Has hecho todas las series. ¡Por eso estoy amarillo!", "{x} new records. You did every set. That's why I'm yellow!", "{x} nouveaux records. Tu as fait toutes les séries. C'est pour ça que je suis jaune !", "{x} ريكورات جديدة. درتي السيريات كاملين. على داكشي أنا صفر!"],
   ["{x}: {x} series por semana. Son pocas: lo recomendado son unas {x}.", "{x}: {x} sets per week. That's too few: around {x} is recommended.", "{x} : {x} séries par semaine. C'est peu : environ {x} sont recommandées.", "{x}: {x} سيريات ف السيمانة. قليلة: المنصوح بيه تقريبا {x}."],
@@ -207,8 +208,10 @@ const PATRONES = [
   ["No llegaste a {x} reps en varias series. Mantén el peso hasta conseguirlo.", "You didn’t reach {x} reps on several sets. Keep the weight until you do.", "Tu n’as pas atteint {x} reps sur plusieurs séries. Garde le poids jusqu’à y arriver.", "ما وصلتيش ل {x} ريبات ف بزاف ديال السيريات. بقى ف نفس الوزن حتى توصل."],
   ["Subir {x} kg sería un +{x} %. Primero suma repeticiones (hasta {x}) y luego sube.", "Adding {x} kg would be +{x} %. First add reps (up to {x}) and then go up.", "Ajouter {x} kg ferait +{x} %. Ajoute d’abord des répétitions (jusqu’à {x}) puis augmente.", "زيادة {x} كيلو غادي تكون +{x} %. اللول زيد الريبات (حتى ل {x}) ومن بعد طلع."],
   ["Serie descendente: baja a {x} kg y sigue sin descansar", "Drop set: go down to {x} kg and keep going without rest", "Série dégressive : descends à {x} kg et continue sans repos", "دروب سيت: نقّص ل {x} كيلو وكمّل بلا راحة"],
+  ["Serie descendente: sube la ayuda a {x} kg y sigue sin descansar", "Drop set: raise the assistance to {x} kg and keep going without rest", "Série dégressive : monte l’aide à {x} kg et continue sans repos", "دروب سيت: زيد المساعدة ل {x} كيلو وكمّل بلا راحة"],
   ["🏆 ¡Récord personal! {x}", "🏆 Personal record! {x}", "🏆 Record personnel ! {x}", "🏆 ريكورد شخصي! {x}"],
   ["{x} kg × {x}. Eso antes no lo levantabas.", "{x} kg × {x}. You couldn’t lift that before.", "{x} kg × {x}. Avant, tu ne soulevais pas ça.", "{x} كيلو × {x}. هادشي ما كنتيش كتقدر ترفعو قبل."],
+  ["{x}. Eso antes no te salía.", "{x}. You couldn’t do that before.", "{x}. Avant, tu n’y arrivais pas.", "{x}. هادشي ما كانش كيخرج ليك من قبل."],
   ["Siguiente: {x}", "Next: {x}", "Suivant : {x}", "الجاي: {x}"],
   ["✓ Copia descargada: {x}", "✓ Backup downloaded: {x}", "✓ Sauvegarde téléchargée : {x}", "✓ النسخة الاحتياطية تيليشارجات: {x}"],
   ["✓ Descanso de {x}: {x} s", "✓ Rest for {x}: {x} s", "✓ Repos pour {x} : {x} s", "✓ الراحة ديال {x}: {x} ث"],
@@ -259,6 +262,7 @@ const PATRONES = [
   ["Recuerda: {x}. Para si notas dolor.", "Remember: {x}. Stop if you feel pain.", "Rappel : {x}. Arrête si tu as mal.", "تفكّر: {x}. وقف إلا حسيتي بوجع."],
   ["Se excluyen {x} ejercicio(s) que no puedes hacer o no hay en tu gimnasio.", "{x} exercise(s) you can’t do or that your gym doesn’t have are excluded.", "{x} exercice(s) que tu ne peux pas faire ou absents de ta salle sont exclus.", "كيتحيّدو {x} تمارين ما تقدرش دير ولا ما كاينينش ف الجيم ديالك."],
   ["Subir {x} kg sería un +{x} %. Primero suma repeticiones (hasta {x}) o usa un incremento menor si tu gimnasio lo tiene.", "Adding {x} kg would be +{x} %. First add reps (up to {x}) or use a smaller increment if your gym has it.", "Ajouter {x} kg ferait +{x} %. Ajoute d’abord des répétitions (jusqu’à {x}) ou utilise un incrément plus petit si ta salle en a.", "زيادة {x} كيلو غادي تكون +{x} %. اللول زيد الريبات (حتى ل {x}) ولا استعمل زيادة صغيرة إلا كانت ف الجيم ديالك."],
+  ["Ya haces {x} reps en todas las series. Prueba +{x} kg. Es normal que al principio te salgan menos reps.", "You already do {x} reps in every set. Try +{x} kg. It’s normal to get fewer reps at first.", "Tu fais déjà {x} reps à toutes les séries. Essaie +{x} kg. C’est normal d’en faire moins au début.", "راك كتدير {x} ريبات ف كاع السيريات. جرّب +{x} كيلو. عادي ف الأول تجيك ريبات قل."],
   ["Tope según sesiones con el ejercicio: {x} → {x}, {x} → {x}, {x} → {x}, {x} o más → sin tope. Un grupo con un solo ejercicio distinto tiene tope de {x}.", "Cap by sessions with the exercise: {x} → {x}, {x} → {x}, {x} → {x}, {x} or more → no cap. A group with only one different exercise is capped at {x}.", "Plafond selon les séances avec l’exercice : {x} → {x}, {x} → {x}, {x} → {x}, {x} ou plus → sans plafond. Un groupe avec un seul exercice différent est plafonné à {x}.", "الحد على حساب الحصص بالتمرين: {x} ← {x}، {x} ← {x}، {x} ← {x}، {x} ولا كثر ← بلا حد. مجموعة فيها غير تمرين واحد مختلف كتوقف ف {x}."],
   ["Tus informes ({x})", "Your reports ({x})", "Tes rapports ({x})", "التبليغات ديالك ({x})"],
   ["Usar {x} kg", "Use {x} kg", "Utiliser {x} kg", "استعمل {x} كيلو"],
@@ -365,6 +369,7 @@ const PATRONES = [
   ["Ejercicio terminado. Volumen: {x} kg en {x} series.", "Exercise done. Volume: {x} kg over {x} sets.", "Exercice terminé. Volume : {x} kg en {x} séries.", "التمرين سالا. الحجم: {x} كيلو ف {x} سيريات."],
   ["Récord personal", "Personal record", "Record personnel", "ريكورد شخصي"],
   ["{x} kg × {x}. 1RM estimado: {x} kg.", "{x} kg × {x}. Estimated 1RM: {x} kg.", "{x} kg × {x}. 1RM estimé : {x} kg.", "{x} كيلو × {x}. 1RM المقدّر: {x} كيلو."],
+  ["{x}. 1RM estimado: {x} kg.", "{x}. Estimated 1RM: {x} kg.", "{x}. 1RM estimé : {x} kg.", "{x}. 1RM المقدّر: {x} كيلو."],
   ["Descanso terminado. Respira y concéntrate en la técnica.", "Rest over. Breathe and focus on your technique.", "Repos terminé. Respire et concentre-toi sur la technique.", "الراحة سالات. تنفس وركز على التقنية."],
   ["Entreno registrado. Ahora proteína y descanso.", "Workout logged. Now protein and rest.", "Séance enregistrée. Maintenant protéines et repos.", "الحصة تسجلات. دابا بروتين وراحة."],
   ["Plan cumplido: {x} series y {x} kg de volumen total.", "Plan done: {x} sets and {x} kg total volume.", "Plan réussi : {x} séries et {x} kg de volume total.", "البرنامج تكمّل: {x} سيريات و{x} كيلو ديال الحجم الكلي."],
@@ -477,6 +482,7 @@ const PATRONES = [
   ["Pendiente del viernes", "Pending from Friday", "En attente depuis vendredi", "باقي ديال نهار الجمعة"],
   ["Pendiente del sábado", "Pending from Saturday", "En attente depuis samedi", "باقي ديال نهار السبت"],
   ["Pendiente del domingo", "Pending from Sunday", "En attente depuis dimanche", "باقي ديال نهار الأحد"],
+  ["Récord: {x}", "Record: {x}", "Record : {x}", "الريكورد: {x}"],
   // La más genérica va la última: si no, se adelanta a las frases completas y las deja a medias
   ["Te faltan {x}", "{x} to go", "Il te reste {x}", "باقي ليك {x}"]
 ];

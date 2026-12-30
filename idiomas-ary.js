@@ -3912,5 +3912,9 @@ TRADUCCIONES.ary = {
 "{n} serie efectiva": "{n} سيرية فعالة",
 "★ Récord": "★ ريكورد",
 "Tu 1RM estimado": "الـ 1RM ديالك تقريباً",
-"Lo que podrías levantar una sola vez.": "الوزن اللي تقدر تهز مرة وحدة."
+"Lo que podrías levantar una sola vez.": "الوزن اللي تقدر تهز مرة وحدة.",
+"Serie descendente: más ayuda y sin descanso.": "دروب سيت: مساعدة كثر وبلا راحة.",
+"pones más ayuda y sigues sin descansar.": "كتزيد المساعدة وكتكمّل بلا راحة.",
+"{n} rep": "{n} ريب",
+"Intenta sumar una repetición con buena técnica.": "حاول تزيد ريب وحدة بتقنية مزيانة."
 };

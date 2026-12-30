@@ -3912,5 +3912,9 @@ TRADUCCIONES.en = {
 "{n} serie efectiva": "{n} effective set",
 "★ Récord": "★ Record",
 "Tu 1RM estimado": "Your estimated 1RM",
-"Lo que podrías levantar una sola vez.": "What you could lift just once."
+"Lo que podrías levantar una sola vez.": "What you could lift just once.",
+"Serie descendente: más ayuda y sin descanso.": "Drop set: more assistance and no rest.",
+"pones más ayuda y sigues sin descansar.": "you add assistance and keep going without rest.",
+"{n} rep": "{n} rep",
+"Intenta sumar una repetición con buena técnica.": "Try to add one more rep with good technique."
 };

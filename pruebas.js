@@ -1193,6 +1193,61 @@ const PRUEBAS = [
     const p = puntosSerie(e, kilos, 8, hoy());
     return Math.abs(p - 50) < 3 || "Con " + kilos + " kg salen " + p + " puntos en vez de 50";
   }],
+  ["Progresión", "Una serie de descanso-pausa o descendente no frena la subida de peso", function () {
+    estadoPrueba();
+    const o = { series: 3, repMin: 8, repMax: 10, descanso: 90 };
+    for (const f of ["2026-10-01", "2026-10-04"]) {
+      const s = sesionPrueba(f, [["press-banca", [[60, 10], [60, 10], [60, 10], [60, 3], [47.5, 5]]]]);
+      const series = estado.sesiones[estado.sesiones.length - 1].ejercicios[0].series;
+      series[3].tipo = "rp"; series[4].tipo = "drop";
+    }
+    const r = recomendar("press-banca", o);
+    if (r.accion !== "subir" || r.peso !== 62.5) return r.accion + " " + r.peso + ": " + r.motivo;
+    const u = ultimaVez("press-banca");
+    if (u.series.length !== 3 || u.todas.length !== 5) return "Series: " + u.series.length + " y " + u.todas.length;
+    // La columna «Previa» compara cada serie normal con la suya, aunque haya una descendente en medio
+    const e = { id: "press-banca", series: [{}, { tipo: "drop" }, {}, {}, {}] };
+    const p = [0, 1, 2, 3, 4].map(function (i) { const x = seriePrevia(e, i); return x ? x.peso + "x" + x.reps : "-"; }).join(" ");
+    return p === "60x10 - 60x10 60x10 -" || "Previas: " + p;
+  }],
+  ["Progresión", "Si el salto de peso es grande, al llegar a las reps que pide Apix sí propone subir", function () {
+    estadoPrueba();
+    const o = { series: 3, repMin: 8, repMax: 10, descanso: 90 };
+    const con = function (reps) { estado.sesiones = []; for (const f of ["2026-10-01", "2026-10-04"]) sesionPrueba(f, [["curl-martillo", [[10, reps], [10, reps], [10, reps]]]]); return recomendar("curl-martillo", o); };
+    if (con(11).accion !== "mantener") return "Con 11 reps aún no toca";
+    const r = con(13);
+    return r.accion === "subir" && r.peso === 12 || "Con 13 reps: " + r.accion + " " + r.peso + ": " + r.motivo;
+  }],
+  ["Entreno", "La serie descendente siempre es más fácil: menos peso, o más ayuda en los asistidos", function () {
+    estadoPrueba();
+    const lat = buscarEj("elevaciones-laterales"), asis = buscarEj("dominadas-asistidas"), press = buscarEj("press-banca");
+    if (pesoDescendente(press, 100) !== 80) return "Press 100: " + pesoDescendente(press, 100);
+    if (pesoDescendente(lat, 4) !== 2) return "Laterales 4 kg: " + pesoDescendente(lat, 4);
+    if (pesoDescendente(lat, 2) !== 1) return "Laterales 2 kg: " + pesoDescendente(lat, 2);
+    const ayuda = pesoDescendente(asis, 20);
+    if (!(ayuda > 20 && ayuda < pesoCorporalActual() && ayuda % 5 === 0)) return "Ayuda desde 20 kg: " + ayuda;
+    return pesoDescendente(buscarEj("fondos"), 0) === null || "Sin peso no se puede bajar";
+  }],
+  ["Progresión", "Sin peso no dice «Mantén 0 kg»", function () {
+    estadoPrueba();
+    sesionPrueba("2026-10-01", [["fondos", [[0, 8], [0, 8], [0, 8]]]]);
+    const m = recomendar("fondos", { series: 3, repMin: 6, repMax: 12, descanso: 90 }).motivo;
+    return m === "Intenta sumar una repetición con buena técnica." || m;
+  }],
+  ["Entreno", "Una marca se escribe bien: con kilos, sin peso o con ayuda", function () {
+    const t = [textoMarca("press-banca", 62.5, 8), textoMarca("fondos", 0, 12), textoMarca("fondos", 10, 1), textoMarca("dominadas-asistidas", 20, 10), textoMarca("fondos", 0, 1)].join(" | ");
+    return t === "62,5 kg × 8 | 12 reps | 10 kg × 1 | 20 kg de ayuda × 10 | 1 rep" || t;
+  }],
+  ["Entreno", "Los avisos de peso usan coma y no preguntan por las libras si ya usas libras", function () {
+    estadoPrueba();
+    sesionPrueba("2026-10-01", [["dominadas-asistidas", [[40.5, 8]]], ["press-banca", [[40, 8]]]]);
+    const a = validarSerie("dominadas-asistidas", 17.3, 8).msg;
+    if (a !== "Es 23,2 kg menos de ayuda que tu mínimo (40,5 kg).") return a;
+    if (validarSerie("press-banca", 88, 8).msg.indexOf("libras") < 0) return "En kilos sí debe preguntar";
+    estado.ajustes.unidad = "lb";
+    const b = validarSerie("press-banca", 88, 8);
+    return b.nivel === "aviso" && b.msg.indexOf("libras") < 0 || b.msg;
+  }],
   ["2.6 Entreno", "El tipo de serie (drop set, rest-pause) se guarda al terminar", function () {
     estadoPrueba();
     estado.activa = { inicio: Date.now(), diaIndex: null, diaNombre: "Libre", ejercicios: [ejercicioParaSesion("curl-barra")] };

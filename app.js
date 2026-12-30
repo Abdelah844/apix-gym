@@ -1131,7 +1131,7 @@ function tarjetaEjercicio(ei) {
     lineaAjusteMaquina(e.id) +
     (BANCO[e.id] ? '<p class="small banco-linea">🪑 <span>' + BANCO[e.id][0] + '</span></p>' : "") +
     (AGARRE[e.id] ? '<p class="small banco-linea">✋ <span>' + TIPOS_AGARRE[AGARRE[e.id]].nombre + '</span></p>' : "") +
-    (record ? '<p class="small" style="color:var(--pr);font-weight:700">Récord: ' + numero(record.peso) + ' kg × ' + record.reps + '</p>' : "") + '</div>' +
+    (record ? '<p class="small" style="color:var(--pr);font-weight:700">Récord: ' + textoMarca(e.id, record.peso, record.reps) + '</p>' : "") + '</div>' +
     '<div class="stack tight" style="gap:6px"><button class="icon-btn sm fav' + (estado.favoritos.includes(e.id) ? " on" : "") + '" data-act="fav-sesion" data-a="' + e.id + '" aria-label="' + (estado.favoritos.includes(e.id) ? "Quitar de favoritos" : "Añadir a favoritos") + '">' + (estado.favoritos.includes(e.id) ? "★" : "☆") + '</button>' +
     '<button class="icon-btn sm" data-act="info-ej" data-a="' + e.id + '" aria-label="Cómo se hace">' + I.info + '</button></div></div>' +
     // Reemplazar a la vista: por si la máquina está ocupada o no la hay en tu gimnasio
@@ -1168,14 +1168,13 @@ function tarjetaEjercicio(ei) {
   }
 
   // Tabla de series: cada fila se edita directamente y se completa con ✓
-  const ultima = ultimaVez(e.id);
   const paso = pasoPeso(ej);
   h += (ej.asistido ? '<p class="small" style="color:var(--warn);margin-top:10px">Los kg son ayuda: cuantos menos, más difícil.</p>' : "") +
     (ayudaPesoVisible(ej) ? '<div class="ayuda-registro"><span>ⓘ ' + comoApuntar(ej).corto + '</span><button class="btn-txt small" data-act="guia-series">¿Cómo se apunta?</button></div>' : "") +
     '<div class="tabla-series series-lista" role="table" aria-label="Series de ' + esc(ej.nombre) + '">' +
     '<div class="ts-cab" role="row"><span>Serie</span><span>Previa</span><span>' + (ej.asistido ? "Ayuda" : "Kg") + '</span><span>Reps</span><span></span></div>';
   e.series.forEach(function (x, j) {
-    const previa = ultima && ultima.series[j] ? numero(ultima.series[j].peso) + "×" + ultima.series[j].reps : "—";
+    const antes = seriePrevia(e, j), previa = antes ? numero(antes.peso) + "×" + antes.reps : "—";
     const clase = (x.hecha ? " done" : "") + (j === si ? " foco" : "") + (serieMarcada === ei + "-" + j ? " recien" : "");
     h += '<div class="serie-fila ts-fila' + clase + '" role="row">' +
       '<button class="n" data-act="foco-serie" data-a="' + ei + '" data-b="' + j + '" aria-label="Serie ' + (j + 1) + '">' + (ETIQUETA_TIPO[x.tipo] || (j + 1)) + '</button>' +
@@ -1192,7 +1191,7 @@ function tarjetaEjercicio(ei) {
         '<button data-act="paso" data-a="' + ei + '" data-b="' + j + '" data-c="reps:1">+1 rep</button></div>' +
         (usaBarraOlimpica(ej) ? '<p class="muted small ts-nota discos-linea" data-no-traducir>' + esc(textoDiscos(x.peso)) + '</p>' : '') +
         (e.series.length > 1 ? '<button class="btn-txt small btn-danger borrar-serie" data-act="borrar-serie" data-a="' + ei + '" data-b="' + j + '">🗑 Borrar serie ' + (j + 1) + '</button>' : '');
-      if (x.tipo) h += '<p class="muted small ts-nota">' + (x.tipo === "drop" ? "Serie descendente: menos peso y sin descanso." : "Descanso-pausa: 15 s y las reps que puedas.") + '</p>';
+      if (x.tipo) h += '<p class="muted small ts-nota">' + (x.tipo === "drop" ? (ej.asistido ? "Serie descendente: más ayuda y sin descanso." : "Serie descendente: menos peso y sin descanso.") : "Descanso-pausa: 15 s y las reps que puedas.") + '</p>';
     }
     if (x.error) h += '<p class="err small ts-nota">' + esc(x.error) + '</p>';
     else if (x.sospechosa && !x.confirmada) h += '<div class="row small ts-nota" style="color:var(--warn)"><span class="grow">⚠ ' + esc(x.aviso) + '</span><button class="btn-txt small" data-act="confirmar-serie" data-a="' + ei + '" data-b="' + j + '">Es correcto</button></div>';
@@ -1203,9 +1202,12 @@ function tarjetaEjercicio(ei) {
       (ei < a.ejercicios.length - 1 ? '<button class="btn" data-act="ir-ej" data-a="' + (ei + 1) + '">Siguiente ejercicio →</button>' : '<button class="btn" data-act="terminar">Terminar entreno</button>') + '</div>';
   const especialPendiente = e.series.some(function (x) { return x.tipo && !x.hecha; });
   if (hechasEj > 0 && !especialPendiente) {
-    h += '<div class="tools series-botones"><button class="btn-sec small" data-act="drop-set" data-a="' + ei + '">+ Serie descendente</button>' +
+    // Sin peso no hay nada que bajar: ahí solo sale descanso-pausa
+    const ultimaHecha = e.series.filter(function (x) { return x.hecha; }).pop();
+    const sePuedeBajar = pesoDescendente(ej, ultimaHecha.peso) !== null;
+    h += '<div class="tools series-botones">' + (sePuedeBajar ? '<button class="btn-sec small" data-act="drop-set" data-a="' + ei + '">+ Serie descendente</button>' : "") +
       '<button class="btn-sec small" data-act="rest-pause" data-a="' + ei + '">+ Descanso-pausa</button></div>' +
-      '<p class="muted small ayuda-tipos"><b>Descendente:</b> bajas el peso y sigues sin descansar. <b>Descanso-pausa:</b> 15 s de pausa y más reps con el mismo peso.</p>';
+      '<p class="muted small ayuda-tipos">' + (sePuedeBajar ? (ej.asistido ? '<b>Descendente:</b> pones más ayuda y sigues sin descansar. ' : '<b>Descendente:</b> bajas el peso y sigues sin descansar. ') : "") + '<b>Descanso-pausa:</b> 15 s de pausa y más reps con el mismo peso.</p>';
   }
 
   // Historial rápido del ejercicio
@@ -1213,7 +1215,7 @@ function tarjetaEjercicio(ei) {
   for (let k = 0; k < 3; k++) { const u = ultimaVez(e.id, k); if (u) historial.push(u); }
   if (historial.length) {
     h += '<div class="historial-rapido"><p class="label">Últimas veces</p>' + historial.map(function (u) {
-      return '<p class="small num"><span class="muted">' + fechaBonita(u.fecha) + '</span> ' + u.series.map(function (x) { return numero(x.peso) + '×' + x.reps; }).join(" · ") + '</p>';
+      return '<p class="small num"><span class="muted">' + fechaBonita(u.fecha) + '</span> ' + u.todas.map(function (x) { return numero(x.peso) + '×' + x.reps; }).join(" · ") + '</p>';
     }).join("") + '</div>';
   }
 
@@ -1264,7 +1266,7 @@ function textoSiguiente() {
   const si = serieEnFoco(e);
   if (si < 0) return "¡Entreno completado! Pulsa Terminar.";
   const s = e.series[si];
-  return buscarEj(e.id).nombre + " · " + (s.tipo === "drop" ? "serie descendente" : (s.tipo === "rp" ? "descanso-pausa" : "serie " + (si + 1))) + " · " + numero(s.peso) + " kg × " + s.reps;
+  return buscarEj(e.id).nombre + " · " + (s.tipo === "drop" ? "serie descendente" : (s.tipo === "rp" ? "descanso-pausa" : "serie " + (si + 1))) + " · " + textoMarca(e.id, s.peso, s.reps);
 }
 
 // Guarda una copia de la sesión antes de cambiarla (para Deshacer)
@@ -2436,7 +2438,7 @@ function perfilSocialHtml(id) {
     (mio ? '<div class="grid2" style="width:100%"><button class="btn small" data-act="editar-perfil-social">✏️ Editar</button><button class="btn-sec small" data-act="social-invitar">Compartir</button></div>' : "") + '</div>';
   const marcas = p.marcas || [];
   if (marcas.length) h += '<div class="card"><h3>' + (mio ? "Tus mejores marcas" : "Sus mejores marcas") + '</h3><div class="list">' + marcas.map(function (r) {
-    return '<div class="item"><div class="grow"><span class="name small">' + esc(r.n) + '</span></div><span class="num">' + String(r.p).replace(".", ",") + ' kg × ' + r.r + '</span></div>';
+    return '<div class="item"><div class="grow"><span class="name small">' + esc(r.n) + '</span></div><span class="num">' + textoPesoReps(r.p, r.r) + '</span></div>';
   }).join("") + '</div></div>';
   // Cuadrícula con sus entrenos publicados
   const lista = mio ? socialNube.posts.filter(function (x) { return x.mio; }) : postsAmigo[id];
@@ -2482,7 +2484,7 @@ function hojaAmigo(id, mantener) {
     '<p class="muted small">🔥 Racha de ' + (p.racha || 0) + (p.racha === 1 ? ' semana · ' : ' semanas · ') + (p.entrenos || 0) + (p.entrenos === 1 ? ' entreno' : ' entrenos') + '</p></div></div>';
   const marcas = p.marcas || [];
   if (marcas.length) h += '<div class="card"><h3>Sus mejores marcas</h3><div class="list">' + marcas.map(function (r) {
-    return '<div class="item"><div class="grow"><span class="name small">' + esc(r.n) + '</span></div><span class="num">' + String(r.p).replace(".", ",") + ' kg × ' + r.r + '</span></div>';
+    return '<div class="item"><div class="grow"><span class="name small">' + esc(r.n) + '</span></div><span class="num">' + textoPesoReps(r.p, r.r) + '</span></div>';
   }).join("") + '</div></div>';
   h += '<div class="card"><h3>Actividad</h3><div>';
   const lista = postsAmigo[id];
@@ -2518,7 +2520,7 @@ function hojaPost(id, mantener) {
   for (const e of d.e) {
     const ej = buscarEj(e.i);
     h += '<div class="card stack tight"><div class="row between"><h3>' + esc(ej ? ej.nombre : e.i) + '</h3>' + ((d.p || []).indexOf(e.i) >= 0 ? '<span class="pill pr">Récord</span>' : "") + '</div>';
-    e.s.forEach(function (y, i) { h += '<div class="row between small"><span>Serie ' + (i + 1) + '</span><span class="num">' + String(y[0]).replace(".", ",") + ' kg × ' + y[1] + '</span></div>'; });
+    e.s.forEach(function (y, i) { h += '<div class="row between small"><span>Serie ' + (i + 1) + '</span><span class="num">' + textoPesoReps(y[0], y[1]) + '</span></div>'; });
     // Comparar su mejor serie con la tuya en ese ejercicio
     if (!x.mio && ej) {
       const suya = mejorDeLista(e.s);
@@ -3266,7 +3268,7 @@ function hojaSesion(id) {
   for (const e of s.ejercicios) {
     h += '<div class="card stack tight"><div class="row between"><h3>' + esc(buscarEj(e.id).nombre) + '</h3>' + (s.prs.includes(e.id) ? '<span class="pill pr">Récord</span>' : "") + '</div>';
     e.series.forEach(function (x, i) {
-      h += '<div class="row between small' + (x.hecha ? "" : " muted") + '"><span>Serie ' + (i + 1) + (x.hecha ? "" : " (no hecha)") + '</span><span class="num">' + numero(x.peso) + ' kg × ' + x.reps + (x.rpe ? ' · esfuerzo ' + String(x.rpe).replace(".", ",") + ' de 10' : "") + '</span></div>';
+      h += '<div class="row between small' + (x.hecha ? "" : " muted") + '"><span>Serie ' + (i + 1) + (x.hecha ? "" : " (no hecha)") + '</span><span class="num">' + textoMarca(e.id, x.peso, x.reps) + (x.rpe ? ' · esfuerzo ' + String(x.rpe).replace(".", ",") + ' de 10' : "") + '</span></div>';
       if (x.hecha && !serieValida(x)) h += '<div class="row small" style="color:var(--warn)"><span class="grow">⚠ En revisión: ' + esc(x.aviso || "") + '</span><button class="btn-txt small" data-act="confirmar-historial" data-a="' + s.id + '" data-b="' + e.id + '" data-c="' + i + '">Es correcto</button></div>';
     });
     if (e.nota) h += '<p class="muted small">Nota: ' + esc(e.nota) + '</p>';

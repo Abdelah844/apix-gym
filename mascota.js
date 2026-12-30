@@ -553,7 +553,6 @@ function estancado(id) {
   // mejores[0] es la última sesión y mejores[2] la de hace tres
   return mejores[0] <= mejores[2] && mejores[1] <= mejores[2];
 }
-function kgTexto(n) { return String(Math.round(n * 100) / 100).replace(".", ","); }
 // Entrenador: frase del día con el objetivo del primer ejercicio que toca, o un aviso si te has estancado
 function tocaConsejo() { return new Date().getHours() % 2 === 1; }   // horas impares: consejo; pares: tu objetivo
 function consejoEntrenador(fecha) {
@@ -598,7 +597,7 @@ const FRASES_ENTRENADOR = {
   arriba: "Serie {n}: {reps} reps, el máximo. Si completas todas así, la próxima vez sube peso.",
   abajo: "Serie {n}: {reps} reps, por debajo de {min}. Descansa bien antes de la siguiente.",
   ejercicio: "Ejercicio terminado. Volumen: {kg} kg en {series} series.",
-  record: "Récord personal|{peso} kg × {reps}. 1RM estimado: {rm} kg.",
+  record: "Récord personal|{marca}. 1RM estimado: {rm} kg.",
   finDescanso: "Descanso terminado. Respira y concéntrate en la técnica.",
   fin: "Entreno registrado. Ahora proteína y descanso.",
   resumenCompleto: "Plan cumplido: {series} series y {kg} kg de volumen total.",
