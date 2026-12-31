@@ -55,7 +55,7 @@ async function reducirFoto(archivo) {
 // Tarjeta de la pestaña Cuerpo (las fotos se cargan después, porque leerlas tarda un poco)
 function htmlFotosProgreso() {
   return '<div class="card stack"><h3>Fotos de progreso</h3>' +
-    '<p class="muted small">Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil.</p>' +
+    '<p class="muted small">Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil: si borras la app, se pierden.</p>' +
     '<label class="btn-sec">📷 Añadir foto<input type="file" accept="image/*" data-foto-nueva hidden></label>' +
     '<div id="zonaFotos"><p class="muted small">Cargando fotos…</p></div></div>';
 }

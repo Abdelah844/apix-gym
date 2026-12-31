@@ -3882,13 +3882,12 @@ function avisoMudanzaHtml() {
 }
 
 function hojaMudanza() {
-  const pasos = ["Abre la app nueva y añádela a la pantalla de inicio.", "Ábrela desde su icono e inicia sesión con tu correo y tu contraseña. Tus entrenos aparecerán solos.", "Activa los avisos y borra esta app."];
+  const pasos = ["Abre la app nueva y añádela a la pantalla de inicio.", "Ábrela desde su icono e inicia sesión con tu correo y tu contraseña. Tus entrenos aparecerán solos.", "Si tienes fotos de progreso, guárdalas en tu galería: al borrar esta app se pierden.", "Activa los avisos y, cuando lo tengas todo, borra esta app."];
   if (!conectado()) pasos.unshift("Crea una cuenta gratis aquí. Así tus entrenos se guardan en la nube y podrás llevártelos.");
   let lista = "";
   pasos.forEach(function (p, i) { lista += '<div class="row" style="align-items:flex-start;gap:12px"><b class="num" style="color:var(--accent)">' + (i + 1) + '</b><p class="grow">' + p + '</p></div>'; });
   abrirHoja(cabeceraHoja("Nos hemos mudado", "Dirección nueva") + '<div class="stack">' +
     '<p><b data-no-traducir>apixgym.pages.dev</b></p>' + lista +
-    '<p class="muted small">Las fotos de progreso no se pasan solas: guárdalas antes de borrar esta app.</p>' +
     (conectado() ? '<button class="btn full" data-act="mudanza-ir">Abrir la app nueva</button>'
       : '<button class="btn full" data-act="abrir-cuenta" data-a="crear">Crear cuenta gratis</button><button class="btn-txt" data-act="ajustes-seccion" data-a="datos">Prefiero llevarme una copia en un archivo</button>') +
     '</div>');

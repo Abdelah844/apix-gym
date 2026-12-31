@@ -3947,4 +3947,7 @@ TRADUCCIONES.en = {
 "Velocidad": "Speed",
 "{n} km/h": "{n} km/h",
 "{n} mi/h": "{n} mph",
+"Si tienes fotos de progreso, guárdalas en tu galería: al borrar esta app se pierden.": "If you have progress photos, save them to your gallery: they are lost if you delete this app.",
+"Activa los avisos y, cuando lo tengas todo, borra esta app.": "Turn on notifications and, once you have everything, delete this app.",
+"Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil: si borras la app, se pierden.": "One photo a month, with the same light and pose. They are only saved on this phone: if you delete the app, they are lost.",
 };

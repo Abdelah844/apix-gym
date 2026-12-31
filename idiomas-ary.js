@@ -3947,4 +3947,7 @@ TRADUCCIONES.ary = {
 "Velocidad": "السرعة",
 "{n} km/h": "{n} كلم/س",
 "{n} mi/h": "{n} ميل/س",
+"Si tienes fotos de progreso, guárdalas en tu galería: al borrar esta app se pierden.": "إلا عندك تصاور ديال التقدم، سجلهم فالمعرض ديالك: إلا مسحتي هاد التطبيق غادي يضيعو.",
+"Activa los avisos y, cuando lo tengas todo, borra esta app.": "شعل الإشعارات، ومني يكون عندك كلشي، مسح هاد التطبيق.",
+"Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil: si borras la app, se pierden.": "تصويرة وحدة فالشهر، بنفس الضو ونفس الوقفة. كيتسجلو غير فهاد التيليفون: إلا مسحتي التطبيق، كيضيعو.",
 };
