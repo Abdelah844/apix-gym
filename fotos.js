@@ -93,6 +93,7 @@ async function pintarFotos() {
   let todas;
   try { todas = await listarFotos(); }
   catch (e) { zona.innerHTML = '<p class="muted small">Este navegador no deja guardar fotos.</p>'; return; }
+  if (!zona.isConnected) return;         // mientras se leían, has cambiado de pestaña o de lado
   // Se preparan ya los archivos: el iPhone solo deja compartir si se hace justo al pulsar el botón
   fotosCompartir = todas.map(function (f, i) { return new File([f.blob], "apix-" + f.fecha + "-" + ladoDeFoto(f) + "-" + (i + 1) + ".jpg", { type: "image/jpeg" }); });
   $("fotosGuardar").hidden = !todas.length;
