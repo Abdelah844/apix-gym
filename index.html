@@ -119,6 +119,8 @@ p { margin: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .grid2 > *, .grid3 > * { min-width: 0; }
+.cardio-casillas .card { padding-inline: 12px; }
+.cardio-casillas .label { letter-spacing: .04em; }
 .demo-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); padding: 4px 9px; border-radius: 99px; }
 
 /* Botones */
@@ -1053,6 +1055,8 @@ img.foto-fallida { visibility: hidden; }
 @media (max-width: 380px) {
   .set-h, .set { grid-template-columns: 22px minmax(0,1fr) 54px 46px 42px 38px; gap: 4px; }
   .grid3 .big-num { font-size: 1.25rem; }
+  .cardio-casillas .card { padding-inline: 10px; }
+  .cardio-casillas .label { font-size: .64rem; letter-spacing: .02em; }
 }
 </style>
 

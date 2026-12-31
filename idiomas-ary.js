@@ -3943,5 +3943,8 @@ TRADUCCIONES.ary = {
 "Llevas {n} de {n} días esta semana. Con {n} más, la racha sigue.": "تدربتي {n} من {n} أيام هاد السيمانة. ب {n} كثر، السلسلة كتكمل.",
 "Llevas {n} de {n} días esta semana.": "تدربتي {n} من {n} أيام هاد السيمانة.",
 "Llevas {n} de {n} día esta semana. Con {n} más, la racha sigue.": "تدربتي {n} من {n} نهار هاد السيمانة. ب {n} كثر، السلسلة كتكمل.",
-"Llevas {n} de {n} día esta semana.": "تدربتي {n} من {n} نهار هاد السيمانة."
+"Llevas {n} de {n} día esta semana.": "تدربتي {n} من {n} نهار هاد السيمانة.",
+"Velocidad": "السرعة",
+"{n} km/h": "{n} كلم/س",
+"{n} mi/h": "{n} ميل/س",
 };

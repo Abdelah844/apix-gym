@@ -63,13 +63,15 @@ function textoCardio(c) {
   return partes.join(" · ");
 }
 
-// Lo mismo, pero cada trozo en su <span> para que el traductor lo entienda
-function cardioHtml(c) {
+// Lo mismo, pero cada trozo en su <span> para que el traductor lo entienda.
+// conVelocidad: añade al final "14,8 km/h" (solo al abrir un entreno)
+function cardioHtml(c, conVelocidad) {
   const tipo = buscarCardio(c.id);
   const partes = ['<span>' + (tipo ? tipo.nombre : c.id) + '</span>', '<span>' + c.min + ' min</span>'];
   if (c.km) partes.push('<span>' + distTexto(c.km) + '</span>');
   if (c.nivel) partes.push('<span>nivel ' + c.nivel + '</span>');
   if (c.inc) partes.push('<span>' + String(c.inc).replace(".", ",") + ' %</span>');
+  if (conVelocidad && velocidadTexto(c)) partes.push('<span>' + velocidadTexto(c) + '</span>');
   return partes.join(" · ");
 }
 
@@ -78,6 +80,12 @@ function velocidadVista(c) {
   if (!c.km || !c.min) return null;
   const distancia = usaMillas() ? c.km * KM_A_MI : c.km;
   return Math.round(distancia / (c.min / 60) * 10) / 10;
+}
+
+// "14,8 km/h", o "" si no hay distancia
+function velocidadTexto(c) {
+  const v = velocidadVista(c);
+  return v ? String(v).replace(".", ",") + " " + unidadDistancia() + "/h" : "";
 }
 
 // Minutos que tardas en hacer 1 km (o 1 milla): "5:21". Solo corriendo o andando
@@ -160,7 +168,13 @@ function totalCardio(s) {
     min += c.min;
     km += c.km || 0;
   }
-  return { min: min, km: Math.round(km * 10) / 10 };
+  return { min: min, km: Math.round(km * 100) / 100 };
+}
+
+// Si el entreno es un único cardio, ese cardio (su velocidad va en una casilla). Si no, null:
+// la velocidad de bici y correr juntos no diría nada
+function cardioUnico(s) {
+  return s.ejercicios.length === 0 && s.cardio && s.cardio.length === 1 ? s.cardio[0] : null;
 }
 
 // ¿Es un entreno solo de cardio (sin pesas)?

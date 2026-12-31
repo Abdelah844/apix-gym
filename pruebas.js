@@ -1696,6 +1696,24 @@ const PRUEBAS = [
     estado.ajustes.unidadDistancia = "km";
     return bien || "Millas mal: " + velocidadVista(m) + " " + ritmoVista(m);
   }],
+  ["3.4 Cardio", "Al abrir un entreno sale la velocidad y la distancia sin redondear de más", function () {
+    estadoPrueba();
+    const bici = crearCardio("bici", "10", "2,47", "", ""), correr = crearCardio("correr", "20", "3,1", "", "");
+    if (velocidadTexto(bici) !== "14,8 km/h") return "Velocidad mal: " + velocidadTexto(bici);
+    if (velocidadTexto(crearCardio("bici", "10", "", "", "")) !== "") return "Sin distancia no hay velocidad";
+    if (totalCardio({ cardio: [bici] }).km !== 2.47) return "Redondea la distancia: " + totalCardio({ cardio: [bici] }).km;
+    if (totalCardio({ cardio: [bici, correr] }).km !== 5.57) return "Suma mal: " + totalCardio({ cardio: [bici, correr] }).km;
+    // La casilla de velocidad solo sale con un cardio y sin pesas; si no, va en la línea de cada cardio
+    if (cardioUnico({ ejercicios: [], cardio: [bici] }) !== bici) return "Con un solo cardio debería salir la casilla";
+    if (cardioUnico({ ejercicios: [], cardio: [bici, correr] }) !== null) return "Con dos cardios no se mezclan velocidades";
+    if (cardioUnico({ ejercicios: [{}], cardio: [bici] }) !== null) return "Con pesas no hay casillas de cardio";
+    if (!cardioHtml(correr, true).includes("<span>9,3 km/h</span>")) return "Falta en la línea: " + cardioHtml(correr, true);
+    if (cardioHtml(correr).includes("km/h")) return "En los demás sitios la línea no cambia";
+    estado.ajustes.unidadDistancia = "mi";
+    const m = velocidadTexto(crearCardio("correr", "30", "3", "", ""));
+    estado.ajustes.unidadDistancia = "km";
+    return m === "6 mi/h" || "Millas mal: " + m;
+  }],
   ["3.4 Cardio", "Compara con la última vez: velocidad si es comparable y, si no, minutos", function () {
     estadoPrueba();
     const antes = crearCardio("cinta-correr", "30", "5,3", "", "");

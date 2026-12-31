@@ -3943,5 +3943,8 @@ TRADUCCIONES.fr = {
 "Llevas {n} de {n} días esta semana. Con {n} más, la racha sigue.": "Tu t’es entraîné {n} jour sur {n} cette semaine. Encore {n} et ta série continue.",
 "Llevas {n} de {n} días esta semana.": "Jours d’entraînement cette semaine : {n} sur {n}.",
 "Llevas {n} de {n} día esta semana. Con {n} más, la racha sigue.": "Tu t’es entraîné {n} jour sur {n} cette semaine. Encore {n} et ta série continue.",
-"Llevas {n} de {n} día esta semana.": "Jours d’entraînement cette semaine : {n} sur {n}."
+"Llevas {n} de {n} día esta semana.": "Jours d’entraînement cette semaine : {n} sur {n}.",
+"Velocidad": "Vitesse",
+"{n} km/h": "{n} km/h",
+"{n} mi/h": "{n} mi/h",
 };

@@ -3246,19 +3246,21 @@ function pintarListaGim() {
 function hojaSesion(id) {
   const s = estado.sesiones.find(function (x) { return x.id === id; });
   if (!s) return;
-  const tc = totalCardio(s);
+  const tc = totalCardio(s), unico = cardioUnico(s);
+  const velocidad = unico ? velocidadVista(unico) : null;
   let h = cabeceraHoja(esc(s.diaNombre), fechaBonita(s.fecha)) + '<div class="stack">';
   if (s.ejercicios.length) {
     h += '<div class="grid3"><div class="card"><p class="label">Duración</p><div class="big-num num">' + s.duracion + '</div><p class="muted small">min</p></div>' +
       '<div class="card"><p class="label">Series efectivas</p><div class="big-num num">' + s.seriesEfectivas + '</div>' + (s.enRevision ? '<p class="muted small">+' + s.enRevision + ' en revisión</p>' : "") + '</div>' +
       '<div class="card"><p class="label">Peso total levantado</p><div class="big-num num">' + miles(pesoVista(s.volumen)) + '</div><p class="muted small">' + unidadPeso() + ' (sin peso corporal)</p></div></div>';
   } else {
-    h += '<div class="grid2"><div class="card"><p class="label">Cardio</p><div class="big-num num">' + tc.min + '</div><p class="muted small">min</p></div>' +
-      '<div class="card"><p class="label">Distancia</p><div class="big-num num">' + (tc.km ? String(distVista(tc.km)).replace(".", ",") : "—") + '</div><p class="muted small">' + unidadDistancia() + '</p></div></div>';
+    h += '<div class="' + (velocidad ? "grid3 cardio-casillas" : "grid2") + '"><div class="card"><p class="label">Cardio</p><div class="big-num num">' + tc.min + '</div><p class="muted small">min</p></div>' +
+      '<div class="card"><p class="label">Distancia</p><div class="big-num num">' + (tc.km ? String(distVista(tc.km)).replace(".", ",") : "—") + '</div><p class="muted small">' + unidadDistancia() + '</p></div>' +
+      (velocidad ? '<div class="card"><p class="label">Velocidad</p><div class="big-num num">' + String(velocidad).replace(".", ",") + '</div><p class="muted small">' + unidadDistancia() + '/h</p></div>' : "") + '</div>';
   }
   if (tc.min) {
     h += '<div class="card stack tight"><h3>🏃 Cardio</h3>' + s.cardio.map(function (c, i) {
-      return '<div class="row between small"><span>' + cardioHtml(c) + '</span>' +
+      return '<div class="row between small"><span>' + cardioHtml(c, !unico) + '</span>' +
         (s.ejercicios.length || s.cardio.length > 1 ? '<button class="btn-txt small btn-danger" data-act="quitar-cardio-sesion" data-a="' + s.id + '" data-b="' + i + '">Quitar</button>' : "") + '</div>';
     }).join("") + '</div>';
   }

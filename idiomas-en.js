@@ -3943,5 +3943,8 @@ TRADUCCIONES.en = {
 "Llevas {n} de {n} días esta semana. Con {n} más, la racha sigue.": "You’ve trained {n} of {n} days this week. {n} more and your streak continues.",
 "Llevas {n} de {n} días esta semana.": "{n} of {n} days trained this week.",
 "Llevas {n} de {n} día esta semana. Con {n} más, la racha sigue.": "You’ve trained {n} of {n} day this week. {n} more and your streak continues.",
-"Llevas {n} de {n} día esta semana.": "{n} of {n} day trained this week."
+"Llevas {n} de {n} día esta semana.": "{n} of {n} day trained this week.",
+"Velocidad": "Speed",
+"{n} km/h": "{n} km/h",
+"{n} mi/h": "{n} mph",
 };
