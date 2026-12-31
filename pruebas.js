@@ -365,6 +365,19 @@ const PRUEBAS = [
     sesionPrueba("2026-02-01", [["press-banca", [[60, 8]]]]);
     return progresoReto({ tipo: "entrenos", meta: 5, inicio: "2026-01-05", fin: "2026-01-31" }) === 1 || "Contó " + progresoReto({ tipo: "entrenos", meta: 5, inicio: "2026-01-05", fin: "2026-01-31" });
   }],
+  ["Retos", "Dos entrenos el mismo día cuentan como uno, igual que en la racha", function () {
+    estadoPrueba();
+    estado.sesiones = [];
+    guardarCardioSuelto(crearCardio("bici", "10", "", "", ""));
+    const copia = JSON.parse(JSON.stringify(estado.sesiones[0]));
+    copia.id = "otra";
+    estado.sesiones.push(copia);
+    const reto = { tipo: "entrenos", meta: 5, inicio: hoy(), fin: sumarDias(hoy(), 7) };
+    if (sesionesValidas().length !== 2) return "La prueba necesita dos entrenos: " + sesionesValidas().length;
+    if (progresoReto(reto) !== 1) return "El mismo día cuenta " + progresoReto(reto);
+    copia.fecha = sumarDias(hoy(), 1);
+    return progresoReto(reto) === 2 || "Dos días distintos cuentan " + progresoReto(reto);
+  }],
   ["Retos", "La mejora de un reto se calcula con datos reales", function () {
     estadoPrueba();
     sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]]]);

@@ -2348,7 +2348,8 @@ const TIPOS_RETO = {
 
 function progresoReto(r) {
   const ses = sesionesValidas().filter(function (s) { return s.fecha >= r.inicio && s.fecha <= r.fin; });
-  if (r.tipo === "entrenos") return ses.length;
+  // Cuentan días distintos, como en la racha: dos entrenos el mismo día son uno
+  if (r.tipo === "entrenos") return new Set(ses.map(function (s) { return s.fecha; })).size;
   if (r.tipo === "record") return ses.reduce(function (t, s) { return t + s.prs.length; }, 0);
   if (r.tipo === "rutina") return ses.filter(function (s) { return s.diaIndex !== undefined && s.diaIndex !== null; }).length;
   if (r.tipo === "constancia") {
