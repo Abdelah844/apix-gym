@@ -392,7 +392,7 @@ function pintarRegistro() {
 
 function pintarInicio() {
   const p = estado.perfil;
-  const semana = sesionesPorSemana()[lunesDe(hoy())] || 0;
+  const semana = diasPorSemana()[lunesDe(hoy())] || 0;
   const pg = puntosGlobal();
   const rg = pg === null ? null : rangoDePuntos(pg);
   const ultima = estado.sesiones[estado.sesiones.length - 1];
@@ -482,7 +482,7 @@ function pintarInicio() {
   h += '<div class="card stack tight"><div class="row between"><div><p class="label">Racha de constancia</p>' +
     '<div class="row" style="gap:6px;align-items:baseline"><span class="big-num num" style="color:var(--fire)">' + rachaSemanas() + '</span><span class="muted">' + plural(rachaSemanas(), "semana", "semanas") + '</span>' +
       (diasDeRacha() ? '<span class="racha-dias ' + llamaDeRacha(diasDeRacha()).clase + '"><span class="llama-emoji">🔥</span> <b class="num">' + diasDeRacha() + '</b> ' + (diasDeRacha() === 1 ? "día" : "días") + '</span>' : "") + '</div>' +
-    '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal(), rachaSemanas()) + '</p></div>' +
+    '<p class="muted small">' + textoRachaSemana(semana, p.dias, minimoSemanal(), rachaSemanas(), rachaPosible()) + '</p></div>' +
     anilloSemana(semana, p.dias, minimoSemanal()) + '</div>' +
     '<div class="week">' + semanaHtml + '</div>' +
     '<button class="row rango-fila" data-tab="rangos" style="text-align:left">' + insignia(rg, "") +
@@ -960,12 +960,13 @@ function anilloSemana(hechos, meta, minimo) {
     '<div class="anillo-num"><span class="num"><b>' + hechos + '</b><span class="muted">/' + meta + '</span></span><span class="label">' + (aSalvo ? "✓ A salvo" : "Semana") + '</span></div></div>';
 }
 
+const SEMANA_SIN_TIEMPO = "Esta semana ya no llegas al mínimo. El lunes empiezas de nuevo.";
 // Frase bajo la racha: cuánto falta para salvarla (o para empezarla, si aún no hay racha), o que ya está a salvo
-function textoRachaSemana(hechos, meta, minimo, racha) {
+function textoRachaSemana(hechos, meta, minimo, racha, posible) {
   const faltan = minimo - hechos;
   const extra = meta - hechos;
-  if (faltan === 1) return racha > 0 ? "Te falta 1 entreno para salvar la racha." : "Te falta 1 entreno para empezar tu racha.";
-  if (faltan > 1) return racha > 0 ? "Te faltan " + faltan + " entrenos para salvar la racha." : "Te faltan " + faltan + " entrenos para empezar tu racha.";
+  if (faltan > 0 && !posible) return SEMANA_SIN_TIEMPO;
+  if (faltan > 0) return "Te falta entrenar " + faltan + plural(faltan, " día", " días") + (racha > 0 ? " para salvar la racha." : " para empezar tu racha.");
   if (extra === 1) return "Racha a salvo. El otro entreno es extra.";
   if (extra > 1) return "Racha a salvo. Los otros " + extra + " son extra.";
   return "Racha a salvo. ¡Semana completa!";
@@ -1024,19 +1025,20 @@ function resumenSemanaApixHtml() {
   // Músculos principales que no has trabajado esta semana
   const tocados = {};
   for (const s of semana) for (const e of s.ejercicios) if (e.series.some(function (x) { return x.hecha; })) tocados[buscarEj(e.id).grupo] = true;
+  const hechos = diasPorSemana(semana)[lunes] || 0;             // días distintos
   const olvidados = GRUPOS_PRINCIPALES.filter(function (g) { return !tocados[g]; }).map(function (g) { return GRUPOS[g].toLowerCase(); });
   const frases = [];
   // 1. Cómo ha ido
   if (!semana.length) frases.push(dS === 1 ? "La semana pasada no entrenaste. No pasa nada: lo importante es volver." : "Esta semana no has entrenado. No pasa nada: lo importante es volver.");
-  else if (semana.length >= meta) frases.push("¡Semana cumplida! " + semana.length + " de " + meta + " entrenos" + (records ? " y " + records + (records === 1 ? " récord." : " récords.") : "."));
-  else frases.push("Has entrenado " + semana.length + " de " + meta + " días" + (records ? " y has batido " + records + (records === 1 ? " récord." : " récords.") : "."));
+  else if (hechos >= meta) frases.push("¡Semana cumplida! " + hechos + " de " + meta + " días" + (records ? " y " + records + (records === 1 ? " récord." : " récords.") : "."));
+  else frases.push("Has entrenado " + hechos + " de " + meta + " días" + (records ? " y has batido " + records + (records === 1 ? " récord." : " récords.") : "."));
   // 2. Qué ha mejorado o qué ha faltado
   if (semana.length && anterior.length && kilos(semana) > kilos(anterior) * 1.05) frases.push("Has movido un " + Math.round((kilos(semana) / kilos(anterior) - 1) * 100) + " % más de peso que la semana anterior.");
   else if (semana.length && olvidados.length && olvidados.length <= 4) frases.push("Te ha faltado trabajar: " + olvidados.join(", ") + ".");
   // 3. El plan
-  if (dS === 1) frases.push(semana.length >= meta ? "Esta semana, a por lo mismo: " + meta + " días." : "Esta semana: " + meta + " días. ¡Tú puedes!");
-  else frases.push(semana.length >= meta ? "La que viene, a por lo mismo: " + meta + " días." : "Para la que viene: " + meta + " días. ¡Tú puedes!");
-  return '<div class="card resumen-semana">' + apixSVG(semana.length >= meta ? "orgulloso" : "anima", "s") +
+  if (dS === 1) frases.push(hechos >= meta ? "Esta semana, a por lo mismo: " + meta + " días." : "Esta semana: " + meta + " días. ¡Tú puedes!");
+  else frases.push(hechos >= meta ? "La que viene, a por lo mismo: " + meta + " días." : "Para la que viene: " + meta + " días. ¡Tú puedes!");
+  return '<div class="card resumen-semana">' + apixSVG(hechos >= meta ? "orgulloso" : "anima", "s") +
     '<div class="grow stack tight"><div class="row between"><p class="label">Tu semana con Apix</p><button class="btn-txt small cerrar-x" data-act="cerrar-semana-apix" aria-label="Cerrar">✕</button></div>' +
     frases.map(function (f) { return '<p class="small">' + esc(f) + '</p>'; }).join("") + '</div></div>';
 }
@@ -1991,7 +1993,7 @@ let perfilSocial = "yo";          // de quién es el perfil abierto ("yo" o el i
 // Naranja: esta semana ya cuenta, la racha está a salvo.
 // Gris con un punto amarillo: aún te faltan entrenos esta semana para no perderla.
 function estadoRacha() {
-  const hechos = sesionesPorSemana()[lunesDe(hoy())] || 0;
+  const hechos = diasPorSemana()[lunesDe(hoy())] || 0;
   const minimo = minimoSemanal();
   return { dias: diasDeRacha(), semanas: rachaSemanas(), hechos: hechos, minimo: minimo, faltan: Math.max(0, minimo - hechos) };
 }
@@ -2018,7 +2020,7 @@ function rachaArribaHtml() {
 
 function rachaAvisoHtml() {
   const r = estadoRacha();
-  if (r.faltan === 0 || r.semanas === 0) return "";
+  if (r.faltan === 0 || r.semanas === 0 || !rachaPosible()) return "";
   // De lunes a jueves ya te lo recuerda Apix: el aviso amarillo solo sale de viernes a domingo
   const diaSemana = (new Date().getDay() + 6) % 7;     // 0 = lunes … 6 = domingo
   if (diaSemana < 4) return "";
@@ -2038,8 +2040,9 @@ function hojaRacha() {
   });
   let mensaje;
   if (r.faltan === 0) mensaje = "Esta semana ya cuenta. ¡Racha a salvo!";
-  else mensaje = "Llevas " + r.hechos + " de " + r.minimo + " " + plural(r.minimo, "entreno", "entrenos") + " esta semana. Con " + r.faltan + " más, la racha sigue.";
-  if (r.dias === 0) mensaje = "Llevas " + r.hechos + " de " + r.minimo + " " + plural(r.minimo, "entreno", "entrenos") + " esta semana.";
+  else mensaje = "Llevas " + r.hechos + " de " + r.minimo + " " + plural(r.minimo, "día", "días") + " esta semana. Con " + r.faltan + " más, la racha sigue.";
+  if (r.dias === 0) mensaje = "Llevas " + r.hechos + " de " + r.minimo + " " + plural(r.minimo, "día", "días") + " esta semana.";
+  if (r.faltan > 0 && !rachaPosible()) mensaje = SEMANA_SIN_TIEMPO;
   const llama = llamaDeRacha(r.dias);
   abrirHoja(cabeceraHoja("Tu racha", "Constancia") +
     '<div class="stack ' + llama.clase + '">' +
@@ -2049,7 +2052,7 @@ function hojaRacha() {
       siguienteLlamaHtml(r.dias) +
       '<div class="card stack tight"><h3>Esta semana</h3><div class="week semana-grande">' + semana + '</div>' +
         '<p' + (r.faltan === 0 ? ' style="color:var(--good);font-weight:700"' : "") + '>' + mensaje + '</p>' +
-        '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' ' + plural(r.minimo, "día", "días") + '.</p></div>' +
+        '<p class="muted small">Una semana cuenta si entrenas al menos ' + r.minimo + ' ' + plural(r.minimo, "día", "días") + '. Dos entrenos el mismo día cuentan como uno.</p></div>' +
     '</div>');
 }
 

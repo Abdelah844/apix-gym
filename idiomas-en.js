@@ -3933,5 +3933,15 @@ TRADUCCIONES.en = {
 "Una semana cuenta si entrenas al menos {n} día.": "A week counts if you train at least {n} day.",
 "Entrena {n} día esta semana y empieza tu racha.": "Train {n} day this week and start your streak.",
 "Llevas {n} de {n} entreno esta semana. Con {n} más, la racha sigue.": "You’ve done {n} of {n} workout this week. {n} more and your streak continues.",
-"Llevas {n} de {n} entreno esta semana.": "{n} of {n} workout done this week."
+"Llevas {n} de {n} entreno esta semana.": "{n} of {n} workout done this week.",
+"Te falta entrenar {n} día para salvar la racha.": "Train {n} more day to save your streak.",
+"Te falta entrenar {n} días para salvar la racha.": "Train {n} more days to save your streak.",
+"Te falta entrenar {n} día para empezar tu racha.": "Train {n} more day to start your streak.",
+"Te falta entrenar {n} días para empezar tu racha.": "Train {n} more days to start your streak.",
+"Esta semana ya no llegas al mínimo. El lunes empiezas de nuevo.": "You can’t reach the minimum this week anymore. You start again on Monday.",
+"Dos entrenos el mismo día cuentan como uno.": "Two workouts on the same day count as one.",
+"Llevas {n} de {n} días esta semana. Con {n} más, la racha sigue.": "You’ve trained {n} of {n} days this week. {n} more and your streak continues.",
+"Llevas {n} de {n} días esta semana.": "{n} of {n} days trained this week.",
+"Llevas {n} de {n} día esta semana. Con {n} más, la racha sigue.": "You’ve trained {n} of {n} day this week. {n} more and your streak continues.",
+"Llevas {n} de {n} día esta semana.": "{n} of {n} day trained this week."
 };

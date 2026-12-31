@@ -787,17 +787,27 @@ function ejerciciosHechos() {
 
 function minimoSemanal() { return Math.min(2, estado.perfil.dias || 2); }
 
-function sesionesPorSemana() {
-  const mapa = {};
-  for (const s of sesionesValidas()) {
+// Días distintos en los que entrenaste cada semana: { "2026-12-28": 3 }. Dos entrenos el mismo día cuentan como uno
+function diasPorSemana(sesiones) {
+  const mapa = {}, vistos = {};
+  for (const s of sesiones || sesionesValidas()) {
+    if (vistos[s.fecha]) continue;
+    vistos[s.fecha] = true;
     const l = lunesDe(s.fecha);
     mapa[l] = (mapa[l] || 0) + 1;
   }
   return mapa;
 }
+// ¿Caben en lo que queda de semana los días que te faltan? (dia: 0 = lunes … 6 = domingo; hoy cuenta si no has entrenado)
+function llegasAlMinimo(faltan, dia, entrenadoHoy) { return faltan <= 6 - dia + (entrenadoHoy ? 0 : 1); }
+function rachaPosible() {
+  const hoyF = hoy();
+  const faltan = minimoSemanal() - (diasPorSemana()[lunesDe(hoyF)] || 0);
+  return llegasAlMinimo(faltan, diasEntre(lunesDe(hoyF), hoyF), sesionesValidas().some(function (s) { return s.fecha === hoyF; }));
+}
 
 function rachaSemanas() {
-  const mapa = sesionesPorSemana();
+  const mapa = diasPorSemana();
   let lunes = lunesDe(hoy());
   let racha = (mapa[lunes] || 0) >= minimoSemanal() ? 1 : 0;
   while (true) {
@@ -812,7 +822,7 @@ function rachaSemanas() {
 function diasDeRacha() {
   const semanas = rachaSemanas();
   if (!semanas) return 0;
-  const mapa = sesionesPorSemana();
+  const mapa = diasPorSemana();
   const actual = lunesDe(hoy());
   const cuentaEsta = (mapa[actual] || 0) >= minimoSemanal();
   const inicio = sumarDias(actual, -7 * (cuentaEsta ? semanas - 1 : semanas));     // lunes de la primera semana de la racha
@@ -2342,8 +2352,7 @@ function progresoReto(r) {
   if (r.tipo === "record") return ses.reduce(function (t, s) { return t + s.prs.length; }, 0);
   if (r.tipo === "rutina") return ses.filter(function (s) { return s.diaIndex !== undefined && s.diaIndex !== null; }).length;
   if (r.tipo === "constancia") {
-    const semanas = {};
-    for (const s of ses) semanas[lunesDe(s.fecha)] = (semanas[lunesDe(s.fecha)] || 0) + 1;
+    const semanas = diasPorSemana(ses);
     return Object.keys(semanas).filter(function (l) { return semanas[l] >= minimoSemanal(); }).length;
   }
   if (r.tipo === "mejora") {
@@ -2488,10 +2497,10 @@ function recordatorioPendiente(ahora, paraPlan) {
   if (validas.length && estado.sesiones.length && molestiasRecientes()) return null; // con molestias no se presiona
   // Racha en peligro: fin de semana y aún no llegas al mínimo semanal
   if (n.racha !== false && diaSemana >= 5) {
-    const estaSemana = (sesionesPorSemana()[lunesDe(hoyF)] || 0);
+    const estaSemana = (diasPorSemana()[lunesDe(hoyF)] || 0);
     const racha = rachaSemanas();
     const faltan = minimoSemanal() - estaSemana;
-    const pasada = (sesionesPorSemana()[sumarDias(lunesDe(hoyF), -7)] || 0) >= minimoSemanal();
+    const pasada = (diasPorSemana()[sumarDias(lunesDe(hoyF), -7)] || 0) >= minimoSemanal();
     if (faltan > 0 && pasada && faltan <= 7 - diaSemana) {
       return { tipo: "racha", titulo: "🔥 Tu racha está en peligro", texto: "Te falta" + (faltan > 1 ? "n " + faltan + " entrenos" : " 1 entreno") + " esta semana para no perder tu racha." };
     }

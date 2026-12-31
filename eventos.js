@@ -738,13 +738,13 @@ const ACCIONES = {
     cerrarHoja();
     pararDescanso();
     const semana = lunesDe(hoy());
-    const rachaAntes = (sesionesPorSemana()[semana] || 0) >= minimoSemanal();
+    const rachaAntes = (diasPorSemana()[semana] || 0) >= minimoSemanal();
     const etapaAntes = etapaApix();
     const r = terminarSesion();
     r.etapaNueva = (!r.vacio && !r.duplicado && etapaApix() > etapaAntes) ? etapaApix() : null;   // ¿Apix ha evolucionado?
     guardar();                                       // guarda también la etapa nueva de Apix
     sincronizarAvisosPush();                         // hoy ya has entrenado: se quita el aviso de hoy
-    const rachaAhora = (sesionesPorSemana()[semana] || 0) >= minimoSemanal();
+    const rachaAhora = (diasPorSemana()[semana] || 0) >= minimoSemanal();
     pilaDeshacer = []; sesionRecuperada = false;
     tab = "inicio"; pintar();
     if (r.vacio) { mensaje("Entreno vacío", "No hay ninguna serie completada, así que no se ha guardado."); return; }

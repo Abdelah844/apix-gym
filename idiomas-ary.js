@@ -3933,5 +3933,15 @@ TRADUCCIONES.ary = {
 "Una semana cuenta si entrenas al menos {n} día.": "السيمانة كتحسب إلا تدربتي على الأقل {n} نهار.",
 "Entrena {n} día esta semana y empieza tu racha.": "تدرّب {n} نهار هاد السيمانة وبدا السلسلة ديالك.",
 "Llevas {n} de {n} entreno esta semana. Con {n} más, la racha sigue.": "درتي {n} من {n} حصة هاد السيمانة. ب {n} كثر، السلسلة كتكمل.",
-"Llevas {n} de {n} entreno esta semana.": "درتي {n} من {n} حصة هاد السيمانة."
+"Llevas {n} de {n} entreno esta semana.": "درتي {n} من {n} حصة هاد السيمانة.",
+"Te falta entrenar {n} día para salvar la racha.": "باقي ليك تدرّب {n} نهار باش تنقذ السلسلة.",
+"Te falta entrenar {n} días para salvar la racha.": "باقي ليك تدرّب {n} أيام باش تنقذ السلسلة.",
+"Te falta entrenar {n} día para empezar tu racha.": "باقي ليك تدرّب {n} نهار باش تبدا السلسلة ديالك.",
+"Te falta entrenar {n} días para empezar tu racha.": "باقي ليك تدرّب {n} أيام باش تبدا السلسلة ديالك.",
+"Esta semana ya no llegas al mínimo. El lunes empiezas de nuevo.": "هاد السيمانة ما بقيتيش غادي توصل للحد الأدنى. نهار الاثنين تبدا من جديد.",
+"Dos entrenos el mismo día cuentan como uno.": "جوج حصص ف نفس النهار كيتحسبو بحال وحدة.",
+"Llevas {n} de {n} días esta semana. Con {n} más, la racha sigue.": "تدربتي {n} من {n} أيام هاد السيمانة. ب {n} كثر، السلسلة كتكمل.",
+"Llevas {n} de {n} días esta semana.": "تدربتي {n} من {n} أيام هاد السيمانة.",
+"Llevas {n} de {n} día esta semana. Con {n} más, la racha sigue.": "تدربتي {n} من {n} نهار هاد السيمانة. ب {n} كثر، السلسلة كتكمل.",
+"Llevas {n} de {n} día esta semana.": "تدربتي {n} من {n} نهار هاد السيمانة."
 };

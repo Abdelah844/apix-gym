@@ -3933,5 +3933,15 @@ TRADUCCIONES.fr = {
 "Una semana cuenta si entrenas al menos {n} día.": "Une semaine compte si tu t’entraînes au moins {n} jour.",
 "Entrena {n} día esta semana y empieza tu racha.": "Entraîne-toi {n} jour cette semaine et lance ta série.",
 "Llevas {n} de {n} entreno esta semana. Con {n} más, la racha sigue.": "Tu as fait {n} séance sur {n} cette semaine. Encore {n} et ta série continue.",
-"Llevas {n} de {n} entreno esta semana.": "{n} séance sur {n} faite cette semaine."
+"Llevas {n} de {n} entreno esta semana.": "{n} séance sur {n} faite cette semaine.",
+"Te falta entrenar {n} día para salvar la racha.": "Il te reste {n} jour d’entraînement pour sauver ta série.",
+"Te falta entrenar {n} días para salvar la racha.": "Il te reste {n} jours d’entraînement pour sauver ta série.",
+"Te falta entrenar {n} día para empezar tu racha.": "Il te reste {n} jour d’entraînement pour commencer ta série.",
+"Te falta entrenar {n} días para empezar tu racha.": "Il te reste {n} jours d’entraînement pour commencer ta série.",
+"Esta semana ya no llegas al mínimo. El lunes empiezas de nuevo.": "Tu ne peux plus atteindre le minimum cette semaine. Tu recommences lundi.",
+"Dos entrenos el mismo día cuentan como uno.": "Deux séances le même jour comptent pour une.",
+"Llevas {n} de {n} días esta semana. Con {n} más, la racha sigue.": "Tu t’es entraîné {n} jour sur {n} cette semaine. Encore {n} et ta série continue.",
+"Llevas {n} de {n} días esta semana.": "Jours d’entraînement cette semaine : {n} sur {n}.",
+"Llevas {n} de {n} día esta semana. Con {n} más, la racha sigue.": "Tu t’es entraîné {n} jour sur {n} cette semaine. Encore {n} et ta série continue.",
+"Llevas {n} de {n} día esta semana.": "Jours d’entraînement cette semaine : {n} sur {n}."
 };

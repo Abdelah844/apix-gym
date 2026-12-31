@@ -453,11 +453,11 @@ function apixChulo() {
 
 // Tienes racha, pero esta semana aún no llegas al mínimo y quedan muy pocos días
 function rachaEnUci() {
-  const mapa = sesionesPorSemana();
+  const mapa = diasPorSemana();
   const min = minimoSemanal();
   const lunes = lunesDe(hoy());
   const hechos = mapa[lunes] || 0;
-  if (hechos >= min) return false;                                   // esta semana ya cumpliste
+  if (hechos >= min || !rachaPosible()) return false;                                   // esta semana ya cumpliste
   if ((mapa[sumarDias(lunes, -7)] || 0) < min) return false;          // no hay racha viva
   const quedan = 7 - ((new Date(hoy() + "T12:00:00").getDay() + 6) % 7);   // días que quedan, contando hoy
   return min - hechos >= quedan - 1;
@@ -697,8 +697,8 @@ function horaFinSesion(s) {
 
 // Entrenos que faltan esta semana para no perder la racha (0 si ya está a salvo o si no tienes racha)
 function faltanParaRacha() {
-  if (rachaSemanas() === 0) return 0;
-  const hechos = sesionesPorSemana()[lunesDe(hoy())] || 0;
+  if (rachaSemanas() === 0 || !rachaPosible()) return 0;     // si ya no da tiempo, no mete prisa
+  const hechos = diasPorSemana()[lunesDe(hoy())] || 0;
   return Math.max(0, minimoSemanal() - hechos);
 }
 
@@ -778,7 +778,7 @@ function rellenar(texto, datos) {
 
 // Racha que tenías justo antes de perderla (0 si no la has perdido esta semana)
 function rachaPerdida() {
-  const mapa = sesionesPorSemana();
+  const mapa = diasPorSemana();
   const min = minimoSemanal();
   const esta = lunesDe(hoy());
   if ((mapa[esta] || 0) >= min) return 0;                 // esta semana ya cumpliste: racha viva
@@ -869,7 +869,7 @@ function estadoMascotaBase() {
     const humorHoy = sesionCompleta(ultima) ? "campeon" : "celebra";
     if (HITOS_ENTRENOS.includes(validas.length)) return { humor: humorHoy, mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.hitoEntrenos, hoyF), { n: validas.length }) };
     const semanas = rachaSemanas();
-    const estaSemana = sesionesPorSemana()[lunesDe(hoyF)] || 0;
+    const estaSemana = diasPorSemana()[lunesDe(hoyF)] || 0;
     if (HITOS_RACHA.includes(semanas) && estaSemana === minimoSemanal()) return { humor: humorHoy, mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.hitoRacha, hoyF), { n: semanas }) };
   }
   // 1a-bis. Fechas especiales: Nochebuena y Navidad, Nochevieja y Año Nuevo
@@ -950,7 +950,7 @@ function estadoMascotaBase() {
     // Lunes, y viernes si es tu último día de entreno de la semana (no entrenas sábado ni domingo)
     // y ya has entrenado algún día esta semana (si no, «cierra fuerte la semana» no tiene sentido)
     if (hoyN === 0) return { humor: "anima", mensaje: mensajeDelTramo(frasesApix("lunes"), hoyF) };
-    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (sesionesPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.viernes, hoyF) };
+    if (hoyN === 4 && !cal.includes(5) && !cal.includes(6) && (diasPorSemana()[lunesDe(hoyF)] || 0) > 0) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.viernes, hoyF) };
     // Entrenador (Apix Pro): objetivo concreto con tus datos
     if (apixEntrenador()) {
       // Una hora sale tu objetivo y la siguiente un consejo, para que no diga lo mismo todo el día
@@ -988,7 +988,7 @@ const ETAPAS_APIX = [
 
 // La racha más larga que has tenido nunca (en semanas)
 function mejorRacha() {
-  const mapa = sesionesPorSemana();
+  const mapa = diasPorSemana();
   const validas = sesionesValidas();
   if (!validas.length) return 0;
   let lunes = lunesDe(validas[0].fecha), fin = lunesDe(hoy()), seguidas = 0, mejor = 0;
@@ -1013,7 +1013,7 @@ function cumpleEtapa(e, d) {
 }
 // ¿Se ha roto la racha desde que conseguiste la etapa? Mira cada semana ya terminada desde esa fecha.
 function rachaRotaDesde(fecha) {
-  const mapa = sesionesPorSemana();
+  const mapa = diasPorSemana();
   let lunes = lunesDe(fecha);
   const actual = lunesDe(hoy());
   while (lunes < actual) {

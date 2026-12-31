@@ -1300,6 +1300,23 @@ const PRUEBAS = [
     nube = antes;
     return p.fecha === "2026-12-31" || p.fecha;
   }],
+  ["Racha", "Dos entrenos el mismo día cuentan como un solo día", function () {
+    estadoPrueba();
+    const lunes = sumarDias(lunesDe(hoy()), -7);
+    sesionPrueba(lunes, [["press-banca", [[60, 8]]]]);
+    sesionPrueba(lunes, [["jalon", [[50, 8]]]]);
+    if (diasPorSemana()[lunes] !== 1) return "Cuenta " + diasPorSemana()[lunes] + " días";
+    if (rachaSemanas() !== 0) return "Con un solo día no hay racha: " + rachaSemanas();
+    sesionPrueba(sumarDias(lunes, 2), [["press-banca", [[60, 8]]]]);
+    return diasPorSemana()[lunes] === 2 && rachaSemanas() === 1 || "Con dos días sí: " + rachaSemanas();
+  }],
+  ["Racha", "Sabe si esta semana aún da tiempo a salvar la racha", function () {
+    // llegasAlMinimo(días que faltan, día de la semana (0 = lunes), si hoy ya has entrenado)
+    if (!llegasAlMinimo(1, 6, false)) return "El domingo sin entrenar, 1 día aún cabe";
+    if (llegasAlMinimo(1, 6, true)) return "El domingo ya entrenado no quedan más días";
+    if (llegasAlMinimo(2, 6, false)) return "El domingo no caben 2 días";
+    return llegasAlMinimo(2, 5, false) && !llegasAlMinimo(2, 5, true) && llegasAlMinimo(0, 6, true) || "Falla el sábado o cuando no falta nada";
+  }],
   ["Entreno", "Una marca se escribe bien: con kilos, sin peso o con ayuda", function () {
     const t = [textoMarca("press-banca", 62.5, 8), textoMarca("fondos", 0, 12), textoMarca("fondos", 10, 1), textoMarca("dominadas-asistidas", 20, 10), textoMarca("fondos", 0, 1)].join(" | ");
     return t === "62,5 kg × 8 | 12 reps | 10 kg × 1 | 20 kg de ayuda × 10 | 1 rep" || t;
