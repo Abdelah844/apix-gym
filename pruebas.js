@@ -378,6 +378,91 @@ const PRUEBAS = [
     copia.fecha = sumarDias(hoy(), 1);
     return progresoReto(reto) === 2 || "Dos días distintos cuentan " + progresoReto(reto);
   }],
+  ["Retos", "Marca en kilos: cuenta la serie con esas repeticiones o más, desde donde empezaste", function () {
+    estadoPrueba(); estado.sesiones = [];
+    sesionPrueba(fechaTexto(12), [["press-banca", [[40, 5], [35, 8]]]]);
+    const r = { tipo: "marca", ejercicio: "press-banca", meta: 45, reps: 5, desde: 40, inicio: fechaTexto(10), fin: sumarDias(hoy(), 17), semanas: 4 };
+    if (progresoReto(r) !== 40 || pctReto(r) !== 0) return "Debería empezar en 40: " + progresoReto(r) + " " + pctReto(r);
+    sesionPrueba(fechaTexto(5), [["press-banca", [[42.5, 6], [45, 4]]]]);
+    if (progresoReto(r) !== 42.5 || pctReto(r) !== 50) return "45 × 4 no vale para 45 × 5: " + progresoReto(r);
+    if (retoConseguido(r)) return "Aún no está conseguido";
+    sesionPrueba(fechaTexto(1), [["press-banca", [[45, 6]]]]);
+    return (retoConseguido(r) && pctReto(r) === 100 && nombreReto(r) === "Press de banca con barra: 45 kg × 5") || "Con 45 × 6 está conseguido: " + nombreReto(r);
+  }],
+  ["Retos", "Cardio suma los minutos de esas fechas", function () {
+    estadoPrueba(); estado.sesiones = [];
+    guardarCardioSuelto(crearCardio("bici", "10", "", "", ""));
+    guardarCardioSuelto(crearCardio("correr", "15", "", "", ""));
+    const r = { tipo: "cardio", meta: 60, inicio: hoy(), fin: sumarDias(hoy(), 27), semanas: 4 };
+    return (progresoReto(r) === 25 && !retoConseguido(r) && nombreReto(r) === "60 min de cardio en 4 semanas") || progresoReto(r) + " " + nombreReto(r);
+  }],
+  ["Retos", "Peso corporal: subir y bajar, con la media de la última semana", function () {
+    estadoPrueba();
+    estado.pesoCorporal = [{ fecha: fechaTexto(20), kg: 60 }, { fecha: fechaTexto(4), kg: 60.6 }, { fecha: fechaTexto(1), kg: 61.4 }];
+    const subir = { tipo: "peso", meta: 62, desde: 60, inicio: fechaTexto(20), fin: sumarDias(hoy(), 35), semanas: 8 };
+    if (progresoReto(subir) !== 61 || pctReto(subir) !== 50 || retoConseguido(subir)) return "Subir: " + progresoReto(subir) + " " + pctReto(subir);
+    if (nombreReto(subir) !== "Subir a 62 kg") return nombreReto(subir);
+    const bajar = { tipo: "peso", meta: 60, desde: 63, inicio: fechaTexto(20), fin: sumarDias(hoy(), 35), semanas: 8 };
+    if (retoConseguido(bajar) || nombreReto(bajar) !== "Bajar a 60 kg") return "Bajar no está conseguido con 61";
+    estado.pesoCorporal.push({ fecha: hoy(), kg: 57.9 });
+    return retoConseguido(bajar) || "Con 60 de media ya está: " + progresoReto(bajar);
+  }],
+  ["Retos", "No deja bajar de peso demasiado, demasiado rápido ni a menores", function () {
+    estadoPrueba();
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 70 }]; estado.perfil.altura = 175; estado.perfil.edad = 25;
+    const f = function (meta, semanas) { return revisarReto({ tipo: "peso", meta: meta, semanas: semanas }); };
+    if (f(67, 8).error) return "3 kg en 8 semanas es razonable: " + f(67, 8).error;
+    if (!f(60, 4).error) return "10 kg en 4 semanas no debería valer";
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 58 }];
+    if (!/demasiado bajo/.test(f(56, 8).error)) return "Con 1,75 m, 56 kg es demasiado bajo: " + f(56, 8).error;
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 70 }]; estado.perfil.edad = 17;
+    if (!f(68, 8).error || f(71, 8).error) return "Con 17 años: subir sí, bajar no";
+    if (puedeBajarPeso()) return "Con 17 años no se ofrece bajar de peso";
+    // Apix no mete prisa con el peso corporal
+    estado.social.retos = [{ id: "p", tipo: "peso", meta: 72, desde: 70, inicio: hoy(), fin: sumarDias(hoy(), 1), semanas: 8 }];
+    return retoUrgente() === null || "Apix no debería meter prisa con el peso";
+  }],
+  ["Retos", "Las metas tienen un tope con sentido", function () {
+    estadoPrueba();
+    if (!revisarReto({ tipo: "entrenos", meta: 1000, semanas: 4 }).error) return "1.000 entrenos en 4 semanas";
+    if (revisarReto({ tipo: "entrenos", meta: 16, semanas: 4 }).error) return "16 entrenos en 4 semanas debería valer";
+    if (!revisarReto({ tipo: "marca", ejercicio: "press-banca", meta: 40, reps: 5, desde: 40, semanas: 4 }).error) return "Una meta que ya haces no es un reto";
+    if (!revisarReto({ tipo: "marca", ejercicio: "press-banca", meta: 200, reps: 5, desde: 40, semanas: 4 }).error) return "De 40 a 200 kg no";
+    return !revisarReto({ tipo: "marca", ejercicio: "press-banca", meta: 42.5, reps: 5, desde: 40, semanas: 4 }).error || "42,5 debería valer";
+  }],
+  ["Retos", "Las sugerencias salen de tus entrenos y no repiten un reto en marcha", function () {
+    estadoPrueba(); estado.sesiones = []; estado.social.retos = []; estado.perfil.objetivo = "masa"; estado.perfil.edad = 20;
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 60 }];
+    if (sugerenciasRetos().some(function (r) { return r.tipo === "marca"; })) return "Sin entrenos no hay marcas que proponer";
+    sesionPrueba(fechaTexto(9), [["press-banca", [[40, 4]]]]);
+    sesionPrueba(fechaTexto(2), [["press-banca", [[40, 5], [20, 8]]]]);
+    const s = sugerenciasRetos();
+    const m = s.find(function (r) { return r.tipo === "marca"; }), p = s.find(function (r) { return r.tipo === "peso"; });
+    if (!m || m.meta !== 42.5 || m.reps !== 5 || m.desde !== 40) return "Marca: " + JSON.stringify(m);
+    if (!p || p.meta !== 62) return "Peso: " + JSON.stringify(p);
+    for (const r of s) if (revisarReto(r).error) return "Propone algo que no vale: " + JSON.stringify(r) + revisarReto(r).error;
+    estado.social.retos = [Object.assign({ id: "x", inicio: hoy(), fin: sumarDias(hoy(), 27) }, m)];
+    return !sugerenciasRetos().some(function (r) { return r.tipo === "marca" && r.ejercicio === "press-banca"; }) || "Repite un reto en marcha";
+  }],
+  ["Retos", "Dice si vas a tiempo, y los retos antiguos siguen funcionando", function () {
+    estadoPrueba(); estado.sesiones = []; estado.perfil.dias = 4;
+    const r = { tipo: "entrenos", meta: 16, inicio: hoy(), fin: sumarDias(hoy(), 27), semanas: 4 };
+    if (ritmoReto(r).nivel !== "bien") return "Al empezar vas bien: " + ritmoReto(r).texto;
+    const tarde = { tipo: "entrenos", meta: 16, inicio: fechaTexto(25), fin: sumarDias(hoy(), 2), semanas: 4 };
+    if (ritmoReto(tarde).nivel !== "justo") return "Faltan 16 y quedan 3 días: " + ritmoReto(tarde).texto;
+    const viejo = { tipo: "mejora", ejercicio: "press-banca", meta: 10, inicio: fechaTexto(5), fin: sumarDias(hoy(), 5) };
+    if (retoConseguido(viejo) || !nombreReto(viejo) || !ritmoReto(viejo).texto) return "Reto antiguo mal";
+    return nombreReto({ tipo: "entrenos", meta: 8, inicio: "2026-01-01", fin: "2026-01-10" }) === "8 entrenos" || "Fechas sueltas";
+  }],
+  ["Retos", "Apix felicita un reto conseguido una vez, no todos los días", function () {
+    estadoPrueba(); estado.sesiones = [];
+    guardarCardioSuelto(crearCardio("bici", "30", "", "", ""));
+    const r = { id: "c", tipo: "cardio", meta: 20, inicio: hoy(), fin: sumarDias(hoy(), 27), semanas: 4 };
+    estado.social.retos = [r];
+    if (retoRecienConseguido() !== r) return "Hoy lo tiene que felicitar";
+    r.hecho = fechaTexto(4);
+    return retoRecienConseguido() === null || "Cuatro días después ya no toca";
+  }],
   ["Retos", "La mejora de un reto se calcula con datos reales", function () {
     estadoPrueba();
     sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]]]);

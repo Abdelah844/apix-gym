@@ -807,6 +807,9 @@ const ACCIONES = {
   // ---------- Progreso ----------
   "periodo": function (d) { periodo = parseInt(d); pintarProgreso(); },
   "borrar-foto": function (id) { pedirBorrarFoto(id); },
+  "fotos-lado": function (lado) { ladoFotos = lado; borrarFotoId = null; refrescarFotos(); },
+  "foto-espalda": function (id) { cambiarLadoFoto(parseInt(id)).catch(function () { toast("No se ha podido cambiar", "error"); }); },
+  "fotos-galeria": function () { guardarFotosGaleria(); },
   "compartir-mes": function () { compartirImagenMes(); },
   "sub-progreso": function (sub) { subProgreso = sub; pintarProgreso(); scrollTo(0, 0); },
   // Ejercicio clave tocado: se enseña su gráfica de 1RM
@@ -1080,19 +1083,36 @@ const ACCIONES = {
     guardar(); pintarSocial();
   },
   "desbloquear": function (u) { estado.social.bloqueados = estado.social.bloqueados.filter(function (x) { return x !== u; }); guardar(); pintarSocial(); },
-  "nuevo-reto": function () { hojaReto(); },
+  "nuevo-reto": function (todos) { hojaReto(todos === "todos"); },
+  "reto-elegir": function (i) { formReto = sugerenciasRetos()[Number(i)]; hojaAjustarReto(); },
+  "reto-tipo": function (tipo) {
+    if (tipo === "marca") formReto = retoDeMarca(ejerciciosParaReto()[0]);
+    else if (tipo === "peso") formReto = retoDePeso(sentidoPeso() || 1);
+    else if (tipo === "entrenos") formReto = retoDeEntrenos();
+    else if (tipo === "cardio") formReto = retoDeCardio();
+    else formReto = { tipo: tipo, meta: 4, semanas: 4 };         // semanas sin fallar o récords
+    hojaAjustarReto();
+  },
+  "reto-paso": function (id, paso) {
+    const n = leerNumero($(id).value) || 0;
+    $(id).value = numero(Math.round(Math.max(id === "rReps" ? 1 : 0, Math.min(id === "rReps" ? 30 : 9999, n + Number(paso))) * 100) / 100);
+    leerReto(); avisarReto();
+  },
+  "reto-semanas": function (n) { leerReto(); formReto.semanas = Number(n); if (formReto.tipo === "constancia") formReto.meta = formReto.semanas; hojaAjustarReto(); },
+  "reto-sentido": function (s) { formReto = retoDePeso(Number(s)); hojaAjustarReto(); },
   "crear-reto": function () {
-    const tipo = $("rTipo").value, inicio = $("rInicio").value, fin = $("rFin").value;
-    const meta = parseFloat($("rMeta").value);
-    let error = "";
-    if (!inicio || !fin || fin < inicio) error = "La fecha de fin debe ser posterior a la de inicio.";
-    else if (!(meta > 0 && meta <= 1000)) error = "La meta debe ser un número mayor que 0.";
-    else if (tipo === "mejora" && !$("rEj").value) error = "Necesitas haber registrado algún ejercicio.";
-    if (error) { $("rError").textContent = error; return; }
-    estado.social.retos.unshift({ id: "r" + Date.now(), tipo: tipo, meta: meta, inicio: inicio, fin: fin, ejercicio: tipo === "mejora" ? $("rEj").value : null });
+    leerReto();
+    if (revisarReto(formReto).error) { avisarReto(); return; }
+    estado.social.retos.unshift(prepararReto(formReto));
+    formReto = null;
     guardar(); cerrarHoja(); ACCIONES["ir-retos"]();
   },
-  "borrar-reto": function (id) { estado.social.retos = estado.social.retos.filter(function (r) { return r.id !== id; }); guardar(); pintar(); },
+  "reto-menu": function (id) { retoAbierto = retoAbierto === id ? "" : id; confirmar = ""; pintar(); },
+  "borrar-reto": function (id) {
+    if (!pideConfirmar("reto-" + id, pintar)) return;
+    estado.social.retos = estado.social.retos.filter(function (r) { return r.id !== id; });
+    retoAbierto = ""; guardar(); pintar();
+  },
 
   // ---------- Ajustes ----------
   "tema": function (t) { estado.ajustes.tema = t; guardar(); aplicarTema(); hojaAjustes(); },
@@ -1556,6 +1576,8 @@ document.addEventListener("change", function (ev) {
     return;
   }
   const t = ev.target, d = t.dataset;
+  // Reto: otro ejercicio en el desplegable
+  if (t.id === "rEj") { formReto = retoDeMarca(t.value, formReto.semanas); hojaAjustarReto(); return; }
   // Foto de progreso nueva elegida en el móvil
   if (t.hasAttribute("data-foto-nueva")) { anadirFotoProgreso(t.files && t.files[0]); t.value = ""; return; }
   // Foto de perfil: se recorta y se enseña en la ventana; se guarda al pulsar «Guardar»
@@ -2045,9 +2067,9 @@ comprobarRecordatorios();
 setInterval(comprobarRecordatorios, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") comprobarRecordatorios(); });
 
-// Comparador de fotos: la línea se mueve mientras deslizas
+// Nuevo reto: el aviso cambia mientras escribes la meta
 document.addEventListener("input", function (ev) {
-  if (ev.target.hasAttribute && ev.target.hasAttribute("data-comparar")) moverComparador(parseInt(ev.target.value));
+  if (ev.target.hasAttribute && ev.target.hasAttribute("data-reto")) { leerReto(); avisarReto(); }
 });
 
 // Calculadora de discos: se actualiza mientras escribes el peso de la serie actual

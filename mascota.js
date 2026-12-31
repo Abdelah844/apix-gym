@@ -799,21 +799,25 @@ function diasSinEntrenar() {
 function retoUrgente() {
   const hoyF = hoy();
   const activos = (estado.social.retos || []).filter(function (r) {
-    return TIPOS_RETO[r.tipo] && r.meta && r.inicio <= hoyF && r.fin >= hoyF && progresoReto(r) < r.meta;
+    // Con el peso corporal Apix no mete prisa: sube y baja cada día y no conviene correr
+    return TIPOS_RETO[r.tipo] && r.meta && r.tipo !== "peso" && r.inicio <= hoyF && r.fin >= hoyF && !retoConseguido(r);
   });
   activos.sort(function (a, b) { return a.fin < b.fin ? -1 : 1; });
   return activos[0] || null;
 }
-// Reto conseguido en los últimos 2 días (para felicitar)
+// Reto conseguido ayer u hoy (para felicitar). El día que se ve conseguido se apunta en r.hecho:
+// sin eso, un reto acabado pronto se felicitaba todos los días hasta su fecha de fin
 function retoRecienConseguido() {
   const hoyF = hoy();
   return (estado.social.retos || []).find(function (r) {
-    return TIPOS_RETO[r.tipo] && r.meta && progresoReto(r) >= r.meta && r.fin >= sumarDias(hoyF, -2) && r.inicio <= hoyF;
+    if (!TIPOS_RETO[r.tipo] || !r.meta || r.inicio > hoyF || r.fin < sumarDias(hoyF, -2) || !retoConseguido(r)) return false;
+    if (!r.hecho) r.hecho = hoyF;
+    return r.hecho >= sumarDias(hoyF, -1);
   }) || null;
 }
 function datosReto(r) {
-  const falta = Math.max(0, Math.round((r.meta - progresoReto(r)) * 10) / 10);
-  return { reto: TIPOS_RETO[r.tipo].nombre.toLowerCase(), falta: String(falta).replace(".", ","), unidad: TIPOS_RETO[r.tipo].unidad, dias: diasEntre(hoy(), r.fin) + 1 };
+  const falta = faltaReto(r);
+  return { reto: nombreReto(r), falta: String(falta).replace(".", ","), unidad: TIPOS_RETO[r.tipo].unidad, dias: diasEntre(hoy(), r.fin) + 1 };
 }
 
 // Un entreno está completo si se hicieron TODAS sus series (al menos una)
@@ -910,7 +914,7 @@ function estadoMascotaBase() {
   // 2b. Reto conseguido: felicitar
   const conseguido = retoRecienConseguido();
   if (conseguido && !(retoUrgente()) && !esDescanso) {
-    return { humor: "celebra", mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.retoConseguido, hoyF), datosReto(conseguido)), accion: "ver-retos" };
+    return { humor: "celebra", mensaje: rellenar(conseguido.tipo === "peso" ? MENSAJES_APIX.retoConseguido[1] : mensajeDelDia(MENSAJES_APIX.retoConseguido, hoyF), datosReto(conseguido)), accion: "ver-retos" };
   }
   // 3. Racha perdida esta semana
   const perdida = rachaPerdida();

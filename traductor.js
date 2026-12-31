@@ -483,6 +483,16 @@ const PATRONES = [
   ["Pendiente del sábado", "Pending from Saturday", "En attente depuis samedi", "باقي ديال نهار السبت"],
   ["Pendiente del domingo", "Pending from Sunday", "En attente depuis dimanche", "باقي ديال نهار الأحد"],
   ["Récord: {x}", "Record: {x}", "Record : {x}", "الريكورد: {x}"],
+  // Retos personales
+  ["{x}: {x} kg × {x}", "{x}: {x} kg × {x}", "{x} : {x} kg × {x}", "{x}: {x} كيلو × {x}"],
+  ["Hasta el {x}", "Until {x}", "Jusqu’au {x}", "حتى ل {x}"],
+  ["Empieza el {x}", "Starts on {x}", "Commence le {x}", "كيبدا ف {x}"],
+  ["Vas bien: te falta {x} {x}.", "You’re on track: {x} {x} to go.", "Tu es dans les temps : il te manque {x} {x}.", "غادي مزيان: باقي ليك {x} {x}."],
+  ["Vas bien: te faltan {x} {x}.", "You’re on track: {x} {x} to go.", "Tu es dans les temps : il te manque {x} {x}.", "غادي مزيان: باقي ليك {x} {x}."],
+  ["Vas justo: te falta {x} {x}.", "It’s tight: {x} {x} to go.", "C’est juste : il te manque {x} {x}.", "الوقت قليل: باقي ليك {x} {x}."],
+  ["Vas justo: te faltan {x} {x}.", "It’s tight: {x} {x} to go.", "C’est juste : il te manque {x} {x}.", "الوقت قليل: باقي ليك {x} {x}."],
+  ["¡Reto «{x}» conseguido! Sabía que podías. ¿Te pones otro más difícil?", "Challenge “{x}” achieved! I knew you could. Fancy a harder one?", "Défi « {x} » réussi ! Je savais que tu pouvais. Tu t’en fixes un plus dur ?", "التحدي «{x}» تحقق! كنت عارف بللي قادر. تدير واحد صعب كثر؟"],
+  ["¡Lo has conseguido! Reto «{x}» completado. Estoy muy orgulloso.", "You did it! Challenge “{x}” completed. I’m very proud.", "Tu as réussi ! Défi « {x} » terminé. Je suis très fier.", "حققتيها! التحدي «{x}» كمل. فرحان بيك بزاف."],
   // La más genérica va la última: si no, se adelanta a las frases completas y las deja a medias
   ["Te faltan {x}", "{x} to go", "Il te reste {x}", "باقي ليك {x}"]
 ];

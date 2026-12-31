@@ -2,12 +2,15 @@
 // FOTOS DE PROGRESO
 // Se guardan SOLO en este móvil (IndexedDB, una base de datos del navegador).
 // No se suben a la nube ni van en la copia de seguridad: son privadas.
+// Cada foto: { id, fecha, blob, lado: "frente" o "espalda" }
 // =====================================================
 
 const FOTOS_BD = "apix-fotos";        // nombre de la base de datos
 const FOTOS_ALMACEN = "fotos";        // "tabla" donde van las fotos
 let urlsFotos = [];                   // direcciones temporales de las miniaturas (se liberan al repintar)
 let borrarFotoId = null;              // foto que espera la segunda pulsación para borrarse
+let ladoFotos = "frente";             // lo que se está viendo: "frente" o "espalda"
+let fotosCompartir = [];              // archivos preparados para guardarlos en la galería
 
 // Abre (o crea la primera vez) la base de datos de fotos
 function abrirFotosBD() {
@@ -38,7 +41,17 @@ function listarFotos() {
     return (lista || []).sort(function (a, b) { return a.fecha < b.fecha ? -1 : (a.fecha > b.fecha ? 1 : a.id - b.id); });
   });
 }
-function guardarFotoBD(blob) { return operacionFotos("readwrite", function (al) { return al.add({ fecha: hoy(), blob: blob }); }); }
+function guardarFotoBD(blob, lado) { return operacionFotos("readwrite", function (al) { return al.add({ fecha: hoy(), blob: blob, lado: lado }); }); }
+// Las fotos de antes de enero de 2027 no tienen lado: cuentan como de frente y se pueden pasar a espalda
+function ladoDeFoto(f) { return f.lado === "espalda" ? "espalda" : "frente"; }
+async function cambiarLadoFoto(id) {
+  const f = (await listarFotos()).find(function (x) { return x.id === id; });
+  if (!f) return;
+  f.lado = "espalda";
+  await operacionFotos("readwrite", function (al) { return al.put(f); });
+  ladoFotos = "espalda";
+  refrescarFotos();
+}
 function borrarFotoBD(id) { return operacionFotos("readwrite", function (al) { return al.delete(id); }); }
 
 // Reduce la foto (lado largo de 1080 px, JPEG) para que no ocupe tanto en el móvil
@@ -54,53 +67,75 @@ async function reducirFoto(archivo) {
 
 // Tarjeta de la pestaña Cuerpo (las fotos se cargan después, porque leerlas tarda un poco)
 function htmlFotosProgreso() {
-  return '<div class="card stack"><h3>Fotos de progreso</h3>' +
-    '<p class="muted small">Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil: si borras la app, se pierden.</p>' +
-    '<label class="btn-sec">📷 Añadir foto<input type="file" accept="image/*" data-foto-nueva hidden></label>' +
-    '<div id="zonaFotos"><p class="muted small">Cargando fotos…</p></div></div>';
+  return '<div class="card stack" id="tarjetaFotos">' + dentroFotosHtml() + '</div>';
+}
+function dentroFotosHtml() {
+  const boton = function (lado, texto) {
+    return '<button data-act="fotos-lado" data-a="' + lado + '" class="' + (ladoFotos === lado ? "on" : "") + '" aria-pressed="' + (ladoFotos === lado) + '">' + texto + '</button>';
+  };
+  return '<h3>Fotos de progreso</h3>' +
+    '<div class="reto-chips" style="grid-template-columns:1fr 1fr">' + boton("frente", "De frente") + boton("espalda", "De espalda") + '</div>' +
+    '<div id="zonaFotos"><p class="muted small">Cargando fotos…</p></div>' +
+    '<label class="btn-sec">📷 <span>' + (ladoFotos === "frente" ? "Añadir foto de frente" : "Añadir foto de espalda") + '</span><input type="file" accept="image/*" data-foto-nueva hidden></label>' +
+    '<button class="btn-txt" id="fotosGuardar" data-act="fotos-galeria" hidden>Guardar mis fotos en la galería</button>' +
+    '<p class="muted small">Una foto al mes, con la misma luz y postura. Solo se guardan en este móvil: si borras la app, se pierden.</p>';
+}
+function refrescarFotos() {
+  if (!$("tarjetaFotos")) return;
+  $("tarjetaFotos").innerHTML = dentroFotosHtml();
+  pintarFotos();
 }
 
-// Rellena la zona de fotos: comparador antes/después y miniaturas
+// Rellena la zona de fotos: la primera y la última de ese lado, y debajo las de en medio
 async function pintarFotos() {
   const zona = $("zonaFotos");
   if (!zona) return;
-  let fotos;
-  try { fotos = await listarFotos(); }
+  let todas;
+  try { todas = await listarFotos(); }
   catch (e) { zona.innerHTML = '<p class="muted small">Este navegador no deja guardar fotos.</p>'; return; }
+  // Se preparan ya los archivos: el iPhone solo deja compartir si se hace justo al pulsar el botón
+  fotosCompartir = todas.map(function (f, i) { return new File([f.blob], "apix-" + f.fecha + "-" + ladoDeFoto(f) + "-" + (i + 1) + ".jpg", { type: "image/jpeg" }); });
+  $("fotosGuardar").hidden = !todas.length;
   for (const u of urlsFotos) URL.revokeObjectURL(u);
+  const fotos = todas.filter(function (f) { return ladoDeFoto(f) === ladoFotos; });
   urlsFotos = fotos.map(function (f) { return URL.createObjectURL(f.blob); });
-  if (!fotos.length) { zona.innerHTML = '<p class="muted small">Aún no tienes fotos.</p>'; return; }
-
-  let h = "";
-  // Comparador: la primera foto (antes) y la última (después). Deslizas para ver una u otra.
-  if (fotos.length >= 2) {
-    const primera = fotos[0], ultima = fotos[fotos.length - 1];
-    h += '<div class="comparador" id="comparador">' +
-      '<img src="' + urlsFotos[urlsFotos.length - 1] + '" alt="Después">' +
-      '<div class="comparador-antes" id="comparadorAntes"><img src="' + urlsFotos[0] + '" alt="Antes"></div>' +
-      '<div class="comparador-linea" id="comparadorLinea"></div>' +
-      '<span class="comparador-etiqueta izq">' + fechaBonita(primera.fecha) + '</span>' +
-      '<span class="comparador-etiqueta der">' + fechaBonita(ultima.fecha) + '</span></div>' +
-      '<input type="range" min="0" max="100" value="50" data-comparar aria-label="Antes y después">' +
-      '<p class="muted small" style="text-align:center">Desliza: izquierda, antes · derecha, después</p>';
+  if (!fotos.length) {
+    zona.innerHTML = '<p class="muted small">' + (ladoFotos === "frente" ? "Aún no tienes fotos de frente." : "Aún no tienes fotos de espalda.") + '</p>';
+    return;
   }
-  // Miniaturas con su fecha y un botón para borrar
-  h += '<div class="fotos-lista">' + fotos.map(function (f, i) {
-    const pidiendo = borrarFotoId === f.id;
-    return '<figure><img src="' + urlsFotos[i] + '" alt="' + fechaBonita(f.fecha) + '"><figcaption>' + fechaBonita(f.fecha) + '</figcaption>' +
-      '<button class="foto-borrar' + (pidiendo ? " pidiendo" : "") + '" data-act="borrar-foto" data-a="' + f.id + '">' + (pidiendo ? "¿Borrar?" : "✕") + '</button></figure>';
-  }).join("") + '</div>';
+
+  function figura(i, titulo) {
+    const f = fotos[i], pidiendo = borrarFotoId === f.id;
+    return '<figure><img src="' + urlsFotos[i] + '" alt="' + fechaBonita(f.fecha) + '">' +
+      '<figcaption>' + (titulo ? '<span>' + titulo + '</span> · ' : "") + '<span>' + fechaBonita(f.fecha) + '</span></figcaption>' +
+      '<button class="foto-borrar' + (pidiendo ? " pidiendo" : "") + '" data-act="borrar-foto" data-a="' + f.id + '" aria-label="Borrar foto">' + (pidiendo ? "¿Borrar?" : "✕") + '</button>' +
+      (f.lado ? "" : '<button class="btn-txt small" data-act="foto-espalda" data-a="' + f.id + '">Es de espalda</button>') + '</figure>';
+  }
+  let h = '<div class="fotos-dos">' + figura(0, fotos.length > 1 ? "Antes" : "") +
+    (fotos.length > 1 ? figura(fotos.length - 1, "Ahora") : '<div class="foto-hueco"><p class="muted small">Aquí irá la próxima</p></div>') + '</div>';
+  if (fotos.length > 2) {
+    h += '<div class="fotos-lista">';
+    for (let i = 1; i < fotos.length - 1; i++) h += figura(i, "");
+    h += '</div>';
+  }
   zona.innerHTML = h;
-  // Ajusta el comparador a la mitad al empezar
-  moverComparador(50);
 }
 
-// Mueve la línea del comparador (0 = todo "después", 100 = todo "antes")
-function moverComparador(valor) {
-  const antes = $("comparadorAntes"), linea = $("comparadorLinea");
-  if (!antes || !linea) return;
-  antes.style.clipPath = "inset(0 " + (100 - valor) + "% 0 0)";
-  linea.style.left = valor + "%";
+// Abre el menú de compartir del móvil: ahí sale «Guardar imagen». Si no se puede, se descargan
+function guardarFotosGaleria() {
+  if (!fotosCompartir.length) return;
+  if (navigator.canShare && navigator.canShare({ files: fotosCompartir })) {
+    navigator.share({ files: fotosCompartir }).catch(function (e) {
+      if (!e || e.name !== "AbortError") toast("No se han podido guardar. Prueba otra vez.", "error");
+    });
+    return;
+  }
+  fotosCompartir.forEach(function (archivo) {
+    const a = document.createElement("a"), url = URL.createObjectURL(archivo);
+    a.href = url; a.download = archivo.name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  });
+  toast("✓ Fotos descargadas", "ok");
 }
 
 // Se ha elegido una foto nueva en el móvil
@@ -109,7 +144,7 @@ async function anadirFotoProgreso(archivo) {
   toast("Guardando la foto…");
   try {
     const reducida = await reducirFoto(archivo);
-    await guardarFotoBD(reducida);
+    await guardarFotoBD(reducida, ladoFotos);
     // Pide al navegador que no borre las fotos aunque el móvil vaya justo de espacio
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { });
     toast("✓ Foto guardada", "ok");

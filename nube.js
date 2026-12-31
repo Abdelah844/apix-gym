@@ -675,7 +675,7 @@ async function sincronizarAvisosPush() {
     // Si los recordatorios están apagados, el móvil se apunta igual (lista vacía):
     // así sigue funcionando el aviso de fin de descanso con la app cerrada.
     const lista = (avisosActivados() ? planAvisos(new Date(), 21) : []).map(function (a) {
-      return { cuando: a.cuando, titulo: tr(a.titulo), texto: tr(a.texto) };   // se guardan ya traducidos
+      return { cuando: a.cuando, titulo: tr(a.titulo), texto: decimales(convertirUnidades(tr(a.texto))) };   // se guardan ya traducidos
     });
     const g = await pedirNube("/rest/v1/rpc/guardar_avisos", "POST", { disp: disp, sub: sub.toJSON(), lista: lista }, null, true);
     if (g.ok) marcarPush(hoy());

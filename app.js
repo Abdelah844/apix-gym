@@ -1589,8 +1589,9 @@ function consejoPesoHtml() {
   let texto, color = "var(--good)";
   if (obj === "masa") {
     if (c < 0.25) { texto = "Para ganar masa te conviene subir un poco. Come algo más cada día."; color = "var(--warn)"; }
-    else if (c > 1.2) { texto = "Subes muy rápido: parte puede ser grasa. Come un poco menos."; color = "var(--warn)"; }
-    else texto = "Vas bien: para ganar masa lo ideal es subir entre 0,25 y 1 kg al mes.";
+    // El límite depende de tu peso: es el mismo ritmo que usan los retos (0,6 % por semana)
+    else if (c > pesoCorporalActual() * PESO_RAPIDO / 100 * 30 / 7) { texto = "Subes muy rápido: parte puede ser grasa. Come un poco menos."; color = "var(--warn)"; }
+    else texto = "Vas bien: subes poco a poco, que es lo mejor para ganar músculo.";
   } else if (obj === "fuerza") {
     if (c < -0.75) { texto = "Estás bajando de peso y eso puede frenar tu fuerza. Come un poco más."; color = "var(--warn)"; }
     else texto = "Vas bien: para ganar fuerza basta con mantener tu peso o subir poco a poco.";
@@ -2629,30 +2630,50 @@ function resultadosUsuarios(texto) {
 }
 
 // Retos personales: meta propia y progreso calculado solo con tus entrenos registrados
+let retoAbierto = "";          // reto con el menú de los tres puntos abierto
 function retosHtml() {
   // Los retos antiguos con datos inventados se ignoran
   const retos = estado.social.retos.filter(function (r) { return TIPOS_RETO[r.tipo] && r.meta; });
   const enCurso = retos.filter(function (r) { return r.fin >= hoy(); });
   const terminados = retos.filter(function (r) { return r.fin < hoy(); });
-  let h = '<div class="card stack" id="misRetos"><p class="label">Mis retos</p>';
-  if (!enCurso.length) h += '<p class="muted">Ponte una meta (entrenos, récords o mejorar un ejercicio) y la app la cuenta sola.</p>';
-  h += enCurso.map(retoHtml).join("");
-  // Los terminados van plegados para no alargar Progreso
-  if (terminados.length) h += '<details><summary class="small">Retos terminados</summary><div class="stack" style="margin-top:12px">' + terminados.map(retoHtml).join("") + '</div></details>';
-  return h + '<button class="btn-sec full" data-act="nuevo-reto">Crear reto personal</button></div>';
+  let h = '<div class="card" id="misRetos"><p class="label">Mis retos</p>';
+  if (!enCurso.length) h += '<p class="muted" style="margin:10px 0 14px">Ponte una meta y la app la cuenta sola con tus entrenos.</p>';
+  h += enCurso.map(retoHtml).join("") + '<button class="btn-sec full" data-act="nuevo-reto">Nuevo reto</button>';
+  // Los terminados van plegados, en una línea, para no alargar Progreso
+  if (terminados.length) h += '<details class="retos-fin"><summary class="small">Retos terminados</summary>' + terminados.map(retoTerminadoHtml).join("") + '</details>';
+  return h + '</div>';
 }
 
-// Un reto: qué es, fechas, cuánto llevas y la barra
+// El nombre en trozos, para que el traductor reconozca el ejercicio
+function tituloReto(r) {
+  if (r.tipo === "marca") return '<span>' + esc(buscarEj(r.ejercicio).nombre) + '</span>: <span class="junto">' + textoPesoReps(r.meta, r.reps) + '</span>';
+  if (r.tipo === "mejora") return '<span>' + esc(buscarEj(r.ejercicio).nombre) + '</span>: <span>+' + String(r.meta).replace(".", ",") + ' %</span>';
+  return '<span>' + nombreReto(r) + '</span>';
+}
+
+// Cada frase en su <span>: así el traductor las reconoce una a una
+function frasesSueltas(texto) { return '<span>' + texto.replace(/\. (?=[A-ZÁÉÍÓÚ])/g, '.</span> <span>') + '</span>'; }
+
+// Un reto en marcha: qué es, cuánto llevas, la barra y si vas a tiempo
 function retoHtml(r) {
-  const valor = progresoReto(r);
-  const pct = Math.min(100, Math.round(valor / r.meta * 100));
-  const conseguido = valor >= r.meta, terminado = r.fin < hoy();
-  const estadoTxt = conseguido ? "Conseguido" : (terminado ? "No conseguido" : "En curso");
-  return '<div class="stack tight reto"><div class="row between"><b>' + esc(TIPOS_RETO[r.tipo].nombre) + '</b><span class="pill ' + (conseguido ? "up" : (terminado ? "down" : "keep")) + '">' + estadoTxt + '</span></div>' +
-    '<p class="muted small">' + fechaBonita(r.inicio) + ' – ' + fechaBonita(r.fin) + (r.ejercicio ? " · " + esc(buscarEj(r.ejercicio).nombre) : "") + '</p>' +
-    '<div class="row between"><span class="big-num num">' + String(valor).replace(".", ",") + '</span><span class="muted">meta: ' + r.meta + ' ' + TIPOS_RETO[r.tipo].unidad + '</span></div>' +
-    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-    '<button class="btn-txt small btn-danger" style="align-self:flex-start" data-act="borrar-reto" data-a="' + r.id + '">Eliminar reto</button></div>';
+  const conseguido = retoConseguido(r), v = progresoReto(r), u = TIPOS_RETO[r.tipo].unidad;
+  const kilos = r.tipo === "marca" || r.tipo === "peso";
+  const ahora = kilos ? kgTexto(v) + " kg" : numero(v) + (u === "%" ? " %" : "");
+  const meta = kilos ? kgTexto(r.meta) + " kg" : numero(r.meta) + (r.tipo === "entrenos" ? "" : " " + u);
+  const ritmo = conseguido ? { texto: "Conseguido", nivel: "bien" } : ritmoReto(r);
+  const color = { bien: "var(--good)", justo: "var(--warn)" }[ritmo.nivel] || "var(--muted)";
+  return '<div class="reto"><div class="row between"><h3>' + tituloReto(r) + '</h3>' +
+    '<button class="reto-menu" data-act="reto-menu" data-a="' + r.id + '" aria-label="Opciones del reto" aria-expanded="' + (retoAbierto === r.id) + '">⋯</button></div>' +
+    '<p class="reto-cifra num"><b>' + ahora + '</b> ' + (r.tipo === "peso" ? '<span dir="ltr">→</span> <span>' + meta + '</span>' : '<span>de ' + meta + '</span>') + '</p>' +
+    '<span class="barra-avance"><i style="width:' + pctReto(r) + '%"></i></span>' +
+    '<p class="small" style="color:' + color + '">' + frasesSueltas(ritmo.texto) + '</p>' +
+    (retoAbierto === r.id ? '<button class="btn-txt small btn-danger" data-act="borrar-reto" data-a="' + r.id + '">' + (confirmar === "reto-" + r.id ? "Pulsa otra vez para eliminar" : "Eliminar reto") + '</button>' : "") + '</div>';
+}
+
+function retoTerminadoHtml(r) {
+  const si = retoConseguido(r);
+  return '<div class="row between small reto-fin"><span class="grow">' + tituloReto(r) + '</span><span class="pill ' + (si ? "up" : "keep") + '">' + (si ? "Conseguido" : "No conseguido") + '</span>' +
+    '<button class="reto-menu" data-act="borrar-reto" data-a="' + r.id + '" aria-label="Eliminar reto">' + (confirmar === "reto-" + r.id ? "¿Borrar?" : "✕") + '</button></div>';
 }
 
 // =====================================================
@@ -3597,15 +3618,96 @@ function hojaComoRangos() {
 }
 
 // ---------- Crear reto ----------
-function hojaReto() {
-  const hechos = ejerciciosHechos();
-  abrirHoja(cabeceraHoja("Nuevo reto", "Reto personal") + '<div class="stack">' +
-    '<label class="f">Tipo de reto<select id="rTipo">' + Object.keys(TIPOS_RETO).map(function (k) { return '<option value="' + k + '">' + TIPOS_RETO[k].nombre + ' (' + TIPOS_RETO[k].unidad + ')</option>'; }).join("") + '</select></label>' +
-    '<label class="f">Meta<input id="rMeta" type="number" inputmode="decimal" min="1" step="1" value="8"></label>' +
-    '<label class="f">Ejercicio (solo para "Mejora en un ejercicio")<select id="rEj">' + (hechos.length ? hechos.map(function (id) { return '<option value="' + id + '">' + esc(buscarEj(id).nombre) + '</option>'; }).join("") : '<option value="">Sin ejercicios registrados</option>') + '</select></label>' +
-    '<div class="grid2"><label class="f">Empieza<input id="rInicio" type="date" value="' + hoy() + '"></label><label class="f">Termina<input id="rFin" type="date" value="' + fechaTexto(-27) + '"></label></div>' +
-    '<p class="muted small">El progreso se calcula solo con tus sesiones válidas dentro de esas fechas.</p>' +
-    '<p class="err" id="rError"></p><button class="btn" data-act="crear-reto">Crear reto</button></div>');
+let formReto = null;           // el reto que se está preparando: { tipo, meta, semanas… }
+let metaPintada = 0;           // los kg exactos que había al abrir la hoja (en libras, lo que se ve está redondeado)
+
+// Paso 1: elegir. Primero los que propone la app con tus entrenos; con «Ver más retos», todos los tipos
+function hojaReto(todos) {
+  const lista = sugerenciasRetos();
+  const fila = function (accion, dato, titulo, sub) {
+    return '<button class="reto-op" data-act="' + accion + '" data-a="' + dato + '"><span class="grow"><b>' + titulo + '</b><small>' + sub + '</small></span><i aria-hidden="true">›</i></button>';
+  };
+  let h = cabeceraHoja("¿Qué quieres conseguir?", "Nuevo reto") + '<div class="stack">';
+  if (!todos && lista.length) {
+    h += '<p class="muted small">Elige uno. Están hechos con tus entrenos.</p>' +
+      lista.map(function (r, i) { return fila("reto-elegir", i, tituloReto(r), explicaReto(r)); }).join("") +
+      '<button class="btn-sec full" data-act="nuevo-reto" data-a="todos">Ver más retos</button>';
+  } else {
+    h += (ejerciciosParaReto().length ? fila("reto-tipo", "marca", "Más peso en un ejercicio", "Elige el ejercicio, los kilos y las repeticiones") : "") +
+      fila("reto-tipo", "peso", "Mi peso", puedeBajarPeso() ? "Subir o bajar de peso poco a poco" : "Subir de peso poco a poco") +
+      fila("reto-tipo", "entrenos", "Entrenos", "Cuántos días vas a entrenar") +
+      fila("reto-tipo", "constancia", "Semanas sin fallar", "Llegar al mínimo de la racha cada semana") +
+      fila("reto-tipo", "cardio", "Cardio", "Minutos en total") +
+      fila("reto-tipo", "record", "Récords", "Cuántos récords quieres batir");
+  }
+  abrirHoja(h + '</div>');
+}
+
+// La línea pequeña de cada propuesta: de dónde sales
+function explicaReto(r) {
+  if (r.tipo === "marca") { const s = mejorSerieHecha(r.ejercicio); return 'Tu mejor serie ahora: ' + textoPesoReps(s.peso, s.reps); }
+  if (r.tipo === "peso") return 'Ahora pesas ' + kgTexto(r.desde) + ' kg';
+  if (r.tipo === "entrenos") return 'Tus ' + r.meta / r.semanas + ' entrenos de cada semana';
+  const min = cardioDelMes();
+  return min ? 'En las últimas 4 semanas hiciste ' + min + ' min' : 'Unos ' + Math.ceil(r.meta / r.semanas) + ' min por semana';
+}
+
+// Paso 2: ajustar la meta con − y +, y elegir el tiempo
+function hojaAjustarReto() {
+  const f = formReto, u = unidadPeso();
+  metaPintada = f.meta;
+  const fila = function (id, texto, valor, unidad, paso) {
+    return '<div><label class="label" for="' + id + '">' + texto + '</label><div class="cardio-paso">' +
+      '<button data-act="reto-paso" data-a="' + id + '" data-b="-' + paso + '" aria-label="Menos">−</button>' +
+      '<div><input id="' + id + '" class="num" data-reto type="text" inputmode="' + (paso % 1 ? "decimal" : "numeric") + '" maxlength="6" autocomplete="off" value="' + numero(valor) + '"><span class="muted small">' + unidad + '</span></div>' +
+      '<button data-act="reto-paso" data-a="' + id + '" data-b="' + paso + '" aria-label="Más">+</button></div></div>';
+  };
+  const elegir = function (accion, opciones, actual) {
+    return '<div class="reto-chips" style="grid-template-columns:repeat(' + opciones.length + ',1fr)">' + opciones.map(function (o) {
+      return '<button data-act="' + accion + '" data-a="' + o[0] + '" class="' + (o[0] === actual ? "on" : "") + '" aria-pressed="' + (o[0] === actual) + '">' + o[1] + '</button>';
+    }).join("") + '</div>';
+  };
+  const titulos = { marca: "Más peso en un ejercicio", peso: "Mi peso", entrenos: "Entrenos", constancia: "Semanas sin fallar", cardio: "Cardio", record: "Récords" };
+  let h = cabeceraHoja(titulos[f.tipo], "Nuevo reto") + '<div class="stack">';
+  if (f.tipo === "marca") {
+    const s = mejorSerieHecha(f.ejercicio);
+    h += '<label class="f">Ejercicio<select id="rEj">' + ejerciciosParaReto().map(function (id) { return '<option value="' + id + '"' + (id === f.ejercicio ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select></label>' +
+      '<p class="muted small">Tu mejor serie ahora: ' + textoPesoReps(s.peso, s.reps) + '</p>' +
+      fila("rMeta", "Peso", pesoVista(f.meta), u, usaLibras() ? 5 : incrementoDe(buscarEj(f.ejercicio))) + fila("rReps", "Repeticiones", f.reps, "reps", 1);
+  } else if (f.tipo === "peso") {
+    if (puedeBajarPeso()) h += elegir("reto-sentido", [["1", "Subir de peso"], ["-1", "Bajar de peso"]], f.meta >= f.desde ? "1" : "-1");
+    h += '<p class="muted small">Ahora pesas ' + kgTexto(f.desde) + ' kg</p>' + fila("rMeta", "Quiero llegar a", pesoVista(f.meta), u, usaLibras() ? 1 : 0.5);
+  } else if (f.tipo === "constancia") {
+    h += '<p class="muted">Llega cada semana al mínimo de tu racha: ' + minimoSemanal() + ' ' + plural(minimoSemanal(), "día", "días") + '.</p>';
+  } else {
+    const d = { entrenos: ["entrenos", 1], cardio: ["min", 10], record: ["récords", 1] }[f.tipo];
+    h += fila("rMeta", "Mi meta", f.meta, d[0], d[1]);
+  }
+  const semanas = f.tipo === "peso" || f.tipo === "constancia" ? [4, 8, 12] : [2, 4, 8];
+  h += '<div class="stack tight"><p class="label">¿En cuánto tiempo?</p>' + elegir("reto-semanas", semanas.map(function (n) { return [String(n), n + " semanas"]; }), String(f.semanas)) +
+    '<p class="small" id="rAviso"></p></div><button class="btn full" data-act="crear-reto">Empezar reto</button>';
+  if (f.tipo === "peso") h += '<p class="muted small">Pésate 2 o 3 veces por semana, por la mañana. Se cuenta la media de la semana, no un día suelto.</p>';
+  abrirHoja(h + '</div>');
+  avisarReto();
+}
+
+// Lee lo que hay escrito en la hoja y lo guarda en formReto
+function leerReto() {
+  const f = formReto;
+  if ($("rMeta")) f.meta = f.tipo === "marca" || f.tipo === "peso" ? pesoEscrito($("rMeta").value, $("rMeta").defaultValue, metaPintada) : Math.round(leerNumero($("rMeta").value));
+  if ($("rReps")) {
+    f.reps = Math.round(leerNumero($("rReps").value));
+    f.desde = f.reps > 0 ? mejorPesoCon(f.ejercicio, f.reps, "", hoy()) : 0;      // otras repeticiones, otro punto de partida
+  }
+  if (f.tipo === "constancia") f.meta = f.semanas;
+}
+// Debajo del tiempo: si la meta no vale, por qué; si vale, si es buen ritmo y hasta cuándo es
+function avisarReto() {
+  const p = $("rAviso"), v = revisarReto(formReto);
+  if (!p) return;
+  const fin = "Hasta el " + fechaBonita(prepararReto(formReto).fin);
+  p.innerHTML = v.error ? frasesSueltas(v.error) : (v.aviso ? frasesSueltas(v.aviso) + ' ' : "") + '<span class="muted junto">' + fin + '</span>';
+  p.style.color = v.error ? "var(--danger)" : ({ bien: "var(--good)", justo: "var(--warn)" }[v.nivel] || "var(--muted)");
 }
 
 // ---------- Ajustes ----------

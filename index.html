@@ -119,6 +119,24 @@ p { margin: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .grid2 > *, .grid3 > * { min-width: 0; }
+/* Retos personales */
+.junto { white-space: nowrap; }
+.reto { padding: 14px 0 16px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.reto:first-of-type { border-top: 0; }
+.reto h3 { font-size: 1.05rem; line-height: 1.25; }
+.reto-menu { background: none; border: 0; color: var(--muted); font-size: 1.2rem; min-width: 44px; min-height: 44px; margin-inline-end: -10px; }
+.reto-fin .reto-menu { font-size: .85rem; }
+.reto-cifra { font-family: var(--display); font-weight: 700; color: var(--muted); }
+.reto-cifra b { font-size: 1.5rem; color: var(--fg); }
+.retos-fin { margin-top: 14px; }
+.reto-op { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; background: var(--surface2); border-radius: 16px; padding: 14px 16px; color: var(--fg); }
+.reto-op b { display: block; line-height: 1.3; }
+.reto-op small { color: var(--muted); font-size: .84rem; }
+.reto-op i { color: var(--muted); font-style: normal; font-size: 1.3rem; }
+[dir="rtl"] .reto-op i { transform: scaleX(-1); }
+.reto-chips { display: grid; gap: 8px; }
+.reto-chips button { background: var(--surface2); border: 1px solid transparent; border-radius: 12px; padding: 12px 4px; min-height: 48px; font-weight: 700; color: var(--fg); }
+.reto-chips .on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .cardio-casillas .card { padding-inline: 12px; }
 .cardio-casillas .label { letter-spacing: .04em; }
 .demo-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); padding: 4px 9px; border-radius: 99px; }
@@ -336,12 +354,12 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 700; paddi
 .cal-dia.hecho { background: var(--accent); }
 .cal-dia.futuro { background: transparent; }
 .cal-dia.hoy { outline: 2px solid var(--fg); outline-offset: -2px; }
-.comparador { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 4; background: var(--surface2); }
-.comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.comparador-antes { position: absolute; inset: 0; }
-.comparador-linea { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.5); }
-.comparador-etiqueta { position: absolute; bottom: 10px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; font-size: .74rem; font-weight: 700; }
-.comparador-etiqueta.izq { left: 10px; } .comparador-etiqueta.der { right: 10px; }
+.fotos-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fotos-dos figure { position: relative; margin: 0; }
+.fotos-dos img, .foto-hueco { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; display: block; background: var(--surface2); }
+.fotos-dos figcaption { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 6px; }
+.foto-hueco { display: grid; place-items: center; text-align: center; padding: 12px; border: 1px dashed var(--line); }
+#zonaFotos { display: grid; gap: 12px; }
 .fotos-lista { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
 .fotos-lista figure { position: relative; margin: 0; }
 .fotos-lista img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }

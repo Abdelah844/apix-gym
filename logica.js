@@ -2343,13 +2343,37 @@ const TIPOS_RETO = {
   constancia: { nombre: "Semanas constantes", unidad: "semanas" },
   mejora: { nombre: "Mejora en un ejercicio", unidad: "%" },
   record: { nombre: "Récords personales", unidad: "récords" },
-  rutina: { nombre: "Días de rutina completados", unidad: "días" }
+  rutina: { nombre: "Días de rutina completados", unidad: "días" },
+  // Enero de 2027. «mejora» y «rutina» ya no se crean, pero los que haya siguen contando
+  marca: { nombre: "Marca en un ejercicio", unidad: "kg" },      // meta en kg + reps + desde (lo que hacías al empezar)
+  cardio: { nombre: "Minutos de cardio", unidad: "min" },
+  peso: { nombre: "Mi peso", unidad: "kg" }                      // meta en kg + desde. Si meta < desde, es bajar
 };
+
+// El peso más alto que has movido con esas repeticiones o más, entre dos fechas (0 si nunca)
+function mejorPesoCon(id, reps, desde, hasta) {
+  let mejor = 0;
+  for (const s of seriesDe(id)) if (s.reps >= reps && s.fecha >= desde && s.fecha <= hasta) mejor = Math.max(mejor, s.peso);
+  return mejor;
+}
+
+// Tu peso para un reto: la media de los 7 días que acaban en la última vez que te pesaste
+function pesoDelReto(r) {
+  const lista = estado.pesoCorporal.filter(function (x) { return x.fecha >= r.inicio && x.fecha <= r.fin; });
+  if (!lista.length) return r.desde;
+  const ultima = lista.reduce(function (f, x) { return x.fecha > f ? x.fecha : f; }, "");
+  const semana = lista.filter(function (x) { return x.fecha > sumarDias(ultima, -7); });
+  const suma = semana.reduce(function (t, x) { return t + x.kg; }, 0);
+  return Math.round(suma / semana.length * 10) / 10;
+}
 
 function progresoReto(r) {
   const ses = sesionesValidas().filter(function (s) { return s.fecha >= r.inicio && s.fecha <= r.fin; });
   // Cuentan días distintos, como en la racha: dos entrenos el mismo día son uno
   if (r.tipo === "entrenos") return new Set(ses.map(function (s) { return s.fecha; })).size;
+  if (r.tipo === "marca") return Math.max(r.desde || 0, mejorPesoCon(r.ejercicio, r.reps, r.inicio, r.fin));
+  if (r.tipo === "cardio") return ses.reduce(function (t, s) { return t + totalCardio(s).min; }, 0);
+  if (r.tipo === "peso") return pesoDelReto(r);
   if (r.tipo === "record") return ses.reduce(function (t, s) { return t + s.prs.length; }, 0);
   if (r.tipo === "rutina") return ses.filter(function (s) { return s.diaIndex !== undefined && s.diaIndex !== null; }).length;
   if (r.tipo === "constancia") {
@@ -2365,6 +2389,180 @@ function progresoReto(r) {
     return Math.max(0, Math.round((ahora - antes) / antes * 1000) / 10);
   }
   return 0;
+}
+
+function esBajarPeso(r) { return r.tipo === "peso" && r.meta < r.desde; }
+function retoConseguido(r) {
+  const v = progresoReto(r);
+  return esBajarPeso(r) ? v <= r.meta : v >= r.meta;
+}
+function faltaReto(r) {
+  if (retoConseguido(r)) return 0;
+  return Math.round(Math.abs(r.meta - progresoReto(r)) * 10) / 10;
+}
+// La barra, de 0 a 100. En las marcas y en el peso se cuenta desde donde empezaste
+function pctReto(r) {
+  if (retoConseguido(r)) return 100;
+  const inicio = r.tipo === "marca" || r.tipo === "peso" ? r.desde || 0 : 0;
+  const parte = (progresoReto(r) - inicio) / (r.meta - inicio);
+  return Math.max(0, Math.min(99, Math.round(parte * 100)));
+}
+
+// "Press de banca: 45 kg × 5", "16 entrenos en 4 semanas", "Subir a 62 kg"
+function nombreReto(r) {
+  const plazo = r.semanas ? " en " + r.semanas + " semanas" : "";      // los antiguos llevan fechas sueltas
+  if (r.tipo === "marca") return buscarEj(r.ejercicio).nombre + ": " + textoPesoReps(r.meta, r.reps);
+  if (r.tipo === "entrenos") return r.meta + " entrenos" + plazo;
+  if (r.tipo === "cardio") return r.meta + " min de cardio" + plazo;
+  if (r.tipo === "record") return r.meta + " récords" + plazo;
+  if (r.tipo === "constancia") return r.meta + " semanas sin fallar";
+  if (r.tipo === "peso") return (esBajarPeso(r) ? "Bajar a " : "Subir a ") + kgTexto(r.meta) + " kg";
+  if (r.tipo === "mejora") return "Mejorar un " + r.meta + " % en " + buscarEj(r.ejercicio).nombre;
+  return TIPOS_RETO[r.tipo].nombre;
+}
+
+// ¿Vas a tiempo? { texto, nivel }: "bien", "justo" o "" (solo informa)
+function ritmoReto(r) {
+  const hoyF = hoy();
+  if (r.inicio > hoyF) return { texto: "Empieza el " + fechaBonita(r.inicio), nivel: "" };
+  const dias = diasEntre(hoyF, r.fin) + 1;                     // contando hoy
+  const quedan = dias === 1 ? "Hoy es el último día." : "Quedan " + dias + " días.";
+  const parte = diasEntre(r.inicio, hoyF) / (diasEntre(r.inicio, r.fin) + 1);      // cuánto tiempo ha pasado, de 0 a 1
+  const falta = faltaReto(r);
+
+  if (r.tipo === "marca") return { texto: (r.desde ? "Empezaste en " + kgTexto(r.desde) + " kg. " : "") + quedan, nivel: "" };
+  if (r.tipo === "peso") {
+    const pesadas = estado.pesoCorporal.filter(function (x) { return x.fecha > r.inicio && x.fecha > sumarDias(hoyF, -8); });
+    if (!pesadas.length) return { texto: "Pésate por la mañana y te diré cómo vas. " + quedan, nivel: "" };
+    const hecho = (progresoReto(r) - r.desde) / (r.meta - r.desde);
+    if (hecho >= parte - 0.2) return { texto: "Vas bien. " + quedan, nivel: "bien" };
+    return { texto: "Vas más despacio de lo previsto. No pasa nada: mejor poco a poco.", nivel: "" };
+  }
+  if (r.tipo === "constancia") {
+    const mapa = diasPorSemana();
+    for (let l = lunesDe(r.inicio); l < lunesDe(hoyF); l = sumarDias(l, 7)) {
+      if ((mapa[l] || 0) < minimoSemanal()) return { texto: "Una semana no llegaste al mínimo. Puedes empezar otro cuando quieras.", nivel: "justo" };
+    }
+    const faltan = minimoSemanal() - (mapa[lunesDe(hoyF)] || 0);
+    if (faltan <= 0) return { texto: "Esta semana ya está hecha.", nivel: "bien" };
+    if (!rachaPosible()) return { texto: "Esta semana ya no llegas al mínimo.", nivel: "justo" };
+    return { texto: faltan === 1 ? "Esta semana te falta 1 entreno." : "Esta semana te faltan " + faltan + " entrenos.", nivel: "" };
+  }
+  if (r.tipo === "entrenos") {
+    const entrenadoHoy = sesionesValidas().some(function (s) { return s.fecha === hoyF; });
+    if (falta > dias - (entrenadoHoy ? 1 : 0)) return { texto: "Ya no da tiempo, pero cada entreno suma. " + quedan, nivel: "justo" };
+    const porSemana = Math.ceil(falta / dias * 7);
+    const plan = Math.max(estado.perfil.dias || 3, Math.ceil(r.meta / (diasEntre(r.inicio, r.fin) + 1) * 7));
+    if (dias < 7) return { texto: (falta === 1 ? "Te falta 1. " : "Te faltan " + falta + ". ") + quedan, nivel: porSemana <= plan ? "bien" : "justo" };
+    if (porSemana <= plan) return { texto: "Vas bien: con " + porSemana + " por semana llegas.", nivel: "bien" };
+    return { texto: "Vas justo: te hacen falta " + porSemana + " por semana.", nivel: "justo" };
+  }
+  // Cardio, récords y los antiguos: se compara lo hecho con el tiempo que ha pasado
+  const bien = progresoReto(r) / r.meta >= parte - 0.15;
+  return { texto: (bien ? "Vas bien: " : "Vas justo: ") + "te falta" + (falta === 1 ? " " : "n ") + String(falta).replace(".", ",") + " " + TIPOS_RETO[r.tipo].unidad + ". " + quedan, nivel: bien ? "bien" : "justo" };
+}
+
+// ---------- Crear un reto ----------
+const PESO_RAPIDO = 0.6;      // % de tu peso por semana: a partir de aquí, avisa de que es rápido
+const PESO_TOPE = 1;          // % por semana: más que esto no se deja
+function puedeBajarPeso() { return estado.perfil.edad >= 18; }
+
+// ¿Tiene sentido la meta? { error } no deja crearlo; { aviso, nivel } solo informa
+function revisarReto(r) {
+  const ok = function (aviso, nivel) { return { error: "", aviso: aviso || "", nivel: nivel || "" }; };
+  const mal = function (texto) { return { error: texto, aviso: "", nivel: "" }; };
+  if (!(r.meta > 0) || !(r.semanas > 0)) return mal("Pon una meta mayor que 0.");
+  if (r.tipo === "marca") {
+    const desde = r.desde || 0;
+    if (!r.ejercicio) return mal("Elige un ejercicio.");
+    if (!(r.reps >= 1 && r.reps <= 30)) return mal("Pon entre 1 y 30 repeticiones.");
+    if (r.meta <= desde) return mal("Eso ya lo haces. Pon un poco más de peso.");
+    if (r.meta > 500 || (desde && r.meta > desde * 1.5 + 10)) return mal("Es demasiado de golpe. Ponte una meta más cercana.");
+    const pasos = (r.meta - desde) / incrementoDe(buscarEj(r.ejercicio));
+    if (desde && pasos > 1 && r.meta / desde - 1 > 0.025 * r.semanas) return ok("Es difícil en " + r.semanas + " semanas. Prueba con menos peso o con más tiempo.", "justo");
+    return ok();
+  }
+  if (r.tipo === "entrenos") {
+    if (r.meta > r.semanas * 7) return mal("Como máximo, un entreno al día: " + r.semanas * 7 + ".");
+    if (r.meta > r.semanas * 6) return ok("Deja al menos un día de descanso a la semana.", "justo");
+    return ok("Sale a unos " + Math.ceil(r.meta / r.semanas) + " por semana.");
+  }
+  if (r.tipo === "cardio") {
+    if (r.meta > r.semanas * 420) return mal("Como máximo, " + r.semanas * 420 + " minutos.");
+    return ok("Sale a unos " + Math.ceil(r.meta / r.semanas) + " min por semana.");
+  }
+  if (r.tipo === "record") return r.meta > 60 ? mal("Como máximo, 60 récords.") : ok();
+  if (r.tipo === "peso") {
+    const actual = pesoCorporalActual(), cambio = r.meta - actual;
+    if (!(r.meta >= 35 && r.meta <= 250)) return mal("Escribe un peso entre 35 y 250 kg.");
+    if (Math.abs(cambio) < 0.3) return mal("Ese ya es tu peso. Cambia la meta.");
+    if (cambio < 0 && !puedeBajarPeso()) return mal("Los retos de bajar de peso son para mayores de 18 años.");
+    // Por debajo de 18,5 de IMC (peso ÷ altura²) se considera bajo peso (OMS)
+    if (cambio < 0 && r.meta / Math.pow(estado.perfil.altura / 100, 2) < 18.5) return mal("Para tu altura, ese peso es demasiado bajo. Si te preocupa tu peso, habla con un médico.");
+    const porSemana = Math.abs(cambio) / r.semanas, ritmo = porSemana / actual * 100;
+    if (ritmo > PESO_TOPE) return mal("Es demasiado rápido. Pon menos kilos o más semanas.");
+    const cuanto = "Son unos " + kgTexto(porSemana) + " kg por semana. ";
+    if (ritmo > PESO_RAPIDO) return ok(cuanto + (cambio > 0 ? "Es rápido: parte puede ser grasa." : "Es rápido: más despacio se mantiene mejor."), "justo");
+    return ok(cuanto + "Es un buen ritmo.", "bien");
+  }
+  return ok();
+}
+
+// El reto listo para guardar, con sus fechas. «Semanas sin fallar» va de lunes a domingo
+function prepararReto(r) {
+  let inicio = hoy();
+  if (r.tipo === "constancia") inicio = rachaPosible() ? lunesDe(hoy()) : sumarDias(lunesDe(hoy()), 7);
+  return Object.assign({}, r, { id: "r" + Date.now(), inicio: inicio, fin: sumarDias(inicio, r.semanas * 7 - 1), ejercicio: r.ejercicio || null });
+}
+
+// Tu mejor serie con peso de un ejercicio: { peso, reps } o null
+function mejorSerieHecha(id) {
+  let mejor = null;
+  for (const s of seriesDe(id)) if (s.peso > 0 && (!mejor || unaRM(s.peso, s.reps) > unaRM(mejor.peso, mejor.reps))) mejor = s;
+  return mejor;
+}
+// Ejercicios en los que se puede poner una marca en kilos (los asistidos van al revés: menos ayuda es mejor)
+function ejerciciosParaReto() {
+  return ejerciciosHechos().filter(function (id) { return !buscarEj(id).asistido && mejorSerieHecha(id); });
+}
+// La marca siguiente: tu mejor serie con un poco más de peso
+function retoDeMarca(id, semanas) {
+  const s = mejorSerieHecha(id);
+  const desde = mejorPesoCon(id, s.reps, "", hoy());
+  return { tipo: "marca", ejercicio: id, reps: s.reps, desde: desde, meta: Math.round((desde + incrementoDe(buscarEj(id))) * 100) / 100, semanas: semanas || 4 };
+}
+// Hacia dónde llevar tu peso por defecto: 1 subir, -1 bajar, 0 no se sabe
+function sentidoPeso() {
+  const o = estado.ajustes.pesoObjetivo, actual = pesoCorporalActual();
+  if (o && o.kg && Math.abs(o.kg - actual) >= 0.5) return o.kg > actual ? 1 : (puedeBajarPeso() ? -1 : 0);
+  return estado.perfil.objetivo === "masa" ? 1 : 0;
+}
+// Una meta de peso prudente: un 0,4 % de tu peso por semana, redondeado a medio kilo
+function retoDePeso(sentido) {
+  const actual = pesoCorporalActual(), semanas = 8;
+  const cambio = Math.max(0.5, Math.round(actual * 0.004 * semanas * 2) / 2);
+  return { tipo: "peso", meta: Math.round((actual + sentido * cambio) * 10) / 10, desde: actual, semanas: semanas };
+}
+function retoDeEntrenos() { return { tipo: "entrenos", meta: (estado.perfil.dias || 3) * 4, semanas: 4 }; }
+function cardioDelMes() {
+  return cardioDeSesiones(sesionesValidas().filter(function (s) { return s.fecha > fechaTexto(28); })).min;
+}
+function retoDeCardio() { return { tipo: "cardio", meta: Math.max(60, Math.min(1200, Math.ceil(cardioDelMes() * 1.2 / 10) * 10)), semanas: 4 }; }
+
+// Los retos que propone la app, hechos con tus entrenos. No repite los que ya tienes en marcha
+function sugerenciasRetos() {
+  const enMarcha = estado.social.retos.filter(function (r) { return r.fin >= hoy(); });
+  const yaEsta = function (tipo, ejercicio) { return enMarcha.some(function (r) { return r.tipo === tipo && (!ejercicio || r.ejercicio === ejercicio); }); };
+  const lista = [];
+  // La marca: el ejercicio que más días has hecho en las últimas 8 semanas (si empatan, el más completo)
+  const dias = function (id) { return new Set(seriesDe(id).filter(function (s) { return s.fecha > fechaTexto(56); }).map(function (s) { return s.fecha; })).size; };
+  const candidatos = ejerciciosParaReto().filter(function (id) { return dias(id) >= 2 && !yaEsta("marca", id); });
+  candidatos.sort(function (a, b) { return dias(b) - dias(a) || (buscarEj(b).compuesto ? 1 : 0) - (buscarEj(a).compuesto ? 1 : 0); });
+  if (candidatos.length) lista.push(retoDeMarca(candidatos[0]));
+  if (sentidoPeso() && !yaEsta("peso")) lista.push(retoDePeso(sentidoPeso()));
+  if (!yaEsta("entrenos")) lista.push(retoDeEntrenos());
+  if (!yaEsta("cardio")) lista.push(retoDeCardio());
+  return lista.filter(function (r) { return !revisarReto(r).error; });
 }
 
 // =====================================================
@@ -2509,7 +2707,7 @@ function recordatorioPendiente(ahora, paraPlan) {
   // Último día de un reto
   if (n.retos !== false && typeof retoUrgente === "function") {
     const r = retoUrgente();
-    if (r && r.fin === hoyF) return { tipo: "reto", titulo: "⏳ Último día de tu reto", texto: "Hoy acaba tu reto «" + TIPOS_RETO[r.tipo].nombre.toLowerCase() + "». ¡A por él!" };
+    if (r && r.fin === hoyF) return { tipo: "reto", titulo: "⏳ Último día de tu reto", texto: "Hoy acaba tu reto «" + nombreReto(r) + "». ¡A por él!" };
   }
   // Día de entreno según tu calendario
   if (n.recordatorios !== false) {
