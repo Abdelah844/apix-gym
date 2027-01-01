@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Regla de seguridad: el navegador solo ejecuta código de esta web y solo se conecta con ella y con Supabase.
      Si alguien consiguiera colar código, no podría ejecutarse ni enviar tus datos a otro sitio. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bwgukadlvyhogwtszlhl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://bwgukadlvyhogwtszlhl.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bwgukadlvyhogwtszlhl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://bwgukadlvyhogwtszlhl.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apix Gym · Tu entrenador de gimnasio gratis</title>
 <meta name="description" content="App gratis para el gimnasio: rutina hecha para ti, te dice cuándo subir peso, rangos por músculo y técnica de cada ejercicio. Sin anuncios.">
@@ -717,6 +717,7 @@ nav.tabs button.on svg { color: var(--accent); filter: drop-shadow(0 0 6px var(-
 .welcome h1 { font-size: 2.6rem; }
 .apix-guarda { display: flex; justify-content: center; }
 .apix-guarda svg { width: 120px; height: auto; margin-top: -26px; }
+#cCaptcha:empty { display: none; }   /* hueco de la comprobación contra robots: casi siempre vacío */
 input.codigo { direction: ltr; text-align: center; font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 2rem; letter-spacing: .3em; padding: 14px 0 14px .3em; }
 .welcome .nota-perfil { margin: -8px 0 4px; }
 .welcome .logo { width: 64px; height: 72px; }
@@ -1177,6 +1178,7 @@ img.foto-fallida { visibility: hidden; }
 <script src="imagen.js"></script>
 <script src="fotos.js"></script>
 <script src="sonidos.js"></script>
+<script src="captcha.js"></script>
 <script src="app.js"></script>
 <script src="nube.js"></script>
 <script src="eventos.js"></script>

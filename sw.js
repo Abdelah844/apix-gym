@@ -5,12 +5,12 @@
 // Si cambias algún archivo, sube el número de VERSION para que los móviles descarguen la nueva.
 // =====================================================
 
-const VERSION = "apix-gym-2.54.205";
+const VERSION = "apix-gym-2.54.206";
 
 // Archivos que se guardan nada más instalar la app
 const ARCHIVOS = [
   "./", "./index.html", "./manifest.json", "./privacidad.html", "./borrar-cuenta.html",
-  "./traductor.js", "./cargar-idioma.js", "./datos.js", "./logica.js", "./importar.js", "./cardio.js", "./estiramientos.js", "./academia.js", "./mascota.js", "./cuerpo.js", "./imagen.js", "./fotos.js", "./sonidos.js", "./app.js", "./nube.js", "./eventos.js",
+  "./traductor.js", "./cargar-idioma.js", "./datos.js", "./logica.js", "./importar.js", "./cardio.js", "./estiramientos.js", "./academia.js", "./mascota.js", "./cuerpo.js", "./imagen.js", "./fotos.js", "./sonidos.js", "./captcha.js", "./app.js", "./nube.js", "./eventos.js",
   "./iconos/icono-192.png", "./iconos/icono-512.png", "./iconos/aviso-96.png",
   "./manrope.woff", "./chakra-petch-medium.woff", "./chakra-petch-semibold.woff", "./chakra-petch-bold.woff"
 ];

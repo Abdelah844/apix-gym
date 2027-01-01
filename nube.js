@@ -41,6 +41,8 @@ function mismaCuenta(id) { return !!nube && nube.id === id; }
 // ---------- Traducir los errores de Supabase a frases claras ----------
 function mensajeErrorNube(datos, status) {
   const t = ((datos && (datos.error_code || datos.code || "")) + " " + (datos && (datos.msg || datos.message || datos.error_description || datos.error || ""))).toLowerCase();
+  if (t.indexOf("captcha") >= 0) return "No hemos podido comprobar que no eres un robot. Prueba otra vez y, si usas un bloqueador de anuncios, desactívalo.";
+  if (status === -1) return "";                          // ha cerrado la ventana: no hay nada que decir
   if (status === 0) return "Sin conexión a internet. Tus datos siguen guardados en el móvil.";
   if (t.indexOf("invalid login") >= 0 || t.indexOf("invalid_credentials") >= 0) return "Correo o contraseña incorrectos.";
   if (t.indexOf("already registered") >= 0 || t.indexOf("user_already_exists") >= 0) return "Ya existe una cuenta con ese correo. Pulsa «Iniciar sesión».";
@@ -125,6 +127,17 @@ async function renovarSesion() {
 }
 
 // ---------- Cuenta ----------
+// Crear cuenta, entrar, recuperar la contraseña y reenviar el código llevan la comprobación contra robots (captcha.js).
+// Si no se puede hacer (sin red, bloqueador…), se pide igual y decide el servidor.
+async function pedirConCaptcha(ruta, cuerpo) {
+  if (CLAVE_CAPTCHA) {
+    const hayPagina = typeof document !== "undefined";
+    const p = await pedirCaptcha(hayPagina ? $("cCaptcha") : null, IDIOMA_ACTUAL, hayPagina && temaClaroActivo() ? "light" : "dark");
+    if (p.cancelado) return { ok: false, status: -1, datos: null };
+    if (p.token) cuerpo.gotrue_meta_security = { captcha_token: p.token };
+  }
+  return pedirNube(ruta, "POST", cuerpo, null, true);
+}
 // El nombre de usuario se guarda en la tabla "perfiles". Es único: la base de datos no deja repetirlo.
 const FORMATO_USUARIO = /^[a-z0-9._]{3,20}$/;
 
@@ -135,8 +148,7 @@ async function usuarioLibreNube(nombre) {
 }
 
 async function crearCuentaNube(email, contrasena, usuario) {
-  const r = await pedirNube("/auth/v1/signup?redirect_to=" + encodeURIComponent(URL_APP), "POST",
-    { email: email, password: contrasena, data: { usuario: usuario } }, null, true);
+  const r = await pedirConCaptcha("/auth/v1/signup?redirect_to=" + encodeURIComponent(URL_APP), { email: email, password: contrasena, data: { usuario: usuario } });
   const error = String((r.datos && (r.datos.msg || r.datos.message)) || "").toLowerCase();
   // Si justo otra persona ha cogido el nombre, la base de datos rechaza la cuenta
   if (!r.ok && error.indexOf("database error saving") >= 0) return { ok: false, msg: "Ese nombre de usuario ya está cogido. Prueba con otro." };
@@ -149,7 +161,7 @@ async function crearCuentaNube(email, contrasena, usuario) {
 }
 
 async function entrarNube(email, contrasena) {
-  const r = await pedirNube("/auth/v1/token?grant_type=password", "POST", { email: email, password: contrasena }, null, true);
+  const r = await pedirConCaptcha("/auth/v1/token?grant_type=password", { email: email, password: contrasena });
   if (!r.ok || !r.datos || !r.datos.access_token) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
   guardarSesionNube(r.datos);
   return { ok: true };
@@ -171,7 +183,7 @@ async function comprobarCodigoNube(email, codigo, tipo) {
 
 // Vuelve a mandar el correo para confirmar la cuenta
 async function reenviarNube(email) {
-  const r = await pedirNube("/auth/v1/resend?redirect_to=" + encodeURIComponent(URL_APP), "POST", { type: "signup", email: email }, null, true);
+  const r = await pedirConCaptcha("/auth/v1/resend?redirect_to=" + encodeURIComponent(URL_APP), { type: "signup", email: email });
   return r.ok ? { ok: true } : { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
 }
 
@@ -201,7 +213,7 @@ function enAppInstalada() {
 }
 
 async function olvidoNube(email) {
-  const r = await pedirNube("/auth/v1/recover?redirect_to=" + encodeURIComponent(URL_APP), "POST", { email: email }, null, true);
+  const r = await pedirConCaptcha("/auth/v1/recover?redirect_to=" + encodeURIComponent(URL_APP), { email: email });
   return r.ok ? { ok: true } : { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
 }
 

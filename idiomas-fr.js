@@ -4218,4 +4218,5 @@ TRADUCCIONES.fr = {
 "Usuario desbloqueado": "Utilisateur débloqué",
 "Hay normas para la parte social y ahora puedes bloquear y denunciar a otros usuarios.": "Il y a des règles pour la partie sociale et tu peux maintenant bloquer et signaler d'autres utilisateurs.",
 "Explicamos mejor que, si tienes amigos, tus entrenos se comparten solos con ellos. Puedes apagarlo en Ajustes.": "Nous expliquons mieux que, si tu as des amis, tes séances sont partagées automatiquement avec eux. Tu peux le désactiver dans Réglages.",
+"No hemos podido comprobar que no eres un robot. Prueba otra vez y, si usas un bloqueador de anuncios, desactívalo.": "Nous n'avons pas pu vérifier que tu n'es pas un robot. Réessaie et, si tu utilises un bloqueur de publicités, désactive-le.",
 };

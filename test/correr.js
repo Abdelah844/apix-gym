@@ -23,7 +23,7 @@ const atras = { "12-24": 2, "12-25": 3, "12-31": 9, "01-01": 10 }[mesDia] || 0;
 if (atras) vm.runInContext("(function (D, ms) { Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() - ms); } static now() { return D.now() - ms; } }; })(Date, " + atras * 86400000 + ")", contexto);
 
 const raiz = path.join(__dirname, "..");
-for (const archivo of ["idiomas-en.js", "idiomas-fr.js", "idiomas-ary.js", "traductor.js", "datos.js", "logica.js", "importar.js", "cardio.js", "estiramientos.js", "academia.js", "mascota.js", "cuerpo.js", "sonidos.js", "nube.js", "pruebas.js"]) {
+for (const archivo of ["idiomas-en.js", "idiomas-fr.js", "idiomas-ary.js", "traductor.js", "datos.js", "logica.js", "importar.js", "cardio.js", "estiramientos.js", "academia.js", "mascota.js", "cuerpo.js", "sonidos.js", "captcha.js", "nube.js", "pruebas.js"]) {
   vm.runInContext(fs.readFileSync(path.join(raiz, archivo), "utf8"), contexto, { filename: archivo });
 }
 

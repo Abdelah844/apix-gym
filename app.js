@@ -4195,7 +4195,8 @@ function hojaCuenta(modo, aviso) {
   if (modo !== "olvido") h += '<label class="f">' + (modo === "entrar" ? "Contraseña" : "Contraseña (mínimo 8 caracteres)") +
     '<input id="cPass" type="password" autocomplete="' + (modo === "entrar" ? "current-password" : "new-password") + '"></label>';
   if (modo === "crear") h += '<label class="check priv-ok"><input type="checkbox" id="cAcepto"><span>Acepto que mis datos de Apix Gym (perfil, entrenos, medidas y, si las apunto, lesiones o molestias) se guarden en la nube, según la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>';
-  h += '<p class="err" id="cError"></p>';
+  h += '<div id="cCaptcha"></div><p class="err" id="cError"></p>';
+  if (CLAVE_CAPTCHA && modo !== "nueva") cargarCaptcha();
   const botones = { crear: ["cuenta-crear", "Crear cuenta"], entrar: ["cuenta-entrar", "Iniciar sesión"], olvido: ["cuenta-olvido", "Enviarme un código"], nueva: ["cuenta-nueva", "Guardar contraseña"] };
   h += '<button class="btn" id="cBoton" data-act="' + botones[modo][0] + '">' + botones[modo][1] + '</button>';
   if (modo === "entrar") h += '<button class="btn-txt" data-act="abrir-cuenta" data-a="olvido">¿Has olvidado la contraseña?</button>' +
@@ -4238,8 +4239,8 @@ function hojaCodigo(email, tipo) {
   const frase = tipo === "recovery" ? "Si tienes cuenta, te llegará un código a" : "Te hemos enviado un código a";
   abrirHoja(cabeceraHoja("Escribe el código", "Cuenta en la nube") + '<div class="stack">' +
     '<p>' + frase + ' <b>' + esc(email) + '</b></p>' +
-    '<input id="cCodigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="······" aria-label="Código del correo">' +
-    '<p class="err" id="cError"></p>' +
+    '<input id="cCodigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="" aria-label="Código del correo">' +
+    '<div id="cCaptcha"></div><p class="err" id="cError"></p>' +
     '<button class="btn full" id="cBoton" data-act="cuenta-codigo">Confirmar</button>' +
     '<p class="muted small">¿No lo ves? Mira en «Spam». Puede tardar un minuto.</p>' +
     '<button class="btn-txt" data-act="cuenta-reenviar">Enviar otro código</button>' +

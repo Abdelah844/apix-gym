@@ -66,6 +66,7 @@ button:disabled { opacity: .5; cursor: default; }
       <label for="clave" data-t="clave">Contraseña</label>
       <input id="clave" type="password" autocomplete="current-password" required>
       <label class="casilla"><input id="seguro" type="checkbox"> <span data-t="seguro">Entiendo que mi cuenta y mis datos se borrarán para siempre.</span></label>
+      <div id="captcha"></div>
       <button id="boton" type="submit" data-t="boton">Borrar mi cuenta para siempre</button>
       <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
     </form>
@@ -78,6 +79,7 @@ button:disabled { opacity: .5; cursor: default; }
 
   <p class="muted"><a href="privacidad.html" data-t="priv">Política de privacidad</a></p>
 </main>
+<script src="captcha.js"></script>
 <script>
 // Página autónoma: no carga la app. Habla directamente con Supabase (la misma clave publicable que usa la app).
 (function () {
@@ -104,6 +106,7 @@ button:disabled { opacity: .5; cursor: default; }
       borrando: "Borrando…", hecho: "✓ Tu cuenta y tus datos de la nube se han borrado.",
       malos: "Correo o contraseña incorrectos.", sinConfirmar: "Esta cuenta no tiene el correo confirmado. Escríbenos al correo de abajo.",
       muchos: "Demasiados intentos. Espera unos minutos.", red: "No hay conexión. Inténtalo de nuevo.",
+      robot: "No hemos podido comprobar que no eres un robot. Prueba otra vez y, si usas un bloqueador de anuncios, desactívalo.",
       fallo: "No se ha podido borrar. Inténtalo de nuevo o escríbenos."
     },
     en: {
@@ -125,6 +128,7 @@ button:disabled { opacity: .5; cursor: default; }
       borrando: "Deleting…", hecho: "✓ Your account and your cloud data have been deleted.",
       malos: "Wrong email or password.", sinConfirmar: "This account’s email is not confirmed. Email us at the address below.",
       muchos: "Too many attempts. Wait a few minutes.", red: "No connection. Try again.",
+      robot: "We couldn’t check that you’re not a robot. Try again and, if you use an ad blocker, turn it off.",
       fallo: "It couldn’t be deleted. Try again or email us."
     },
     fr: {
@@ -146,6 +150,7 @@ button:disabled { opacity: .5; cursor: default; }
       borrando: "Suppression…", hecho: "✓ Ton compte et tes données du cloud ont été supprimés.",
       malos: "E-mail ou mot de passe incorrect.", sinConfirmar: "L’e-mail de ce compte n’est pas confirmé. Écris-nous à l’adresse ci-dessous.",
       muchos: "Trop de tentatives. Attends quelques minutes.", red: "Pas de connexion. Réessaie.",
+      robot: "Nous n’avons pas pu vérifier que tu n’es pas un robot. Réessaie et, si tu utilises un bloqueur de publicités, désactive-le.",
       fallo: "La suppression a échoué. Réessaie ou écris-nous."
     }
   };
@@ -196,12 +201,20 @@ button:disabled { opacity: .5; cursor: default; }
     if (!correo || !clave) return avisar("faltan");
     if (!document.getElementById("seguro").checked) return avisar("marca");
     boton.disabled = true; avisar("borrando", true); msg.className = "mensaje";
-    pedir("/auth/v1/token?grant_type=password", { email: correo, password: clave })
+    // Comprobación contra robots (captcha.js). Apagada mientras no haya clave; si no carga, decide el servidor
+    var oscuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    (CLAVE_CAPTCHA ? pedirCaptcha(document.getElementById("captcha"), idioma, oscuro ? "dark" : "light") : Promise.resolve({}))
+      .then(function (p) {
+        var cuerpo = { email: correo, password: clave };
+        if (p.token) cuerpo.gotrue_meta_security = { captcha_token: p.token };
+        return pedir("/auth/v1/token?grant_type=password", cuerpo);
+      })
       .then(function (r) {
         if (!r.ok || !r.datos || !r.datos.access_token) {
           var txt = JSON.stringify(r.datos || "").toLowerCase();
           if (r.status === 429) throw "muchos";
           if (txt.indexOf("not confirmed") >= 0) throw "sinConfirmar";
+          if (txt.indexOf("captcha") >= 0) throw "robot";
           if (r.status === 400) throw "malos";
           throw "fallo";
         }

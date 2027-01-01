@@ -2,7 +2,7 @@
 // Las llama test/correr.js al final.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const raiz = path.join(__dirname, "..");
-const ARCHIVOS = ["idiomas-en.js", "traductor.js", "datos.js", "logica.js", "importar.js", "cardio.js", "estiramientos.js", "academia.js", "mascota.js", "cuerpo.js", "sonidos.js", "nube.js", "pruebas.js"];
+const ARCHIVOS = ["idiomas-en.js", "traductor.js", "datos.js", "logica.js", "importar.js", "cardio.js", "estiramientos.js", "academia.js", "mascota.js", "cuerpo.js", "sonidos.js", "captcha.js", "nube.js", "pruebas.js"];
 
 // Un móvil nuevo, con su memoria (que se puede llenar) y su servidor falso
 function movil() {
@@ -60,6 +60,24 @@ module.exports = async function (comprobar) {
   m.servidor.responder = function () { return [200, { id: "x", email: "a@x.es", identities: [{ id: "1" }] }]; };
   r = await m.js("crearCuentaNube('a@x.es', '12345678', 'ana')");
   comprobar("Una cuenta nueva de verdad pide el código", r.ok && r.confirmar, JSON.stringify(r));
+
+  // Comprobación contra robots (Cloudflare Turnstile)
+  const mandado = function (x) { const p = x.servidor.peticiones[x.servidor.peticiones.length - 1]; return p && p.cuerpo.gotrue_meta_security ? p.cuerpo.gotrue_meta_security.captcha_token : "nada"; };
+  const LLAMADAS = { "crear cuenta": "crearCuentaNube('a@x.es', '12345678', 'ana')", "iniciar sesión": "entrarNube('a@x.es', '12345678')", "recuperar contraseña": "olvidoNube('a@x.es')", "reenviar código": "reenviarNube('a@x.es')" };
+  m = movil(); m.js("nube = null"); m.servidor.responder = function () { return [400, { error_code: "captcha_failed", msg: "captcha protection: request disallowed" }]; };
+  let apagado = "", encendido = "", sinPrueba = "", cancelado = "", texto = "";
+  m.js("CLAVE_CAPTCHA = ''"); for (const k in LLAMADAS) { await m.js(LLAMADAS[k]); if (mandado(m) !== "nada") apagado += k + " "; }
+  m.js("CLAVE_CAPTCHA = '0xPRUEBA'; var nPrueba = 0; pedirCaptcha = async function () { return { token: 'tok' + (++nPrueba) }; }");
+  let i = 0; for (const k in LLAMADAS) { r = await m.js(LLAMADAS[k]); i++; if (mandado(m) !== "tok" + i) encendido += k + " "; if (!/robot/.test(r.msg)) texto += k + ": " + r.msg + " "; }
+  comprobar("Con la comprobación contra robots apagada no cambia nada", apagado === "", apagado);
+  comprobar("Encendida, las 4 acciones de la cuenta mandan su prueba (una nueva cada vez)", encendido === "", encendido);
+  comprobar("Si el servidor no acepta la prueba, se explica", texto === "", texto);
+  m.js("pedirCaptcha = async function () { return { error: true }; }"); for (const k in LLAMADAS) { const n = m.servidor.peticiones.length; await m.js(LLAMADAS[k]); if (m.servidor.peticiones.length !== n + 1 || mandado(m) !== "nada") sinPrueba += k + " "; }
+  comprobar("Si la comprobación no carga, decide el servidor (no se bloquea la entrada)", sinPrueba === "", sinPrueba);
+  m.js("pedirCaptcha = async function () { return { cancelado: true }; }"); for (const k in LLAMADAS) { const n = m.servidor.peticiones.length; r = await m.js(LLAMADAS[k]); if (m.servidor.peticiones.length !== n || r.ok) cancelado += k + " "; }
+  comprobar("Si cierras la ventana durante la comprobación, no se manda nada", cancelado === "", cancelado);
+  m.js("nube = { email: 'a', id: 'ana', token: 't', refresco: 'r', expira: 0, pendiente: false }; pedirCaptcha = async function () { throw new Error('no toca'); }");
+  await m.js("tokenAlDia()"); comprobar("Renovar la sesión no pide la comprobación", mandado(m) === "nada", "");
 
   // Cerrar sesión (o cambiar de cuenta) mientras el servidor contesta
   m = movil(); m.js("nube.expira = 0");
