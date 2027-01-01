@@ -4189,5 +4189,6 @@ TRADUCCIONES.en = {
 "Trato hecho": "It's a deal",
 "Me lo guardo. Te lo recordaré algún día antes de entrenar.": "I'll keep it. I'll remind you some day before training.",
 "No te vamos a fallar: ni yo, ni tú.": "We won't let you down: not me, not you.",
-"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "I'll remind you some day before training. And when you deliver, too."
+"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "I'll remind you some day before training. And when you deliver, too.",
+"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "We made a deal today: we won't let you down. 💜"
 };

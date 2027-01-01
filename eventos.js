@@ -208,7 +208,7 @@ const ACCIONES = {
     if ($("mPersona")) estado.ajustes.noDecepcionar = saltar ? "" : $("mPersona").value.trim().slice(0, 40);
     guardar();
     if (paso !== "3") pantallaMotivacion(+paso);
-    else if (estado.ajustes.motivo || estado.ajustes.noDecepcionar) mensajeTrato("los dos");
+    else if (estado.ajustes.motivo || estado.ajustes.noDecepcionar) { apuntarMotivacion(); guardar(); mensajeTrato("los dos"); }
     else ACCIONES["motiva-cerrar"]();
   },
   "motiva-cerrar": function () { $("celebra").hidden = true; pintar(); },

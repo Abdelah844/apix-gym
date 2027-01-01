@@ -4068,7 +4068,8 @@ function guardarAjustesPantalla() {
   if (marcado("aMascota") !== null) a.mascota = marcado("aMascota");
   if (valor("aCaracter") !== null) a.apixCaracter = ["chulo", "entrenador"].includes(valor("aCaracter")) ? valor("aCaracter") : "amable";
   const motivoAntes = a.motivo || "", personaAntes = a.noDecepcionar || "";
-  if (valor("aMotivo") !== null) { a.motivo = valor("aMotivo").trim().slice(0, 60); a.noDecepcionar = valor("aPersona").trim().slice(0, 40); $("ejemploMotivacion").innerHTML = ejemploMotivacion(); }
+  if (valor("aMotivo") !== null) { a.motivo = valor("aMotivo").trim().slice(0, 60); a.noDecepcionar = valor("aPersona").trim().slice(0, 40); $("ejemploMotivacion").innerHTML = ejemploMotivacion();
+    if (a.motivo !== motivoAntes || a.noDecepcionar !== personaAntes) apuntarMotivacion(); }
   if (valor("aPrivacidad") !== null) a.privacidad = valor("aPrivacidad");
   if (marcado("aCompartir") !== null) a.compartir = marcado("aCompartir");
   if (marcado("nRec") !== null) {
@@ -4101,6 +4102,8 @@ function tarjetaMotivacion() {
 }
 // Apix pregunta por qué entrenas: se abre una sola vez al entrar en la app tras la actualización
 function presentarMotivacion() {
+  // Quien lo contó antes de la versión 203 no tiene apuntado el día: se apunta hoy, una vez
+  if (estado && estado.perfil && !estado.ajustes.motivacionFecha && fraseDelTrato()) { apuntarMotivacion(); guardar(); pintar(); return true; }
   if (!estado || !estado.perfil || !tocaPresentarMotivacion()) return false;
   if (!$("hoja").hidden || !$("celebra").hidden || !$("tutorial").hidden || !$("guia").hidden) return false;   // hay otra cosa en pantalla: otro día
   estado.ajustes.motivacionVista = true;

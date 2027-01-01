@@ -2192,6 +2192,26 @@ const PRUEBAS = [
     estadoPrueba(); estado.ajustes.proPrueba = true;
     return !tocaPresentarMotivacion() || "Sale a quien aún no ha entrenado";
   }],
+  ["Apix mensajes", "El día que se lo cuentas, Apix habla de ello en Inicio (también en Año Nuevo); al día siguiente, ya no", function () {
+    const hoyReal = hoy;
+    try {
+      hoy = function () { return "2027-01-01"; };
+      estadoPrueba(); estado.ajustes.proPrueba = true;
+      for (const f of ["2026-12-22", "2026-12-28", "2026-12-29"]) sesionPrueba(f, [["press-banca", [[50, 8]]]]);
+      if (!estadoMascota().mensaje.toLowerCase().includes("año")) return "Sin contarle nada debería felicitar el año";
+      estado.ajustes.motivo = "Verme fuerte"; apuntarMotivacion();
+      if (!estadoMascota().mensaje.includes("«Verme fuerte»")) return "Con motivo: " + estadoMascota().mensaje;
+      estado.ajustes.noDecepcionar = "Mi madre";
+      if (!estadoMascota().mensaje.includes("tu madre")) return "Con persona: " + estadoMascota().mensaje;
+      estado.ajustes.motivo = estado.ajustes.noDecepcionar = "";
+      if (!estadoMascota().mensaje.toLowerCase().includes("año")) return "Sigue hablando de algo borrado";
+      estado.ajustes.motivo = "Verme fuerte"; estado.ajustes.proPrueba = false;
+      if (estadoMascota().mensaje.includes("Verme")) return "Sale fuera del modo de prueba";
+      estado.ajustes.proPrueba = true;
+      hoy = function () { return "2027-01-02"; };
+      return !estadoMascota().mensaje.includes("Verme fuerte") || "Al día siguiente lo repite";
+    } finally { hoy = hoyReal; }
+  }],
   ["Apix mensajes", "«Trato hecho»: Apix contesta con lo que le acabas de contar", function () {
     estadoPrueba();
     estado.ajustes.motivo = "Verme fuerte."; estado.ajustes.noDecepcionar = "Mi madre";

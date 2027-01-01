@@ -4189,5 +4189,6 @@ TRADUCCIONES.fr = {
 "Trato hecho": "Marché conclu",
 "Me lo guardo. Te lo recordaré algún día antes de entrenar.": "Je le garde. Je te le rappellerai un jour avant l'entraînement.",
 "No te vamos a fallar: ni yo, ni tú.": "On ne te laissera pas tomber : ni moi, ni toi.",
-"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "Je te le rappellerai un jour avant l'entraînement. Et aussi quand tu auras tenu parole."
+"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "Je te le rappellerai un jour avant l'entraînement. Et aussi quand tu auras tenu parole.",
+"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "On a conclu un marché aujourd'hui : on ne te laissera pas tomber. 💜"
 };

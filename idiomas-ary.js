@@ -4189,5 +4189,6 @@ TRADUCCIONES.ary = {
 "Trato hecho": "اتفقنا",
 "Me lo guardo. Te lo recordaré algún día antes de entrenar.": "غادي نحتافظ بيها. غادي نفكرك شي نهار قبل التمرين.",
 "No te vamos a fallar: ni yo, ni tú.": "ما غاديش نخيبوك: لا أنا، لا نتا.",
-"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "غادي نفكرك شي نهار قبل التمرين. وحتى ملي توفي."
+"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "غادي نفكرك شي نهار قبل التمرين. وحتى ملي توفي.",
+"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "اليوم اتفقنا: ما غاديش نخيبوك. 💜"
 };

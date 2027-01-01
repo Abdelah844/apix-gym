@@ -866,6 +866,14 @@ function tratoApix(campo) {
   if (campo === "persona") return [dePersona, "Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también."];
   return [dePersona, "Y lo hacemos por esto: «" + motivo + "»."];
 }
+// El día que se lo cuentas (o lo cambias), Apix lo dice en Inicio
+function apuntarMotivacion() { estado.ajustes.motivacionFecha = hoy(); }
+function fraseDelTrato() {
+  const motivo = (estado.ajustes.motivo || "").trim().replace(/[.\s]+$/, ""), persona = (estado.ajustes.noDecepcionar || "").trim();
+  if (!motivacionActiva() || (!motivo && !persona)) return "";
+  if (!persona) return "Ya sé por qué lo haces: «" + motivo + "». No se me olvida. 💜";
+  return esUnoMismo(persona) ? "Hoy hemos hecho un trato: no te vamos a fallar. 💜" : "Hoy hemos hecho un trato: no vamos a decepcionar a " + personaDicha(persona) + ". 💜";
+}
 // ¿Esa persona eres tú? («A mí», «mí mismo», «myself», «moi-même»…)
 function esUnoMismo(t) { return /^(a )?(m[ií]( mism[oa])?|yo( mism[oa])?|me|myself|(à )?moi([- ]m[êe]me)?|راسي|لراسي)$/i.test(t); }
 // «a mi madre» → «tu madre»: lo escribes tú, pero lo dice Apix
@@ -930,6 +938,8 @@ function estadoMascotaBase() {
     const estaSemana = diasPorSemana()[lunesDe(hoyF)] || 0;
     if (HITOS_RACHA.includes(semanas) && estaSemana === minimoSemanal()) return { humor: humorHoy, mensaje: rellenar(mensajeDelDia(MENSAJES_APIX.hitoRacha, hoyF), { n: semanas }) };
   }
+  // Hoy le has contado por qué entrenas: ese día habla de ello, aunque sea fiesta
+  if (estado.ajustes.motivacionFecha === hoyF && fraseDelTrato()) return { humor: "contento", mensaje: fraseDelTrato(), propio: true };
   // 1a-bis. Fechas especiales: Nochebuena y Navidad, Nochevieja y Año Nuevo
   if (fraseDeFiesta(hoyF)) return { humor: "contento", mensaje: fraseDeFiesta(hoyF) };
   // «Tu motivación» después de entrenar (como mucho una vez por semana)
