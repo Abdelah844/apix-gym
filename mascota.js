@@ -800,7 +800,7 @@ function retoUrgente() {
   const hoyF = hoy();
   const activos = (estado.social.retos || []).filter(function (r) {
     // Con el peso corporal Apix no mete prisa: sube y baja cada día y no conviene correr
-    return TIPOS_RETO[r.tipo] && r.meta && r.tipo !== "peso" && r.inicio <= hoyF && r.fin >= hoyF && !retoConseguido(r);
+    return retoSano(r) && r.tipo !== "peso" && r.inicio <= hoyF && r.fin >= hoyF && !retoConseguido(r) && retoPosible(r);
   });
   activos.sort(function (a, b) { return a.fin < b.fin ? -1 : 1; });
   return activos[0] || null;
@@ -810,11 +810,13 @@ function retoUrgente() {
 function retoRecienConseguido() {
   const hoyF = hoy();
   return (estado.social.retos || []).find(function (r) {
-    if (!TIPOS_RETO[r.tipo] || !r.meta || r.inicio > hoyF || r.fin < sumarDias(hoyF, -2) || !retoConseguido(r)) return false;
+    if (!retoSano(r) || r.inicio > hoyF || r.fin < sumarDias(hoyF, -2) || !retoConseguido(r)) return false;
     if (!r.hecho) r.hecho = hoyF;
     return r.hecho >= sumarDias(hoyF, -1);
   }) || null;
 }
+// Habla del reto cada 3 días y los 2 últimos. Un reto dura semanas: si no, diría lo mismo todos los días
+function tocaHablarDelReto(r) { return diasEntre(hoy(), r.fin) <= 1 || diasEntre(r.inicio, hoy()) % 3 === 0; }
 function datosReto(r) {
   const falta = faltaReto(r);
   return { reto: nombreReto(r), falta: String(falta).replace(".", ","), unidad: TIPOS_RETO[r.tipo].unidad, dias: diasEntre(hoy(), r.fin) + 1 };
@@ -928,7 +930,7 @@ function estadoMascotaBase() {
   // 3b. Reto personal en marcha: te recuerda lo que falta (si hoy no has entrenado todavía)
   //     En día de descanso solo si el reto acaba hoy o mañana
   const reto = retoUrgente();
-  if (reto && !(ultima && ultima.fecha === hoyF) && (!esDescanso || datosReto(reto).dias <= 1)) {
+  if (reto && tocaHablarDelReto(reto) && !(ultima && ultima.fecha === hoyF) && (!esDescanso || datosReto(reto).dias <= 1)) {
     const d = datosReto(reto);
     return { humor: "anima", mensaje: textoReto(d), accion: "ver-retos" };
   }

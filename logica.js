@@ -123,6 +123,8 @@ function juntarDatos(a, b) {
     base[lista].sort(function (x, y) { return x.fecha < y.fecha ? -1 : (x.fecha > y.fecha ? 1 : 0); });
   }
   sumar("sesiones", "id"); sumar("pesoCorporal", "fecha"); sumar("medidas", "fecha");
+  const retos = base.social.retos, mios = retos.map(function (r) { return r.id; });
+  base.social.retos = retos.concat(((otro.social && otro.social.retos) || []).filter(function (r) { return mios.indexOf(r.id) < 0; }));
   return base;
 }
 
@@ -2350,6 +2352,12 @@ const TIPOS_RETO = {
   peso: { nombre: "Mi peso", unidad: "kg" }                      // meta en kg + desde. Si meta < desde, es bajar
 };
 
+// ¿Está bien guardado? Un reto dañado no se enseña ni cuenta
+function retoSano(r) {
+  const fecha = /^\d{4}-\d{2}-\d{2}$/;
+  return !!r && !!TIPOS_RETO[r.tipo] && typeof r.meta === "number" && r.meta > 0 && fecha.test(r.inicio) && fecha.test(r.fin);
+}
+
 // El peso más alto que has movido con esas repeticiones o más, entre dos fechas (0 si nunca)
 function mejorPesoCon(id, reps, desde, hasta) {
   let mejor = 0;
@@ -2389,6 +2397,21 @@ function progresoReto(r) {
     return Math.max(0, Math.round((ahora - antes) / antes * 1000) / 10);
   }
   return 0;
+}
+
+// ¿Aún se puede conseguir? (para que Apix no insista con uno imposible)
+function retoPosible(r) {
+  const hoyF = hoy();
+  if (r.tipo === "entrenos") {
+    const entrenadoHoy = sesionesValidas().some(function (s) { return s.fecha === hoyF; });
+    return faltaReto(r) <= diasEntre(hoyF, r.fin) + (entrenadoHoy ? 0 : 1);
+  }
+  if (r.tipo === "constancia") {
+    const quedan = Math.ceil((diasEntre(hoyF, r.fin) + 1) / 7);      // semanas, con la de ahora
+    const estaHecha = (diasPorSemana()[lunesDe(hoyF)] || 0) >= minimoSemanal();
+    return faltaReto(r) <= quedan - (estaHecha || !rachaPosible() ? 1 : 0);
+  }
+  return true;
 }
 
 function esBajarPeso(r) { return r.tipo === "peso" && r.meta < r.desde; }
@@ -2449,8 +2472,7 @@ function ritmoReto(r) {
     return { texto: faltan === 1 ? "Esta semana te falta 1 entreno." : "Esta semana te faltan " + faltan + " entrenos.", nivel: "" };
   }
   if (r.tipo === "entrenos") {
-    const entrenadoHoy = sesionesValidas().some(function (s) { return s.fecha === hoyF; });
-    if (falta > dias - (entrenadoHoy ? 1 : 0)) return { texto: "Ya no da tiempo, pero cada entreno suma. " + quedan, nivel: "justo" };
+    if (!retoPosible(r)) return { texto: "Ya no da tiempo, pero cada entreno suma. " + quedan, nivel: "justo" };
     const porSemana = Math.ceil(falta / dias * 7);
     const plan = Math.max(estado.perfil.dias || 3, Math.ceil(r.meta / (diasEntre(r.inicio, r.fin) + 1) * 7));
     if (dias < 7) return { texto: (falta === 1 ? "Te falta 1. " : "Te faltan " + falta + ". ") + quedan, nivel: porSemana <= plan ? "bien" : "justo" };
@@ -2527,9 +2549,11 @@ function ejerciciosParaReto() {
 }
 // La marca siguiente: tu mejor serie con un poco más de peso
 function retoDeMarca(id, semanas) {
-  const s = mejorSerieHecha(id);
-  const desde = mejorPesoCon(id, s.reps, "", hoy());
-  return { tipo: "marca", ejercicio: id, reps: s.reps, desde: desde, meta: Math.round((desde + incrementoDe(buscarEj(id))) * 100) / 100, semanas: semanas || 4 };
+  const reps = Math.min(30, mejorSerieHecha(id).reps);
+  const desde = mejorPesoCon(id, reps, "", hoy());
+  // En libras, de 5 en 5 (los discos de verdad)
+  const meta = usaLibras() ? pesoDesdeVista(Math.floor(pesoVista(desde) / 5) * 5 + 5) : Math.round((desde + incrementoDe(buscarEj(id))) * 100) / 100;
+  return { tipo: "marca", ejercicio: id, reps: reps, desde: desde, meta: meta, semanas: semanas || 4 };
 }
 // Hacia dónde llevar tu peso por defecto: 1 subir, -1 bajar, 0 no se sabe
 function sentidoPeso() {
@@ -2541,7 +2565,8 @@ function sentidoPeso() {
 function retoDePeso(sentido) {
   const actual = pesoCorporalActual(), semanas = 8;
   const cambio = Math.max(0.5, Math.round(actual * 0.004 * semanas * 2) / 2);
-  return { tipo: "peso", meta: Math.round((actual + sentido * cambio) * 10) / 10, desde: actual, semanas: semanas };
+  const meta = actual + sentido * cambio;
+  return { tipo: "peso", meta: usaLibras() ? pesoDesdeVista(Math.round(pesoVista(meta))) : Math.round(meta * 10) / 10, desde: actual, semanas: semanas };
 }
 function retoDeEntrenos() { return { tipo: "entrenos", meta: (estado.perfil.dias || 3) * 4, semanas: 4 }; }
 function cardioDelMes() {

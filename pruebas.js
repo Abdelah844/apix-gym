@@ -463,6 +463,40 @@ const PRUEBAS = [
     r.hecho = fechaTexto(4);
     return retoRecienConseguido() === null || "Cuatro días después ya no toca";
   }],
+  ["Retos", "Apix no insiste con un reto al que ya no se llega, ni lo repite todos los días", function () {
+    estadoPrueba(); estado.sesiones = []; estado.ajustes.diasEntreno = [0, 1, 2, 3, 4, 5, 6];
+    const poner = function (r) { estado.social.retos = [Object.assign({ id: "a", semanas: 4 }, r)]; return retoUrgente(); };
+    if (poner({ tipo: "entrenos", meta: 16, inicio: fechaTexto(26), fin: sumarDias(hoy(), 1) })) return "16 entrenos en 2 días no se puede";
+    if (!poner({ tipo: "entrenos", meta: 2, inicio: fechaTexto(26), fin: sumarDias(hoy(), 1) })) return "2 entrenos en 2 días sí";
+    if (poner({ tipo: "constancia", meta: 4, inicio: sumarDias(lunesDe(hoy()), -14), fin: sumarDias(lunesDe(hoy()), 13) })) return "Ya falló una semana";
+    const lejos = { tipo: "cardio", meta: 60, inicio: hoy(), fin: sumarDias(hoy(), 27) };
+    poner(lejos);
+    if (!tocaHablarDelReto(estado.social.retos[0])) return "El primer día sí habla del reto";
+    poner(Object.assign({}, lejos, { inicio: fechaTexto(1) }));
+    if (tocaHablarDelReto(estado.social.retos[0])) return "Al día siguiente no lo repite";
+    poner(Object.assign({}, lejos, { inicio: fechaTexto(1), fin: sumarDias(hoy(), 1) }));
+    return tocaHablarDelReto(estado.social.retos[0]) || "Los últimos días sí lo recuerda";
+  }],
+  ["Retos", "En libras propone discos de verdad, y una serie de 35 repeticiones no rompe nada", function () {
+    estadoPrueba(); estado.sesiones = []; estado.ajustes.unidad = "lb";
+    sesionPrueba(fechaTexto(2), [["press-banca", [[pesoDesdeVista(85), 5]]]]);
+    const lb = pesoVista(retoDeMarca("press-banca").meta), lbPeso = pesoVista(retoDePeso(1).meta);
+    estado.ajustes.unidad = "kg";
+    if (lb !== 90) return "85 lb + 5 = 90, sale " + lb;
+    if (lbPeso % 1) return "Peso corporal en libras enteras: " + lbPeso;
+    estado.sesiones = [];
+    sesionPrueba(fechaTexto(2), [["press-banca", [[20, 35]]]]);
+    return !revisarReto(retoDeMarca("press-banca")).error || revisarReto(retoDeMarca("press-banca")).error;
+  }],
+  ["Retos", "Al juntar dos móviles no se pierden los retos, y los dañados se descartan", function () {
+    estadoPrueba();
+    const a = JSON.parse(JSON.stringify(estado)), b = JSON.parse(JSON.stringify(estado));
+    a.social.retos = [{ id: "r1", tipo: "cardio", meta: 60, inicio: hoy(), fin: hoy() }];
+    b.social.retos = [{ id: "r1", tipo: "cardio", meta: 60, inicio: hoy(), fin: hoy() }, { id: "r2", tipo: "entrenos", meta: 8, inicio: hoy(), fin: hoy() }];
+    const ids = juntarDatos(a, b).social.retos.map(function (r) { return r.id; }).sort().join();
+    if (ids !== "r1,r2") return "Retos juntos: " + ids;
+    return (retoSano(a.social.retos[0]) && !retoSano({ id: "x", tipo: "entrenos", meta: "<img src=x>", inicio: hoy(), fin: hoy() }) && !retoSano({ id: "x", tipo: "nada", meta: 3, inicio: hoy(), fin: hoy() })) || "No separa los retos dañados";
+  }],
   ["Retos", "La mejora de un reto se calcula con datos reales", function () {
     estadoPrueba();
     sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]]]);

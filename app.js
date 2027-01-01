@@ -2633,14 +2633,15 @@ function resultadosUsuarios(texto) {
 let retoAbierto = "";          // reto con el menú de los tres puntos abierto
 function retosHtml() {
   // Los retos antiguos con datos inventados se ignoran
-  const retos = estado.social.retos.filter(function (r) { return TIPOS_RETO[r.tipo] && r.meta; });
+  const retos = estado.social.retos.filter(retoSano);
   const enCurso = retos.filter(function (r) { return r.fin >= hoy(); });
   const terminados = retos.filter(function (r) { return r.fin < hoy(); });
   let h = '<div class="card" id="misRetos"><p class="label">Mis retos</p>';
   if (!enCurso.length) h += '<p class="muted" style="margin:10px 0 14px">Ponte una meta y la app la cuenta sola con tus entrenos.</p>';
   h += enCurso.map(retoHtml).join("") + '<button class="btn-sec full" data-act="nuevo-reto">Nuevo reto</button>';
-  // Los terminados van plegados, en una línea, para no alargar Progreso
-  if (terminados.length) h += '<details class="retos-fin"><summary class="small">Retos terminados</summary>' + terminados.map(retoTerminadoHtml).join("") + '</details>';
+  // Los terminados van plegados, en una línea, para no alargar Progreso. Si estás borrando uno, siguen abiertos
+  const borrando = terminados.some(function (r) { return confirmar === "reto-" + r.id; });
+  if (terminados.length) h += '<details class="retos-fin"' + (borrando ? " open" : "") + '><summary class="small">Retos terminados</summary>' + terminados.map(retoTerminadoHtml).join("") + '</details>';
   return h + '</div>';
 }
 
@@ -3659,7 +3660,7 @@ function hojaAjustarReto() {
   const fila = function (id, texto, valor, unidad, paso) {
     return '<div><label class="label" for="' + id + '">' + texto + '</label><div class="cardio-paso">' +
       '<button data-act="reto-paso" data-a="' + id + '" data-b="-' + paso + '" aria-label="Menos">−</button>' +
-      '<div><input id="' + id + '" class="num" data-reto type="text" inputmode="' + (paso % 1 ? "decimal" : "numeric") + '" maxlength="6" autocomplete="off" value="' + numero(valor) + '"><span class="muted small">' + unidad + '</span></div>' +
+      '<div><input id="' + id + '" class="num" data-reto type="text" inputmode="' + (paso % 1 ? "decimal" : "numeric") + '" maxlength="6" autocomplete="off" value="' + (valor > 0 ? numero(valor) : "") + '"><span class="muted small">' + unidad + '</span></div>' +
       '<button data-act="reto-paso" data-a="' + id + '" data-b="' + paso + '" aria-label="Más">+</button></div></div>';
   };
   const elegir = function (accion, opciones, actual) {
