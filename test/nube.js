@@ -119,6 +119,26 @@ module.exports = async function (comprobar) {
       d.e.every(function (e) { return /^[a-z0-9-]+$/.test(e.i) && e.s.length && e.s.every(function (s) { return s.length === 2 && Number.isFinite(s[0]) && Number.isFinite(s[1]); }); })));
   }) && ps.some(function (x) { return x.detalle && x.detalle.e.length === 1 && x.detalle.e[0].s.length === 1; }), JSON.stringify(ps).slice(0, 500));
 
+  // Bloquear: deja de ser tu amigo, no ves nada suyo y sus solicitudes no te llegan
+  m = movil();
+  let borradas = 0, amistad = { de: "leo", a: "ana", aceptada: true };
+  m.servidor.responder = function (p) {
+    if (p.ruta.indexOf("amistades") > 0) { if (p.metodo === "DELETE") { borradas++; return [204, null]; } return [200, [amistad]]; }
+    if (p.ruta.indexOf("perfiles") > 0) return [200, [{ usuario: "leo", nombre_usuario: "leo.dos", marcas: [] }]];
+    if (p.ruta.indexOf("publicaciones") > 0) return [200, [{ id: "p1", autor: "leo", tipo: "entreno", texto: "x", creado: "2026-01-01T10:00:00Z", me_gusta: [] }]];
+    return [201, null];
+  };
+  await m.js("cargarSocialNube()"); r = await m.js("bloquearNube('leo', 'leo.dos')");
+  amistad = { de: "leo", a: "ana", aceptada: false }; m.js("guardar(); cargar()"); await m.js("cargarSocialNube()");
+  comprobar("Al bloquear a alguien se quita la amistad y no llegan sus solicitudes ni sus entrenos", r.ok && borradas === 1 && m.js("socialNube.amigos.length + socialNube.recibidas.length + socialNube.posts.length") === 0, JSON.stringify(r) + borradas);
+  r = await m.js("solicitarAmistadNube('leo.dos')");
+  comprobar("No se puede pedir amistad a alguien que tienes bloqueado", !r.ok && /bloqueado/.test(r.msg), r.msg);
+  m.js("desbloquearNube('leo')"); await m.js("cargarSocialNube()");
+  comprobar("Al desbloquear vuelven a llegar sus solicitudes", m.js("socialNube.recibidas.length") === 1, "");
+  m.servidor.peticiones.length = 0; r = await m.js("denunciarUsuarioNube('leo', 'leo.dos', 'Spam')");
+  const den = m.servidor.peticiones.find(function (p) { return p.ruta.indexOf("denuncias") > 0; });
+  comprobar("Denunciar a un usuario guarda quién es y el motivo", r.ok && den && !den.cuerpo.publicacion && /leo\.dos/.test(den.cuerpo.motivo) && /Spam/.test(den.cuerpo.motivo), JSON.stringify(den));
+
   // Memoria del móvil llena
   m = movil(); m.js("nubeCambio = (function (f) { return function () { avisosNube++; f(); }; })(nubeCambio); var avisosNube = 0; guardar(); guardarRescate(estado, 'semanal')");
   m.memoria.tope = m.largo() + 50;

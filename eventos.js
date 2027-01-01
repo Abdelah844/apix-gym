@@ -1071,6 +1071,27 @@ const ACCIONES = {
     await cargarSocialNube(); repintarSocial();
   },
   "social-denunciar": function (id) { hojaDenunciaNube(id); },
+  "social-moderar": function (id, usuario) { hojaModerar(id, usuario); },
+  "social-bloquear": async function (id, usuario) {
+    const r = await bloquearNube(id, usuario);
+    if (!r.ok) { mensaje("No se ha podido bloquear", r.msg); return; }
+    hojaSocial = null; cerrarHoja();
+    if (vistaSocial === "perfil" && perfilSocial === id) vistaSocial = "amigos";
+    toast("✓ Usuario bloqueado", "ok"); await cargarSocialNube(); if (tab === "social") pintarSocial();
+  },
+  "social-desbloquear": async function (id) { desbloquearNube(id); toast("Usuario desbloqueado"); await cargarSocialNube(); if (tab === "social") pintarSocial(); },
+  "social-denunciar-usuario": function (id, usuario) { hojaDenunciaUsuario(id, usuario); },
+  "social-enviar-denuncia-usuario": async function (id, usuario) {
+    const marcado = document.querySelector('input[name="motivo"]:checked');
+    if (!marcado) { ponError("denError", "Elige un motivo."); return; }
+    const motivo = MOTIVOS_DENUNCIA[marcado.value] + ($("denDetalle").value.trim() ? ": " + $("denDetalle").value.trim() : ""), bloquear = $("denBloquear").checked;
+    ocupado(true, "Enviando…");
+    const r = await denunciarUsuarioNube(id, usuario, motivo);
+    ocupado(false, "Enviar denuncia");
+    if (!r.ok) { ponError("denError", r.msg); return; }
+    if (bloquear) await ACCIONES["social-bloquear"](id, usuario); else cerrarHoja();
+    toast("✓ Denuncia enviada. Gracias.", "ok");
+  },
   "social-enviar-denuncia": async function (id) {
     const marcado = document.querySelector('input[name="motivo"]:checked');
     if (!marcado) { ponError("denError", "Elige un motivo."); return; }

@@ -128,6 +128,10 @@ function juntarDatos(a, b) {
     base[lista].sort(function (x, y) { return x.fecha < y.fecha ? -1 : (x.fecha > y.fecha ? 1 : 0); });
   }
   sumar("sesiones", "id"); sumar("pesoCorporal", "fecha"); sumar("medidas", "fecha");
+  // Lo que tenías bloqueado u oculto en cualquiera de los dos móviles sigue igual
+  const otroS = otro.social || {};
+  if (otroS.bloqueadosNube) base.social.bloqueadosNube = Object.assign({}, otroS.bloqueadosNube, base.social.bloqueadosNube);
+  if (otroS.ocultos) base.social.ocultos = (base.social.ocultos || []).concat(otroS.ocultos.filter(function (x) { return (base.social.ocultos || []).indexOf(x) < 0; })).slice(-200);
   const retos = base.social.retos, mios = retos.map(function (r) { return r.id; });
   base.social.retos = retos.concat(((otro.social && otro.social.retos) || []).filter(function (r) { return mios.indexOf(r.id) < 0; }));
   return base;
@@ -255,7 +259,7 @@ function metricasVacias() {
 }
 
 // Versión de la política de privacidad (privacidad.html). Si se cambia la política, se sube este número.
-const VERSION_PRIVACIDAD = 8;
+const VERSION_PRIVACIDAD = 9;
 
 // Edad mínima para crear un perfil. Quien ya lo tenía con 14 o 15 años lo conserva: puede guardar
 // su perfil con su edad o una mayor, pero no bajarla.
