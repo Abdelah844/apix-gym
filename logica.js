@@ -537,6 +537,8 @@ function ejeGrafica(min, max) {
 // ---------- Ejercicios y peso corporal ----------
 
 // Elige la palabra en singular o en plural según el número: plural(1, "récord", "récords") → "récord"
+// Un paso de los botones − y +, sin perder decimales (5,25 + 0,5 = 5,75) ni pasarse
+function pasoNumero(n, paso, minimo, maximo) { return Math.round(Math.min(maximo, Math.max(minimo, n + paso)) * 100) / 100; }
 function plural(n, singular, plural) { return n === 1 ? singular : plural; }
 function buscarEj(id) { return EJERCICIOS.find(function (e) { return e.id === id; }); }
 
@@ -1753,10 +1755,11 @@ const CAMPOS_MEDIDAS = [["brazo", "Brazo"], ["pecho", "Pecho"], ["cintura", "Cin
 // Guarda las medidas de hoy (sustituye las de hoy si ya había). Valores en cm; los vacíos se guardan como null.
 function guardarMedidas(valores) {
   const m = { fecha: hoy() };
+  const deHoy = (estado.medidas || []).find(function (x) { return x.fecha === m.fecha; }) || {};      // lo que ya apuntaste hoy no se pierde
   let alguna = false;
   for (const c of CAMPOS_MEDIDAS) {
     const v = valores[c[0]];
-    if (v === null || v === undefined || v === "" || isNaN(v)) { m[c[0]] = null; continue; }
+    if (v === null || v === undefined || v === "" || isNaN(v)) { m[c[0]] = typeof deHoy[c[0]] === "number" ? deHoy[c[0]] : null; continue; }
     if (v < 10 || v > 250) return { ok: false, msg: c[1] + (usaPulgadas() ? ": escribe un valor entre 4 y 98 in." : ": escribe un valor entre 10 y 250 cm.") };
     m[c[0]] = Math.round(v * 10) / 10; alguna = true;
   }
@@ -2099,6 +2102,19 @@ function siguientePaso(ei) {
   return { ir: ei, descanso: false, fin: true };
 }
 
+// ---------- Descanso ----------
+// Segundos que tocan después de una serie
+function segundosDescanso(e) { return e.objetivo.descanso || estado.ajustes.descanso; }
+// El ejercicio del que estás descansando: el de la última serie hecha (la pantalla ya puede ir por el siguiente)
+function ejercicioDelDescanso() {
+  const a = estado.activa;
+  if (!a || !a.ejercicios.length) return null;
+  const e = a.ultimaSerie && a.ejercicios.find(function (x) { return x.id === a.ultimaSerie.id; });
+  return e || a.ejercicios[ejercicioActual()];
+}
+// ¿Son los 15 s de un descanso-pausa? Ese descanso no es el normal del ejercicio
+function enDescansoPausa(e) { return e.series.some(function (s) { return s.tipo === "rp" && !s.hecha; }); }
+
 function duracionSesion(a) {
   return Math.min(Math.max(1, Math.round((Date.now() - a.inicio) / 60000)), 180);
 }
@@ -2366,6 +2382,9 @@ const TIPOS_RETO = {
   peso: { nombre: "Mi peso", unidad: "kg" }                      // meta en kg + desde. Si meta < desde, es bajar
 };
 
+const UNIDAD_SUELTA = { entrenos: "entreno", semanas: "semana", "récords": "récord", "días": "día" };
+function unidadReto(tipo, n) { const u = TIPOS_RETO[tipo].unidad; return n === 1 ? UNIDAD_SUELTA[u] || u : u; }
+
 // ¿Está bien guardado? Un reto dañado no se enseña ni cuenta
 function retoSano(r) {
   const fecha = /^\d{4}-\d{2}-\d{2}$/;
@@ -2457,11 +2476,11 @@ function mejorSerieDelReto(r) {
 function pctReto(r) {
   if (retoConseguido(r)) return 100;
   // En una marca cuenta la fuerza, no solo los kilos: hacer 40 × 6 te acerca a 42,5 × 5
-  if (r.tipo === "marca" && r.desde) {
-    const s = mejorSerieDelReto(r), desde = unaRM(r.desde, r.reps), hasta = unaRM(r.meta, r.reps);
+  if (r.tipo === "marca") {
+    const s = mejorSerieDelReto(r), desde = unaRM(r.desde || 0, r.reps), hasta = unaRM(r.meta, r.reps);
     return s ? Math.max(0, Math.min(99, Math.round((unaRM(s.peso, s.reps) - desde) / (hasta - desde) * 100))) : 0;
   }
-  const inicio = r.tipo === "marca" || r.tipo === "peso" ? r.desde || 0 : 0;
+  const inicio = r.tipo === "peso" ? r.desde || 0 : 0;
   const parte = (progresoReto(r) - inicio) / (r.meta - inicio);
   return Math.max(0, Math.min(99, Math.round(parte * 100)));
 }
@@ -2517,7 +2536,7 @@ function ritmoReto(r) {
   }
   // Cardio, récords y los antiguos: se compara lo hecho con el tiempo que ha pasado
   const bien = progresoReto(r) / r.meta >= parte - 0.15;
-  return { texto: (bien ? "Vas bien: " : "Vas justo: ") + "te falta" + (falta === 1 ? " " : "n ") + String(falta).replace(".", ",") + " " + TIPOS_RETO[r.tipo].unidad + ". " + quedan, nivel: bien ? "bien" : "justo" };
+  return { texto: (bien ? "Vas bien: " : "Vas justo: ") + "te falta" + (falta === 1 ? " " : "n ") + String(falta).replace(".", ",") + " " + unidadReto(r.tipo, falta) + ". " + quedan, nivel: bien ? "bien" : "justo" };
 }
 
 // Retos que han avanzado con este entreno: [{ reto, conseguido }]. Se compara lo que llevas con y sin él
@@ -2545,6 +2564,8 @@ function retoSiguiente(r) {
 // ---------- Crear un reto ----------
 const PESO_RAPIDO = 0.6;      // % de tu peso por semana: a partir de aquí, avisa de que es rápido
 const PESO_TOPE = 1;          // % por semana: más que esto no se deja
+// Por debajo de 18,5 de IMC (peso ÷ altura²) se considera bajo peso (OMS)
+function pesoDemasiadoBajo(kg) { return kg / Math.pow(estado.perfil.altura / 100, 2) < 18.5; }
 function puedeBajarPeso() { return estado.perfil.edad >= 18; }
 
 // ¿Tiene sentido la meta? { error } no deja crearlo; { aviso, nivel } solo informa
@@ -2565,7 +2586,11 @@ function revisarReto(r) {
     if (!r.ejercicio) return mal("Elige un ejercicio.");
     if (!(r.reps >= 1 && r.reps <= 30)) return mal("Pon entre 1 y 30 repeticiones.");
     if (r.meta <= desde) return mal("Eso ya lo haces. Pon un poco más de peso.");
-    if (r.meta > 500 || (desde && r.meta > desde * 1.5 + 10)) return mal("Es demasiado de golpe. Ponte una meta más cercana.");
+    // Si nunca has hecho tantas repeticiones, se calcula lo que levantarías con tu mejor serie
+    const mejor = mejorSerieHecha(r.ejercicio), fuerza = mejor ? unaRM(mejor.peso, mejor.reps) / unaRM(1, r.reps) : 0;
+    const base = desde || fuerza;
+    if (r.meta > 500 || (base && r.meta > base * 1.5 + 10)) return mal("Es demasiado de golpe. Ponte una meta más cercana.");
+    if (!r.id && r.meta < fuerza * 0.9) return ok("Con tu fuerza ya deberías poder. Pon más peso.", "justo");
     const pasos = (r.meta - desde) / incrementoDe(buscarEj(r.ejercicio));
     if (desde && pasos > 1 && r.meta / desde - 1 > 0.025 * r.semanas) return ok("Es difícil en " + r.semanas + " semanas. Prueba con menos peso o con más tiempo.", "justo");
     return ok();
@@ -2585,8 +2610,7 @@ function revisarReto(r) {
     if (!(r.meta >= 35 && r.meta <= 250)) return mal("Escribe un peso entre 35 y 250 kg.");
     if (Math.abs(cambio) < 0.3) return mal("Ese ya es tu peso. Cambia la meta.");
     if (cambio < 0 && !puedeBajarPeso()) return mal("Los retos de bajar de peso son para mayores de 18 años.");
-    // Por debajo de 18,5 de IMC (peso ÷ altura²) se considera bajo peso (OMS)
-    if (cambio < 0 && r.meta / Math.pow(estado.perfil.altura / 100, 2) < 18.5) return mal("Para tu altura, ese peso es demasiado bajo. Si te preocupa tu peso, habla con un médico.");
+    if (cambio < 0 && pesoDemasiadoBajo(r.meta)) return mal("Para tu altura, ese peso es demasiado bajo. Si te preocupa tu peso, habla con un médico.");
     const porSemana = Math.abs(cambio) / r.semanas, ritmo = porSemana / actual * 100;
     if (ritmo > PESO_TOPE) return mal("Es demasiado rápido. Pon menos kilos o más semanas.");
     const cuanto = "Son unos " + kgTexto(porSemana) + " kg por semana. ";
@@ -2999,6 +3023,21 @@ function pasarDatosDeInvitado(antes) {
 // ---------- Peso objetivo ----------
 // Se guarda en estado.ajustes.pesoObjetivo = { kg: meta, desde: peso al ponerlo, fecha }
 // ritmo: kg al mes (positivo si subes). Devuelve null si no hay objetivo.
+// ¿Vale esa meta? Devuelve por qué no, o "" si vale. Mismos límites que los retos de peso
+function revisarPesoObjetivo(kg) {
+  const actual = pesoCorporalActual();
+  if (!(kg >= 35 && kg <= 250)) return "Escribe un peso entre 35 y 250 kg.";
+  if (Math.abs(kg - actual) < 0.3) return "Ese ya es tu peso. Cambia la meta.";
+  if (kg < actual && !puedeBajarPeso()) return "Los objetivos de bajar de peso son para mayores de 18 años.";
+  if (kg < actual && pesoDemasiadoBajo(kg)) return "Para tu altura, ese peso es demasiado bajo. Si te preocupa tu peso, habla con un médico.";
+  return "";
+}
+function ponerPesoObjetivo(kg) {
+  const o = estado.ajustes.pesoObjetivo, d = datosPesoObjetivo(null), actual = pesoCorporalActual();
+  // Si solo corriges la meta y vas en el mismo sentido, se conserva desde dónde empezaste
+  const sigue = o && d && !d.conseguido && (kg > actual) === d.subir;
+  estado.ajustes.pesoObjetivo = { kg: kg, desde: sigue ? o.desde : actual, fecha: sigue && o.fecha ? o.fecha : hoy() };
+}
 function datosPesoObjetivo(ritmo) {
   const o = estado.ajustes.pesoObjetivo;
   if (!o || !o.kg) return null;

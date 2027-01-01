@@ -4073,4 +4073,13 @@ TRADUCCIONES.fr = {
 "Tus retos": "Tes défis",
 "Elige más semanas: esas ya han pasado.": "Choisis plus de semaines : celles-là sont déjà passées.",
 "Eso ya lo has hecho.": "Tu l’as déjà fait.",
+"Los objetivos de bajar de peso son para mayores de {n} años.": "Les objectifs de perte de poids sont réservés aux plus de {n} ans.",
+"Este descanso corto es solo para el descanso-pausa": "Ce repos court est seulement pour le repos-pause",
+"Con tu fuerza ya deberías poder.": "Avec ta force, tu devrais déjà pouvoir le faire.",
+"Pon más peso.": "Mets plus de poids.",
+"Elige uno para empezar.": "Choisis-en un pour commencer.",
+"de {n} récord": "sur {n} record",
+"{n} de {n} serie": "{n} série sur {n}",
+"🎉 ¡Has llegado a tu meta de peso!": "🎉 Tu as atteint ton objectif de poids !",
+"✓ Peso guardado": "✓ Poids enregistré"
 };

@@ -573,7 +573,7 @@ function pintarEntrenar() {
     }
     if (mensajeSugerencia) { h += '<div class="card" style="border-color:var(--good)"><p class="small"><b>Cambio aplicado:</b> ' + esc(mensajeSugerencia) + '</p></div>'; mensajeSugerencia = ""; }
     const fd = factorDuracion();
-    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + ' <button class="btn-txt small" data-act="renombrar-rutina" aria-label="Cambiar nombre">✏️</button></h2><span class="muted small">' + estado.rutina.dias.length + ' días</span></div>';
+    h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + ' <button class="btn-txt small" data-act="renombrar-rutina" aria-label="Cambiar nombre">✏️</button></h2><span class="muted small">' + estado.rutina.dias.length + plural(estado.rutina.dias.length, ' día', ' días') + '</span></div>';
     h += miSemanaHtml();
     estado.rutina.dias.forEach(function (d, i) {
       const reales = sesionesValidas().filter(function (s) { return s.diaIndex === i && s.diaNombre === d.nombre; });
@@ -1048,7 +1048,7 @@ function hojaTerminar() {
   for (const e of a.ejercicios) for (const x of e.series) { total++; if (x.hecha) hechas++; }
   const faltan = total - hechas;
   abrirHoja(cabeceraHoja("¿Terminar el entreno?", esc(a.diaNombre)) + '<div class="stack">' +
-    '<p>Llevas <b>' + hechas + ' de ' + total + ' series</b> en <b>' + tiempoEntreno() + '</b>.</p>' +
+    '<p>Llevas <b>' + hechas + ' de ' + total + plural(total, ' serie', ' series') + '</b> en <b>' + tiempoEntreno() + '</b>.</p>' +
     (faltan ? '<p class="small" style="color:var(--warn)">Te quedan ' + faltan + ' serie' + (faltan > 1 ? "s" : "") + ' sin hacer. No contarán.</p>' : '<p class="small" style="color:var(--good)">✓ Has completado todas las series.</p>') +
     '<button class="btn" data-act="terminar-si">Sí, terminar</button>' +
     '<button class="btn-sec full" data-act="cerrar-hoja">Seguir entrenando</button></div>');
@@ -1078,7 +1078,7 @@ function pintarSesion() {
   // Progreso del entreno y salto rápido entre ejercicios
   const pct = total ? Math.round(hechas / total * 100) : 0;
   h += '<div class="progreso-entreno"><div class="row between"><span class="cronometro" aria-label="Tiempo de entreno">⏱ <b id="cronometro" class="num">' + tiempoEntreno() + '</b></span>' +
-    '<span class="small"><b>' + hechas + ' de ' + total + ' series</b> <span class="muted">· ' + pct + ' %</span></span></div>' +
+    '<span class="small"><b>' + hechas + ' de ' + total + plural(total, ' serie', ' series') + '</b> <span class="muted">· ' + pct + ' %</span></span></div>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     // El primer botón de la fila cambia el orden (a la vista, no escondido en «Más opciones»)
     '<div class="chips saltos">' + (a.ejercicios.length > 1 ? '<button class="chip chip-ej chip-orden" data-act="ordenar-sesion" aria-label="Cambiar el orden">↕ Orden</button>' : "") + a.ejercicios.map(function (e, i) {
@@ -1970,7 +1970,7 @@ function historialSemanasHtml() {
     for (const s of lista) { series += s.seriesEfectivas; kg += s.volumen; prs += s.prs.length; }
     const titulo = lunes === estaSemana ? "Esta semana" : (lunes === sumarDias(estaSemana, -7) ? "Semana pasada" : "Semana del " + fechaBonita(lunes));
     h += '<div class="semana"><div class="row between semana-cab"><span class="name small">' + titulo + '</span><span class="muted small num">' +
-      lista.length + (lista.length === 1 ? ' entreno · ' : ' entrenos · ') + series + ' series · ' + miles(kg) + ' kg' + (prs ? ' · 🏆 ' + prs : "") + '</span></div><div class="list">';
+      lista.length + (lista.length === 1 ? ' entreno · ' : ' entrenos · ') + series + plural(series, ' serie · ', ' series · ') + miles(kg) + ' kg' + (prs ? ' · 🏆 ' + prs : "") + '</span></div><div class="list">';
     for (const s of lista) {
       h += '<button class="item" data-act="ver-sesion" data-a="' + s.id + '"><div class="grow"><span class="name">' + esc(s.diaNombre) + '</span><span class="muted small num"><span>' + fechaBonita(s.fecha) + '</span> · ' + lineaSesion(s) + '</span></div>' +
         (s.prs.length ? '<span class="pill pr">' + s.prs.length + ' ' + plural(s.prs.length, "récord", "récords") + '</span>' : "") + '</button>';
@@ -2658,7 +2658,7 @@ function frasesSueltas(texto) { return '<span>' + texto.replace(/\. (?=[A-ZÁÉ�
 
 // "42,5 kg de 45 kg", "7 de 16", "60,8 kg → 62 kg"
 function cifraReto(r) {
-  const v = progresoReto(r), u = TIPOS_RETO[r.tipo].unidad, kilos = r.tipo === "marca" || r.tipo === "peso";
+  const v = progresoReto(r), u = unidadReto(r.tipo, r.meta), kilos = r.tipo === "marca" || r.tipo === "peso";
   const meta = kilos ? kgTexto(r.meta) + " kg" : numero(r.meta) + (r.tipo === "entrenos" ? "" : " " + u);
   // En una marca se enseña tu mejor serie entera: las repeticiones también son progreso
   const s = r.tipo === "marca" ? mejorSerieDelReto(r) : null;
@@ -3659,7 +3659,7 @@ function hojaReto(todos) {
   };
   let h = cabeceraHoja("¿Qué quieres conseguir?", "Nuevo reto") + '<div class="stack">';
   if (!todos && lista.length) {
-    h += '<p class="muted small">Elige uno. Están hechos con tus entrenos.</p>' +
+    h += '<p class="muted small">' + (sesionesValidas().length ? 'Elige uno. Están hechos con tus entrenos.' : 'Elige uno para empezar.') + '</p>' +
       lista.map(function (r, i) { return fila("reto-elegir", i, tituloReto(r), explicaReto(r)); }).join("") +
       '<button class="btn-sec full" data-act="nuevo-reto" data-a="todos">Ver más retos</button>';
   } else {

@@ -4073,4 +4073,13 @@ TRADUCCIONES.ary = {
 "Tus retos": "التحديات ديالك",
 "Elige más semanas: esas ya han pasado.": "ختار سيمانات كثر: هادوك ديجا فاتو.",
 "Eso ya lo has hecho.": "هادشي درتيه ديجا.",
+"Los objetivos de bajar de peso son para mayores de {n} años.": "الأهداف ديال نقصان الوزن غير للي فوق {n} عام.",
+"Este descanso corto es solo para el descanso-pausa": "هاد الراحة القصيرة غير ديال الراحة-الوقفة",
+"Con tu fuerza ya deberías poder.": "بالقوة ديالك خاصك تكون قادر عليها دابا.",
+"Pon más peso.": "زيد فالوزن.",
+"Elige uno para empezar.": "ختار واحد باش تبدا.",
+"de {n} récord": "من {n} ريكورد",
+"{n} de {n} serie": "{n} من {n} سيرية",
+"🎉 ¡Has llegado a tu meta de peso!": "🎉 وصلتي للهدف ديال الوزن!",
+"✓ Peso guardado": "✓ الوزن تسجل"
 };

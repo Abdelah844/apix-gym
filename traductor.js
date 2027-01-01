@@ -228,6 +228,8 @@ const PATRONES = [
   ["🔥 Racha de {x} semanas · {x} entreno", "🔥 {x}-week streak · {x} workout", "🔥 Série de {x} semaines · {x} séance", "🔥 سلسلة {x} سيمانات · {x} حصة"],
   ["{x} entrenos · {x} series · {x} kg · 🏆 {x}", "{x} workouts · {x} sets · {x} kg · 🏆 {x}", "{x} séances · {x} séries · {x} kg · 🏆 {x}", "{x} حصص · {x} سيريات · {x} كيلو · 🏆 {x}"],
   ["{x} entrenos · {x} series · {x} kg", "{x} workouts · {x} sets · {x} kg", "{x} séances · {x} séries · {x} kg", "{x} حصص · {x} سيريات · {x} كيلو"],
+  ["{x} entreno · {x} serie · {x} kg · 🏆 {x}", "{x} workout · {x} set · {x} kg · 🏆 {x}", "{x} séance · {x} série · {x} kg · 🏆 {x}", "{x} حصة · {x} سيرية · {x} كيلو · 🏆 {x}"],
+  ["{x} entreno · {x} serie · {x} kg", "{x} workout · {x} set · {x} kg", "{x} séance · {x} série · {x} kg", "{x} حصة · {x} سيرية · {x} كيلو"],
   ["{x} entreno · {x} series · {x} kg · 🏆 {x}", "{x} workout · {x} sets · {x} kg · 🏆 {x}", "{x} séance · {x} séries · {x} kg · 🏆 {x}", "{x} حصة · {x} سيريات · {x} كيلو · 🏆 {x}"],
   ["{x} entreno · {x} series · {x} kg", "{x} workout · {x} sets · {x} kg", "{x} séance · {x} séries · {x} kg", "{x} حصة · {x} سيريات · {x} كيلو"],
   ["Semana del {x}", "Week of {x}", "Semaine du {x}", "سيمانة {x}"],

@@ -2600,6 +2600,80 @@ const PRUEBAS = [
     estadoPrueba();
     sesionPrueba(fechaTexto(1), [["press-banca", [[60, 8]]]]);
     return !faltaPrimerEntreno() || "Sigue diciendo que falta el primero";
+  }],
+
+  // ===== Revisión del 1 de enero de 2027: diez fallos =====
+  ["Medidas", "Apuntar otra medida el mismo día no borra la de antes", function () {
+    estadoPrueba();
+    guardarMedidas({ brazo: 35 }); guardarMedidas({ pecho: 95 });
+    const m = estado.medidas;
+    return (m.length === 1 && m[0].brazo === 35 && m[0].pecho === 95) || JSON.stringify(m);
+  }],
+  ["Peso objetivo", "No deja ponerse un peso demasiado bajo, ni el que ya tienes, ni bajar si eres menor", function () {
+    estadoPrueba({ altura: 175, peso: 68 });
+    if (!revisarPesoObjetivo(45)) return "Deja poner 45 kg midiendo 1,75";
+    if (!revisarPesoObjetivo(68)) return "Deja poner tu propio peso";
+    if (revisarPesoObjetivo(62) || revisarPesoObjetivo(72)) return "No deja poner un peso normal";
+    estadoPrueba({ altura: 175, peso: 68, edad: 16 });
+    return (!!revisarPesoObjetivo(64) && !revisarPesoObjetivo(72)) || "Con 16 años deja bajar o no deja subir";
+  }],
+  ["Peso objetivo", "Guardar la misma meta no pone la barra a cero", function () {
+    estadoPrueba({ altura: 175, peso: 68 });
+    estado.ajustes.pesoObjetivo = { kg: 70, desde: 62, fecha: "2026-11-01" };
+    ponerPesoObjetivo(70);
+    if (estado.ajustes.pesoObjetivo.desde !== 62) return "Ha perdido desde dónde empezaste";
+    ponerPesoObjetivo(72);
+    return (estado.ajustes.pesoObjetivo.kg === 72 && estado.ajustes.pesoObjetivo.desde === 62) || "Subir un poco la meta borra lo que llevas";
+  }],
+  ["Descanso", "«Usar siempre» guarda el descanso en el ejercicio que acabas de hacer, no en el siguiente", function () {
+    estadoPrueba();
+    const s = [{ peso: 60, reps: 8, hecha: true }];
+    estado.activa = { inicio: Date.now(), actual: 1, ejercicios: [{ id: "press-banca", series: s, objetivo: {} }, { id: "sentadilla", series: [{ peso: 60, reps: 8, hecha: false }], objetivo: {} }],
+      ultimaSerie: { hora: Date.now(), seg: 120, id: "press-banca" } };
+    if (ejercicioDelDescanso().id !== "press-banca") return "Elige " + ejercicioDelDescanso().id;
+    estado.activa.ejercicios.shift(); estado.activa.actual = 0;
+    if (ejercicioDelDescanso().id !== "sentadilla") return "Si lo has quitado, no usa el actual";
+    estado.activa.ejercicios = [];
+    return ejercicioDelDescanso() === null || "Sin ejercicios tiene que devolver null";
+  }],
+  ["Descanso", "Los 15 s del descanso-pausa no se guardan como tu descanso de siempre", function () {
+    estadoPrueba();
+    const e = { id: "press-banca", objetivo: {}, series: [{ peso: 60, reps: 8, hecha: true }, { peso: 60, reps: 3, hecha: false, tipo: "rp" }] };
+    estado.activa = { inicio: Date.now(), actual: 0, ejercicios: [e], ultimaSerie: { hora: Date.now(), seg: 120, id: "press-banca" } };
+    if (!enDescansoPausa(e)) return "No se da cuenta de que es un descanso-pausa";
+    e.series[1].hecha = true;
+    return !enDescansoPausa(e) || "Ya se hizo y sigue diciendo que sí";
+  }],
+  ["Descanso", "Después de una serie descendente o de descanso-pausa toca el descanso normal", function () {
+    estadoPrueba(); estado.ajustes.descanso = 90;
+    const e = { id: "press-banca", objetivo: { descanso: 120 }, series: [] };
+    const r = [segundosDescanso(e), segundosDescanso({ id: "press-banca", objetivo: {}, series: [] })];
+    return (r[0] === 120 && r[1] === 90) || r.join(" ");
+  }],
+  ["Retos · marca", "Con unas repeticiones que nunca has hecho, la barra avanza y no deja pedir una locura", function () {
+    estadoPrueba();
+    sesionPrueba(fechaTexto(5), [["press-banca", [[40, 5]]]]);
+    sesionPrueba(hoy(), [["press-banca", [[36, 10]]]]);
+    const r = { tipo: "marca", ejercicio: "press-banca", meta: 40, reps: 12, desde: 0, semanas: 4 };
+    if (revisarReto(r).error) return "No deja una meta normal: " + revisarReto(r).error;
+    if (!revisarReto(Object.assign({}, r, { meta: 200 })).error) return "Deja pedir 200 kg × 12 haciendo 40 × 5";
+    const p = pctReto(Object.assign({ inicio: fechaTexto(2), fin: sumarDias(hoy(), 20) }, r));
+    return (p > 50 && p < 100) || "La barra está al " + p + " %";
+  }],
+  ["Retos · marca", "Si con tu fuerza ya te sale, lo dice", function () {
+    estadoPrueba();
+    sesionPrueba(fechaTexto(5), [["press-banca", [[60, 5]]]]);
+    const v = revisarReto({ tipo: "marca", ejercicio: "press-banca", meta: 30, reps: 12, desde: 0, semanas: 4 });
+    return (!v.error && v.nivel === "justo" && /más peso/.test(v.aviso)) || JSON.stringify(v);
+  }],
+  ["Retos · textos", "Con 1 se escribe en singular", function () {
+    estadoPrueba();
+    const t = ritmoReto({ tipo: "record", meta: 1, semanas: 2, inicio: hoy(), fin: sumarDias(hoy(), 5) }).texto;
+    return (!/1 récords/.test(t) && /1 récord\b/.test(t) && unidadReto("record", 2) === "récords" && unidadReto("cardio", 1) === "min") || t;
+  }],
+  ["Botones − y +", "No cambian los decimales que has escrito ni pasan del límite", function () {
+    const r = [pasoNumero(5.25, 0.5, 0, 100), pasoNumero(400, 2.5, 0, 400), pasoNumero(1, -2.5, 0, 400), pasoNumero(0.1, 0.2, 0, 10)];
+    return (r[0] === 5.75 && r[1] === 400 && r[2] === 0 && r[3] === 0.3) || r.join(" ");
   }]
 ];
 

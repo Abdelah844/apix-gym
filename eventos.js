@@ -524,9 +524,9 @@ const ACCIONES = {
     a.actual = paso.ir;
     guardar(); pintarSesion();
     const tarjeta = $("tarjetaEj"); if (tarjeta && paso.ir !== ei) tarjeta.scrollIntoView({ behavior: "smooth", block: "start" });
-    const seg = s.tipo === "drop" ? 0 : (s.tipo === "rp" ? 15 : (e.objetivo.descanso || estado.ajustes.descanso));
+    const seg = segundosDescanso(e);      // también tras una descendente o un descanso-pausa: lo que viene es una serie normal
     // Se apunta cuándo acabó esta serie y cuánto tocaba descansar, por si luego añades una serie o un ejercicio
-    a.ultimaSerie = { hora: Date.now(), seg: seg };
+    a.ultimaSerie = { hora: Date.now(), seg: seg, id: e.id };
     if (paso.fin) { pararDescanso(); toast("✓ ¡Todas las series hechas! Pulsa Terminar.", "ok"); return; }
     if (!paso.descanso) { pararDescanso(); if (paso.ir !== ei) toast("Superserie: ahora " + buscarEj(a.ejercicios[paso.ir].id).nombre); return; }
     if (seg > 0) empezarDescanso(seg); else pararDescanso();
@@ -536,10 +536,10 @@ const ACCIONES = {
     const partes = c.split(":"), campo = partes[0], delta = parseFloat(partes[1]);
     copiaSesion();
     const actual = e.series[si][campo];
-    let nuevo = campo === "peso" ? Math.max(0, Math.round((actual + delta) * 100) / 100) : Math.max(0, Math.min(50, actual + delta));
+    let nuevo = pasoNumero(actual, delta, 0, campo === "peso" ? 400 : 50);
     if (campo === "peso" && usaLibras()) {
       const pasoLb = Math.abs(delta) >= 2 ? 5 : 2.5;
-      nuevo = Math.max(0, pesoDesdeVista(pesoVista(actual) + (delta > 0 ? pasoLb : -pasoLb)));
+      nuevo = Math.min(400, Math.max(0, pesoDesdeVista(pesoVista(actual) + (delta > 0 ? pasoLb : -pasoLb))));
     }
     cambiarSerie(e, parseInt(si), campo, nuevo);
     e.foco = parseInt(si);
@@ -600,8 +600,9 @@ const ACCIONES = {
   "fijar-descanso": function () {
     const a = estado.activa;
     if (!a) return;
-    const ei = ejercicioActual();
-    const e = a.ejercicios[ei];
+    const e = ejercicioDelDescanso();
+    if (!e) return;
+    if (enDescansoPausa(e)) { toast("Este descanso corto es solo para el descanso-pausa"); return; }
     e.objetivo.descanso = tTotal;
     // También en la rutina, para las próximas veces
     if (a.diaIndex !== null && estado.rutina && estado.rutina.dias[a.diaIndex]) {
@@ -715,6 +716,7 @@ const ACCIONES = {
   "quitar-ej": function (ei) {
     copiaSesion(); estado.activa.ejercicios.splice(parseInt(ei), 1);
     estado.activa.actual = Math.min(parseInt(ei), estado.activa.ejercicios.length - 1);
+    if (!estado.activa.ejercicios.length) pararDescanso();      // sin ejercicios no hay nada de lo que descansar
     guardar(); pintarSesion(); toast("Ejercicio quitado. Puedes deshacerlo arriba.");
   },
   "sustituir-sesion": function (ei) { hojaBiblioteca("sust-sesion:" + ei, estado.activa.ejercicios[ei].id); },
@@ -827,18 +829,28 @@ const ACCIONES = {
   "abrir-peso-objetivo": function () { hojaPesoObjetivo(); },
   "guardar-peso-objetivo": function () {
     const v = pesoDesdeVista(leerNumero($("fPesoObjetivo").value));
-    if (!(v >= 35 && v <= 250)) { $("errPesoObjetivo").textContent = "Escribe un peso entre 35 y 250 kg."; return; }
-    estado.ajustes.pesoObjetivo = { kg: v, desde: pesoCorporalActual(), fecha: hoy() };   // «desde»: para la barra de lo que llevas
+    const o = estado.ajustes.pesoObjetivo;
+    if (o && o.kg === v) { cerrarHoja(); return; }                       // no has cambiado nada
+    const error = revisarPesoObjetivo(v);
+    if (error) { $("errPesoObjetivo").innerHTML = frasesSueltas(error); return; }
+    ponerPesoObjetivo(v);
     guardar(); cerrarHoja(); pintarProgreso();
   },
   "quitar-peso-objetivo": function () { delete estado.ajustes.pesoObjetivo; guardar(); cerrarHoja(); pintarProgreso(); },
   "guardar-peso": function () {
     const v = pesoDesdeVista(leerNumero($("nuevoPeso").value));
     if (!(v >= 35 && v <= 250)) { $("errPeso").textContent = "Escribe un peso entre 35 y 250 kg."; return; }
+    // Por si con este peso llegas a una meta: hay que decirlo aquí, que es donde estás mirando
+    const llegas = function () {
+      const d = datosPesoObjetivo(null);
+      return estado.social.retos.some(function (r) { return retoSano(r) && r.tipo === "peso" && !r.archivado && r.fin >= hoy() && retoConseguido(r); }) || !!(d && d.conseguido);
+    };
+    const antes = llegas();
     estado.pesoCorporal = estado.pesoCorporal.filter(function (x) { return x.fecha !== hoy(); });
     estado.pesoCorporal.push({ fecha: hoy(), kg: v });
     estado.perfil.peso = v;
     guardar(); pintarProgreso();
+    if (!antes && llegas()) toast("🎉 ¡Has llegado a tu meta de peso!", "ok"); else toast("✓ Peso guardado", "ok");
   },
 
   // ---------- Social ----------
@@ -1193,7 +1205,7 @@ const ACCIONES = {
   "cardio-paso": function (id, paso) {
     const n = parseFloat($(id).value.replace(",", ".")) || 0;
     const minimo = id === "cMin" ? 1 : 0, maximo = { cMin: 300, cKm: usaMillas() ? 62 : 100, cNivel: 30, cInc: 30 }[id];
-    const nuevo = Math.round(Math.min(maximo, Math.max(minimo, n + Number(paso))) * 10) / 10;
+    const nuevo = pasoNumero(n, Number(paso), minimo, maximo);
     $(id).value = nuevo ? numero(nuevo) : "";           // en 0, el dato opcional se queda vacío
     actualizarRitmo();
   },

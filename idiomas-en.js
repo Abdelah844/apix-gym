@@ -4073,4 +4073,13 @@ TRADUCCIONES.en = {
 "Tus retos": "Your challenges",
 "Elige más semanas: esas ya han pasado.": "Choose more weeks: those have already passed.",
 "Eso ya lo has hecho.": "You’ve already done that.",
+"Los objetivos de bajar de peso son para mayores de {n} años.": "Weight-loss goals are only for people aged {n} or over.",
+"Este descanso corto es solo para el descanso-pausa": "This short rest is only for rest-pause",
+"Con tu fuerza ya deberías poder.": "With your strength you should already be able to do it.",
+"Pon más peso.": "Add more weight.",
+"Elige uno para empezar.": "Choose one to get started.",
+"de {n} récord": "of {n} record",
+"{n} de {n} serie": "{n} of {n} set",
+"🎉 ¡Has llegado a tu meta de peso!": "🎉 You’ve reached your weight goal!",
+"✓ Peso guardado": "✓ Weight saved"
 };
