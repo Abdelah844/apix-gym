@@ -2674,6 +2674,57 @@ const PRUEBAS = [
   ["Botones − y +", "No cambian los decimales que has escrito ni pasan del límite", function () {
     const r = [pasoNumero(5.25, 0.5, 0, 100), pasoNumero(400, 2.5, 0, 400), pasoNumero(1, -2.5, 0, 400), pasoNumero(0.1, 0.2, 0, 10)];
     return (r[0] === 5.75 && r[1] === 400 && r[2] === 0 && r[3] === 0.3) || r.join(" ");
+  }],
+
+  // ===== Segunda revisión del 1 de enero de 2027 =====
+  ["Reemplazar ejercicio", "Las series que ya has hecho no se pierden al cambiar de ejercicio", function () {
+    estadoPrueba();
+    const s = function (h) { return { peso: 60, reps: 8, rpe: null, hecha: h }; };
+    const obj = { series: 3, repMin: 6, repMax: 10, descanso: 90 };
+    estado.activa = { inicio: Date.now(), actual: 0, ejercicios: [{ id: "press-banca", nota: "", objetivo: obj, series: [s(true), s(true), s(false)] }, { id: "sentadilla", nota: "", objetivo: obj, series: [s(false)] }] };
+    sustituirEnSesion(0, "press-maquina");
+    let l = estado.activa.ejercicios;
+    if (l.map(function (e) { return e.id; }).join() !== "press-banca,press-maquina,sentadilla") return "Orden: " + l.map(function (e) { return e.id; });
+    if (l[0].series.length !== 2 || l[1].series.length !== 1 || estado.activa.actual !== 1) return "Series: " + l[0].series.length + " y " + l[1].series.length;
+    sustituirEnSesion(2, "prensa");                                  // sin nada hecho, se cambia y ya está
+    l = estado.activa.ejercicios;
+    return (l.length === 3 && l[2].id === "prensa" && l[2].series.length === 3) || "Sin series hechas: " + l.length;
+  }],
+  ["Próximo ascenso", "El peso que pide existe en el gimnasio y, haciéndolo 3 días, subes de rango", function () {
+    for (const id of ["press-banca", "remo-barra", "dominadas-asistidas", "sentadilla"]) {
+      estadoPrueba({ peso: 68 });
+      for (let d = 20; d >= 8; d -= 2) sesionPrueba(fechaTexto(d), [[id, [[30, 8]]]]);
+      const a = proximoAscenso(), paso = incrementoDe(buscarEj(id));
+      if (!a) return id + ": sin ascenso";
+      if (Math.abs(a.peso / paso - Math.round(a.peso / paso)) > 0.001) return id + ": pide " + a.peso + " kg";
+      for (let d = 5; d >= 3; d--) sesionPrueba(fechaTexto(d), [[id, [[a.peso, a.reps, null, true, false]]]]);
+      if (rangoDePuntos(puntosEjercicio(id)) < a.rango) return id + ": con " + a.peso + " × " + a.reps + " tres días no sube";
+    }
+    return true;
+  }],
+  ["Próximo ascenso", "En los asistidos dice que son kilos de ayuda", function () {
+    const r = [textoAscenso("dominadas-asistidas", 25, 8), textoAscenso("dominadas", 5, 8), textoAscenso("press-banca", 40, 8), textoAscenso("dominadas", 0, 8)];
+    return r.join() === "25 kg de ayuda × 8,5 kg de lastre × 8,40 kg × 8,8 reps" || r.join();
+  }],
+  ["Progreso", "Sin nada en el periodo anterior no dice «igual que antes»", function () {
+    const r = [cambioDeCifra(3, 0, 28), cambioDeCifra(0, 0, 28), cambioDeCifra(2, 5, 28), cambioDeCifra(3, 0, 0)];
+    return r.join() === "+3,igual que antes,−3,en total" || r.join();
+  }],
+  ["Cardio", "Dos cardios el mismo día son un día", function () {
+    const c = function (f) { return { fecha: f, cardio: [crearCardio("bici", "10", "3", "", "")] }; };
+    const r = cardioDeSesiones([c("2026-12-23"), c("2026-12-23"), c("2026-12-26")]);
+    return (r.veces === 2 && r.min === 30) || JSON.stringify(r);
+  }],
+  ["Peso corporal", "El consejo mira tu meta: si quieres bajar, no dice que comas más", function () {
+    estadoPrueba({ peso: 75 });                                       // objetivo del perfil: ganar músculo
+    if (metaDePeso() !== 0) return "Sin meta tiene que ser 0";
+    ponerPesoObjetivo(70);
+    if (metaDePeso() !== -1) return "No ve que quieres bajar";
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 69.9 }];
+    if (metaDePeso() !== 0) return "Ya has llegado y sigue";
+    delete estado.ajustes.pesoObjetivo;
+    estado.social.retos = [{ id: "r", tipo: "peso", meta: 72, desde: 69.9, inicio: hoy(), fin: sumarDias(hoy(), 20) }];
+    return metaDePeso() === 1 || "No mira el reto de peso";
   }]
 ];
 

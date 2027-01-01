@@ -4081,5 +4081,14 @@ TRADUCCIONES.en = {
 "de {n} récord": "of {n} record",
 "{n} de {n} serie": "{n} of {n} set",
 "🎉 ¡Has llegado a tu meta de peso!": "🎉 You’ve reached your weight goal!",
-"✓ Peso guardado": "✓ Weight saved"
+"✓ Peso guardado": "✓ Weight saved",
+"Las series que ya habías hecho se quedan guardadas": "The sets you already did are kept",
+"Hazlo varios días: cuenta la media de tus {n} mejores entrenos.": "Do it on several days: what counts is the average of your {n} best workouts.",
+"Bajas muy rápido. Más despacio se mantiene mejor: come un poco más.": "You’re losing weight very fast. Slower is easier to keep: eat a little more.",
+"Vas bien: bajas poco a poco, hacia tu meta.": "You’re on track: going down little by little, towards your goal.",
+"Tu peso aún no baja. Ten paciencia y mira la tendencia de varias semanas.": "Your weight isn’t going down yet. Be patient and look at the trend over several weeks.",
+"Tu peso aún no sube hacia tu meta. Come algo más cada día.": "Your weight isn’t going up towards your goal yet. Eat a bit more every day.",
+"{n} puntos · {n} sesión": "{n} points · {n} session",
+"Importar {n} entreno": "Import {n} workout",
+"Minutos por semana (las últimas {n})": "Minutes per week (the last {n})"
 };

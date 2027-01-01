@@ -452,9 +452,9 @@ const ACCIONES = {
     }
     if (partes[0] === "sust-sesion") {
       copiaSesion();
-      const viejo = estado.activa.ejercicios[partes[1]];
-      estado.activa.ejercicios[partes[1]] = ejercicioParaSesion(id, viejo.objetivo);
-      estado.activa.actual = parseInt(partes[1]);                       // y al que acabas de cambiar
+      const cuantos = estado.activa.ejercicios.length;
+      sustituirEnSesion(parseInt(partes[1]), id);                       // te lleva al nuevo
+      if (estado.activa.ejercicios.length > cuantos) toast("Las series que ya habías hecho se quedan guardadas", "ok");
     }
     if (partes[0] === "dia") {
       const e = buscarEj(id);
@@ -638,7 +638,7 @@ const ACCIONES = {
     const e = ses.ejercicios.find(function (x) { return x.id === id; });
     e.series[i].confirmada = true;
     recalcularHistorial();
-    guardar(); hojaSesion(sid);
+    guardar(); hojaSesion(sid); pintar();
   },
   "serie-mas": function (ei) {
     copiaSesion();
@@ -1283,7 +1283,7 @@ const ACCIONES = {
     const fallo = aplicarCorreccion(estado.sesiones.find(function (x) { return x.id === id; }), correccion);
     if (fallo) { $("edError").textContent = fallo; return; }
     correccion = null;
-    guardar(); hojaSesion(id); toast("✓ Entreno corregido", "ok");
+    guardar(); hojaSesion(id); pintar(); toast("✓ Entreno corregido", "ok");
   },
   "copiar-export": function () {
     const t = $("exportTxt");
@@ -1645,7 +1645,7 @@ document.addEventListener("change", function (ev) {
     const id = d.e;
     estado.noDisponibles = estado.noDisponibles.filter(function (x) { return x !== id; });
     if (!t.checked) estado.noDisponibles.push(id);
-    guardar();
+    guardar(); pintarCuentaGim();
   }
   if (d.in === "molestias" || d.in === "cambio") {
     copiaSesion();

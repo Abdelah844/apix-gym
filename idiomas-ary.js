@@ -4081,5 +4081,14 @@ TRADUCCIONES.ary = {
 "de {n} récord": "من {n} ريكورد",
 "{n} de {n} serie": "{n} من {n} سيرية",
 "🎉 ¡Has llegado a tu meta de peso!": "🎉 وصلتي للهدف ديال الوزن!",
-"✓ Peso guardado": "✓ الوزن تسجل"
+"✓ Peso guardado": "✓ الوزن تسجل",
+"Las series que ya habías hecho se quedan guardadas": "السيريات اللي درتي باقيين محفوظين",
+"Hazlo varios días: cuenta la media de tus {n} mejores entrenos.": "ديرها فعدة أيام: كيتحسب المعدل ديال أحسن {n} حصص.",
+"Bajas muy rápido. Más despacio se mantiene mejor: come un poco más.": "كتنقص بزربة بزاف. بشوية كيبقى أحسن: كول شوية كتر.",
+"Vas bien: bajas poco a poco, hacia tu meta.": "غادي مزيان: كتنقص شوية بشوية، للهدف ديالك.",
+"Tu peso aún no baja. Ten paciencia y mira la tendencia de varias semanas.": "الوزن ديالك باقي ما نقص. صبر وشوف الاتجاه ديال عدة سيمانات.",
+"Tu peso aún no sube hacia tu meta. Come algo más cada día.": "الوزن ديالك باقي ما طلع للهدف ديالك. كول شوية كتر كل نهار.",
+"{n} puntos · {n} sesión": "{n} نقط · {n} حصة",
+"Importar {n} entreno": "جيب {n} حصة",
+"Minutos por semana (las últimas {n})": "الدقايق فالسيمانة (آخر {n})"
 };

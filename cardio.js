@@ -184,13 +184,14 @@ function soloCardio(s) {
 
 // Cardio de varias sesiones juntas (para Progreso)
 function cardioDeSesiones(lista) {
-  let min = 0, km = 0, veces = 0;
+  let min = 0, km = 0;
+  const dias = new Set();                    // dos cardios el mismo día son un día
   for (const s of lista) {
     const t = totalCardio(s);
     if (!t.min) continue;
-    min += t.min; km += t.km; veces++;
+    min += t.min; km += t.km; dias.add(s.fecha);
   }
-  return { min: min, km: Math.round(km * 10) / 10, veces: veces };
+  return { min: min, km: Math.round(km * 10) / 10, veces: dias.size };
 }
 
 // Guarda un entreno solo de cardio hecho hoy.

@@ -572,6 +572,11 @@ function versionDeCaches(nombres) {
 }
 
 // Progreso: las 3 cifras del periodo (entrenos, récords y kilos levantados)
+// Cuánto ha cambiado una cifra frente al periodo anterior: "+3", "−2" o "igual que antes"
+function cambioDeCifra(ahora, antes, periodo) {
+  if (periodo === 0) return "en total";
+  return ahora === antes ? "igual que antes" : (ahora > antes ? "+" : "−") + Math.abs(ahora - antes);
+}
 function cifrasPeriodo(ses) {
   let records = 0, kilos = 0;
   for (const s of ses) { records += s.prs.length; kilos += s.volumen || 0; }
@@ -1066,6 +1071,20 @@ function pesoParaRM(id, rm, reps) {
   return Math.max(0, carga - e.cuerpo * pesoCorporalActual());
 }
 
+// El peso de verdad para esa fuerza: redondeado a lo que hay en el gimnasio y siempre hacia el lado que cuesta más,
+// para que al hacerlo llegue seguro (en los asistidos, menos ayuda)
+function pesoParaAscender(id, rm, reps) {
+  const e = buscarEj(id), libras = usaLibras();
+  const exacto = pesoVista(pesoParaRM(id, rm, reps)), paso = libras ? 5 : incrementoDe(e);
+  const pasos = e.asistido ? Math.floor(exacto / paso + 1e-6) : Math.ceil(exacto / paso - 1e-6);
+  return Math.round(pesoDesdeVista(pasos * paso) * 1000) / 1000;
+}
+// "25 kg de ayuda × 8", "5 kg de lastre × 8", "40 kg × 8", "8 reps"
+function textoAscenso(id, peso, reps) {
+  const e = buscarEj(id);
+  return peso > 0 && !e.asistido && e.cuerpo ? kgTexto(peso) + " kg de lastre × " + reps : textoMarca(id, peso, reps);
+}
+
 // Ascenso más cercano. Como el rendimiento es la media de 3 sesiones,
 // se indica el peso que tendrías que repetir en tus próximas sesiones.
 function proximoAscenso() {
@@ -1081,7 +1100,7 @@ function proximoAscenso() {
     const falta = (sig.min - p) / Math.max(p, 1);
     if (mejor === null || falta < mejor.falta) {
       const reps = buscarEj(id).reps[0] + 2;
-      mejor = { id: id, rango: i + 1, falta: falta, reps: reps, peso: redondearA(pesoParaRM(id, rmParaPuntos(id, sig.min), reps), 0.5) };
+      mejor = { id: id, rango: i + 1, falta: falta, reps: reps, peso: pesoParaAscender(id, rmParaPuntos(id, sig.min), reps) };
     }
   }
   return mejor;
@@ -1685,6 +1704,18 @@ function ejercicioParaSesion(id, objetivo) {
   const series = [];
   for (let i = 0; i < obj.series; i++) series.push({ peso: rec.peso, reps: obj.repMax, rpe: null, hecha: false });
   return { id: id, objetivo: { series: obj.series, repMin: obj.repMin, repMax: obj.repMax, descanso: obj.descanso }, series: series, nota: "", molestias: false, cambio: false };
+}
+
+// Cambia un ejercicio del entreno por otro. Si ya tenía series hechas, se quedan en el suyo y el nuevo va detrás con las que faltaban
+function sustituirEnSesion(ei, id) {
+  const a = estado.activa, viejo = a.ejercicios[ei];
+  const hechas = viejo.series.filter(function (s) { return s.hecha; });
+  if (!hechas.length) { a.ejercicios[ei] = ejercicioParaSesion(id, viejo.objetivo); a.actual = ei; return; }
+  const faltan = viejo.series.length - hechas.length;
+  const nuevo = ejercicioParaSesion(id, Object.assign({}, viejo.objetivo, faltan ? { series: faltan } : {}));
+  viejo.series = hechas; viejo.superserie = false; viejo.foco = null;
+  a.ejercicios.splice(ei + 1, 0, nuevo);
+  a.actual = ei + 1;
 }
 
 // ---------- Cómo apuntar el peso ----------
@@ -3031,6 +3062,13 @@ function revisarPesoObjetivo(kg) {
   if (kg < actual && !puedeBajarPeso()) return "Los objetivos de bajar de peso son para mayores de 18 años.";
   if (kg < actual && pesoDemasiadoBajo(kg)) return "Para tu altura, ese peso es demasiado bajo. Si te preocupa tu peso, habla con un médico.";
   return "";
+}
+// Hacia dónde quieres llevar tu peso ahora mismo: 1 subir, -1 bajar, 0 sin meta (mira el peso objetivo y el reto de peso)
+function metaDePeso() {
+  const d = datosPesoObjetivo(null);
+  if (d && !d.conseguido) return d.subir ? 1 : -1;
+  const r = estado.social.retos.find(function (x) { return retoSano(x) && x.tipo === "peso" && !x.archivado && x.inicio <= hoy() && x.fin >= hoy() && !retoConseguido(x); });
+  return r ? (esBajarPeso(r) ? -1 : 1) : 0;
 }
 function ponerPesoObjetivo(kg) {
   const o = estado.ajustes.pesoObjetivo, d = datosPesoObjetivo(null), actual = pesoCorporalActual();

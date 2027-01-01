@@ -4081,5 +4081,14 @@ TRADUCCIONES.fr = {
 "de {n} récord": "sur {n} record",
 "{n} de {n} serie": "{n} série sur {n}",
 "🎉 ¡Has llegado a tu meta de peso!": "🎉 Tu as atteint ton objectif de poids !",
-"✓ Peso guardado": "✓ Poids enregistré"
+"✓ Peso guardado": "✓ Poids enregistré",
+"Las series que ya habías hecho se quedan guardadas": "Les séries déjà faites sont conservées",
+"Hazlo varios días: cuenta la media de tus {n} mejores entrenos.": "Fais-le plusieurs jours : c’est la moyenne de tes {n} meilleures séances qui compte.",
+"Bajas muy rápido. Más despacio se mantiene mejor: come un poco más.": "Tu perds du poids très vite. Plus lentement, ça se maintient mieux : mange un peu plus.",
+"Vas bien: bajas poco a poco, hacia tu meta.": "C’est bien : tu descends petit à petit, vers ton objectif.",
+"Tu peso aún no baja. Ten paciencia y mira la tendencia de varias semanas.": "Ton poids ne baisse pas encore. Sois patient et regarde la tendance sur plusieurs semaines.",
+"Tu peso aún no sube hacia tu meta. Come algo más cada día.": "Ton poids ne monte pas encore vers ton objectif. Mange un peu plus chaque jour.",
+"{n} puntos · {n} sesión": "{n} points · {n} séance",
+"Importar {n} entreno": "Importer {n} séance",
+"Minutos por semana (las últimas {n})": "Minutes par semaine (les {n} dernières)"
 };
