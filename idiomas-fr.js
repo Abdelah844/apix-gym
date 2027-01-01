@@ -4090,5 +4090,6 @@ TRADUCCIONES.fr = {
 "Tu peso aún no sube hacia tu meta. Come algo más cada día.": "Ton poids ne monte pas encore vers ton objectif. Mange un peu plus chaque jour.",
 "{n} puntos · {n} sesión": "{n} points · {n} séance",
 "Importar {n} entreno": "Importer {n} séance",
-"Minutos por semana (las últimas {n})": "Minutes par semaine (les {n} dernières)"
+"Minutos por semana (las últimas {n})": "Minutes par semaine (les {n} dernières)",
+"Ej.: sentadilla, prensa": "Ex. : squat, presse"
 };

@@ -146,6 +146,7 @@ const ACCIONES = {
     estado.bienvenidaApix = hoy();          // Apix se presenta solo el día que creas tu perfil
     estado.rutina = generarRutina({ objetivo: p.objetivo, nivel: p.experiencia, dias: Math.min(6, p.dias), duracion: p.duracion,
       tipo: "auto", equipo: p.equipo, prioridad: "", evitar: p.evitar });
+    if (p.dias > 6) estado.ajustes.diasEntreno = calendarioPorDefecto(7);   // la rutina tiene 6 días como mucho: se van turnando
     if (invitado) pasarDatosDeInvitado(invitado);   // sus entrenos, su rutina y su progreso se quedan
     guardar(); tab = "inicio"; pintar();
     const tutorial = !invitado || !estado.sesiones.length;           // la primera vez, Apix enseña la app
@@ -298,9 +299,7 @@ const ACCIONES = {
     if (estado.rutina && !propuesta.sinConfirmar && !pideConfirmar("usar-propuesta", hojaPropuesta)) return;
     delete propuesta.sinConfirmar;
     const conTutorial = tutorialTrasEnlace;          // perfil recién creado: Apix lo explica, sin aviso encima
-    estado.rutina = propuesta; propuesta = null; genOp = null;
-    estado.perfil.diasSemana = estado.rutina.calendario.slice();
-    delete estado.ajustes.diasEntreno;               // rutina nueva con sus días: mandan los que acabas de elegir
+    ponerRutina(propuesta); propuesta = null; genOp = null;
     guardar(); cerrarHoja(); irA("entrenar");
     setTimeout(guardarFotosRutina, 5000);
     if (!conTutorial) toast("✓ Rutina guardada. ¡A entrenar!", "ok");
@@ -419,15 +418,13 @@ const ACCIONES = {
   "dia-sustituir": function (i, k) { hojaBiblioteca("sust-dia:" + i + ":" + k, estado.rutina.dias[i].ejercicios[k].id); },
   "dia-anadir": function (i) { hojaBiblioteca("dia:" + i); },
   "dia-duplicar": function (i) {
-    const copia = JSON.parse(JSON.stringify(estado.rutina.dias[i]));
-    copia.nombre += " (copia)";
-    estado.rutina.dias.splice(parseInt(i) + 1, 0, copia);
+    duplicarDiaRutina(parseInt(i));
     cuadrarCalendario(estado.rutina);
     guardar(); hojaEditarDia(parseInt(i) + 1);
   },
   "dia-eliminar": function (i) {
     if (!pideConfirmar("dia-eliminar", function () { hojaEditarDia(parseInt(i)); })) return;
-    estado.rutina.dias.splice(parseInt(i), 1);
+    quitarDiaRutina(parseInt(i)); deshacerEditor = null;
     if (estado.rutina.dias.length === 0) estado.rutina = null;
     else cuadrarCalendario(estado.rutina);
     guardar(); cerrarHoja(); pintar();
@@ -538,7 +535,7 @@ const ACCIONES = {
     const actual = e.series[si][campo];
     let nuevo = pasoNumero(actual, delta, 0, campo === "peso" ? 400 : 50);
     if (campo === "peso" && usaLibras()) {
-      const pasoLb = Math.abs(delta) >= 2 ? 5 : 2.5;
+      const pasoLb = pesoVista(Math.abs(delta));
       nuevo = Math.min(400, Math.max(0, pesoDesdeVista(pesoVista(actual) + (delta > 0 ? pasoLb : -pasoLb))));
     }
     cambiarSerie(e, parseInt(si), campo, nuevo);
@@ -575,7 +572,7 @@ const ACCIONES = {
     e.series.splice(pos, 0, { peso: peso, reps: base.reps, rpe: null, hecha: false, tipo: "drop" });
     e.foco = pos; estado.activa.actual = parseInt(ei);
     pararDescanso(); guardar(); pintarSesion();
-    toast("Serie descendente: " + (ej.asistido ? "sube la ayuda" : "baja") + " a " + numero(peso) + " kg y sigue sin descansar");
+    toast("Serie descendente: " + (ej.asistido ? "sube la ayuda" : "baja") + " a " + kgTexto(peso) + " kg y sigue sin descansar");
   },
   "rest-pause": function (ei) {
     const e = estado.activa.ejercicios[ei];
@@ -724,7 +721,7 @@ const ACCIONES = {
     copiaSesion();
     for (const s of estado.activa.ejercicios[ei].series) if (!s.hecha) s.peso = parseFloat(peso);
     estado.metricas.aceptadas++;
-    guardar(); pintarSesion(); toast("✓ " + numero(parseFloat(peso)) + " kg en las series pendientes", "ok");
+    guardar(); pintarSesion(); toast("✓ " + kgTexto(parseFloat(peso)) + " kg en las series pendientes", "ok");
   },
   "deshacer": function () {
     if (pilaDeshacer.length === 0) return;
@@ -793,6 +790,7 @@ const ACCIONES = {
     estado.sesiones = estado.sesiones.filter(function (s) { return s.id !== id; });
     recalcularHistorial();
     guardar(); cerrarHoja(); pintar();
+    sincronizarAvisosPush();                         // si era el de hoy, el aviso de hoy vuelve a hacer falta
   },
 
   // ---------- Temporizador ----------
@@ -915,7 +913,7 @@ const ACCIONES = {
   "ver-etapas": function () { hojaEtapas(); },
   "cerrar-aviso-rangos": function () { estado.ajustes.rangosV3Visto = true; guardar(); pintar(); },
   "cerrar-mes-apix": function () { estado.ajustes.resumenMesVisto = mesParaCompartir(); guardar(); pintar(); },
-  "cerrar-semana-apix": function () { estado.ajustes.resumenSemanaVisto = lunesDe(hoy()); guardar(); pintar(); },
+  "cerrar-semana-apix": function () { estado.ajustes.resumenSemanaVisto = semanaDelResumen(hoy()); guardar(); pintar(); },
   "ver-tutorial": function () { cerrarHoja(); mostrarTutorial(0); },
   "aviso-descanso": function () {
     Notification.requestPermission().then(function (p) {

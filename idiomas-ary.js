@@ -4090,5 +4090,6 @@ TRADUCCIONES.ary = {
 "Tu peso aún no sube hacia tu meta. Come algo más cada día.": "الوزن ديالك باقي ما طلع للهدف ديالك. كول شوية كتر كل نهار.",
 "{n} puntos · {n} sesión": "{n} نقط · {n} حصة",
 "Importar {n} entreno": "جيب {n} حصة",
-"Minutos por semana (las últimas {n})": "الدقايق فالسيمانة (آخر {n})"
+"Minutos por semana (las últimas {n})": "الدقايق فالسيمانة (آخر {n})",
+"Ej.: sentadilla, prensa": "مثلا: سكوات، بريس"
 };

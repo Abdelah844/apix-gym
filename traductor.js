@@ -92,6 +92,7 @@ const PATRONES = [
   ["📸 Compartir mi mes de {x}", "📸 Share my {x}", "📸 Partager mon mois de {x}", "📸 بارطاجي الشهر ديالي ديال {x}"],
   ["Es tu hora: te toca {x}. ¡Vamos!", "It's time: today is {x}. Let's go!", "C'est l'heure : aujourd'hui c'est {x}. C'est parti !", "جا الوقت ديالك: اليوم عندك {x}. يالله!"],
   ["{x} días elegidos. Tu rutina tiene {x} días: se irán turnando en orden.", "{x} days chosen. Your routine has {x} days: they'll rotate in order.", "{x} jours choisis. Ton programme a {x} jours : ils tourneront dans l'ordre.", "{x} أيام مختارين. الروتين ديالك فيه {x} أيام: غادي يتبدلو بالترتيب."],
+  ["{x} días elegidos. Tu rutina tiene 1 día: lo repetirás cada vez.", "{x} days chosen. Your routine has 1 day: you'll repeat it each time.", "{x} jours choisis. Ton programme a 1 jour : tu le répéteras à chaque fois.", "{x} أيام مختارين. الروتين ديالك فيه نهار واحد: غادي تعاودو كل مرة."],
   ["1 día elegido. Tu rutina tiene {x} días: se irán turnando en orden.", "1 day chosen. Your routine has {x} days: they'll rotate in order.", "1 jour choisi. Ton programme a {x} jours : ils tourneront dans l'ordre.", "نهار واحد مختار. الروتين ديالك فيه {x} أيام: غادي يتبدلو بالترتيب."],
   ["Hoy hace {x} de tu primer entreno conmigo. ¡Mira todo lo que has hecho desde entonces!", "Today it's been {x} since your first workout with me. Look at everything you've done since!", "Aujourd'hui, ça fait {x} depuis ta première séance avec moi. Regarde tout ce que tu as fait depuis !", "اليوم دازت {x} من أول حصة ديالك معايا. شوف كلشي اللي درتي من داك الوقت!"],
   ["Hace un mes tu mejor serie de {x} era con {x} kg. Hoy, con {x} kg. ¡Así se crece!", "A month ago your best {x} set was with {x} kg. Today, with {x} kg. That's how you grow!", "Il y a un mois, ta meilleure série de {x} était à {x} kg. Aujourd'hui, à {x} kg. C'est comme ça qu'on progresse !", "شهر هادي، أحسن سيري ديال {x} كانت ب {x} كيلو. اليوم، ب {x} كيلو. هكا كيتكبر!"],
@@ -160,6 +161,7 @@ const PATRONES = [
   ["{x} series hechas. Estoy orgulloso de ti.", "{x} sets done. I’m proud of you.", "{x} séries faites. Je suis fier de toi.", "{x} سيريات مدارين. فرحان بيك."],
   ["{x} récords nuevos. ¡Eres una máquina!", "{x} new records. You’re a machine!", "{x} nouveaux records. Tu es une machine !", "{x} ريكوردات جداد. نتا ماشينة!"],
   ["{x} récord nuevo. ¡Eres una máquina!", "{x} new record. You’re a machine!", "{x} nouveau record. Tu es une machine !", "{x} ريكورد جديد. نتا ماشينة!"],
+  ["{x} serie hecha. Si la próxima vez acabas todas, me pondré amarillo.", "{x} set done. If you finish them all next time, I’ll turn yellow.", "{x} série faite. Si tu les termines toutes la prochaine fois, je deviendrai jaune.", "{x} سيرية مدارة. إلا كملتيهم كاملين المرة الجاية، غادي نولي صفر."],
   ["{x} series hechas. Si la próxima vez acabas todas, me pondré amarillo.", "{x} sets done. If you finish them all next time, I’ll turn yellow.", "{x} séries faites. Si tu les termines toutes la prochaine fois, je deviendrai jaune.", "{x} سيريات مدارين. إلا كمّلتيهم كاملين المرة الجاية، غادي نولّي صفر."],
   ["{x} récords nuevos. Has hecho todas las series: ¡mira qué color me has puesto!", "{x} new records. You did every set: look what colour you’ve turned me!", "{x} nouveaux records. Tu as fait toutes les séries : regarde quelle couleur tu m’as donnée !", "{x} ريكوردات جداد. درتي جميع السيريات: شوف أش من لون رديتيني!"],
   ["{x} récord nuevo. Has hecho todas las series: ¡mira qué color me has puesto!", "{x} new record. You did every set: look what colour you’ve turned me!", "{x} nouveau record. Tu as fait toutes les séries : regarde quelle couleur tu m’as donnée !", "{x} ريكورد جديد. درتي جميع السيريات: شوف أش من لون رديتيني!"],
@@ -201,7 +203,7 @@ const PATRONES = [
   ["Son muchas más repeticiones de las previstas ({x}).", "That’s many more reps than planned ({x}).", "C’est beaucoup plus de répétitions que prévu ({x}).", "هادو ريبات كثر بزاف من المخطط ({x})."],
   ["Tu esfuerzo medio esta semana es muy alto (RPE {x}).", "Your average effort this week is very high (RPE {x}).", "Ton effort moyen cette semaine est très élevé (RPE {x}).", "المجهود المتوسط ديالك هاد السيمانة عالي بزاف (RPE {x})."],
   ["Llegaste a {x} reps en todas las series. Repítelo una vez más para confirmar antes de subir.", "You hit {x} reps on every set. Do it once more to confirm before going up.", "Tu as fait {x} reps sur toutes les séries. Refais-le une fois pour confirmer avant d’augmenter.", "وصلتي ل {x} ريبات ف كل سيري. عاودها مرة أخرى باش تأكد قبل ما تطلع."],
-  ["Completaste todas las series en {x} reps. Quita {x} kg de ayuda (de {x} a {x} kg).", "You completed every set at {x} reps. Remove {x} kg of assistance (from {x} to {x} kg).", "Tu as terminé toutes les séries à {x} rép. Retire {x} kg d’aide (de {x} à {x} kg).", "كمّلتي جميع السيريات ب {x} ريبات. نقّص {x} كيلو ديال المساعدة (من {x} ل {x} كيلو)."],
+  ["Completaste todas las series en {x} reps. Quita {x} kg de ayuda (de {x} kg a {x} kg).", "You completed every set at {x} reps. Remove {x} kg of assistance (from {x} kg to {x} kg).", "Tu as terminé toutes les séries à {x} rép. Retire {x} kg d’aide (de {x} kg à {x} kg).", "كمّلتي جميع السيريات ب {x} ريبات. نقّص {x} كيلو ديال المساعدة (من {x} كيلو ل {x} كيلو)."],
   ["Completaste todas las series en {x} reps. Sube a {x} kg.", "You completed every set at {x} reps. Go up to {x} kg.", "Tu as terminé toutes les séries à {x} rép. Passe à {x} kg.", "كمّلتي جميع السيريات ب {x} ريبات. طلع ل {x} كيلو."],
   ["Dos sesiones seguidas por debajo de {x} reps. Añade {x} kg de ayuda y vuelve a progresar.", "Two sessions in a row below {x} reps. Add {x} kg of assistance and progress again.", "Deux séances d’affilée en dessous de {x} rép. Ajoute {x} kg d’aide et repars.", "جوج حصص ورا بعضياتهم تحت {x} ريبات. زيد {x} كيلو ديال المساعدة وتقدم عاوتاني."],
   ["Dos sesiones seguidas por debajo de {x} reps. Baja un {x} % y vuelve a progresar.", "Two sessions in a row below {x} reps. Drop {x} % and progress again.", "Deux séances d’affilée en dessous de {x} rép. Baisse de {x} % et repars.", "جوج حصص ورا بعضياتهم تحت {x} ريبات. نقّص {x} % وتقدم عاوتاني."],
@@ -503,6 +505,12 @@ let traductorDicc = null;        // diccionario: clave en español → texto tra
 let traductorPatrones = [];
 const traductorCache = new Map();
 
+// Las plantillas más largas van primero: si no, una corta («{x} entrenos») se quedaba con la frase de una más concreta
+// y el resto salía en español
+function patronesOrdenados() {
+  const letras = function (p) { return p[0].replace(/\{x\}/g, "").length; };
+  return PATRONES.slice().sort(function (a, b) { return letras(b) - letras(a); });
+}
 function prepararTraductor() {
   if (traductorDicc || IDIOMA_ACTUAL === "es") return;
   // La lista del idioma elegido (la carga index.html). Si aún no ha llegado, se intenta luego.
@@ -510,7 +518,7 @@ function prepararTraductor() {
   traductorDicc = TRADUCCIONES[IDIOMA_ACTUAL];
   // Columna de cada idioma en PATRONES: inglés 1, francés 2, darija 3
   const col = { en: 1, fr: 2, ary: 3 }[IDIOMA_ACTUAL];
-  traductorPatrones = PATRONES.map(function (p) {
+  traductorPatrones = patronesOrdenados().map(function (p) {
     // "Hola, {x}" → /^Hola, (.+?)$/  (los caracteres especiales se escapan)
     const partes = p[0].split("{x}").map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
     return { re: new RegExp("^" + partes.join("(.+?)") + "$"), destino: p[col] || p[2] };

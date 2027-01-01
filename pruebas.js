@@ -2725,6 +2725,106 @@ const PRUEBAS = [
     delete estado.ajustes.pesoObjetivo;
     estado.social.retos = [{ id: "r", tipo: "peso", meta: 72, desde: 69.9, inicio: hoy(), fin: sumarDias(hoy(), 20) }];
     return metaDePeso() === 1 || "No mira el reto de peso";
+  }],
+
+  // ===== Tercera revisión del 1 de enero de 2027 =====
+  ["Fatiga", "Con 2 semanas de entrenos no dice «Fatiga muy alta»: aún no hay con qué comparar", function () {
+    estadoPrueba();
+    for (const d of [12, 11, 9, 8, 5, 4, 2, 1]) sesionPrueba(fechaTexto(d), [["press-banca", [[40, 8], [40, 8], [40, 8]]], ["sentadilla", [[40, 8], [40, 8], [40, 8]]]]);
+    if (indiceFatiga().nivel !== "pocos") return "Dice " + indiceFatiga().nivel;
+    for (const d of [33, 30, 27, 24, 20, 17]) sesionPrueba(fechaTexto(d), [["press-banca", [[40, 8], [40, 8], [40, 8]]]]);
+    return indiceFatiga().ratio !== null || "Con 5 semanas ya tiene que calcularla";
+  }],
+  ["Rutina nueva", "Empieza por el Día 1 y tu meta de la semana pasa a ser sus días", function () {
+    estadoPrueba({ dias: 4 });
+    const g = function (n) { return generarRutina({ objetivo: "masa", nivel: "intermedio", dias: n, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO.slice(), prioridad: "", evitar: "" }); };
+    estado.rutina = g(4);
+    sesionPrueba(fechaTexto(2), [["press-banca", [[40, 8]]]]); estado.sesiones[0].diaIndex = 0;
+    if (indiceSiguienteDia() !== 1) return "Antes de cambiar tenía que tocar el 2";
+    ponerRutina(g(3));
+    if (indiceSiguienteDia() !== 0) return "Empieza por el Día " + (indiceSiguienteDia() + 1);
+    if (estado.perfil.dias !== 3 || estado.perfil.diasSemana.length !== 3) return "Meta de " + estado.perfil.dias + " días";
+    estado.sesiones.push(Object.assign({}, estado.sesiones[0], { id: "s" + (Date.now() + 5), fecha: hoy(), diaIndex: 0 }));
+    return indiceSiguienteDia() === 1 || "Tras el primer entreno no pasa al 2";
+  }],
+  ["Editar rutina", "Al eliminar o duplicar un día, el siguiente entreno sigue siendo el que tocaba", function () {
+    const monta = function () {
+      estadoPrueba(); estado.rutina = { nombre: "R", calendario: [0, 1, 3, 4], dias: ["A", "B", "C", "D"].map(function (n) { return { nombre: n, ejercicios: [] }; }) };
+      [0, 1, 2].forEach(function (k) { sesionPrueba(fechaTexto(6 - k), [["press-banca", [[40, 8]]]]); estado.sesiones[k].diaIndex = k; });
+    };
+    const sig = function () { return estado.rutina.dias[indiceSiguienteDia()].nombre; };
+    monta(); quitarDiaRutina(0); if (sig() !== "D") return "Al quitar A toca " + sig();
+    monta(); quitarDiaRutina(2); if (sig() !== "D") return "Al quitar C toca " + sig();
+    monta(); quitarDiaRutina(3); if (sig() !== "A") return "Al quitar D toca " + sig();
+    monta(); duplicarDiaRutina(0); return sig() === "D" || "Al duplicar A toca " + sig();
+  }],
+  ["Generador", "Se pueden evitar varios ejercicios a la vez, con o sin tildes", function () {
+    estadoPrueba();
+    const r = generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 4, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO.slice(), prioridad: "", evitar: "sentadilla, jalon y prensa" });
+    const mal = []; r.dias.forEach(function (d) { d.ejercicios.forEach(function (o) { if (/sentadilla|jal[oó]n|prensa/i.test(buscarEj(o.id).nombre)) mal.push(o.id); }); });
+    return !mal.length || mal.join();
+  }],
+  ["Récords", "El mismo ejercicio dos veces en un entreno cuenta un solo récord y se recuerdan todas sus series", function () {
+    estadoPrueba();
+    sesionPrueba(fechaTexto(9), [["press-banca", [[40, 8]]]]);
+    sesionPrueba(fechaTexto(1), [["press-banca", [[42.5, 8]]], ["press-banca", [[45, 8]]]]);
+    if (estado.sesiones[1].prs.length !== 1) return "Cuenta " + estado.sesiones[1].prs.length + " récords";
+    if (ultimaVez("press-banca").series.length !== 2) return "Solo recuerda las del primero";
+    estadoPrueba(); sesionPrueba(fechaTexto(1), [["press-banca", [[40, 8]]], ["press-banca", [[45, 8]]]]);
+    return estado.sesiones[0].prs.length === 0 || "El primer día no hay nada que superar";
+  }],
+  ["Libras", "Propone subir de 5 en 5 libras, no 5,5", function () {
+    estadoPrueba(); estado.ajustes.unidad = "lb";
+    const kg = pesoDesdeVista(100);
+    for (const d of [9, 2]) sesionPrueba(fechaTexto(d), [["press-banca", [[kg, 10], [kg, 10], [kg, 10]]]]);
+    const r = recomendar("press-banca", { series: 3, repMin: 6, repMax: 10 }), v = pesoVista(r.peso);
+    const ini = pesoVista(pesoInicial("sentadilla"));
+    estado.ajustes.unidad = "kg";
+    return (v === 105 && ini % 5 === 0) || v + " lb; inicial " + ini;
+  }],
+  ["Resumen de la semana", "Si lo cierras el domingo, el lunes no vuelve a salir", function () {
+    return (semanaDelResumen("2027-01-03") === "2026-12-28" && semanaDelResumen("2027-01-04") === "2026-12-28" && semanaDelResumen("2027-01-05") === "") || semanaDelResumen("2027-01-03") + " " + semanaDelResumen("2027-01-04");
+  }],
+  ["Rutina compartida", "Lleva tu tiempo por entreno, para poder darte consejos", function () {
+    estadoPrueba({ duracion: 90 });
+    const r = rutinaDesdeDatos({ v: 1, n: "X", d: [["A", [["press-banca", 3, 6, 10, 90]]]] });
+    return r.rutina.duracion === 90 || "duracion: " + r.rutina.duracion;
+  }],
+  ["Traer de Strong", "Las series «D» entran como descendentes", function () {
+    const l = leerOtraApp("Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\n2026-12-01 10:00:00,Push,1h,Bench Press (Barbell),1,60,8\n2026-12-01 10:00:00,Push,1h,Bench Press (Barbell),D,40,10");
+    const s = l.entrenos[0].ejercicios[0].series;
+    return (s[0].drop === false && s[1].drop === true) || JSON.stringify(s);
+  }],
+  ["Traductor", "Ninguna plantilla corta tapa a otra más concreta (salían frases a medias en español)", function () {
+    const lista = patronesOrdenados(), mal = [];
+    const reg = lista.map(function (p) { return new RegExp("^" + p[0].split("{x}").map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("(.+?)") + "$"); });
+    const letras = function (p) { return p[0].replace(/\{x\}/g, "").length; };
+    lista.forEach(function (p, i) {
+      const g = reg.findIndex(function (r) { return r.test(p[0].replace(/\{x\}/g, "7")); });
+      if (g >= 0 && letras(lista[g]) < letras(p)) mal.push(p[0]);
+    });
+    return !mal.length || mal.join(" | ");
+  }],
+  ["Libras", "Los textos con peso no llevan 3 decimales (el traductor leía 45,359 kg como 45.359)", function () {
+    estadoPrueba(); estado.ajustes.unidad = "lb";
+    const kg = pesoDesdeVista(100), mal = [];
+    for (const c of [["press-banca", 7], ["press-banca", 10], ["press-banca", 4], ["dominadas-asistidas", 10], ["dominadas-asistidas", 4]]) {
+      estado.sesiones = [];
+      for (const d of [9, 2]) sesionPrueba(fechaTexto(d), [[c[0], [[kg, c[1]], [kg, c[1]], [kg, c[1]]]]]);
+      const m = recomendar(c[0], { series: 3, repMin: 6, repMax: 10 }).motivo;
+      if (/\d,\d{3}/.test(m)) mal.push(m);
+    }
+    estado.ajustes.unidad = "kg";
+    return !mal.length || mal.join(" | ");
+  }],
+  ["Consejos de rutina", "No propone cambiar a un ejercicio que ya está en tu rutina", function () {
+    estadoPrueba();
+    const v = buscarEj("press-banca").variantes;
+    for (const d of [60, 53, 46, 32, 20, 12, 2]) sesionPrueba(fechaTexto(d), [["press-banca", [[60, 8]]]]);
+    const o = function (id) { return { id: id, series: 3, repMin: 6, repMax: 10, descanso: 90 }; };
+    estado.rutina = { nombre: "R", objetivo: "masa", nivel: "intermedio", duracion: 60, calendario: [0], dias: [{ nombre: "A", ejercicios: [o("press-banca"), o(v[0])] }] };
+    const s = sugerenciasRutina().filter(function (x) { return x.aplicar && x.aplicar.tipo === "sustituir" && x.aplicar.pos === 0; });
+    return (s.length === 1 && s[0].aplicar.id !== v[0]) || JSON.stringify(s.map(function (x) { return x.aplicar; }));
   }]
 ];
 

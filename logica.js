@@ -40,6 +40,11 @@ function lunesDe(fecha) {
 }
 // Formato de fechas y números según el idioma (traductor.js). Sin traductor (pruebas en Node), español.
 function localeApp() { return (typeof IDIOMA_ACTUAL !== "undefined" && typeof LOCALES_APP !== "undefined" && LOCALES_APP[IDIOMA_ACTUAL]) || "es-ES"; }
+// La semana que resume Apix (su lunes): el domingo, la que acaba; el lunes, la pasada. Los demás días, ""
+function semanaDelResumen(fecha) {
+  const lunes = lunesDe(fecha), dia = diasEntre(lunes, fecha);      // 0 = lunes … 6 = domingo
+  return dia === 6 ? lunes : (dia === 0 ? sumarDias(lunes, -7) : "");
+}
 function fechaBonita(fecha) {
   return new Date(fecha + "T12:00:00").toLocaleDateString(localeApp(), { day: "numeric", month: "short" });
 }
@@ -787,11 +792,12 @@ function ultimaVez(id, saltar) {
   let encontradas = 0;
   for (let i = estado.sesiones.length - 1; i >= 0; i--) {
     const s = estado.sesiones[i];
-    const e = s.ejercicios.find(function (x) { return x.id === id; });
-    if (e && e.series.some(serieValida)) {
-      const todas = e.series.filter(serieValida);
+    const iguales = s.ejercicios.filter(function (x) { return x.id === id; });      // puede estar dos veces en el entreno
+    const e = iguales[0];
+    const todas = iguales.reduce(function (t, x) { return t.concat(x.series.filter(serieValida)); }, []);
+    if (todas.length) {
       const normales = todas.filter(function (x) { return !x.tipo; });   // sin descendentes ni descanso-pausa: son extra y tienen menos reps
-      if (encontradas === (saltar || 0)) return { fecha: s.fecha, series: normales.length ? normales : todas, todas: todas, molestias: !!e.molestias, cambio: !!e.cambio };
+      if (encontradas === (saltar || 0)) return { fecha: s.fecha, series: normales.length ? normales : todas, todas: todas, molestias: iguales.some(function (x) { return x.molestias; }), cambio: iguales.some(function (x) { return x.cambio; }) };
       encontradas++;
     }
   }
@@ -910,7 +916,7 @@ function validarSerie(id, peso, reps, objetivo) {
       return { nivel: "aviso", msg: "¿Lo has escrito en libras? " + kgTexto(peso) + " lb son " + String(Math.round(peso / 2.2 * 2) / 2).replace(".", ",") + " kg." };
     }
     if (peso > maximo * 1.3 && peso - maximo >= 10) {
-      return { nivel: "aviso", msg: "Es un " + Math.round((peso / maximo - 1) * 100) + " % más que tu máximo (" + String(maximo).replace(".", ",") + " kg)." };
+      return { nivel: "aviso", msg: "Es un " + Math.round((peso / maximo - 1) * 100) + " % más que tu máximo (" + kgTexto(maximo) + " kg)." };
     }
   }
   if (maximo === 0 && e.equipo !== "corporal") {
@@ -1276,14 +1282,18 @@ function encajaEnDia(e, tipoDia) {
   return true;
 }
 
+// "sentadilla, jalon y prensa" → ["sentadilla", "jalon", "prensa"] (sin tildes ni mayúsculas)
+function palabrasEvitar(texto) {
+  return normalizar(texto || "").split(/[,;\n/]| y | e | o /).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 2; });
+}
 function elegirEjercicio(grupo, op, ctx) {
-  const evitar = (op.evitar || "").toLowerCase();
+  const evitar = palabrasEvitar(op.evitar);
   const nivelMax = op.nivel === "principiante" ? 2 : 3;
   // No se proponen ejercicios que no puedes hacer ni máquinas que no hay en tu gimnasio
   const noPuede = estado ? (estado.evitados || []).concat(estado.noDisponibles || []) : [];
   const candidatos = EJERCICIOS.filter(function (e) {
     return e.grupo === grupo && op.equipo.includes(e.equipo) && !ctx.usadosDia.includes(e.id) && !noPuede.includes(e.id) &&
-      e.nivel <= nivelMax && !(evitar && e.nombre.toLowerCase().includes(evitar)) && encajaEnDia(e, ctx.tipoDia);
+      e.nivel <= nivelMax && !evitar.some(function (x) { return normalizar(e.nombre).includes(x); }) && encajaEnDia(e, ctx.tipoDia);
   });
   if (candidatos.length === 0) return null;
   candidatos.sort(function (a, b) {
@@ -1442,10 +1452,39 @@ function pesoInicial(id) {
 
 function redondearA(kg, paso) { return Math.max(0, Math.round(kg / paso) * paso); }
 
+// Empezar con una rutina nueva: por su Día 1, y con sus días como meta de la semana
+function ponerRutina(r) {
+  estado.rutina = r;
+  r.desde = Date.now();                                // los entrenos de antes eran de otra rutina
+  const cal = (r.calendario || []).slice();
+  estado.perfil.diasSemana = cal;
+  if (cal.length) estado.perfil.dias = Math.min(7, cal.length);
+  delete estado.ajustes.diasEntreno;                   // mandan los días que acabas de elegir
+}
+// Los entrenos hechos con la rutina que tienes ahora: los libres, de cardio, importados o de otra rutina no cuentan
+function entrenosDeRutina() {
+  const desde = estado.rutina.desde;
+  return sesionesValidas().filter(function (s) {
+    if (s.diaIndex === undefined || s.diaIndex === null || s.diaIndex >= estado.rutina.dias.length) return false;
+    if (!desde) return true;
+    const hora = Number(String(s.id).slice(1));        // "s" + la hora a la que lo terminaste
+    return hora ? hora >= desde : s.fecha > aTexto(new Date(desde));
+  });
+}
+// Al quitar o duplicar un día, los de detrás cambian de número: los entrenos ya hechos tienen que seguirles
+function quitarDiaRutina(i) {
+  estado.rutina.dias.splice(i, 1);
+  for (const s of estado.sesiones) if (typeof s.diaIndex === "number") { if (s.diaIndex === i) s.diaIndex = null; else if (s.diaIndex > i) s.diaIndex--; }
+}
+function duplicarDiaRutina(i) {
+  const copia = JSON.parse(JSON.stringify(estado.rutina.dias[i]));
+  copia.nombre = copia.nombre.slice(0, 32) + " (copia)";
+  estado.rutina.dias.splice(i + 1, 0, copia);
+  for (const s of estado.sesiones) if (s.diaIndex > i) s.diaIndex++;
+}
 function indiceSiguienteDia() {
   if (!estado.rutina || estado.rutina.dias.length === 0) return 0;
-  // El último entreno de la rutina: los libres, de cardio o importados no cambian el orden
-  const deRutina = sesionesValidas().filter(function (s) { return s.diaIndex !== undefined && s.diaIndex !== null && s.diaIndex < estado.rutina.dias.length; });
+  const deRutina = entrenosDeRutina();
   const ultima = deRutina[deRutina.length - 1];
   if (!ultima) return 0;
   return (ultima.diaIndex + 1) % estado.rutina.dias.length;
@@ -1515,7 +1554,7 @@ function sugerenciasRutina() {
       if (!est) return;
       const ej = buscarEj(o.id);
       const alternativa = ej.variantes.map(buscarEj).find(function (v) {
-        return disponible(v);
+        return v && disponible(v) && !r.dias.some(function (dd) { return dd.ejercicios.some(function (x) { return x.id === v.id; }); });      // ni uno que ya haces
       });
       if (!alternativa) return;
       // (Por dentro solo se comparan entrenos sin molestias, sin cambio de máquina, sin semana de fatiga y con un peso corporal parecido)
@@ -1601,7 +1640,10 @@ function rpeMedio(dias) {
 //  - sin molestias, sin cambio de máquina o técnica, sin fatiga alta,
 //  - y la subida no supera el 10 % del peso (si no, primero se suman repeticiones).
 
-function incrementoDe(e) {
+// Con la app en libras, los saltos son de discos de verdad: 2,5, 5 o 10 lb (en kg: 1,134, 2,268 y 4,536)
+function saltoDiscos(kg) { return usaLibras() ? pesoDesdeVista(kg >= 5 ? 10 : (kg >= 2 ? 5 : 2.5)) : kg; }
+function incrementoDe(e) { return saltoDiscos(incrementoKg(e)); }
+function incrementoKg(e) {
   if (e.asistido) return 5;                     // las máquinas de asistencia suelen ir de 5 en 5 kg
   if (e.equipo === "mancuernas") return estado.ajustes.incrementoMancuernas || 2;
   if (e.equipo === "corporal") return 2.5;
@@ -1647,7 +1689,7 @@ function recomendar(id, objetivo) {
     if (e.asistido) {
       if (pesoUsado <= 0) return { accion: "mantener", peso: 0, motivo: "Ya lo haces sin ayuda. Pásate a la versión libre o añade repeticiones." };
       const menos = Math.max(0, pesoUsado - inc);
-      return { accion: "subir", peso: menos, motivo: "Completaste todas las series en " + objetivo.repMax + " reps. Quita " + String(pesoUsado - menos).replace(".", ",") + " kg de ayuda (de " + String(pesoUsado).replace(".", ",") + " a " + String(menos).replace(".", ",") + " kg)." };
+      return { accion: "subir", peso: menos, motivo: "Completaste todas las series en " + objetivo.repMax + " reps. Quita " + kgTexto(pesoUsado - menos) + " kg de ayuda (de " + kgTexto(pesoUsado) + " kg a " + kgTexto(menos) + " kg)." };
     }
     // Salto grande (más del 10 %): antes de subir se piden 3 reps más en todas las series
     const saltoGrande = pesoUsado > 0 && inc / pesoUsado > 0.10;
@@ -1655,22 +1697,22 @@ function recomendar(id, objetivo) {
       return { accion: "subir", peso: pesoUsado + inc, motivo: "Ya haces " + (objetivo.repMax + 3) + " reps en todas las series. Prueba +" + kgTexto(inc) + " kg. Es normal que al principio te salgan menos reps." };
     }
     if (saltoGrande) {
-      return { accion: "mantener", peso: pesoUsado, motivo: "Subir " + String(inc).replace(".", ",") + " kg sería un +" + Math.round(inc / pesoUsado * 100) + " %. Primero suma repeticiones (hasta " + (objetivo.repMax + 3) + ") o usa un incremento menor si tu gimnasio lo tiene." };
+      return { accion: "mantener", peso: pesoUsado, motivo: "Subir " + kgTexto(inc) + " kg sería un +" + Math.round(inc / pesoUsado * 100) + " %. Primero suma repeticiones (hasta " + (objetivo.repMax + 3) + ") o usa un incremento menor si tu gimnasio lo tiene." };
     }
-    return { accion: "subir", peso: pesoUsado + inc, motivo: "Completaste todas las series en " + objetivo.repMax + " reps " + (confirmado ? "dos sesiones seguidas" : "con esfuerzo controlado") + ". Puedes probar +" + String(inc).replace(".", ",") + " kg y volver a " + objetivo.repMin + " reps." };
+    return { accion: "subir", peso: pesoUsado + inc, motivo: "Completaste todas las series en " + objetivo.repMax + " reps " + (confirmado ? "dos sesiones seguidas" : "con esfuerzo controlado") + ". Puedes probar +" + kgTexto(inc) + " kg y volver a " + objetivo.repMin + " reps." };
   }
 
   const pocas = ultima.series.filter(function (s) { return s.reps < objetivo.repMin; }).length;
   if (pocas >= 2) {
     const previa = anteriores.filter(function (s) { return s.peso === pesoUsado; });
     if (previa.length > 0 && previa.every(function (s) { return s.reps < objetivo.repMin; })) {
-      if (e.asistido) return { accion: "bajar", peso: pesoUsado + incrementoDe(e), motivo: "Dos sesiones seguidas por debajo de " + objetivo.repMin + " reps. Añade " + incrementoDe(e) + " kg de ayuda y vuelve a progresar." };
+      if (e.asistido) return { accion: "bajar", peso: pesoUsado + incrementoDe(e), motivo: "Dos sesiones seguidas por debajo de " + objetivo.repMin + " reps. Añade " + kgTexto(incrementoDe(e)) + " kg de ayuda y vuelve a progresar." };
       return { accion: "bajar", peso: redondearA(pesoUsado * 0.9, incrementoDe(e)), motivo: "Dos sesiones seguidas por debajo de " + objetivo.repMin + " reps. Baja un 10 % y vuelve a progresar." };
     }
     return { accion: "mantener", peso: pesoUsado, motivo: "No llegaste a " + objetivo.repMin + " reps en varias series. Mantén el peso hasta conseguirlo." };
   }
   if (!(pesoUsado > 0)) return { accion: "mantener", peso: pesoUsado, motivo: "Intenta sumar una repetición con buena técnica." };
-  return { accion: "mantener", peso: pesoUsado, motivo: "Mantén " + String(pesoUsado).replace(".", ",") + " kg e intenta sumar una repetición con buena técnica." };
+  return { accion: "mantener", peso: pesoUsado, motivo: "Mantén " + kgTexto(pesoUsado) + " kg e intenta sumar una repetición con buena técnica." };
 }
 
 // =====================================================
@@ -2077,7 +2119,7 @@ function rutinaDesdeDatos(c) {
   const cal = Array.isArray(c.c) && c.c.length === dias.length && c.c.every(function (x) { return x >= 0 && x <= 6; }) ? c.c.slice() : calendarioPorDefecto(dias.length);
   const r = { nombre: String(c.n || "Rutina compartida").slice(0, 40), dias: dias, creada: hoy(),
     objetivo: c.o || estado.perfil.objetivo, nivel: c.l || estado.perfil.experiencia, diasSemana: dias.length,
-    calendario: cal, factorDuracion: factorDuracion(), compartida: true, autor: String(c.a || "").slice(0, 30) };
+    duracion: estado.perfil.duracion, calendario: cal, factorDuracion: factorDuracion(), compartida: true, autor: String(c.a || "").slice(0, 30) };
   r.problemas = validarRutina(r);
   return { rutina: r, cambios: cambios };
 }
@@ -2099,8 +2141,8 @@ function serieEnFoco(e) {
 }
 // Paso de los botones − / + según el material
 function pasoPeso(ej) {
-  if (ej.equipo === "mancuernas") return estado.ajustes.incrementoMancuernas || 2;
-  return estado.ajustes.incremento || 2.5;
+  if (ej.equipo === "mancuernas") return saltoDiscos(estado.ajustes.incrementoMancuernas || 2);
+  return saltoDiscos(estado.ajustes.incremento || 2.5);
 }
 // ¿Esta serie supera tu mejor marca? (1RM estimada mayor que la de tu historial y que las de hoy)
 function esRecordEnVivo(ei, si) {
@@ -2205,6 +2247,7 @@ function recalcularHistorial() {
   for (const s of estado.sesiones) {
     let volumen = 0, hechas = 0, revision = 0;
     s.prs = [];
+    const deHoy = {};                           // la mejor de hoy de cada ejercicio (puede salir dos veces en el entreno)
     for (const e of s.ejercicios) {
       const ej = buscarEj(e.id);
       let mejorHoy = 0;
@@ -2215,8 +2258,11 @@ function recalcularHistorial() {
         if (serieValida(x)) mejorHoy = Math.max(mejorHoy, unaRM(cargaSerie(ej, x.peso, s.fecha), x.reps));
         else revision++;
       }
-      if (mejores[e.id] && mejorHoy > mejores[e.id]) s.prs.push(e.id);
-      if (mejorHoy > 0) mejores[e.id] = Math.max(mejores[e.id] || 0, mejorHoy);
+      if (mejorHoy > 0) deHoy[e.id] = Math.max(deHoy[e.id] || 0, mejorHoy);
+    }
+    for (const id in deHoy) {
+      if (mejores[id] && deHoy[id] > mejores[id]) s.prs.push(id);
+      mejores[id] = Math.max(mejores[id] || 0, deHoy[id]);
     }
     s.volumen = Math.round(volumen);            // tonelaje externo (kg × reps del peso cargado)
     s.seriesHechas = hechas; s.enRevision = revision;
@@ -2762,7 +2808,9 @@ function cargaPorMeses(n) {
 function indiceFatiga() {
   const aguda = cargaEntre(fechaTexto(6), hoy()).series;
   const cronica = cargaEntre(fechaTexto(34), fechaTexto(7)).series / 4;
-  if (cronica < 3) return { ratio: null, nivel: "pocos", texto: "Necesitas al menos 4-5 semanas de entrenos para calcularla." };
+  // Hacen falta 4 semanas de verdad: con menos, la media sale muy baja y parecería que has subido de golpe
+  const primera = sesionesValidas()[0];
+  if (cronica < 3 || !primera || primera.fecha > fechaTexto(28)) return { ratio: null, nivel: "pocos", texto: "Necesitas al menos 4-5 semanas de entrenos para calcularla." };
   const ratio = aguda / cronica;
   if (ratio > 1.5) return { ratio: ratio, nivel: "muy-alta", texto: "Has subido mucho la carga de golpe. Plantéate una semana más suave." };
   if (ratio > 1.3) return { ratio: ratio, nivel: "alta", texto: "Carga más alta de lo normal. Duerme bien y sube poco a poco." };
@@ -2794,7 +2842,7 @@ function diaPendienteRutina() {
   if (!estado.rutina || estado.rutina.dias.length === 0) return "";
   const cal = diasDeEntreno();
   if (cal.length === 0) return "";
-  const deRutina = sesionesValidas().filter(function (s) { return s.diaIndex !== undefined && s.diaIndex !== null && s.diaIndex < estado.rutina.dias.length; });
+  const deRutina = entrenosDeRutina();
   const ultima = deRutina[deRutina.length - 1];
   if (!ultima) return "";
   // Si la semana cuadra con la rutina, el día siguiente tiene su día de la semana fijo
@@ -2931,7 +2979,7 @@ function aplicarCorreccion(s, b) {
     if (fallo) return buscarEj(e.id).nombre + ", serie " + (i + 1) + ": " + fallo;
   }
   for (const e of quedan) {
-    const original = s.ejercicios.find(function (o) { return o.id === e.id; });
+    const original = s.ejercicios[b.ejercicios.indexOf(e)];      // por su puesto: el mismo ejercicio puede salir dos veces
     // Una serie añadida ahora y sin marcar no se guarda
     e.series = e.series.filter(function (x, i) { return x.hecha || (original && i < original.series.length); });
     e.series.forEach(function (x, i) {

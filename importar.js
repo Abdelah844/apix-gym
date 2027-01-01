@@ -189,7 +189,7 @@ function leerOtraApp(texto) {
     let ej = e.ejercicios.find(function (x) { return x.nombre === nombreEj; });
     if (!ej) { ej = { nombre: nombreEj, series: [] }; e.ejercicios.push(ej); }
     if (nombres.indexOf(nombreEj) < 0) nombres.push(nombreEj);
-    ej.series.push({ peso: numeroCSV(f[colPeso]), reps: Math.round(numeroCSV(f[c.reps])), rpe: numeroCSV(f[c.rpe]), drop: tipo === "dropset" });
+    ej.series.push({ peso: numeroCSV(f[colPeso]), reps: Math.round(numeroCSV(f[c.reps])), rpe: numeroCSV(f[c.rpe]), drop: tipo === "dropset" || tipo === "d" });
   }
   if (!entrenos.length) return { ok: false, msg: "No he encontrado ningún entreno en el archivo." };
   entrenos.sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });

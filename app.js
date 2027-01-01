@@ -38,7 +38,7 @@ function esc(t) {
 }
 
 // Texto de los botones −/+ del peso (en libras: 5 lb o 2,5 lb)
-function textoPaso(paso) { return usaLibras() ? numero(Math.abs(paso) >= 2 ? 5 : 2.5) + " lb" : numero(paso) + " kg"; }
+function textoPaso(paso) { return usaLibras() ? numero(pesoVista(Math.abs(paso))) + " lb" : numero(paso) + " kg"; }
 function kg(n) { return (Math.round(n * 10) / 10).toLocaleString(localeApp()) + " kg"; }
 function miles(n) { return Math.round(n).toLocaleString(localeApp()); }
 
@@ -321,7 +321,7 @@ function formPerfil(p, registro) {
     '</div>' +
     '<label class="f">Dónde entrenas<select id="fLugar" data-cambio="lugar">' + opciones(OP_LUGAR, p.lugar) + '</select></label>' +
     '<div class="stack tight"><span class="label">Equipamiento disponible</span><div class="grid2" id="fEquipo">' + eq + '</div></div>' +
-    '<label class="f">Ejercicios que prefieres evitar (opcional)<input id="fEvitar" value="' + esc(p.evitar) + '" placeholder="Ej.: sentadilla"></label>' +
+    '<label class="f">Ejercicios que prefieres evitar (opcional)<input id="fEvitar" value="' + esc(p.evitar) + '" placeholder="Ej.: sentadilla, prensa"></label>' +
     '<label class="f">Lesiones o limitaciones (opcional)<textarea id="fLesiones" placeholder="Solo como recordatorio para ti">' + esc(p.lesiones) + '</textarea></label>' +
     '<p class="muted small">La app no hace diagnósticos. Si tienes dolor o una lesión, consulta con un profesional sanitario.</p>' +
     '<p class="err" id="fError"></p>';
@@ -443,7 +443,8 @@ function pintarInicio() {
     const titulo = primero && !hechoHoy ? "Tu primer entreno" : hechoHoy ? "✓ Hoy ya has entrenado" + (proximo ? " · próximo: " + proximo : "") : (descanso ? "Hoy toca descanso · próximo: " + proximo : (pendiente ? "Pendiente del " + pendiente : "Entreno de hoy"));
     h += '<div class="card hero stack tight"><div class="row between"><p class="label" style="color:' + (hechoHoy ? "var(--good)" : "var(--accent)") + '">' + titulo + '</p><span class="muted small" style="white-space:nowrap;flex:none">' + dia.ejercicios.length + ' ' + plural(dia.ejercicios.length, "ejercicio", "ejercicios") + '</span></div>' +
       '<h2>' + esc(tituloSinDiaSemana(dia.nombre)) + '</h2>' + fotosDelDia(dia) +
-      '<button class="' + (descanso || hechoHoy ? "btn-sec full" : "btn") + '" data-act="empezar-dia" data-a="' + idx + '">' + (hechoHoy ? "Entrenar otra vez hoy" : (descanso ? "Entrenar igualmente" : (primero ? "Empezar mi primer entreno" : "Empezar entrenamiento"))) + '</button></div>';
+      (!dia.ejercicios.length ? '<button class="btn" data-act="editar-dia" data-a="' + idx + '">+ Añadir ejercicio</button></div>' :      // día vacío: no hay nada que entrenar
+      '<button class="' + (descanso || hechoHoy ? "btn-sec full" : "btn") + '" data-act="empezar-dia" data-a="' + idx + '">' + (hechoHoy ? "Entrenar otra vez hoy" : (descanso ? "Entrenar igualmente" : (primero ? "Empezar mi primer entreno" : "Empezar entrenamiento"))) + '</button></div>');
 
     // Siguiente paso recomendado (primer ejercicio del día)
     if (dia.ejercicios.length > 0) {
@@ -576,7 +577,7 @@ function pintarEntrenar() {
     h += '<div class="row between"><h2>' + esc(estado.rutina.nombre) + ' <button class="btn-txt small" data-act="renombrar-rutina" aria-label="Cambiar nombre">✏️</button></h2><span class="muted small">' + estado.rutina.dias.length + plural(estado.rutina.dias.length, ' día', ' días') + '</span></div>';
     h += miSemanaHtml();
     estado.rutina.dias.forEach(function (d, i) {
-      const reales = sesionesValidas().filter(function (s) { return s.diaIndex === i && s.diaNombre === d.nombre; });
+      const reales = entrenosDeRutina().filter(function (s) { return s.diaIndex === i && s.diaNombre === d.nombre; });
       const media = reales.length ? Math.round(reales.reduce(function (t, s) { return t + s.duracion; }, 0) / reales.length) : 0;
       // El día de la semana solo se pone si tus días cuadran con los de la rutina; si no, se van turnando
       const diaSemana = semanaCuadraConRutina() && diasDeEntreno()[i] !== undefined ? NOMBRES_DIAS_SEMANA[diasDeEntreno()[i]] + " · " : "";
@@ -601,7 +602,7 @@ function pintarEntrenar() {
         h += '<div class="card stack tight hero"><div class="row between"><div><p class="label">' + etiqueta + '</p><h3>' + esc(titulo) + '</h3></div><span class="pill up">Siguiente</span></div>' + lista + botones + '</div>';
       } else {
         // Los demás días: plegados (se abren al tocarlos) para llegar antes al que toca
-        h += '<details class="card dia-plegado"><summary><div class="grow"><p class="label">' + etiqueta + '</p><h3>' + esc(titulo) + '</h3></div><span class="muted small">' + d.ejercicios.length + ' ejercicios</span><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' + lista + botones + '</div></details>';
+        h += '<details class="card dia-plegado"><summary><div class="grow"><p class="label">' + etiqueta + '</p><h3>' + esc(titulo) + '</h3></div><span class="muted small">' + d.ejercicios.length + plural(d.ejercicios.length, ' ejercicio', ' ejercicios') + '</span><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' + lista + botones + '</div></details>';
       }
     });
     h += '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn-txt" data-act="anadir-dia">+ Añadir día</button><button class="btn-txt" data-act="anadir-dia-postura">🧍 + Día de postura</button><button class="btn-txt" data-act="compartir-rutina">📤 Compartir rutina</button></div>';
@@ -844,7 +845,7 @@ function ocultarGuia() {
 function mostrarGuia(paso) {
   document.querySelectorAll(".guia-resalta").forEach(function (x) { x.classList.remove("guia-resalta"); });
   // Sin entreno abierto no hay guía que enseñar (por ejemplo, si se cancela el entreno justo al empezarlo)
-  const pasos = estado.activa ? pasosGuia() : [];
+  const pasos = estado.activa && estado.activa.ejercicios.length ? pasosGuia() : [];
   if (paso < 0 || paso >= pasos.length) { $("guia").hidden = true; pasoGuia = -1; return; }
   pasoGuia = paso;
   const p = pasos[paso];
@@ -911,7 +912,7 @@ function hojaSemana(nueva) {
     NOMBRES_DIAS_SEMANA.map(function (nom, i) {
       return '<button class="chip' + (semOp.dias.includes(i) ? " on" : "") + '" data-act="semana-dia" data-a="' + i + '">' + nom.slice(0, 2) + '</button>';
     }).join("") + '</div><p class="muted small">' + (semOp.dias.length === 1 ? "1 día elegido." : semOp.dias.length + " días elegidos.") +
-      (semOp.dias.length && semOp.dias.length !== n ? ' Tu rutina tiene ' + n + ' días: se irán turnando en orden.' : '') + '</p>' +
+      (semOp.dias.length && semOp.dias.length !== n ? ' Tu rutina tiene ' + n + plural(n, ' día: lo repetirás cada vez.', ' días: se irán turnando en orden.') : '') + '</p>' +
       (semOp.dias.length === 7 ? '<p class="small" style="color:var(--warn)">Entrenar los 7 días es mucho: el músculo crece cuando descansa. Si notas cansancio o dolores, deja un día libre.</p>' : '') + '</div>';
   if (orden.length) {
     h += '<div class="card stack tight"><h3>¿A qué hora? <span class="muted small">(opcional)</span></h3>';
@@ -1011,9 +1012,9 @@ function hojaEtapas() {
 // Domingo y lunes, Apix te cuenta tu semana (la que acaba o la que acabó ayer) en 3 frases
 function resumenSemanaApixHtml() {
   const hoyF = hoy(), dS = new Date(hoyF + "T12:00:00").getDay();       // 0 = domingo, 1 = lunes
-  if (dS !== 0 && dS !== 1) return "";
-  const lunes = dS === 0 ? lunesDe(hoyF) : sumarDias(lunesDe(hoyF), -7);
-  if (estado.ajustes.resumenSemanaVisto === lunesDe(hoyF) || estado.ajustes.mascota === false) return "";
+  const lunes = semanaDelResumen(hoyF);
+  if (!lunes) return "";
+  if (estado.ajustes.resumenSemanaVisto === lunes || estado.ajustes.mascota === false) return "";
   const semana = sesionesValidas().filter(function (s) { return s.fecha >= lunes && s.fecha <= sumarDias(lunes, 6); });
   const anterior = sesionesValidas().filter(function (s) { return s.fecha >= sumarDias(lunes, -7) && s.fecha < lunes; });
   if (!semana.length && !anterior.length) return "";
@@ -1139,7 +1140,7 @@ function tarjetaEjercicio(ei) {
 
   // Sugerencia de progresión (corta)
   h += '<div class="rec"><span class="pill ' + etiqueta[0] + '">' + etiqueta[1] + '</span><div class="grow"><p>' + esc(rec.motivo) + '</p>' +
-    (rec.accion !== "mantener" && ej.equipo !== "corporal" ? '<button class="btn-txt small" data-act="aplicar-peso" data-a="' + ei + '" data-b="' + rec.peso + '">Usar ' + numero(rec.peso) + ' kg</button>' : "") + '</div></div>';
+    (rec.accion !== "mantener" && ej.equipo !== "corporal" ? '<button class="btn-txt small" data-act="aplicar-peso" data-a="' + ei + '" data-b="' + rec.peso + '">Usar ' + kgTexto(rec.peso) + ' kg</button>' : "") + '</div></div>';
 
   // Apix con una frase corta, solo en momentos clave
   const frase = mensajeEntreno || fraseApixEntreno(ei, si);
@@ -1152,7 +1153,7 @@ function tarjetaEjercicio(ei) {
     const cal = seriesCalentamiento(e.id, pesoTrabajo);
     if (cal.length) {
       const hechos = e.calHecho || [];
-      const textoCal = function (c, k) { return (ej.equipo === "barra" && c.peso === 20 && k === 0 ? "Barra sola" : numero(c.peso) + " kg") + ' × ' + c.reps; };
+      const textoCal = function (c, k) { return (ej.equipo === "barra" && c.peso === 20 && k === 0 ? "Barra sola" : kgTexto(c.peso) + " kg") + ' × ' + c.reps; };
       // Las primeras veces sale abierto; después, plegado en una línea para llegar antes a las series
       const abierto = e.calAbierto === undefined ? sesionesValidas().length < 3 : e.calAbierto;
       if (abierto) {
@@ -2722,7 +2723,7 @@ function textoResultadoDuelo(d) {
 // Series de un ejercicio en texto: «60 kg × 8 · 60 kg × 8 · 60 kg × 7»
 function textoSeriesDuelo(series) {
   return series.filter(function (s) { return s.hecha; }).map(function (s) {
-    return s.peso ? numero(s.peso) + " kg × " + s.reps : s.reps + " reps";
+    return s.peso ? kgTexto(s.peso) + " kg × " + s.reps : s.reps + " reps";
   }).join(" · ");
 }
 
@@ -3524,7 +3525,7 @@ function textoResumenApix(s, totalSeries) {
   }
   if (sesionCompleta(s)) return texto + "Has hecho todas las series. ¡Por eso estoy amarillo!";
   if (s.prs.length) return texto + "¡Eres una máquina!";
-  return totalSeries + " series hechas. Si la próxima vez acabas todas, me pondré amarillo.";
+  return totalSeries + plural(totalSeries, " serie hecha. Si", " series hechas. Si") + " la próxima vez acabas todas, me pondré amarillo.";
 }
 function hojaResumen(r) {
   const s = r.sesion;
@@ -3825,8 +3826,10 @@ function hojaAjustes(seccion) {
       '<div class="grid2"><label class="f">Descanso en compuestos<select id="aDescComp">' + opciones([[90, "90 s"], [120, "2 min"], [150, "2:30"], [180, "3 min"], [240, "4 min"]], a.descansoCompuesto || 120) + '</select></label>' +
       '<label class="f">Descanso en aislamiento<select id="aDescanso">' + opciones([[45, "45 s"], [60, "60 s"], [75, "75 s"], [90, "90 s"], [120, "2 min"]], a.descansoAislamiento || 75) + '</select></label></div>' +
       '<p class="muted small" style="margin-top:-4px">Para ejercicios añadidos a mano. En la rutina, cada ejercicio guarda su propio descanso.</p>' +
-      '<div class="grid2"><label class="f">Incremento barra y máquina<select id="aIncremento">' + opciones([[1, "1 kg"], [1.25, "1,25 kg"], [2.5, "2,5 kg"], [5, "5 kg"]], a.incremento) + '</select></label>' +
-      '<label class="f">Incremento de mancuernas<select id="aIncMancuernas">' + opciones([[1, "1 kg"], [2, "2 kg"], [2.5, "2,5 kg"]], a.incrementoMancuernas) + '</select></label></div>' +
+      '<div class="grid2"><label class="f">Incremento barra y máquina<select id="aIncremento">' + (usaLibras() ? opciones([[1.25, "2,5 lb"], [2.5, "5 lb"], [5, "10 lb"]], a.incremento === 1 ? 1.25 : a.incremento)
+        : opciones([[1, "1 kg"], [1.25, "1,25 kg"], [2.5, "2,5 kg"], [5, "5 kg"]], a.incremento)) + '</select></label>' +
+      '<label class="f">Incremento de mancuernas<select id="aIncMancuernas">' + (usaLibras() ? opciones([[1, "2,5 lb"], [2, "5 lb"]], a.incrementoMancuernas === 1 ? 1 : 2)
+        : opciones([[1, "1 kg"], [2, "2 kg"], [2.5, "2,5 kg"]], a.incrementoMancuernas)) + '</select></label></div>' +
       '</div>' +
       '<div class="card stack tight">' +
         chk("aCalentamiento", a.calentamiento !== false, "Proponer series de calentamiento") +
@@ -4413,7 +4416,7 @@ function pintarBolsillo() {
     h += '<div class="bl-zona sin-borde"><b class="bl-grande">✓</b><p class="bl-sig">¡Todas las series hechas!</p><p class="bl-sig">Mantén pulsado 2 s para salir y pulsa Terminar.</p></div>';
   } else {
     const s = e.series[si];
-    h += '<p class="bl-ej">' + esc(tr(buscarEj(e.id).nombre)) + '</p><p class="bl-grande num">' + esc(numero(s.peso)) + ' kg × ' + s.reps + '</p>' +
+    h += '<p class="bl-ej">' + esc(tr(buscarEj(e.id).nombre)) + '</p><p class="bl-grande num">' + esc(kgTexto(s.peso)) + ' kg × ' + s.reps + '</p>' +
       '<p class="bl-sub">Serie ' + (si + 1) + ' / ' + e.series.length + '</p>' +
       '<div class="bl-zona"><b>Toca dos veces</b><span>en cualquier sitio cuando acabes la serie</span><span>¿Otras repeticiones? Desliza ↑ o ↓</span></div>';
   }

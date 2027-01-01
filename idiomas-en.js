@@ -4090,5 +4090,6 @@ TRADUCCIONES.en = {
 "Tu peso aún no sube hacia tu meta. Come algo más cada día.": "Your weight isn’t going up towards your goal yet. Eat a bit more every day.",
 "{n} puntos · {n} sesión": "{n} points · {n} session",
 "Importar {n} entreno": "Import {n} workout",
-"Minutos por semana (las últimas {n})": "Minutes per week (the last {n})"
+"Minutos por semana (las últimas {n})": "Minutes per week (the last {n})",
+"Ej.: sentadilla, prensa": "E.g.: squat, press"
 };
