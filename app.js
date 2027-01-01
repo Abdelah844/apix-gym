@@ -3967,7 +3967,7 @@ function hojaAjustes(seccion) {
   } else if (seccionAjustes === "apix") {
     h = cabeza("Apix, la mascota") + '<div class="stack" data-ajustes><div class="card stack tight">' + chk("aMascota", a.mascota !== false, "Mostrar a Apix en Inicio") +
       '<label class="f">Carácter de Apix<select id="aCaracter">' + opciones(caracteresApix(), caracterElegido(a)) + '</select></label>' +
-      '<p class="muted small" data-act="toque-pro">Te anima los días de entreno, se enfada si pierdes la racha y celebra tus récords. Tócalo en Inicio y te contestará.</p>' + (esPro() ? '<p class="muted small">⭐ Apix Pro (modo de prueba) activado.</p>' : '') + '</div>' + guardado + '</div>';
+      '<p class="muted small" data-act="toque-pro">Te anima los días de entreno, se enfada si pierdes la racha y celebra tus récords. Tócalo en Inicio y te contestará.</p>' + (esPro() ? '<p class="muted small">⭐ Apix Pro (modo de prueba) activado.</p>' : '') + '</div>' + tarjetaMotivacion() + guardado + '</div>';
   } else if (seccionAjustes === "privacidad") {
     h = cabeza("Privacidad") + '<div class="stack" data-ajustes><div class="card stack tight">' +
       '<label class="f">Quién ve tu perfil<select id="aPrivacidad">' + opciones([["publico", "Todo el mundo"], ["amigos", "Solo amigos"], ["privado", "Solo yo"]], a.privacidad) + '</select></label>' +
@@ -4067,6 +4067,7 @@ function guardarAjustesPantalla() {
   if (marcado("aVibracion") !== null) a.vibracion = marcado("aVibracion");
   if (marcado("aMascota") !== null) a.mascota = marcado("aMascota");
   if (valor("aCaracter") !== null) a.apixCaracter = ["chulo", "entrenador"].includes(valor("aCaracter")) ? valor("aCaracter") : "amable";
+  if (valor("aMotivo") !== null) { a.motivo = valor("aMotivo").trim().slice(0, 60); a.noDecepcionar = valor("aPersona").trim().slice(0, 40); $("ejemploMotivacion").innerHTML = ejemploMotivacion(); }
   if (valor("aPrivacidad") !== null) a.privacidad = valor("aPrivacidad");
   if (marcado("aCompartir") !== null) a.compartir = marcado("aCompartir");
   if (marcado("nRec") !== null) {
@@ -4077,6 +4078,28 @@ function guardarAjustesPantalla() {
   }
   guardar(); pintar();
   if ($("aOk")) $("aOk").textContent = tr("Guardado");
+}
+
+// «Tu motivación» (Ajustes → Apix): dos preguntas opcionales. Apix lo recuerda una o dos veces por semana
+const IDEAS_MOTIVO = ["Verme fuerte", "Superar una ruptura", "Tener más salud", "Demostrar que puedo"];
+const IDEAS_PERSONA = ["A mí", "Mi madre", "Mi padre", "Mi pareja", "Mi familia"];
+function tarjetaMotivacion() {
+  if (!motivacionActiva()) return "";
+  const a = estado.ajustes;
+  const ideas = function (id, lista) {
+    return '<div class="chips ideas-motivo">' + lista.map(function (x) { return '<button type="button" class="chip" data-act="idea-motivo" data-a="' + id + '">' + x + '</button>'; }).join("") + '</div>';
+  };
+  return '<div class="card stack"><div><h3>💜 Tu motivación</h3><p class="muted small">Si quieres, cuéntaselo a Apix. Te lo recordará una o dos veces por semana, antes o después de entrenar.</p></div>' +
+    '<div class="stack tight"><label class="f">¿Por qué lo haces?<input id="aMotivo" maxlength="60" autocomplete="off" placeholder="Escríbelo con tus palabras" value="' + esc(a.motivo || "") + '"></label>' + ideas("aMotivo", IDEAS_MOTIVO) + '</div>' +
+    '<div class="stack tight"><label class="f">¿A quién no quieres decepcionar?<input id="aPersona" maxlength="40" autocomplete="off" placeholder="Escríbelo con tus palabras" value="' + esc(a.noDecepcionar || "") + '"></label>' + ideas("aPersona", IDEAS_PERSONA) + '</div>' +
+    '<div id="ejemploMotivacion">' + ejemploMotivacion() + '</div>' +
+    '<p class="muted small">🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.</p></div>';
+}
+// Cómo sonará: una frase de antes y otra de después con lo que acaba de escribir
+function ejemploMotivacion() {
+  const antes = fraseMotivacion("antes", hoy()), despues = fraseMotivacion("despues", hoy());
+  if (!antes) return "";
+  return '<p class="label">Así te lo dirá</p><div class="row ejemplo-motivo">' + apixSVG("contento", "s") + '<div class="grow stack tight"><p class="small">' + esc(antes) + '</p><p class="small">' + esc(despues) + '</p></div></div>';
 }
 
 // ---------- Cuenta en la nube (la parte de internet está en nube.js) ----------

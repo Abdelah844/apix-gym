@@ -42,6 +42,14 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["Hoy toca entrenar. Recuerda a quién no quieres decepcionar: {x}.", "Training day. Remember who you don't want to let down: {x}.", "Aujourd'hui, on s'entraîne. Souviens-toi de qui tu ne veux pas décevoir : {x}.", "اليوم تمرين. تفكر شكون ما بغيتيش تخيب ليه الظن: {x}."],
+  ["¿Te acuerdas de lo que me dijiste? No quieres decepcionar a {x}. Vamos.", "Remember what you told me? You don't want to let down {x}. Let's go.", "Tu te souviens de ce que tu m'as dit ? Tu ne veux pas décevoir {x}. Allez.", "عقلتي على شنو قلتي ليا؟ ما بغيتيش تخيب الظن ديال {x}. يالله."],
+  ["Entreno hecho. Hoy no has decepcionado a {x}. 💜", "Workout done. Today you didn't let down {x}. 💜", "Séance faite. Aujourd'hui, tu n'as pas déçu {x}. 💜", "التمرين سالا. اليوم ما خيبتيش الظن ديال {x}. 💜"],
+  ["Hoy le has dado a {x} un motivo para sentir orgullo. 💜", "Today you gave {x} a reason to be proud. 💜", "Aujourd'hui, tu as donné à {x} une raison de ressentir de la fierté. 💜", "اليوم عطيتي ل {x} سبب باش يفتاخر بيك. 💜"],
+  ["Acuérdate de por qué lo haces: «{x}». Vamos a entrenar.", "Remember why you do it: “{x}”. Let's train.", "Souviens-toi pourquoi tu le fais : « {x} ». Allons nous entraîner.", "تفكر علاش كتديرها: «{x}». يالله نتمرنو."],
+  ["Me dijiste por qué entrenas: «{x}». Hoy toca demostrarlo.", "You told me why you train: “{x}”. Today's the day to prove it.", "Tu m'as dit pourquoi tu t'entraînes : « {x} ». Aujourd'hui, prouve-le.", "قلتي ليا علاش كتتمرن: «{x}». اليوم خاصك تبينها."],
+  ["Entreno hecho. Estás un paso más cerca: «{x}». 💜", "Workout done. You're one step closer: “{x}”. 💜", "Séance faite. Tu es un pas plus près : « {x} ». 💜", "التمرين سالا. قربتي بخطوة: «{x}». 💜"],
+  ["Lo de hoy también cuenta para esto: «{x}». 💜", "Today counts towards this too: “{x}”. 💜", "Aujourd'hui compte aussi pour ça : « {x} ». 💜", "ديال اليوم حتى هو كيتحسب لهادشي: «{x}». 💜"],
   ["Completó {x} · {x} serie efectiva", "Completed {x} · {x} effective set", "A terminé {x} · {x} série efficace", "كمّلت {x} · {x} سيرية فعالة"],
   ["Completó {x} · {x} serie efectiva · {x} récord", "Completed {x} · {x} effective set · {x} record", "A terminé {x} · {x} série efficace · {x} record", "كمّلت {x} · {x} سيرية فعالة · {x} ريكور"],
   ["Completó {x} · {x} serie efectiva · {x} récords", "Completed {x} · {x} effective set · {x} records", "A terminé {x} · {x} série efficace · {x} records", "كمّلت {x} · {x} سيرية فعالة · {x} ريكورات"],

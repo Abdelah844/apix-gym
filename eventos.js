@@ -199,6 +199,11 @@ const ACCIONES = {
   // Abre una pantalla de Ajustes ("cuenta", "perfil"...) o vuelve al menú (vacío)
   "ajustes-seccion": function (s) { confirmar = ""; hojaAjustes(s || ""); },
   // Modo de prueba de Apix Pro (oculto): 7 toques seguidos en el texto de Ajustes → Apix
+  // Una idea de «Tu motivación»: se escribe en el campo (en el idioma que se ve) y se guarda
+  "idea-motivo": function (campo, b, c, boton) {
+    $(campo).value = boton.textContent.trim();
+    guardarAjustesPantalla();
+  },
   "toque-pro": function () {
     const ahora = Date.now();
     if (ahora - ultimoToquePro > 2000) toquesPro = 0;

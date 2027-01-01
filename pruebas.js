@@ -2119,6 +2119,66 @@ const PRUEBAS = [
     if (estado.rutina !== rutina) return "No sigue con su rutina";
     return pesoCorporalActual() === 68 || "No usa el peso que acaba de escribir: " + pesoCorporalActual();
   }],
+  ["Apix mensajes", "«Tu motivación» solo sale en el modo de prueba hasta la primera actualización", function () {
+    estadoPrueba();
+    estado.ajustes.motivo = "Verme fuerte";
+    if (MOTIVACION_PARA_TODOS || motivacionActiva()) return "La ve todo el mundo";
+    if (fraseMotivacion("antes", hoy())) return "Apix la dice sin el modo de prueba";
+    estado.ajustes.proPrueba = true;
+    return fraseMotivacion("antes", hoy()).includes("Verme fuerte") || "No sale en el modo de prueba";
+  }],
+  ["Apix mensajes", "«Tu motivación» sale una vez antes y otra después cada semana, solo en días de entreno", function () {
+    for (const cal of [[0, 2, 4], [0, 1, 3, 4], [1, 5], [0, 1, 2, 3, 4, 5, 6], [2]]) {
+      estadoPrueba();
+      estado.ajustes.diasEntreno = cal;
+      for (let s = 0; s < 8; s++) {
+        let antes = 0, despues = 0;
+        for (let d = 0; d < 7; d++) {
+          const m = momentoMotivacion(sumarDias("2026-12-28", s * 7 + d));
+          if (m && !cal.includes(d)) return "Sale en un día de descanso: " + cal.join() + " día " + d;
+          if (m === "antes") antes++;
+          if (m === "despues") despues++;
+        }
+        if (cal.length === 1 ? antes + despues !== 1 : (antes !== 1 || despues !== 1)) return cal.join() + ": " + antes + " antes y " + despues + " después";
+      }
+    }
+    estadoPrueba();
+    return momentoMotivacion("2026-12-28") !== undefined;
+  }],
+  ["Apix mensajes", "«Tu motivación»: Apix habla de «tu madre», entiende «a mí» y no rompe símbolos raros", function () {
+    estadoPrueba(); estado.ajustes.proPrueba = true;
+    const casos = [["A mi madre", "tu madre"], ["mis abuelos", "tus abuelos"], ["Ana", "Ana"], ["my mum", "your mum"], ["ma mère", "ta mère"]];
+    for (const c of casos) if (personaDicha(c[0]) !== c[1]) return c[0] + " → " + personaDicha(c[0]);
+    for (const x of ["A mí", "mí mismo", "a mi misma", "moi-même", "myself", "Yo"]) if (!esUnoMismo(x)) return "No entiende que eres tú: " + x;
+    if (esUnoMismo("Miguel") || esUnoMismo("mi madre")) return "Confunde a otra persona contigo";
+    estado.ajustes.noDecepcionar = "A mí";
+    if (/ mí|\{x\}/.test(fraseMotivacion("despues", hoy()))) return fraseMotivacion("despues", hoy());
+    estado.ajustes.noDecepcionar = ""; estado.ajustes.motivo = "$& {nombre} <b>.";
+    if (!fraseMotivacion("antes", hoy()).includes("«$& {nombre} <b>»")) return fraseMotivacion("antes", hoy());
+    if (validarEsquema(estado).length) return validarEsquema(estado)[0];
+    estado.ajustes.motivo = "x".repeat(81);
+    return validarEsquema(estado).length === 1 || "Acepta un texto demasiado largo";
+  }],
+  ["Apix mensajes", "«Tu motivación» en Inicio: antes de entrenar y después, y nunca con molestias", function () {
+    const hoyReal = hoy;
+    try {
+      let vistos = 0;
+      for (let i = 0; i < 28; i++) {
+        const f = sumarDias("2026-11-02", i);
+        hoy = function () { return f; };
+        estadoPrueba(); estado.ajustes.proPrueba = true; estado.ajustes.diasEntreno = [0, 2, 4]; estado.ajustes.motivo = "Verme fuerte";
+        for (let k = 2; k < 30; k += 2) sesionPrueba(sumarDias(f, -k), [["press-banca", [[50, 8]]]]);
+        estado.sesiones.sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+        const m = momentoMotivacion(f);
+        if (m === "despues") sesionPrueba(f, [["press-banca", [[50, 8]]]]);
+        const sale = estadoMascota().mensaje.includes("«Verme fuerte»");
+        if (sale !== !!m) return f + " (" + m + "): " + estadoMascota().mensaje;
+        if (sale) vistos++;
+        if (m === "despues") { estado.sesiones[estado.sesiones.length - 1].ejercicios[0].molestias = true; if (estadoMascota().humor !== "cuida") return "Con molestias no cuida"; }
+      }
+      return vistos === 8 || "En 4 semanas sale " + vistos + " veces";
+    } finally { hoy = hoyReal; }
+  }],
   ["Apix mensajes", "El viernes no dice «último entreno de la semana» si esta semana aún no has entrenado", function () {
     const hoyReal = hoy;
     hoy = function () { return "2026-12-11"; };          // un viernes

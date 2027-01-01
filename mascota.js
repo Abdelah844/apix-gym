@@ -840,11 +840,50 @@ function sesionCompleta(s) {
   return total > 0;
 }
 
+// ---------- «Tu motivación»: por qué entrenas y a quién no quieres decepcionar (opcional y privado) ----------
+// Será la gran novedad de la primera actualización. Hasta entonces solo sale en el modo de prueba:
+// para dársela a todo el mundo, cambiar false por true.
+const MOTIVACION_PARA_TODOS = false;
+function motivacionActiva() { return MOTIVACION_PARA_TODOS || esPro(); }
+const FRASES_MOTIVACION = {
+  antesPersona: ["Hoy toca entrenar. Recuerda a quién no quieres decepcionar: {x}.", "¿Te acuerdas de lo que me dijiste? No quieres decepcionar a {x}. Vamos."],
+  despuesPersona: ["Entreno hecho. Hoy no has decepcionado a {x}. 💜", "Hoy le has dado a {x} un motivo para sentir orgullo. 💜"],
+  antesMi: ["Hoy toca entrenar. No te falles.", "Me dijiste que no quieres decepcionarte. Hoy es un buen día para cumplir."],
+  despuesMi: ["Hoy has cumplido contigo. Puedes sentir orgullo. 💜", "Entreno hecho. Hoy no te has fallado. 💜"],
+  antesMotivo: ["Acuérdate de por qué lo haces: «{x}». Vamos a entrenar.", "Me dijiste por qué entrenas: «{x}». Hoy toca demostrarlo."],
+  despuesMotivo: ["Entreno hecho. Estás un paso más cerca: «{x}». 💜", "Lo de hoy también cuenta para esto: «{x}». 💜"]
+};
+// ¿Esa persona eres tú? («A mí», «mí mismo», «myself», «moi-même»…)
+function esUnoMismo(t) { return /^(a )?(m[ií]( mism[oa])?|yo( mism[oa])?|me|myself|(à )?moi([- ]m[êe]me)?|راسي|لراسي)$/i.test(t); }
+// «a mi madre» → «tu madre»: lo escribes tú, pero lo dice Apix
+function personaDicha(t) {
+  return t.replace(/^a (?=\S)/i, "").replace(/^(mis?|my|mon|ma|mes) /i, function (m, p) { return { mi: "tu", mis: "tus", my: "your", mon: "ton", ma: "ta", mes: "tes" }[p.toLowerCase()] + " "; }).replace(/ديالي$/, "ديالك");
+}
+// Una o dos veces por semana: un día de entreno te lo recuerda antes y otro día te lo dice después. Cada semana cambian los días.
+function momentoMotivacion(fecha) {
+  const cal = diasDeEntreno().slice().sort(), n = cal.length;
+  if (!n) return "";
+  const dia = (new Date(fecha + "T12:00:00").getDay() + 6) % 7, semana = Math.round(diasEntre("2024-01-01", lunesDe(fecha)) / 7);
+  if (n === 1) return dia === cal[0] ? (semana % 2 ? "despues" : "antes") : "";
+  if (dia === cal[semana % n]) return "antes";
+  return dia === cal[(semana + Math.ceil(n / 2)) % n] ? "despues" : "";
+}
+// La frase que tocaría («antes» o «despues»), o "" si no ha escrito nada
+function fraseMotivacion(momento, fecha) {
+  const a = estado.ajustes, motivo = (a.motivo || "").trim(), persona = (a.noDecepcionar || "").trim();
+  if (!momento || !motivacionActiva() || (!motivo && !persona)) return "";
+  const semana = Math.round(diasEntre("2024-01-01", lunesDe(fecha)) / 7);
+  const conPersona = persona && (!motivo || (momento === "antes" ? semana % 2 === 0 : semana % 2 === 1));
+  const tipo = !conPersona ? "Motivo" : esUnoMismo(persona) ? "Mi" : "Persona";
+  const texto = conPersona ? personaDicha(persona) : motivo.replace(/[.\s]+$/, "");
+  return FRASES_MOTIVACION[momento + tipo][Math.floor(semana / 2) % 2].replace("{x}", function () { return texto; });
+}
+
 // Humor y mensaje de Apix. Devuelve null si el usuario lo ha desactivado.
 // Orden de prioridad: molestias → momentos especiales → entreno completo → récord → vuelta → racha perdida → hoy ya entrenaste → día de entreno → descanso → normal
 function estadoMascota() {
   const r = estadoMascotaBase();
-  if (r) r.mensaje = rellenar(r.mensaje, { nombre: nombreApix() });
+  if (r && !r.propio) r.mensaje = rellenar(r.mensaje, { nombre: nombreApix() });
   return r;
 }
 function estadoMascotaBase() {
@@ -880,6 +919,10 @@ function estadoMascotaBase() {
   }
   // 1a-bis. Fechas especiales: Nochebuena y Navidad, Nochevieja y Año Nuevo
   if (fraseDeFiesta(hoyF)) return { humor: "contento", mensaje: fraseDeFiesta(hoyF) };
+  // «Tu motivación» después de entrenar (como mucho una vez por semana)
+  if (ultima && ultima.fecha === hoyF && momentoMotivacion(hoyF) === "despues" && fraseMotivacion("despues", hoyF)) {
+    return { humor: sesionCompleta(ultima) ? "campeon" : ultima.prs.length ? "celebra" : "orgulloso", mensaje: fraseMotivacion("despues", hoyF), propio: true };
+  }
   // 1a-ter. Cómo fue el entreno de hoy (si no hubo récord, que eso es más importante):
   //         muy tarde por la noche, muy largo o de pierna
   if (ultima && ultima.fecha === hoyF && !ultima.prs.length) {
@@ -949,6 +992,8 @@ function estadoMascotaBase() {
     const faltan = rachaUrge(faltanParaRacha(), hoyN, cal) ? faltanParaRacha() : 0;
     if (faltan === 1) return { humor: "anima", mensaje: mensajeDelTramo(MENSAJES_APIX.animaRacha1, hoyF) };
     if (faltan > 1) return { humor: "anima", mensaje: rellenar(mensajeDelTramo(frasesAnimaRacha((hoyN + 1) % 7), hoyF), { n: faltan }) };
+    // «Tu motivación» antes de entrenar (como mucho una vez por semana)
+    if (momentoMotivacion(hoyF) === "antes" && fraseMotivacion("antes", hoyF)) return { humor: "anima", mensaje: fraseMotivacion("antes", hoyF), propio: true };
     const dias = diasSinEntrenar();
     if (apixChulo() && dias !== null && dias >= 3) return { humor: "anima", mensaje: mensajeDelTramo(BURLAS_APIX.sinEntrenar, hoyF) };
     if (apixChulo() && sinPiernaUltimamente()) return { humor: "anima", mensaje: mensajeDelDia(BURLAS_APIX.sinPierna, hoyF) };
