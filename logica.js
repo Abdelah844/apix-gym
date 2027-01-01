@@ -545,7 +545,16 @@ function ejeGrafica(min, max) {
 // Un paso de los botones − y +, sin perder decimales (5,25 + 0,5 = 5,75) ni pasarse
 function pasoNumero(n, paso, minimo, maximo) { return Math.round(Math.min(maximo, Math.max(minimo, n + paso)) * 100) / 100; }
 function plural(n, singular, plural) { return n === 1 ? singular : plural; }
-function buscarEj(id) { return EJERCICIOS.find(function (e) { return e.id === id; }); }
+// Se guarda dónde está cada uno: crear una rutina los busca miles de veces
+let indiceEj = null;
+function buscarEj(id) {
+  if (!indiceEj || (indiceEj[id] === undefined && indiceEj._n !== EJERCICIOS.length)) {
+    indiceEj = Object.create(null);
+    for (const e of EJERCICIOS) indiceEj[e.id] = e;
+    indiceEj._n = EJERCICIOS.length;
+  }
+  return id === "_n" ? undefined : indiceEj[id];
+}
 
 // ---------- Buscador de ejercicios (Academia y Mi gimnasio) ----------
 // Quita tildes y mayúsculas: "Pájaros" y "pajaros" se buscan igual
@@ -1202,6 +1211,11 @@ function objetivoVolumen(objetivo, nivel) {
   return Math.round(base * factor);
 }
 
+// Con pocas series ya se progresa: por debajo de este mínimo es cuando se queda corto (meta-análisis de Pelland, 2025: 4 series a la semana es lo mínimo que se nota y 5-10 lo que más compensa)
+function minimoVolumen(objetivo, nivel) { return Math.min(5, objetivoVolumen(objetivo, nivel) * 0.7); }
+// De más: bastante por encima de lo recomendado, y nunca antes de 12
+function maximoVolumen(objetivo, nivel) { return Math.max(12, objetivoVolumen(objetivo, nivel) * 1.4); }
+
 // Duración estimada de un día (minutos):
 // 45 s de trabajo por serie + descanso + 1,5 min de cambio entre ejercicios
 // + 5 min de calentamiento + 3 min de aproximación por compuesto (máximo 2).
@@ -1260,13 +1274,27 @@ function diasHastaSiguiente(calendario, i) {
   return hueco === 0 ? 7 : hueco;
 }
 
+// Los de siempre: los que se encuentran y se aprenden fácil. Los raros solo salen si no hay otro
+const CONOCIDOS = ("press-banca press-inclinado-mancuernas press-maquina press-plano-mancuernas aperturas-polea contractora flexiones fondos " +
+  "jalon remo-barra dominadas remo-polea remo-mancuerna remo-maquina remo-pecho-apoyado dominadas-asistidas remo-invertido jalon-neutro-ancho " +
+  "press-militar press-hombro-mancuernas press-hombro-maquina elevaciones-laterales elevaciones-polea face-pull pajaros-maquina pajaros-mancuernas " +
+  "curl-barra curl-mancuernas curl-martillo curl-polea curl-inclinado curl-predicador extension-polea extension-cuerda press-frances extension-nuca flexiones-cerradas " +
+  "sentadilla prensa extension-cuadriceps sentadilla-bulgara hack zancadas sentadilla-goblet sentadilla-multipower sentadilla-corporal zancada-corporal " +
+  "peso-muerto-rumano peso-muerto-rumano-mancuernas curl-femoral-tumbado curl-femoral-sentado hip-thrust hip-thrust-maquina abductores patada-gluteo puente-gluteo-suelo " +
+  "gemelos-maquina gemelo-sentado gemelos-mancuerna crunch-maquina crunch-polea crunch elevacion-piernas").split(" ");
 // Puntuación de un candidato: es la que decide, no el orden de la lista
 function puntuarCandidato(e, ctx) {
   let p = 0;
-  if (estado) p += Math.min(sesionesCon(e.id), 6) * 5;        // ejercicios que ya haces
-  if (ctx.primeraVez && e.compuesto) p += 25;                 // empezar el grupo con un compuesto
+  if (estado) p += Math.min(sesionesCon(e.id), 6) * 2.5;      // ejercicios que ya haces (sin llegar a repetir el mismo toda la semana)
+  const puesto = CONOCIDOS.indexOf(e.id);
+  if (puesto >= 0) p += 14 - puesto / CONOCIDOS.length;       // a igualdad, el más conocido de la lista
+  // Variar el movimiento: si ya hay un jalón en la semana, mejor un remo
+  for (const id in ctx.usosSemana) { const x = buscarEj(id); if (ctx.usosSemana[id] && x.grupo === e.grupo && x.patron === e.patron) p -= 5 * ctx.usosSemana[id]; }
+  // Empezar el grupo con un compuesto. En hombros e isquios, solo una vez por semana: los otros días, elevaciones o curl femoral
+  const yaBasico = (e.grupo === "hombros" || e.grupo === "isquios") && Object.keys(ctx.usosSemana).some(function (id) { const x = buscarEj(id); return x.grupo === e.grupo && x.compuesto; });
+  if (ctx.primeraVez && e.compuesto && !yaBasico) p += 25;
   if (e.compuesto && (e.grupo === "triceps" || e.grupo === "biceps")) p -= 30;   // en brazos, mejor aislamiento: los compuestos (press cerrado, fondos) suman volumen extra a pecho y hombro
-  if (!ctx.primeraVez && !e.compuesto) p += 10;               // la segunda vez, mejor aislamiento
+  if (!ctx.primeraVez && !e.compuesto && e.grupo !== "espalda") p += 10;   // la segunda vez, mejor aislamiento (en espalda no: serían encogimientos)
   p -= (ctx.usosSemana[e.id] || 0) * 12;                      // variedad entre días
   if (e.nivel === ctx.nivelIdeal) p += 4;
   if (e.equipo !== "corporal") p += 3;                       // con carga externa se progresa en pasos más pequeños
@@ -1303,6 +1331,12 @@ function elegirEjercicio(grupo, op, ctx) {
   return candidatos[0];
 }
 
+function ejercicioParaRutina(e, op) {
+  const p = parametros(op.objetivo, op.nivel, e.compuesto);
+  // Sin pesas no se puede subir el peso: si el ejercicio pide más repeticiones (sentadilla sin peso: 15-25), se usan las suyas
+  if (e.equipo === "corporal" && e.reps[0] > p.repMax) { p.repMin = e.reps[0]; p.repMax = e.reps[1]; }
+  return { id: e.id, series: p.series, repMin: p.repMin, repMax: p.repMax, descanso: p.descanso };
+}
 function generarRutina(op) {
   const reparto = repartoDias(op.tipo, op.dias);
   const porDia = { 30: 4, 45: 5, 60: 6, 90: 7 }[op.duracion] || 5;
@@ -1321,10 +1355,7 @@ function generarRutina(op) {
       if (!e) return;
       usadosDia.push(e.id);
       usosSemana[e.id] = (usosSemana[e.id] || 0) + 1;
-      const p = parametros(op.objetivo, op.nivel, e.compuesto);
-      // Sin pesas no se puede subir el peso: si el ejercicio pide más repeticiones (sentadilla sin peso: 15-25), se usan las suyas
-      if (e.equipo === "corporal" && e.reps[0] > p.repMax) { p.repMin = e.reps[0]; p.repMax = e.reps[1]; }
-      ejercicios.push({ id: e.id, series: p.series, repMin: p.repMin, repMax: p.repMax, descanso: p.descanso });
+      ejercicios.push(ejercicioParaRutina(e, op));
     });
     return { nombre: "Día " + (numDia + 1) + " · " + NOMBRES_DIA[tipoDia], tipo: tipoDia, ejercicios: ejercicios };
   });
@@ -1334,6 +1365,7 @@ function generarRutina(op) {
     calendario: Array.isArray(op.calendario) && op.calendario.length === op.dias ? op.calendario.slice().sort() : calendarioPorDefecto(op.dias),
     factorDuracion: factorDuracion() };
   repararRutina(rutina, op);
+  equilibrarRutina(rutina, op, nivelIdeal);
   rutina.problemas = validarRutina(rutina);
   return rutina;
 }
@@ -1343,9 +1375,11 @@ function generarRutina(op) {
 // van seguidos (menos de 48 h) y el mismo músculo tiene carga alta (4 o más, contando secundarios) en ambos.
 const CARGA_FUERTE = 4;
 
-function validarRutina(r) {
+// ideal: al crearla se intenta llegar a lo recomendado, no solo al mínimo
+function validarRutina(r, ideal) {
   const problemas = [];
-  const objetivo = objetivoVolumen(r.objetivo, r.nivel);
+  const objetivo = objetivoVolumen(r.objetivo, r.nivel), maximo = maximoVolumen(r.objetivo, r.nivel);
+  const minimo = ideal ? objetivo * 0.7 : minimoVolumen(r.objetivo, r.nivel);
   const factor = r.factorDuracion || 1;
   r.dias.forEach(function (d, i) {
     if (d.ejercicios.length === 0) problemas.push({ tipo: "vacio", dia: i, msg: d.nombre + " no tiene ejercicios." });
@@ -1354,8 +1388,8 @@ function validarRutina(r) {
   const v = volumenSemanal(r);
   // La rutina de postura trabaja a propósito solo espalda, hombro de atrás, glúteo y abdomen: no se avisa del reparto
   for (const g of (r.famosa === "postura" ? [] : GRUPOS_PRINCIPALES)) {
-    if (v[g] < objetivo * 0.7) problemas.push({ tipo: "volumen-bajo", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series por semana. Son pocas: lo recomendado son unas " + objetivo + "." });
-    if (v[g] > objetivo * 1.4) problemas.push({ tipo: "volumen-alto", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series por semana. Son demasiadas: lo recomendado son unas " + objetivo + "." });
+    if (v[g] < minimo) problemas.push({ tipo: "volumen-bajo", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series por semana. Son pocas: lo recomendado son unas " + objetivo + "." });
+    if (v[g] > maximo) problemas.push({ tipo: "volumen-alto", grupo: g, msg: GRUPOS[g] + ": " + v[g] + " series por semana. Son demasiadas: lo recomendado son unas " + objetivo + "." });
   }
   const cal = Array.isArray(r.calendario) && r.calendario.length === r.dias.length ? r.calendario : calendarioPorDefecto(r.dias.length);
   for (let i = 0; i < r.dias.length; i++) {
@@ -1375,7 +1409,7 @@ function validarRutina(r) {
 // Termina cuando no queda nada que se pueda arreglar (máximo 300 cambios).
 function repararRutina(r, op) {
   for (let vuelta = 0; vuelta < 300; vuelta++) {
-    const problemas = validarRutina(r);
+    const problemas = validarRutina(r, true);
     let arreglado = false;
     for (const p of problemas) {
       if (arreglarProblema(r, p)) { arreglado = true; break; }
@@ -1385,6 +1419,81 @@ function repararRutina(r, op) {
 }
 
 // Intenta arreglar un problema. Devuelve true si cambió algo.
+// Paso 4: reparte mejor el mismo tiempo. Quita series al músculo que va sobrado y se las da al que se queda corto,
+// o cambia un accesorio por un ejercicio del músculo corto. Siempre hace el cambio que más equilibra y nunca crea un problema nuevo.
+function equilibrarRutina(r, op, nivelIdeal) {
+  const objetivo = objetivoVolumen(r.objetivo, r.nivel);
+  function meta(g) { return g === op.prioridad ? objetivo * 1.25 : objetivo; }
+  // Lo lejos que está cada músculo de su meta: cuanto más corto se queda, más pesa
+  function desequilibrio() {
+    const v = volumenSemanal(r);
+    return GRUPOS_PRINCIPALES.reduce(function (t, g) { const falta = meta(g) - v[g]; return t + (falta > 0 ? falta * falta : falta * falta * 0.3); }, 0) +
+      // y que los ejercicios básicos no se queden en 2 series si se puede evitar
+      r.dias.reduce(function (t, d) { return t + d.ejercicios.filter(function (o) { return o.series < 3 && buscarEj(o.id).compuesto; }).length * 3; }, 0);
+  }
+  // Problemas que no pueden aparecer: pasarse de tiempo, demasiadas series o dos días seguidos sin recuperar
+  function graves() {
+    const n = { duracion: 0, "volumen-alto": 0, recuperacion: 0, vacio: 0 };
+    for (const p of validarRutina(r)) if (p.tipo in n) n[p.tipo]++;
+    return n;
+  }
+  const antes = graves();
+  function sinEmpeorar() { const n = graves(); return Object.keys(n).every(function (k) { return n[k] <= antes[k]; }); }
+  for (let vuelta = 0; vuelta < 60; vuelta++) {
+    const base = desequilibrio();
+    let mejor = null;
+    function probar(hacer, deshacer) {
+      hacer();
+      const gana = base - desequilibrio();
+      if (gana > 0.5 && (!mejor || gana > mejor.gana) && sinEmpeorar()) mejor = { gana: gana, hacer: hacer };
+      deshacer();
+    }
+    const ahora = volumenSemanal(r);
+    const todos = [], usosSemana = {}, candidatos = {};         // candidatos: el mejor ejercicio de cada músculo para cada día
+    r.dias.forEach(function (d, di) { d.ejercicios.forEach(function (o, k) {
+      const e = buscarEj(o.id);
+      usosSemana[o.id] = (usosSemana[o.id] || 0) + 1;
+      if (GRUPOS_PRINCIPALES.includes(e.grupo)) todos.push({ d: d, di: di, k: k, o: o, e: e });
+    }); });
+    for (const a of todos) {
+      // Una serie más, si cabe en el tiempo
+      if (a.o.series < 4) probar(function () { a.o.series++; }, function () { a.o.series--; });
+      if (a.e.grupo === op.prioridad) continue;
+      // Pasar una serie de un ejercicio a otro del mismo día
+      if (a.o.series > 2) for (const b of todos) {
+        if (b.d !== a.d || b === a || b.o.series >= 4) continue;
+        probar(function () { a.o.series--; b.o.series++; }, function () { a.o.series++; b.o.series--; });
+      }
+      // Cambiar un ejercicio que se puede quitar (un accesorio, o el segundo del mismo músculo ese día)
+      const otroBasico = a.d.ejercicios.some(function (x) { const y = buscarEj(x.id); return x !== a.o && y.grupo === a.e.grupo && y.compuesto; });
+      // Un básico que está solo ese día solo se cambia si ese músculo ya tiene básico otro día y hay otro sin trabajar
+      const basicoOtroDia = todos.some(function (x) { return x.d !== a.d && x.e.grupo === a.e.grupo && x.e.compuesto; });
+      const fijo = a.e.compuesto && !otroBasico;
+      if (fijo && !basicoOtroDia) continue;
+      for (const g of PLANTILLAS[a.d.tipo] || []) {
+        if (g === a.e.grupo || !GRUPOS_PRINCIPALES.includes(g) || (fijo && ahora[g] >= 2)) continue;
+        const ya = a.d.ejercicios.filter(function (x) { return buscarEj(x.id).grupo === g; }).length;
+        if (ya >= 2) continue;
+        const clave = a.di + g;
+        if (!(clave in candidatos)) candidatos[clave] = elegirEjercicio(g, op, { primeraVez: ya === 0, usosSemana: usosSemana, usadosDia: a.d.ejercicios.map(function (x) { return x.id; }), nivelIdeal: nivelIdeal, tipoDia: a.d.tipo });
+        const e = candidatos[clave];
+        if (!e) continue;
+        const nuevo = ejercicioParaRutina(e, op);
+        nuevo.series = a.o.series;
+        if (!e.compuesto || a.e.compuesto) nuevo.descanso = Math.min(nuevo.descanso, a.o.descanso);      // el mismo hueco de tiempo
+        probar(function () { a.d.ejercicios[a.k] = nuevo; }, function () { a.d.ejercicios[a.k] = a.o; });
+      }
+    }
+    if (!mejor) break;
+    mejor.hacer();
+  }
+  // Primero los ejercicios básicos y después los accesorios, sin mover lo demás
+  for (const d of r.dias) {
+    const basicos = d.ejercicios.filter(function (o) { return buscarEj(o.id).compuesto; });
+    d.ejercicios = basicos.concat(d.ejercicios.filter(function (o) { return !buscarEj(o.id).compuesto; }));
+  }
+}
+
 function arreglarProblema(r, p) {
   if (p.tipo === "duracion") {
     const d = r.dias[p.dia];
@@ -1595,9 +1704,9 @@ function sugerenciasRutina() {
     });
   });
 
-  const v = volumenSemanal(r);
+  const v = volumenSemanal(r), minimo = minimoVolumen(r.objetivo || estado.perfil.objetivo, r.nivel || estado.perfil.experiencia);
   for (const g of GRUPOS_PRINCIPALES) {
-    if (v[g] >= objetivo * 0.6) continue;
+    if (v[g] >= minimo) continue;
     const destino = destinoSerieExtra(r, g);
     if (!destino) continue;
     const o = r.dias[destino.dia].ejercicios[destino.pos];

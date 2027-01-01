@@ -4158,5 +4158,9 @@ TRADUCCIONES.ary = {
 "Rutina recomendada": "روتين منصوح بيه",
 "Rutina famosa": "روتين مشهور",
 "La tuya": "ديالك",
-"Ya es tu rutina": "هادا راه الروتين ديالك"
+"Ya es tu rutina": "هادا راه الروتين ديالك",
+"Lo ideal para ti son unas {n} por músculo.": "المزيان ليك هو شي {n} لكل عضلة.",
+"Con {n} o más ya progresas.": "ب {n} ولا كثر راك كتزيد للقدام.",
+"Si puedes, añade un día o más minutos por entreno.": "إلا قدرتي، زيد نهار ولا دقايق كثر ف كل تمرين.",
+"Casi todos los músculos se quedan con pocas series.": "تقريبا كاع العضلات كيبقاو بسيريات قلال."
 };

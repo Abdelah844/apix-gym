@@ -4158,5 +4158,9 @@ TRADUCCIONES.fr = {
 "Rutina recomendada": "Programme recommandé",
 "Rutina famosa": "Programme célèbre",
 "La tuya": "Le tien",
-"Ya es tu rutina": "C'est déjà ton programme"
+"Ya es tu rutina": "C'est déjà ton programme",
+"Lo ideal para ti son unas {n} por músculo.": "L'idéal pour toi, c'est environ {n} par muscle.",
+"Con {n} o más ya progresas.": "Avec {n} ou plus, tu progresses déjà.",
+"Si puedes, añade un día o más minutos por entreno.": "Si tu peux, ajoute un jour ou plus de minutes par entraînement.",
+"Casi todos los músculos se quedan con pocas series.": "Presque tous les muscles ont trop peu de séries."
 };

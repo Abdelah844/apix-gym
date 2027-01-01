@@ -4158,5 +4158,9 @@ TRADUCCIONES.en = {
 "Rutina recomendada": "Recommended routine",
 "Rutina famosa": "Famous routine",
 "La tuya": "Yours",
-"Ya es tu rutina": "Already your routine"
+"Ya es tu rutina": "Already your routine",
+"Lo ideal para ti son unas {n} por músculo.": "The ideal for you is about {n} per muscle.",
+"Con {n} o más ya progresas.": "With {n} or more you already progress.",
+"Si puedes, añade un día o más minutos por entreno.": "If you can, add a day or more minutes per workout.",
+"Casi todos los músculos se quedan con pocas series.": "Almost all your muscles get too few sets."
 };

@@ -2947,11 +2947,13 @@ function hojaPropuesta() {
   // Perfil recién creado: solo los días y los ejercicios. Los detalles de series se ven al crear otra rutina
   const simple = eligiendoRutina && !r.compartida;
   const prob = simple ? [] : avisosRutina(r);
+  const cortos = prob.filter(function (x) { return x.tipo === "volumen-bajo"; }).length;
+  const cosas = prob.length - (cortos > 3 ? cortos - 1 : 0);          // muchos músculos cortos es un solo aviso
   let h = cabeceraHoja(r.compartida ? (r.autor ? esc(r.autor) + " te pasa su rutina" : "Te han pasado una rutina") : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
     ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' ' + plural(r.dias.length, "día", "días") + ' · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
-    (prob.length ? '<p class="muted small">' + prob.length + ' ' + plural(prob.length, "cosa", "cosas") + ' que mejorar, abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa || simple ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Todo bien: series, tiempo y descanso entre días.") + '</p>') + '</div>';
+    (prob.length ? '<p class="muted small">' + cosas + ' ' + plural(cosas, "cosa", "cosas") + ' que mejorar, abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa || simple ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Todo bien: series, tiempo y descanso entre días.") + '</p>') + '</div>';
   r.dias.forEach(function (d) {
     const di = r.dias.indexOf(d);
     h += '<div class="card stack tight"><div class="row between"><div><p class="label">' + NOMBRES_DIAS_SEMANA[r.calendario[di]] + '</p><h3>' + esc(d.nombre) + '</h3></div><span class="muted small num">~' + duracionDia(d, r.factorDuracion) + ' min</span></div>';
@@ -2965,15 +2967,18 @@ function hojaPropuesta() {
   for (const t of tipos) {
     const fallos = pr.filter(function (x) { return x.tipo === t[0]; });
     h += '<div class="row small"><span style="width:20px;color:' + (fallos.length ? "var(--warn)" : "var(--good)") + '">' + (fallos.length ? "⚠" : "✓") + '</span><span class="grow">' + t[1] + '</span></div>';
-    for (const x of fallos) h += '<p class="muted small" style="padding-left:30px">' + esc(x.msg) + '</p>';
+    const juntos = t[0] === "volumen-bajo" && fallos.length > 3;      // con muy poco tiempo saldrían ocho avisos iguales
+    if (juntos) h += '<p class="muted small" style="padding-left:30px">Casi todos los músculos se quedan con pocas series.</p>';
+    else for (const x of fallos) h += '<p class="muted small" style="padding-left:30px">' + esc(x.msg) + '</p>';
+    if (t[0] === "volumen-bajo" && fallos.length && !r.compartida) h += '<p class="small" style="padding-left:30px">Si puedes, añade un día o más minutos por entreno.</p>';
   }
   if (!r.famosa) h += '<p class="muted small">La recuperación se comprueba con tu calendario: ' + r.calendario.map(function (x) { return NOMBRES_DIAS_SEMANA[x].toLowerCase(); }).join(", ") + '. Cuentan también los músculos que trabajan como secundarios.</p>';
   if (r.factorDuracion !== 1) h += '<p class="muted small">Los minutos están calculados con lo que tú sueles tardar.</p>';
   h += '</div>';
-  h += '<div class="card"><h3 style="margin-bottom:6px">Series por semana</h3><p class="muted small" style="margin-bottom:6px">Recomendado para tu objetivo y nivel: unas ' + obj + ' por músculo.</p>';
+  h += '<div class="card"><h3 style="margin-bottom:6px">Series por semana</h3><p class="muted small" style="margin-bottom:6px"><span>Lo ideal para ti son unas ' + obj + ' por músculo.</span> <span>Con ' + Math.ceil(minimoVolumen(r.objetivo, r.nivel)) + ' o más ya progresas.</span></p>';
   for (const g of GRUPOS_PRINCIPALES) {
     const pct = Math.min(100, v[g] / obj * 100);
-    h += '<div class="musculo"><span>' + GRUPOS[g] + '</span><div class="bar' + (v[g] < obj * 0.6 ? " fire" : "") + '"><i style="width:' + pct + '%"></i></div><span class="num muted" style="text-align:right">' + Math.round(v[g]) + '</span></div>';
+    h += '<div class="musculo"><span>' + GRUPOS[g] + '</span><div class="bar' + (v[g] < minimoVolumen(r.objetivo, r.nivel) ? " fire" : "") + '"><i style="width:' + pct + '%"></i></div><span class="num muted" style="text-align:right">' + Math.round(v[g]) + '</span></div>';
   }
   h += '<p class="muted small" style="margin-top:6px">Los músculos que solo ayudan cuentan media serie. En los minutos entran las series, los descansos, el calentamiento y cambiar de un ejercicio a otro.</p></div>';
   if (simple) h = antesDeDetalles;

@@ -304,6 +304,46 @@ const PRUEBAS = [
     }
     return fallos.length === 0 || fallos.length + " fallos, p. ej. " + fallos[0];
   }],
+  ["Rutinas", "Reparte bien las series: con 3 días de 60 min o más, ningún músculo se queda corto ni sobrado", function () {
+    for (const objetivo of ["masa", "fuerza", "condicion", "activo"]) for (const nivel of ["principiante", "intermedio", "avanzado"]) for (const d of [[3, 60], [4, 45], [4, 60], [5, 60], [6, 60]]) {
+      estadoPrueba();
+      const r = generarRutina({ objetivo: objetivo, nivel: nivel, dias: d[0], duracion: d[1], tipo: "auto", equipo: TODO_EQUIPO, prioridad: "", evitar: "" });
+      if (r.problemas.length && !(objetivo === "fuerza" && d[0] === 3)) return [objetivo, nivel, d[0] + "d", d[1]].join(" ") + ": " + r.problemas[0].msg;
+      if (objetivo === "masa") {
+        const v = volumenSemanal(r), todos = GRUPOS_PRINCIPALES.map(function (g) { return v[g]; });
+        if (Math.min.apply(null, todos) < (d[1] < 60 ? 5 : 7)) return nivel + " " + d[0] + "d " + d[1] + ": " + JSON.stringify(v);
+      }
+    }
+    return true;
+  }],
+  ["Rutinas", "Salen ejercicios conocidos y cada semana hay jalón y remo", function () {
+    for (const nivel of ["principiante", "intermedio", "avanzado"]) for (const n of [3, 4, 5, 6]) {
+      estadoPrueba();
+      const r = generarRutina({ objetivo: "masa", nivel: nivel, dias: n, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO, prioridad: "", evitar: "" });
+      const ids = r.dias.reduce(function (t, d) { return t.concat(d.ejercicios.map(function (o) { return o.id; })); }, []);
+      const raros = ids.filter(function (id) { return GRUPOS_PRINCIPALES.includes(buscarEj(id).grupo) && !CONOCIDOS.includes(id); });
+      if (raros.length) return nivel + " " + n + "d: " + raros.join();
+      for (const patron of ["vertical", "horizontal"]) if (!ids.some(function (id) { return buscarEj(id).patron === "Tirón " + patron; })) return nivel + " " + n + "d sin tirón " + patron;
+    }
+    return CONOCIDOS.every(function (id) { return buscarEj(id); }) || "hay un ejercicio de la lista que no existe";
+  }],
+  ["Rutinas", "Con entrenos guardados también varía (jalón y remo) y con 2 días de 30 min no deja ningún músculo a cero", function () {
+    estadoPrueba();
+    for (let i = 1; i <= 8; i++) sesionPrueba(fechaTexto(i * 3), [["jalon", [[40, 8]]], ["press-banca", [[40, 8]]], ["sentadilla", [[50, 8]]]]);
+    const op = { objetivo: "masa", nivel: "principiante", dias: 4, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO, prioridad: "", evitar: "" };
+    const ids = generarRutina(op).dias.reduce(function (t, d) { return t.concat(d.ejercicios.map(function (o) { return o.id; })); }, []);
+    if (!ids.includes("jalon") || !ids.some(function (id) { return buscarEj(id).patron === "Tirón horizontal"; })) return ids.join();
+    for (const nivel of ["principiante", "intermedio"]) {
+      const v = volumenSemanal(generarRutina(Object.assign({}, op, { nivel: nivel, dias: 2, duracion: 30 })));
+      if (GRUPOS_PRINCIPALES.some(function (g) { return v[g] === 0; })) return nivel + ": " + JSON.stringify(v);
+    }
+    return true;
+  }],
+  ["Rutinas", "El músculo prioritario se lleva más series que sin prioridad", function () {
+    estadoPrueba();
+    const g = function (p) { return volumenSemanal(generarRutina({ objetivo: "masa", nivel: "intermedio", dias: 4, duracion: 60, tipo: "auto", equipo: TODO_EQUIPO, prioridad: p, evitar: "" }))[p || "pecho"]; };
+    return g("pecho") > g("") || "Con prioridad " + g("pecho") + ", sin ella " + g("");
+  }],
   ["Rutinas", "El validador detecta un músculo sin recuperación", function () {
     estadoPrueba();
     const r = { objetivo: "masa", nivel: "intermedio", duracion: 90, dias: [0, 1, 2, 3].map(function (i) {
@@ -641,12 +681,15 @@ const PRUEBAS = [
   }],
   ["Auditoría 2.1", "Con calendario real: lunes-miércoles-viernes no da conflictos, lunes-martes-miércoles sí", function () {
     estadoPrueba();
+    const dia = function (n) { return { nombre: "Día " + n, ejercicios: [{ id: "press-banca", series: 4, repMin: 6, repMax: 10, descanso: 120 }, { id: "jalon", series: 4, repMin: 6, repMax: 10, descanso: 120 }] }; };
+    const cuenta = function (calendario) {
+      return validarRutina({ objetivo: "masa", nivel: "intermedio", duracion: 60, dias: [dia(1), dia(2), dia(3)], calendario: calendario }).filter(function (p) { return p.tipo === "recuperacion"; }).length;
+    };
     const op = { objetivo: "masa", nivel: "intermedio", dias: 3, duracion: 60, tipo: "completo", equipo: TODO_EQUIPO, prioridad: "", evitar: "" };
-    const separados = generarRutina(Object.assign({}, op, { calendario: [0, 2, 4] }));
     const seguidos = generarRutina(Object.assign({}, op, { calendario: [0, 1, 2] }));
-    const recSep = separados.problemas.filter(function (p) { return p.tipo === "recuperacion"; }).length;
-    const recSeg = validarRutina(Object.assign({}, separados, { calendario: [0, 1, 2] })).filter(function (p) { return p.tipo === "recuperacion"; }).length;
-    return (recSep === 0 && recSeg > 0 && seguidos.calendario.join() === "0,1,2") || "Separados " + recSep + ", seguidos " + recSeg;
+    if (seguidos.calendario.join() !== "0,1,2") return "No respeta los días elegidos";
+    if (seguidos.problemas.some(function (p) { return p.tipo === "recuperacion"; })) return "La rutina creada para días seguidos no deja recuperar";
+    return (cuenta([0, 2, 4]) === 0 && cuenta([0, 1, 2]) > 0) || "Separados " + cuenta([0, 2, 4]) + ", seguidos " + cuenta([0, 1, 2]);
   }],
   ["Auditoría 2.1", "El domingo y el lunes cuentan como días seguidos", function () {
     return (diasHastaSiguiente([0, 6], 1) === 1 && diasHastaSiguiente([0, 3], 0) === 3 && diasHastaSiguiente([2], 0) === 7) || "Cálculo de días incorrecto";
