@@ -720,9 +720,12 @@ const ACCIONES = {
   "sustituir-sesion": function (ei) { hojaBiblioteca("sust-sesion:" + ei, estado.activa.ejercicios[ei].id); },
   "aplicar-peso": function (ei, peso) {
     copiaSesion();
-    for (const s of estado.activa.ejercicios[ei].series) if (!s.hecha) s.peso = parseFloat(peso);
+    const e = estado.activa.ejercicios[ei], distintos = pesosDistintos(ultimaVez(e.id));
+    const pesos = pesosDeHoy(e.id, recomendar(e.id, e.objetivo), e.series.length);
+    let n = 0;                                                     // número de serie normal: las descendentes no cuentan
+    for (const s of e.series) { if (!s.hecha) s.peso = distintos ? pesos[n] : parseFloat(peso); if (!s.tipo) n++; }
     estado.metricas.aceptadas++;
-    guardar(); pintarSesion(); toast("✓ " + kgTexto(parseFloat(peso)) + " kg en las series pendientes", "ok");
+    guardar(); pintarSesion(); toast(distintos ? "✓ Pesos recomendados en las series pendientes" : "✓ " + kgTexto(parseFloat(peso)) + " kg en las series pendientes", "ok");
   },
   "deshacer": function () {
     if (pilaDeshacer.length === 0) return;

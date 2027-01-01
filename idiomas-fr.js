@@ -4091,5 +4091,8 @@ TRADUCCIONES.fr = {
 "{n} puntos · {n} sesión": "{n} points · {n} séance",
 "Importar {n} entreno": "Importer {n} séance",
 "Minutos por semana (las últimas {n})": "Minutes par semaine (les {n} dernières)",
-"Ej.: sentadilla, prensa": "Ex. : squat, presse"
+"Ej.: sentadilla, prensa": "Ex. : squat, presse",
+"Repite los pesos de la última vez e intenta sumar una repetición con buena técnica.": "Reprends les poids de la dernière fois et essaie d’ajouter une répétition avec une bonne technique.",
+"Usar los pesos recomendados": "Utiliser les poids recommandés",
+"✓ Pesos recomendados en las series pendientes": "✓ Poids recommandés sur les séries restantes"
 };

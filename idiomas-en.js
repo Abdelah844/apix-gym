@@ -4091,5 +4091,8 @@ TRADUCCIONES.en = {
 "{n} puntos · {n} sesión": "{n} points · {n} session",
 "Importar {n} entreno": "Import {n} workout",
 "Minutos por semana (las últimas {n})": "Minutes per week (the last {n})",
-"Ej.: sentadilla, prensa": "E.g.: squat, press"
+"Ej.: sentadilla, prensa": "E.g.: squat, press",
+"Repite los pesos de la última vez e intenta sumar una repetición con buena técnica.": "Repeat last time’s weights and try to add one rep with good technique.",
+"Usar los pesos recomendados": "Use the recommended weights",
+"✓ Pesos recomendados en las series pendientes": "✓ Recommended weights set on the remaining sets"
 };

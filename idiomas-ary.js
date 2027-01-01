@@ -4091,5 +4091,8 @@ TRADUCCIONES.ary = {
 "{n} puntos · {n} sesión": "{n} نقط · {n} حصة",
 "Importar {n} entreno": "جيب {n} حصة",
 "Minutos por semana (las últimas {n})": "الدقايق فالسيمانة (آخر {n})",
-"Ej.: sentadilla, prensa": "مثلا: سكوات، بريس"
+"Ej.: sentadilla, prensa": "مثلا: سكوات، بريس",
+"Repite los pesos de la última vez e intenta sumar una repetición con buena técnica.": "عاود نفس الأوزان ديال المرة اللي فاتت وحاول تزيد ريب بتقنية مزيانة.",
+"Usar los pesos recomendados": "خدم بالأوزان المنصوح بها",
+"✓ Pesos recomendados en las series pendientes": "✓ الأوزان المنصوح بها فالسيريات اللي باقيين"
 };

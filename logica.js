@@ -1689,29 +1689,31 @@ function recomendar(id, objetivo) {
     if (e.asistido) {
       if (pesoUsado <= 0) return { accion: "mantener", peso: 0, motivo: "Ya lo haces sin ayuda. Pásate a la versión libre o añade repeticiones." };
       const menos = Math.max(0, pesoUsado - inc);
-      return { accion: "subir", peso: menos, motivo: "Completaste todas las series en " + objetivo.repMax + " reps. Quita " + kgTexto(pesoUsado - menos) + " kg de ayuda (de " + kgTexto(pesoUsado) + " kg a " + kgTexto(menos) + " kg)." };
+      if (pesosDistintos(ultima)) return { accion: "subir", peso: menos, cambio: -inc, motivo: "Completaste todas las series en " + objetivo.repMax + " reps. Quita " + kgTexto(inc) + " kg de ayuda en cada serie." };
+      return { accion: "subir", peso: menos, cambio: -inc, motivo: "Completaste todas las series en " + objetivo.repMax + " reps. Quita " + kgTexto(pesoUsado - menos) + " kg de ayuda (de " + kgTexto(pesoUsado) + " kg a " + kgTexto(menos) + " kg)." };
     }
     // Salto grande (más del 10 %): antes de subir se piden 3 reps más en todas las series
     const saltoGrande = pesoUsado > 0 && inc / pesoUsado > 0.10;
     if (saltoGrande && ultima.series.every(function (s) { return s.reps >= objetivo.repMax + 3; })) {
-      return { accion: "subir", peso: pesoUsado + inc, motivo: "Ya haces " + (objetivo.repMax + 3) + " reps en todas las series. Prueba +" + kgTexto(inc) + " kg. Es normal que al principio te salgan menos reps." };
+      return { accion: "subir", peso: pesoUsado + inc, cambio: inc, motivo: "Ya haces " + (objetivo.repMax + 3) + " reps en todas las series. Prueba +" + kgTexto(inc) + " kg. Es normal que al principio te salgan menos reps." };
     }
     if (saltoGrande) {
       return { accion: "mantener", peso: pesoUsado, motivo: "Subir " + kgTexto(inc) + " kg sería un +" + Math.round(inc / pesoUsado * 100) + " %. Primero suma repeticiones (hasta " + (objetivo.repMax + 3) + ") o usa un incremento menor si tu gimnasio lo tiene." };
     }
-    return { accion: "subir", peso: pesoUsado + inc, motivo: "Completaste todas las series en " + objetivo.repMax + " reps " + (confirmado ? "dos sesiones seguidas" : "con esfuerzo controlado") + ". Puedes probar +" + kgTexto(inc) + " kg y volver a " + objetivo.repMin + " reps." };
+    return { accion: "subir", peso: pesoUsado + inc, cambio: inc, motivo: "Completaste todas las series en " + objetivo.repMax + " reps " + (confirmado ? "dos sesiones seguidas" : "con esfuerzo controlado") + ". Puedes probar +" + kgTexto(inc) + " kg y volver a " + objetivo.repMin + " reps." };
   }
 
   const pocas = ultima.series.filter(function (s) { return s.reps < objetivo.repMin; }).length;
   if (pocas >= 2) {
     const previa = anteriores.filter(function (s) { return s.peso === pesoUsado; });
     if (previa.length > 0 && previa.every(function (s) { return s.reps < objetivo.repMin; })) {
-      if (e.asistido) return { accion: "bajar", peso: pesoUsado + incrementoDe(e), motivo: "Dos sesiones seguidas por debajo de " + objetivo.repMin + " reps. Añade " + kgTexto(incrementoDe(e)) + " kg de ayuda y vuelve a progresar." };
+      if (e.asistido) return { accion: "bajar", peso: pesoUsado + incrementoDe(e), cambio: incrementoDe(e), motivo: "Dos sesiones seguidas por debajo de " + objetivo.repMin + " reps. Añade " + kgTexto(incrementoDe(e)) + " kg de ayuda y vuelve a progresar." };
       return { accion: "bajar", peso: redondearA(pesoUsado * 0.9, incrementoDe(e)), motivo: "Dos sesiones seguidas por debajo de " + objetivo.repMin + " reps. Baja un 10 % y vuelve a progresar." };
     }
     return { accion: "mantener", peso: pesoUsado, motivo: "No llegaste a " + objetivo.repMin + " reps en varias series. Mantén el peso hasta conseguirlo." };
   }
   if (!(pesoUsado > 0)) return { accion: "mantener", peso: pesoUsado, motivo: "Intenta sumar una repetición con buena técnica." };
+  if (pesosDistintos(ultima)) return { accion: "mantener", peso: pesoUsado, motivo: "Repite los pesos de la última vez e intenta sumar una repetición con buena técnica." };
   return { accion: "mantener", peso: pesoUsado, motivo: "Mantén " + kgTexto(pesoUsado) + " kg e intenta sumar una repetición con buena técnica." };
 }
 
@@ -1739,12 +1741,27 @@ function descansoPorDefecto(e) {
   return e.compuesto ? (a.descansoCompuesto || 120) : (a.descansoAislamiento || 75);
 }
 
+// ¿La última vez usaste pesos distintos en las series? (40, 50 y 60 kg)
+function pesosDistintos(ultima) { return !!ultima && ultima.series.some(function (s) { return s.peso !== ultima.series[0].peso; }); }
+// El peso de cada serie para hoy: el que usaste en esa misma serie, con el cambio que toque (subir, bajar o mantener).
+// Si hoy hay más series que la última vez, las de más llevan el peso de la última
+function pesosDeHoy(id, rec, cuantas) {
+  const ultima = ultimaVez(id), e = buscarEj(id), pesos = [];
+  for (let i = 0; i < cuantas; i++) {
+    if (!pesosDistintos(ultima)) { pesos.push(rec.peso); continue; }
+    const antes = ultima.series[Math.min(i, ultima.series.length - 1)].peso;
+    const cambio = rec.accion === "bajar" && !e.asistido ? redondearA(antes * 0.9, incrementoDe(e)) - antes : rec.cambio || 0;
+    pesos.push(Math.round(Math.min(400, Math.max(0, antes + cambio)) * 1000) / 1000);
+  }
+  return pesos;
+}
 function ejercicioParaSesion(id, objetivo) {
   const e = buscarEj(id);
   const obj = objetivo || { series: 3, repMin: e.reps[0], repMax: e.reps[1], descanso: descansoPorDefecto(e) };
   const rec = recomendar(id, obj);
   const series = [];
-  for (let i = 0; i < obj.series; i++) series.push({ peso: rec.peso, reps: obj.repMax, rpe: null, hecha: false });
+  const pesos = pesosDeHoy(id, rec, obj.series);
+  for (let i = 0; i < obj.series; i++) series.push({ peso: pesos[i], reps: obj.repMax, rpe: null, hecha: false });
   return { id: id, objetivo: { series: obj.series, repMin: obj.repMin, repMax: obj.repMax, descanso: obj.descanso }, series: series, nota: "", molestias: false, cambio: false };
 }
 

@@ -1140,7 +1140,7 @@ function tarjetaEjercicio(ei) {
 
   // Sugerencia de progresión (corta)
   h += '<div class="rec"><span class="pill ' + etiqueta[0] + '">' + etiqueta[1] + '</span><div class="grow"><p>' + esc(rec.motivo) + '</p>' +
-    (rec.accion !== "mantener" && ej.equipo !== "corporal" ? '<button class="btn-txt small" data-act="aplicar-peso" data-a="' + ei + '" data-b="' + rec.peso + '">Usar ' + kgTexto(rec.peso) + ' kg</button>' : "") + '</div></div>';
+    (rec.accion !== "mantener" && ej.equipo !== "corporal" ? '<button class="btn-txt small" data-act="aplicar-peso" data-a="' + ei + '" data-b="' + rec.peso + '">' + (pesosDistintos(ultimaVez(e.id)) ? 'Usar los pesos recomendados' : 'Usar ' + kgTexto(rec.peso) + ' kg') + '</button>' : "") + '</div></div>';
 
   // Apix con una frase corta, solo en momentos clave
   const frase = mensajeEntreno || fraseApixEntreno(ei, si);

@@ -2829,6 +2829,30 @@ const PRUEBAS = [
     estado.rutina = { nombre: "R", objetivo: "masa", nivel: "intermedio", duracion: 60, calendario: [0], dias: [{ nombre: "A", ejercicios: [o("press-banca"), o(v[0])] }] };
     const s = sugerenciasRutina().filter(function (x) { return x.aplicar && x.aplicar.tipo === "sustituir" && x.aplicar.pos === 0; });
     return (s.length === 1 && s[0].aplicar.id !== v[0]) || JSON.stringify(s.map(function (x) { return x.aplicar; }));
+  }],
+  ["Peso de cada serie", "Cada serie recuerda su peso, y al subir o bajar se mueven todas igual", function () {
+    const obj = { series: 3, repMin: 6, repMax: 10, descanso: 90 }, mal = [];
+    const mira = function (que, id, entrenos, o, esperado) {
+      estadoPrueba();
+      entrenos.forEach(function (s, i) { sesionPrueba(fechaTexto(7 * (entrenos.length - i)), [[id, s]]); });
+      const p = ejercicioParaSesion(id, Object.assign({}, obj, o)).series.map(function (s) { return s.peso; }).join();
+      if (p !== esperado) mal.push(que + ": " + p);
+    };
+    mira("distintos", "press-banca", [[[40, 10], [50, 8], [60, 6]]], {}, "40,50,60");
+    mira("iguales", "press-banca", [[[40, 8], [40, 8], [40, 7]]], {}, "40,40,40");
+    mira("más series que la última vez", "press-banca", [[[40, 10], [50, 8]]], { series: 4 }, "40,50,50,50");
+    mira("menos series", "press-banca", [[[40, 10], [50, 8], [60, 6]]], { series: 2 }, "40,50");
+    const diez = [[40, 10], [50, 10], [60, 10]];
+    mira("subir", "press-banca", [diez, diez], {}, "42.5,52.5,62.5");
+    mira("quitar ayuda", "dominadas-asistidas", [[[3, 10], [30, 10], [40, 10]], [[3, 10], [30, 10], [40, 10]]], {}, "0,25,35");
+    mira("bajar", "press-banca", [[[60, 4], [50, 4], [50, 4]], [[60, 4], [50, 4], [50, 4]]], {}, "55,45,45");
+    mira("primera vez", "press-banca", [], {}, [0, 0, 0].map(function () { return pesoInicial("press-banca"); }).join());
+    return !mal.length || mal.join(" | ");
+  }],
+  ["Peso de cada serie", "Con pesos distintos, el consejo no habla de un solo peso", function () {
+    estadoPrueba(); sesionPrueba(fechaTexto(3), [["press-banca", [[40, 9], [50, 8], [60, 6]]]]);
+    const m = recomendar("press-banca", { series: 3, repMin: 6, repMax: 10 }).motivo;
+    return /^Repite los pesos/.test(m) || m;
   }]
 ];
 
