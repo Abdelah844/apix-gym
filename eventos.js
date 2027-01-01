@@ -133,6 +133,19 @@ const ACCIONES = {
     estado.perfil.usuario = usuario.length >= 3 ? usuario : "invitado";
     cerrarHoja(); guardar(); tab = "inicio"; pintar();
   },
+  "elegir-rutina": function () { eligiendoRutina = true; tutorialTrasEnlace = true; hojaElegirRutina(); },
+  "elegir-recomendada": function () { propuesta = estado.rutina; confirmar = ""; hojaPropuesta(); },
+  "elegir-crear": function () {
+    estado.rutina = null; ponerRutina(rutinaVacia(estado.perfil.dias)); guardar();
+    tab = "entrenar"; pintar(); hojaEditarDia(0);
+  },
+  // Objetivo y experiencia al crear el perfil: se marca el botón sin volver a pintar lo ya escrito
+  "perfil-elegir": function (campo, valor) {
+    const caja = $(campo);
+    caja.dataset.valor = valor;
+    caja.classList.remove("campo-mal");
+    for (const b of caja.querySelectorAll(".opcion")) b.classList.toggle("on", b.dataset.b === valor);
+  },
   "crear-perfil": function () {
     const p = leerPerfil();
     if (!p) return;
@@ -152,7 +165,10 @@ const ACCIONES = {
     const tutorial = !invitado || !estado.sesiones.length;           // la primera vez, Apix enseña la app
     const pendiente = leerEnlacePendiente();
     if (pendiente && pendiente.tipo === "rutina") { tutorialTrasEnlace = tutorial; abrirEnlacePendiente(); }   // primero, la rutina de tu amigo
-    else { abrirEnlacePendiente(); if (tutorial) mostrarTutorial(0); }
+    else {
+      abrirEnlacePendiente();
+      if (tutorial) ACCIONES["elegir-rutina"]();    // una sola vez: recomendada, famosa o propia. Al terminar, Apix enseña la app
+    }
     setTimeout(guardarFotosRutina, 5000);           // fotos de la rutina nueva, para verlas sin internet
   },
   // Invitado → «Crear mi perfil»: NO se borra nada. Sus entrenos pasan al perfil nuevo al crearlo.
@@ -296,10 +312,12 @@ const ACCIONES = {
     confirmar = ""; hojaPropuesta();
   },
   "usar-propuesta": function () {
-    if (estado.rutina && !propuesta.sinConfirmar && !pideConfirmar("usar-propuesta", hojaPropuesta)) return;
+    if (eligiendoRutina && propuesta !== estado.rutina) estado.rutina = null;       // perfil nuevo: aún no hay una rutina tuya que sustituir
+    if (estado.rutina && !eligiendoRutina && !propuesta.sinConfirmar && !pideConfirmar("usar-propuesta", hojaPropuesta)) return;
     delete propuesta.sinConfirmar;
     const conTutorial = tutorialTrasEnlace;          // perfil recién creado: Apix lo explica, sin aviso encima
-    ponerRutina(propuesta); propuesta = null; genOp = null;
+    if (propuesta !== estado.rutina) ponerRutina(propuesta);      // la recomendada ya está puesta
+    propuesta = null; genOp = null;
     guardar(); cerrarHoja(); irA("entrenar");
     setTimeout(guardarFotosRutina, 5000);
     if (!conTutorial) toast("✓ Rutina guardada. ¡A entrenar!", "ok");
@@ -668,8 +686,19 @@ const ACCIONES = {
     toast(i >= 0 ? "Quitado de favoritos" : "★ Añadido a favoritos", i >= 0 ? "" : "ok");
   },
   "abrir-famosas": function () { confirmar = ""; hojaFamosas(); },
+  "filtro-famosas": function (f) { filtroFamosas = f; hojaFamosas(); },
+  "veces-famosa": function (v) {
+    const r = rutinaDesdePlantilla(propuesta.famosa, parseInt(v));
+    propuesta = r.rutina; cambiosFamosa = r.cambios; confirmar = ""; hojaFamosa();
+  },
+  "rutina-de-antes": function () {
+    if (!pideConfirmar("rutina-de-antes", pintar)) return;
+    if (!volverARutinaDeAntes()) return;
+    guardar(); pintar(); window.scrollTo(0, 0); toast("✓ Has vuelto a tu rutina de antes", "ok");
+  },
   "ver-famosa": function (k) {
-    const r = rutinaDesdePlantilla(k);
+    const dias = diasDeEntreno().length || estado.perfil.dias;
+    const r = rutinaDesdePlantilla(k, dias);                          // si puede ir a tus días, sale ya así
     propuesta = r.rutina; cambiosFamosa = r.cambios; confirmar = "";
     hojaPropuesta();
   },

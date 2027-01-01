@@ -521,7 +521,20 @@ label.btn-sec { display: block; text-align: center; cursor: pointer; }
 .cambios-medidas { gap: 6px; }
 .medidas-form { gap: 8px; }
 .accion-grande.fila { flex-direction: row; align-items: center; gap: 12px; width: 100%; }
-.famosa { text-align: left; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.famosa { text-align: start; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.famosa.para-ti { border-color: var(--accent); }
+.fotos-famosa { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin-top: 4px; }
+.fotos-famosa img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--surface2); }
+.razones { display: flex; flex-direction: column; gap: 2px; color: var(--good); }
+.razones span span { color: var(--fg); }
+.dato-famosa { padding: 12px 4px; text-align: center; }
+.dato-famosa { min-width: 0; }
+.dato-texto { font-weight: 800; font-size: .88rem; line-height: 1.9rem; }
+@media (max-width: 350px) { .dato-texto { font-size: .74rem; } .dato-famosa .small { font-size: .72rem; } }
+.ej-famosa { gap: 10px; }
+.ej-famosa img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; flex: none; background: var(--surface2); }
+.volver-rutina { display: flex; flex-direction: column; gap: 2px; }
+.pie-famosa { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); background: var(--surface); padding: 10px 0 calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 4px; z-index: 2; }
 
 /* Guía de registro */
 .ayuda-registro { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .82rem; color: var(--muted); }

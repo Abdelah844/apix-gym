@@ -1454,12 +1454,43 @@ function redondearA(kg, paso) { return Math.max(0, Math.round(kg / paso) * paso)
 
 // Empezar con una rutina nueva: por su Día 1, y con sus días como meta de la semana
 function ponerRutina(r) {
+  guardarRutinaDeAntes();
   estado.rutina = r;
   r.desde = Date.now();                                // los entrenos de antes eran de otra rutina
   const cal = (r.calendario || []).slice();
   estado.perfil.diasSemana = cal;
   if (cal.length) estado.perfil.dias = Math.min(7, cal.length);
   delete estado.ajustes.diasEntreno;                   // mandan los días que acabas de elegir
+  // Una famosa puede ir a otro ritmo que sus días (2 días en 3 a la semana): se van turnando
+  if (r.famosa && r.diasSemana && r.diasSemana !== r.dias.length) {
+    estado.ajustes.diasEntreno = calendarioPorDefecto(r.diasSemana);
+    estado.perfil.diasSemana = estado.ajustes.diasEntreno.slice();
+    estado.perfil.dias = r.diasSemana;
+  }
+}
+// Una rutina con los días vacíos, para llenarla tú
+function rutinaVacia(dias) {
+  const n = Math.min(7, Math.max(1, dias || 3)), lista = [];
+  for (let i = 1; i <= n; i++) lista.push({ nombre: "Día " + i, ejercicios: [] });
+  return { nombre: "Mi rutina", objetivo: estado.perfil.objetivo, nivel: estado.perfil.experiencia, diasSemana: n, calendario: calendarioPorDefecto(n), dias: lista, creada: hoy() };
+}
+// La rutina que tenías se guarda 30 días, por si la nueva no te convence
+function guardarRutinaDeAntes() {
+  if (!estado.rutina) return;
+  estado.ajustes.rutinaAnterior = JSON.parse(JSON.stringify({ rutina: estado.rutina, dias: estado.perfil.dias, diasSemana: estado.perfil.diasSemana,
+    diasEntreno: estado.ajustes.diasEntreno || null, fecha: hoy() }));
+}
+function rutinaDeAntes() {
+  const x = estado.ajustes.rutinaAnterior;
+  return x && x.rutina && Array.isArray(x.rutina.dias) && diasEntre(x.fecha, hoy()) <= 30 ? x : null;
+}
+function volverARutinaDeAntes() {
+  const x = rutinaDeAntes();
+  if (!x) return false;
+  guardarRutinaDeAntes();                              // y se puede volver otra vez a la que dejas
+  estado.rutina = x.rutina; estado.perfil.dias = x.dias; estado.perfil.diasSemana = x.diasSemana;
+  if (x.diasEntreno) estado.ajustes.diasEntreno = x.diasEntreno; else delete estado.ajustes.diasEntreno;
+  return true;
 }
 // Los entrenos hechos con la rutina que tienes ahora: los libres, de cardio, importados o de otra rutina no cuentan
 function entrenosDeRutina() {
@@ -1901,22 +1932,21 @@ function necesitaCopia() {
 // Rutinas clásicas listas para usar. Si una máquina no está en tu gimnasio, se cambia por una variante.
 function diaPlantilla(nombre, lista) { return { nombre: nombre, ejercicios: lista.map(function (x) { return { id: x[0], series: x[1], repMin: x[2], repMax: x[3], descanso: x[4] }; }) }; }
 const RUTINAS_FAMOSAS = {
-  "fuerza-5x5": { nombre: "Fuerza 5×5", nivel: "principiante", objetivo: "fuerza", dias: 3, duracion: 60,
-    desc: "Pocos ejercicios básicos con mucho peso. Alternas A y B. Ideal para ganar fuerza desde cero.",
+  "fuerza-5x5": { nombre: "Fuerza 5×5", nivel: "principiante", objetivo: "fuerza", dias: 2, veces: [3, 2], duracion: 60,
+    desc: "Pocos ejercicios básicos con mucho peso. Ideal para ganar fuerza desde cero.",
     plantilla: [
       diaPlantilla("Día A", [["sentadilla", 5, 5, 5, 180], ["press-banca", 5, 5, 5, 180], ["remo-barra", 5, 5, 5, 150]]),
-      diaPlantilla("Día B", [["sentadilla", 5, 5, 5, 180], ["press-militar", 5, 5, 5, 150], ["peso-muerto", 1, 5, 5, 180]]),
-      diaPlantilla("Día A (2)", [["sentadilla", 5, 5, 5, 180], ["press-banca", 5, 5, 5, 180], ["remo-barra", 5, 5, 5, 150]])
+      diaPlantilla("Día B", [["sentadilla", 5, 5, 5, 180], ["press-militar", 5, 5, 5, 150], ["peso-muerto", 1, 5, 5, 180]])
     ] },
-  "ppl": { nombre: "Empuje, tirón y pierna (PPL)", nivel: "intermedio", objetivo: "masa", dias: 3, duracion: 60,
-    desc: "Cada día un tipo de movimiento: empujar, tirar y pierna. Si tienes 6 días, haz la vuelta dos veces.",
+  "ppl": { nombre: "Empuje, tirón y pierna (PPL)", nivel: "intermedio", objetivo: "masa", dias: 3, veces: [3, 6], duracion: 60,
+    desc: "Cada día un tipo de movimiento: empujar, tirar y pierna.",
     plantilla: [
       diaPlantilla("Empuje", [["press-banca", 4, 6, 10, 150], ["press-inclinado-mancuernas", 3, 8, 12, 120], ["press-militar", 3, 6, 10, 120], ["elevaciones-laterales", 3, 12, 15, 60], ["extension-cuerda", 3, 10, 15, 60]]),
       diaPlantilla("Tirón", [["dominadas", 4, 5, 10, 150], ["remo-barra", 3, 6, 10, 120], ["jalon", 3, 8, 12, 90], ["face-pull", 3, 12, 15, 60], ["curl-barra", 3, 8, 12, 60]]),
       diaPlantilla("Pierna", [["sentadilla", 4, 5, 8, 180], ["peso-muerto-rumano", 3, 8, 10, 150], ["prensa", 3, 10, 12, 120], ["curl-femoral-tumbado", 3, 10, 12, 90], ["gemelos-maquina", 4, 10, 15, 60]])
     ] },
   "torso-pierna": { nombre: "Torso y pierna", nivel: "intermedio", objetivo: "masa", dias: 4, duracion: 60,
-    desc: "4 días: dos de torso y dos de pierna. Cada músculo se entrena dos veces por semana.",
+    desc: "Dos días de torso y dos de pierna. Cada músculo, dos veces por semana.",
     plantilla: [
       diaPlantilla("Torso A", [["press-banca", 4, 6, 8, 150], ["remo-barra", 4, 6, 10, 120], ["press-militar", 3, 8, 10, 120], ["jalon", 3, 10, 12, 90], ["curl-barra", 2, 10, 12, 60], ["extension-polea", 2, 10, 12, 60]]),
       diaPlantilla("Pierna A", [["sentadilla", 4, 5, 8, 180], ["peso-muerto-rumano", 3, 8, 10, 150], ["extension-cuadriceps", 3, 12, 15, 75], ["curl-femoral-sentado", 3, 10, 12, 75], ["gemelos-maquina", 4, 10, 15, 60]]),
@@ -1924,7 +1954,7 @@ const RUTINAS_FAMOSAS = {
       diaPlantilla("Pierna B", [["peso-muerto", 3, 3, 5, 180], ["prensa", 4, 10, 12, 120], ["zancadas", 3, 10, 12, 90], ["hip-thrust", 3, 8, 12, 90], ["gemelo-sentado", 3, 12, 20, 60]])
     ] },
   "split-clasico": { nombre: "Split clásico de culturismo", nivel: "avanzado", objetivo: "masa", dias: 6, duracion: 90,
-    desc: "Pecho y espalda, hombros y brazos, pierna. Dos vueltas a la semana. Mucho volumen: solo si ya tienes experiencia.",
+    desc: "Pecho y espalda, hombros y brazos, pierna. Mucho volumen: solo si ya tienes experiencia.",
     plantilla: [
       diaPlantilla("Pecho y espalda", [["press-banca", 4, 6, 10, 150], ["dominadas", 4, 6, 10, 150], ["press-inclinado-mancuernas", 3, 8, 12, 120], ["remo-barra", 3, 8, 10, 120], ["aperturas-polea", 3, 12, 15, 60], ["pullover-polea", 3, 12, 15, 60]]),
       diaPlantilla("Hombros y brazos", [["press-militar", 4, 6, 10, 150], ["elevaciones-laterales", 4, 12, 15, 60], ["pajaros-maquina", 3, 12, 15, 60], ["curl-barra", 3, 8, 12, 75], ["press-frances", 3, 8, 12, 75], ["curl-martillo", 3, 10, 12, 60], ["extension-cuerda", 3, 10, 15, 60]]),
@@ -1934,15 +1964,15 @@ const RUTINAS_FAMOSAS = {
       diaPlantilla("Pierna (2)", [["hack", 4, 8, 12, 150], ["hip-thrust", 4, 8, 12, 120], ["extension-cuadriceps", 3, 12, 15, 75], ["curl-femoral-sentado", 3, 10, 12, 75], ["gemelo-sentado", 4, 12, 20, 60]])
     ] },
   // Espalda alta, hombro posterior, glúteo y abdomen profundo: lo que suele estar flojo si pasas muchas horas sentado
-  "postura": { nombre: "Mejorar la postura", nivel: "principiante", objetivo: "activo", dias: 3, duracion: 55,
-    desc: "Para hombros caídos hacia delante y espalda encorvada: fortalece la espalda alta, el hombro de atrás, el glúteo y el abdomen. Ideal si pasas muchas horas sentado.",
+  "postura": { nombre: "Mejorar la postura", especial: true, nivel: "principiante", objetivo: "activo", dias: 3, duracion: 55,
+    desc: "Fortalece espalda alta, hombro de atrás, glúteo y abdomen. Ideal si pasas muchas horas sentado.",
     plantilla: [
       diaPlantilla("Postura A", [["remo-pecho-apoyado", 3, 10, 12, 90], ["face-pull", 3, 12, 15, 60], ["jalon", 3, 10, 12, 90], ["hiperextensiones", 3, 12, 15, 60], ["pallof-press", 3, 10, 12, 45]]),
       diaPlantilla("Postura B", [["remo-polea", 3, 10, 12, 90], ["pajaros-maquina", 3, 12, 15, 60], ["remo-invertido", 3, 8, 12, 90], ["puente-gluteo", 3, 12, 15, 60], ["lenador-polea", 3, 10, 12, 45]]),
       diaPlantilla("Postura C", [["remo-mancuerna", 3, 10, 12, 90], ["face-pull", 3, 12, 15, 60], ["pajaros-banco-inclinado", 3, 12, 15, 60], ["hip-thrust", 3, 10, 12, 90], ["pallof-press", 3, 10, 12, 45]])
     ] },
   "cuerpo-completo": { nombre: "Cuerpo completo para empezar", nivel: "principiante", objetivo: "masa", dias: 3, duracion: 45,
-    desc: "Todo el cuerpo en cada sesión, con máquinas fáciles de aprender. Perfecta para tus primeros meses.",
+    desc: "Todo el cuerpo cada día, con máquinas fáciles. Perfecta para tus primeros meses.",
     plantilla: [
       diaPlantilla("Día 1", [["prensa", 3, 10, 12, 120], ["press-maquina", 3, 8, 12, 90], ["jalon", 3, 8, 12, 90], ["curl-femoral-sentado", 2, 10, 12, 75], ["elevaciones-laterales", 2, 12, 15, 60]]),
       diaPlantilla("Día 2", [["sentadilla-goblet", 3, 10, 12, 90], ["press-hombro-maquina", 3, 8, 12, 90], ["remo-maquina", 3, 8, 12, 90], ["hip-thrust-maquina", 2, 10, 12, 75], ["crunch-maquina", 2, 12, 15, 60]]),
@@ -1955,26 +1985,78 @@ const RUTINAS_FAMOSAS = {
       diaPlantilla("Día 2", [["peso-muerto-rumano", 3, 8, 10, 150], ["prensa", 3, 10, 12, 120], ["jalon", 3, 8, 12, 90], ["press-inclinado-mancuernas", 3, 8, 12, 90], ["extension-cuerda", 2, 10, 15, 60], ["gemelos-maquina", 3, 10, 15, 60]])
     ] },
   // Sin banco: todo se puede hacer con un par de mancuernas y el suelo
-  "casa-mancuernas": { nombre: "En casa con mancuernas", nivel: "principiante", objetivo: "masa", dias: 3, duracion: 50,
+  "casa-mancuernas": { nombre: "En casa con mancuernas", lugar: "casa", nivel: "principiante", objetivo: "masa", dias: 3, duracion: 50,
     desc: "Solo necesitas un par de mancuernas y un poco de sitio. No hace falta banco.",
     plantilla: [
       diaPlantilla("Casa A", [["sentadilla-goblet", 3, 10, 15, 90], ["flexiones", 3, 8, 15, 90], ["remo-mancuerna", 3, 8, 12, 90], ["elevaciones-laterales", 2, 12, 15, 60], ["crunch", 3, 12, 20, 45]]),
       diaPlantilla("Casa B", [["peso-muerto-rumano-mancuernas", 3, 10, 12, 90], ["press-hombro-mancuernas", 3, 8, 12, 90], ["flexiones-cerradas", 3, 6, 12, 90], ["curl-mancuernas", 3, 10, 12, 60], ["puente-gluteo-una-pierna", 3, 10, 15, 60]]),
       diaPlantilla("Casa C", [["zancadas", 3, 10, 12, 90], ["flexiones", 3, 8, 15, 90], ["remo-mancuerna", 3, 8, 12, 90], ["extension-nuca", 2, 10, 15, 60], ["gemelos-mancuerna", 3, 12, 20, 45]])
     ] },
-  "gluteo-pierna": { nombre: "Glúteo y pierna", nivel: "intermedio", objetivo: "masa", dias: 4, duracion: 60,
+  "gluteo-pierna": { nombre: "Glúteo y pierna", especial: true, nivel: "intermedio", objetivo: "masa", dias: 4, duracion: 60,
     desc: "Tres días de pierna con prioridad al glúteo y uno de torso para no dejar nada fuera.",
     plantilla: [
       diaPlantilla("Glúteo", [["hip-thrust", 4, 8, 12, 120], ["peso-muerto-rumano", 3, 8, 10, 120], ["sentadilla-bulgara", 3, 8, 12, 90], ["abductores", 3, 12, 20, 60], ["patada-gluteo", 2, 12, 15, 60]]),
       diaPlantilla("Torso", [["jalon", 4, 8, 12, 90], ["press-inclinado-mancuernas", 3, 8, 12, 90], ["remo-polea", 3, 8, 12, 90], ["press-hombro-mancuernas", 3, 8, 12, 90], ["elevaciones-laterales", 3, 12, 15, 60], ["curl-mancuernas", 2, 10, 12, 60], ["extension-cuerda", 2, 10, 15, 60]]),
       diaPlantilla("Cuádriceps y glúteo", [["sentadilla", 4, 6, 10, 150], ["prensa", 3, 10, 12, 120], ["extension-cuadriceps", 3, 12, 15, 60], ["aductores", 3, 12, 15, 60], ["gemelos-maquina", 3, 10, 15, 60]]),
       diaPlantilla("Glúteo e isquios", [["hip-thrust-maquina", 3, 10, 15, 90], ["curl-femoral-sentado", 3, 10, 12, 75], ["hiperextensiones", 3, 10, 15, 75], ["abductores", 3, 15, 20, 60], ["crunch-maquina", 3, 12, 15, 60]])
+    ] },
+  // Dos días con mucho peso y dos con más repeticiones
+  "phul": { nombre: "Fuerza y músculo (PHUL)", nivel: "intermedio", objetivo: "masa", dias: 4, duracion: 75,
+    desc: "Dos días con mucho peso y dos con más repeticiones. Ganas fuerza y músculo a la vez.",
+    plantilla: [
+      diaPlantilla("Torso fuerza", [["press-banca", 3, 3, 5, 180], ["press-inclinado-mancuernas", 3, 6, 10, 120], ["remo-barra", 3, 3, 5, 180], ["jalon", 3, 6, 10, 120], ["press-militar", 2, 5, 8, 120], ["curl-barra", 2, 6, 10, 75], ["press-frances", 2, 6, 10, 75]]),
+      diaPlantilla("Pierna fuerza", [["sentadilla", 3, 3, 5, 180], ["peso-muerto", 3, 3, 5, 180], ["prensa", 3, 10, 15, 120], ["curl-femoral-sentado", 3, 6, 10, 90], ["gemelos-maquina", 4, 6, 10, 60]]),
+      diaPlantilla("Torso músculo", [["press-inclinado-barra", 3, 8, 12, 120], ["aperturas-polea", 3, 8, 12, 75], ["remo-polea", 3, 8, 12, 90], ["remo-mancuerna", 3, 8, 12, 90], ["elevaciones-laterales", 3, 8, 12, 60], ["curl-inclinado", 3, 8, 12, 60], ["extension-polea", 3, 8, 12, 60]]),
+      diaPlantilla("Pierna músculo", [["sentadilla-frontal", 3, 8, 12, 150], ["zancadas", 3, 8, 12, 90], ["extension-cuadriceps", 3, 10, 15, 75], ["curl-femoral-tumbado", 3, 10, 15, 75], ["gemelo-sentado", 3, 8, 12, 60]])
+    ] },
+  "un-musculo-al-dia": { nombre: "Un músculo al día", nivel: "intermedio", objetivo: "masa", dias: 5, duracion: 60,
+    desc: "La clásica de gimnasio: cada día un grupo. Fácil de seguir, pero cada músculo solo se entrena una vez por semana.",
+    plantilla: [
+      diaPlantilla("Pecho", [["press-banca", 4, 6, 10, 150], ["press-inclinado-mancuernas", 4, 8, 12, 120], ["press-maquina", 3, 8, 12, 90], ["aperturas-polea", 3, 12, 15, 60], ["crunch-polea", 3, 12, 15, 60]]),
+      diaPlantilla("Espalda", [["dominadas", 4, 6, 10, 150], ["remo-barra", 4, 6, 10, 120], ["jalon-neutro-ancho", 3, 8, 12, 90], ["remo-polea", 3, 10, 12, 90], ["pullover-polea", 3, 12, 15, 60]]),
+      diaPlantilla("Pierna", [["sentadilla", 4, 6, 10, 180], ["peso-muerto-rumano", 3, 8, 10, 150], ["prensa", 3, 10, 12, 120], ["curl-femoral-tumbado", 3, 10, 12, 75], ["gemelos-maquina", 4, 10, 15, 60]]),
+      diaPlantilla("Hombros", [["press-hombro-mancuernas", 4, 6, 10, 120], ["press-hombro-maquina", 3, 8, 12, 90], ["elevaciones-laterales", 4, 12, 15, 60], ["pajaros-maquina", 4, 12, 15, 60], ["encogimientos-mancuernas", 3, 10, 15, 60]]),
+      diaPlantilla("Brazos", [["curl-barra", 4, 8, 12, 75], ["press-frances", 4, 8, 12, 75], ["curl-martillo", 3, 10, 12, 60], ["extension-cuerda", 3, 10, 15, 60], ["curl-predicador", 3, 10, 12, 60], ["extension-nuca", 3, 10, 12, 60]])
+    ] },
+  // Solo tu cuerpo: hace falta una barra de dominadas y unas paralelas (las de un parque valen)
+  "calistenia": { nombre: "Calistenia", lugar: "casa", nivel: "intermedio", objetivo: "masa", dias: 3, duracion: 50,
+    desc: "Solo con tu cuerpo. Necesitas una barra y unas paralelas: las de un parque valen.",
+    plantilla: [
+      diaPlantilla("Calistenia A", [["dominadas", 4, 3, 8, 150], ["flexiones", 4, 8, 15, 90], ["sentadilla-corporal", 3, 15, 25, 75], ["remo-invertido", 3, 8, 12, 90], ["elevacion-rodillas-paralelas", 3, 8, 15, 60]]),
+      diaPlantilla("Calistenia B", [["fondos", 4, 4, 10, 150], ["dominadas-supinas", 3, 3, 8, 150], ["zancada-corporal", 3, 10, 15, 75], ["flexiones-cerradas", 3, 6, 12, 90], ["puente-gluteo-una-pierna", 3, 10, 15, 60]]),
+      diaPlantilla("Calistenia C", [["dominadas-neutras", 4, 3, 8, 150], ["flexiones", 4, 8, 15, 90], ["zancada-corporal", 3, 10, 15, 75], ["remo-invertido", 3, 8, 12, 90], ["crunch", 3, 12, 20, 45]])
     ] }
 };
+// Los días por semana a los que se puede hacer: la 5×5 tiene 2 días que se turnan en 3; el PPL, 3 días a los que se dan 2 vueltas en 6
+function vecesFamosa(k) { return RUTINAS_FAMOSAS[k].veces || [RUTINAS_FAMOSAS[k].dias]; }
+
+// Ordena las famosas por lo bien que te van: tus días, tu nivel, tu objetivo, tu tiempo y tu gimnasio. «razones»: lo que coincide
+function famosasParaTi() {
+  const p = estado.perfil, niveles = ["principiante", "intermedio", "avanzado"], dias = diasDeEntreno().length || p.dias;
+  const conGimnasio = (p.equipo || []).some(function (x) { return x === "maquina" || x === "barra" || x === "polea"; });
+  return Object.keys(RUTINAS_FAMOSAS).map(function (k) {
+    const r = RUTINAS_FAMOSAS[k], veces = vecesFamosa(k), razones = [];
+    let n = 0;
+    if (veces.includes(dias)) { n += 5; razones.push(dias + plural(dias, " día", " días") + " por semana, como tú"); }
+    else n -= 2 * Math.min.apply(null, veces.map(function (v) { return Math.abs(v - dias); }));
+    const salto = niveles.indexOf(r.nivel) - niveles.indexOf(p.experiencia);
+    if (salto === 0) { n += 3; razones.push("Es de tu nivel"); } else n -= salto > 0 ? 4 * salto : 1;
+    if (r.objetivo === p.objetivo) { n += 2; razones.push("Va con tu objetivo"); }
+    if (r.duracion <= (p.duracion || 60) + 15) n += 1; else n -= 3;
+    const todos = r.plantilla.reduce(function (t, d) { return t.concat(d.ejercicios); }, []);
+    const cambian = rutinaDesdePlantilla(k).cambios.length;
+    if (!cambian) razones.push("Tienes todo lo que necesita");
+    n -= cambian / todos.length * 6;
+    if (r.lugar === "casa" && conGimnasio) n -= 6;
+    if (r.especial) n -= 5;                           // para algo muy concreto: se elige, no se recomienda
+    return { k: k, puntos: n, razones: razones };
+  }).sort(function (a, b) { return b.puntos - a.puntos; });
+}
 
 // Crea la rutina a partir de una plantilla, cambiando lo que no puedes hacer por una variante disponible
-function rutinaDesdePlantilla(clave) {
+function rutinaDesdePlantilla(clave, veces) {
   const p = RUTINAS_FAMOSAS[clave];
+  veces = vecesFamosa(clave).includes(veces) ? veces : vecesFamosa(clave)[0];
   const noPuede = (estado.evitados || []).concat(estado.noDisponibles || []);
   const equipo = estado.perfil.equipo || [];
   const sirve = function (id) { const e = buscarEj(id); return e && !noPuede.includes(id) && equipo.includes(e.equipo); };
@@ -1995,7 +2077,7 @@ function rutinaDesdePlantilla(clave) {
     }
     return { nombre: dia.nombre, tipo: "completo", ejercicios: ejercicios };
   });
-  const r = { nombre: p.nombre, dias: dias, creada: hoy(), objetivo: p.objetivo, nivel: p.nivel, duracion: p.duracion, diasSemana: p.dias,
+  const r = { nombre: p.nombre, dias: dias, creada: hoy(), objetivo: p.objetivo, nivel: p.nivel, duracion: p.duracion, diasSemana: veces,
     calendario: calendarioPorDefecto(p.dias), factorDuracion: factorDuracion(), famosa: clave };
   r.problemas = validarRutina(r);
   return { rutina: r, cambios: cambios };

@@ -1799,6 +1799,75 @@ const PRUEBAS = [
     r.famosa = "gluteo-pierna"; r.dias[0].ejercicios = [];
     return avisosRutina(r).some(function (p) { return p.tipo === "vacio"; }) || "no avisa de un día vacío";
   }],
+  ["2.7 Rutinas famosas", "La 5×5 se turna: una semana A-B-A y la siguiente B-A-B", function () {
+    estadoPrueba();
+    ponerRutina(rutinaDesdePlantilla("fuerza-5x5", 3).rutina);
+    if (estado.perfil.dias !== 3 || diasDeEntreno().length !== 3) return "no va a 3 días: " + estado.perfil.dias;
+    const orden = [];
+    for (let i = 0; i < 6; i++) {
+      const k = indiceSiguienteDia();
+      orden.push("AB"[k]);
+      sesionPrueba(sumarDias(hoy(), i), [["sentadilla", [[60, 5]]]]);
+      const s = estado.sesiones[estado.sesiones.length - 1];
+      s.id = "s" + (Date.now() + 1000 + i); s.diaIndex = k; s.diaNombre = estado.rutina.dias[k].nombre;
+    }
+    return orden.join("") === "ABABAB" || orden.join("");
+  }],
+  ["2.7 Rutinas famosas", "El PPL se puede hacer 3 o 6 días; un número raro se queda en 3", function () {
+    estadoPrueba();
+    const seis = rutinaDesdePlantilla("ppl", 6).rutina;
+    if (seis.dias.length !== 3 || seis.diasSemana !== 6) return "6 días: " + seis.diasSemana;
+    ponerRutina(seis);
+    if (diasDeEntreno().length !== 6 || estado.perfil.dias !== 6) return "el calendario no tiene 6 días";
+    ponerRutina(rutinaDesdePlantilla("ppl", 3).rutina);
+    if (diasDeEntreno().length !== 3 || estado.perfil.dias !== 3) return "no vuelve a 3 días";
+    return rutinaDesdePlantilla("ppl", 5).rutina.diasSemana === 3 || "acepta 5 días";
+  }],
+  ["2.7 Rutinas famosas", "«Para ti» mira tus días, tu experiencia, tu objetivo y tu material", function () {
+    const casos = [[3, "principiante", "masa", 45, null, "cuerpo-completo"], [3, "principiante", "fuerza", 60, null, "fuerza-5x5"], [4, "intermedio", "masa", 60, null, "torso-pierna"],
+      [5, "intermedio", "masa", 60, null, "un-musculo-al-dia"], [6, "intermedio", "masa", 60, null, "ppl"], [6, "avanzado", "masa", 90, null, "split-clasico"],
+      [3, "principiante", "masa", 50, ["mancuernas", "corporal"], "casa-mancuernas"], [3, "intermedio", "masa", 50, ["corporal"], "calistenia"]];
+    for (const c of casos) {
+      estadoPrueba();
+      estado.perfil.experiencia = c[1]; estado.perfil.objetivo = c[2]; estado.perfil.duracion = c[3];
+      if (c[4]) estado.perfil.equipo = c[4];
+      estado.ajustes.diasEntreno = calendarioPorDefecto(c[0]);
+      const x = famosasParaTi()[0];
+      if (x.k !== c[5]) return c.join() + " → " + x.k;
+      if (x.razones.length !== 4) return c.join() + " razones: " + x.razones.join("; ");
+    }
+    return true;
+  }],
+  ["2.7 Rutinas famosas", "Al cambiar de rutina se puede volver a la de antes, con sus días", function () {
+    estadoPrueba();
+    ponerRutina(rutinaDesdePlantilla("torso-pierna").rutina);
+    estado.rutina.dias[0].ejercicios[0].series = 7;            // un cambio suyo
+    const dias = diasDeEntreno().join();
+    ponerRutina(rutinaDesdePlantilla("ppl", 6).rutina);
+    if (!volverARutinaDeAntes()) return "no hay rutina de antes";
+    if (estado.rutina.famosa !== "torso-pierna" || estado.rutina.dias[0].ejercicios[0].series !== 7) return "no vuelve igual";
+    if (diasDeEntreno().join() !== dias || estado.perfil.dias !== 4) return "días: " + diasDeEntreno().join();
+    if (validarEsquema(estado).length) return validarEsquema(estado)[0];
+    volverARutinaDeAntes();
+    if (estado.rutina.famosa !== "ppl" || diasDeEntreno().length !== 6) return "no se puede ir y volver";
+    estado.ajustes.rutinaAnterior.fecha = sumarDias(hoy(), -31);
+    return rutinaDeAntes() === null || "sigue saliendo al mes";
+  }],
+  ["2.7 Rutinas famosas", "Crear mi rutina: sale con tus días, vacíos y listos para llenar", function () {
+    for (const n of [1, 3, 7]) {
+      estadoPrueba(); estado.perfil.dias = n;
+      estado.rutina = null; ponerRutina(rutinaVacia(n));
+      if (estado.rutina.dias.length !== n || diasDeEntreno().length !== n || estado.perfil.dias !== n) return n + " días: " + estado.rutina.dias.length;
+      if (validarEsquema(estado).length) return validarEsquema(estado)[0];
+      if (rutinaDeAntes()) return "guarda una rutina de antes que no existe";
+    }
+    return true;
+  }],
+  ["2.7 Rutinas famosas", "Calistenia solo usa el cuerpo", function () {
+    estadoPrueba();
+    estado.perfil.equipo = ["corporal"];
+    return rutinaDesdePlantilla("calistenia").cambios.join("; ") === "" || rutinaDesdePlantilla("calistenia").cambios.join("; ");
+  }],
   ["2.7 Rutinas famosas", "En casa solo con mancuernas no hay que cambiar ningún ejercicio", function () {
     estadoPrueba();
     estado.perfil.equipo = ["mancuernas", "corporal"];

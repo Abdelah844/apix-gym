@@ -290,7 +290,7 @@ function opciones(lista, actual) {
 }
 
 const OP_EXPERIENCIA = [["principiante", "Principiante (menos de 1 año)"], ["intermedio", "Intermedio (1-3 años)"], ["avanzado", "Avanzado (más de 3 años)"]];
-const OP_OBJETIVO = [["masa", "Ganar masa muscular"], ["fuerza", "Mejorar la fuerza"], ["condicion", "Mejorar la condición física"], ["activo", "Mantenerse activo"]];
+const OP_OBJETIVO = [["masa", "Ganar músculo"], ["fuerza", "Más fuerza"], ["condicion", "Más resistencia"], ["activo", "Mantenerme activo"]];
 const OP_SEXO = [["", "Elige una opción"], ["hombre", "Hombre"], ["mujer", "Mujer"], ["nd", "Prefiero no decirlo"]];
 const OP_LUGAR = [["gimnasio", "Gimnasio"], ["casa", "Casa"], ["calistenia", "Calistenia"]];
 const OP_DIAS = [[1, "1 día"], [2, "2 días"], [3, "3 días"], [4, "4 días"], [5, "5 días"], [6, "6 días"], [7, "7 días"]];
@@ -313,8 +313,9 @@ function formPerfil(p, registro) {
       '<label class="f">Altura (cm)<input id="fAltura" type="number" inputmode="numeric" placeholder="Ej.: 175" value="' + esc(p.altura) + '"></label>' +
       '<label class="f">Peso (' + unidadPeso() + ')<input id="fPeso" type="number" inputmode="decimal" step="0.1" value="' + esc(pesoVista(p.peso)) + '"></label>' +
     '</div>' +
-    '<label class="f">Experiencia<select id="fExperiencia">' + opciones(OP_EXPERIENCIA, p.experiencia) + '</select></label>' +
-    '<label class="f">Objetivo principal<select id="fObjetivo">' + opciones(OP_OBJETIVO, p.objetivo) + '</select></label>' +
+    // Al crear el perfil se eligen arriba, con botones grandes (pintarRegistro)
+    (registro ? "" : '<label class="f">Experiencia<select id="fExperiencia">' + opciones(OP_EXPERIENCIA, p.experiencia) + '</select></label>' +
+      '<label class="f">Objetivo principal<select id="fObjetivo">' + opciones(OP_OBJETIVO, p.objetivo) + '</select></label>') +
     '<div class="grid2">' +
       '<label class="f">Días por semana<select id="fDias">' + opciones(OP_DIAS, p.dias) + '</select></label>' +
       '<label class="f">Duración<select id="fDuracion">' + opciones(OP_DURACION, p.duracion) + '</select></label>' +
@@ -337,13 +338,15 @@ function leerPerfil(edadActual) {
     usuario: $("fUsuario").value.trim().toLowerCase().replace(/[^a-z0-9._]/g, ""),
     sexo: $("fSexo").value,
     edad: parseInt($("fEdad").value), altura: parseInt($("fAltura").value), peso: pesoEscrito($("fPeso").value, $("fPeso").defaultValue, edadActual === undefined ? null : estado.perfil.peso),
-    experiencia: $("fExperiencia").value, objetivo: $("fObjetivo").value,
+    experiencia: $("fExperiencia").value || $("fExperiencia").dataset.valor, objetivo: $("fObjetivo").value || $("fObjetivo").dataset.valor,
     dias: parseInt($("fDias").value), duracion: parseInt($("fDuracion").value), lugar: $("fLugar").value,
     equipo: equipo, evitar: $("fEvitar").value.trim(), lesiones: $("fLesiones").value.trim()
   };
   // Cada comprobación dice qué casilla está mal, para llevar a la persona hasta ella
   let error = "", campo = "";
-  if (!p.nombre) { error = "Escribe tu nombre."; campo = "fNombre"; }
+  if (!p.objetivo) { error = "Elige qué quieres conseguir."; campo = "fObjetivo"; }
+  else if (!p.experiencia) { error = "Elige cuánta experiencia tienes."; campo = "fExperiencia"; }
+  else if (!p.nombre) { error = "Escribe tu nombre."; campo = "fNombre"; }
   else if (!p.usuario || p.usuario.length < 3) { error = "El usuario necesita al menos 3 letras o números."; campo = "fUsuario"; }
   else if (p.usuario.length > 20) { error = "El usuario puede tener como máximo 20 caracteres."; campo = "fUsuario"; }
   else if (!p.sexo) { error = "Elige una opción en Sexo (puedes elegir «Prefiero no decirlo»)."; campo = "fSexo"; }
@@ -363,7 +366,7 @@ function leerPerfil(edadActual) {
 
 function pintarRegistro() {
   $("tabs").hidden = true;
-  const vacio = { nombre: "", usuario: "", sexo: "", edad: "", altura: "", peso: "", experiencia: "principiante", objetivo: "masa",
+  const vacio = { nombre: "", usuario: "", sexo: "", edad: "", altura: "", peso: "", experiencia: "", objetivo: "",
     dias: 3, duracion: 60, lugar: "gimnasio", equipo: ["barra", "mancuernas", "maquina", "polea", "corporal"], evitar: "", lesiones: "" };
   // Desde el modo invitado: se rellenan los datos que ya escribió (la edad y la altura, no: eran de ejemplo)
   const invitado = estado && estado.modo === "demo";
@@ -379,6 +382,8 @@ function pintarRegistro() {
     '<div class="card stack tight"><label class="f">🌐 Idioma · Language · Langue<select id="fIdioma" data-no-traducir>' +
       Object.keys(IDIOMAS).map(function (k) { return '<option value="' + k + '"' + (k === IDIOMA_ACTUAL ? " selected" : "") + '>' + IDIOMAS[k] + '</option>'; }).join("") +
       '</select></label><p class="muted small">Puedes cambiarlo cuando quieras en Ajustes.</p></div>' +
+    '<div class="card stack"><h3>¿Qué quieres conseguir?</h3><div id="fObjetivo" data-valor="">' + botonesObjetivo("", 'data-act="perfil-elegir" data-a="fObjetivo"') + '</div>' +
+      '<h3>¿Cuánta experiencia tienes?</h3><div id="fExperiencia" data-valor="">' + botonesNivel("", 'data-act="perfil-elegir" data-a="fExperiencia"') + '</div></div>' +
     '<div class="card stack">' + formPerfil(vacio, true) + '</div>' +
     '<label class="check priv-ok"><input type="checkbox" id="fPrivacidad"><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y las condiciones</a>. Tengo 16 años o más.</span></label>' +
     '<p class="err" id="fPrivError"></p>' +
@@ -551,7 +556,7 @@ function pintarEntrenar() {
   if (!estado.rutina) {
     h += '<div class="grid2 acciones-entreno"><button class="accion-grande" data-act="abrir-generador"><span class="ico">✨</span><b>' + (estado.rutina ? "Nueva rutina" : "Generar rutina") + '</b><span class="muted small">En 3 pasos, a tu medida</span></button>' +
       '<button class="accion-grande" data-act="empezar-libre"><span class="ico">⚡</span><b>Entreno libre</b><span class="muted small">Eliges sobre la marcha</span></button></div>' +
-      '<button class="accion-grande fila" data-act="abrir-famosas"><span class="ico">🏆</span><span><b>Rutinas famosas</b><span class="muted small" style="display:block">5×5, PPL, torso-pierna… listas para usar</span></span></button>' +
+      '<button class="accion-grande fila" data-act="abrir-famosas"><span class="ico">🏆</span><span><b>Rutinas famosas</b><span class="muted small" style="display:block">5×5, PPL, torso y pierna… te digo cuál te va mejor</span></span></button>' +
       '<button class="accion-grande fila" data-act="abrir-cardio" data-a="suelto"><span class="ico">🏃</span><span><b>Cardio</b><span class="muted small" style="display:block">Cinta, bici, elíptica, correr… cuenta para tu racha</span></span></button>' + tarjetaEstiramientos() +
       '<div class="grid2"><button class="btn-sec small" data-act="abrir-biblioteca">Ejercicios</button><button class="btn-sec small" data-act="abrir-gimnasio">Mi gimnasio</button></div>';
   }
@@ -612,6 +617,8 @@ function pintarEntrenar() {
       '<div class="grid2"><button class="btn-sec small" data-act="empezar-libre">⚡ Entreno libre</button><button class="btn-sec small" data-act="abrir-generador">✨ Nueva rutina</button></div>' +
       '<div class="grid2"><button class="btn-sec small" data-act="abrir-famosas">🏆 Rutinas famosas</button><button class="btn-sec small" data-act="abrir-biblioteca">Ejercicios</button></div>' +
       '<button class="btn-sec small full" data-act="abrir-gimnasio">Mi gimnasio</button>';
+    const antes = rutinaDeAntes();
+    if (antes) h += '<button class="btn-sec small full volver-rutina" data-act="rutina-de-antes"><b>' + (confirmar === "rutina-de-antes" ? "¿Seguro? Pulsa otra vez" : "↩ Volver a mi rutina de antes") + '</b><span class="muted">' + esc(antes.rutina.nombre) + '</span></button>';
   }
   $("app").innerHTML = h + '</div>';
 }
@@ -2863,7 +2870,8 @@ function abrirHoja(html) { if (pasoGuia >= 0) ocultarGuia();   // la guía no se
   $("hojaContenido").innerHTML = html; $("hoja").hidden = false; $("hojaContenido").scrollTop = 0; }
 function cerrarHoja() {
   $("hoja").hidden = true; $("hojaContenido").innerHTML = "";
-  // Perfil recién creado desde un enlace: después de ver la rutina, Apix enseña la app
+  if (typeof eligiendoRutina !== "undefined") eligiendoRutina = false;
+  // Perfil recién creado: después de ver la rutina, Apix enseña la app
   if (typeof tutorialTrasEnlace !== "undefined" && tutorialTrasEnlace) { tutorialTrasEnlace = false; setTimeout(function () { mostrarTutorial(0); }, 350); }
 }
 function cabeceraHoja(titulo, sub) {
@@ -2874,7 +2882,18 @@ function cabeceraHoja(titulo, sub) {
 // Generador guiado en 3 pasos. Las respuestas se guardan en "genOp" al pasar de un paso a otro.
 let pasoGen = 1;
 let genOp = null;
-const OBJETIVO_INFO = { masa: ["💪", "Ganar músculo"], fuerza: ["🏋️", "Más fuerza"], condicion: ["🔥", "Condición física"], activo: ["🙂", "Mantenerme activo"] };
+// Cada objetivo: dibujo y qué significa, para no elegir a ciegas
+const OBJETIVO_INFO = { masa: ["💪", "Que tus músculos crezcan"], fuerza: ["🏋️", "Levantar cada vez más peso"], condicion: ["🔥", "Aguantar más y cansarte menos"], activo: ["🙂", "Moverte y sentirte bien"] };
+function botonesObjetivo(actual, atributos) {
+  return '<div class="grid2 opciones-grandes">' + OP_OBJETIVO.map(function (o) {
+    return '<button type="button" class="opcion' + (actual === o[0] ? " on" : "") + '" ' + atributos + ' data-b="' + o[0] + '"><span class="ico">' + OBJETIVO_INFO[o[0]][0] + '</span><b>' + o[1] + '</b><span class="muted small">' + OBJETIVO_INFO[o[0]][1] + '</span></button>';
+  }).join("") + '</div>';
+}
+function botonesNivel(actual, atributos) {
+  return '<div class="stack tight">' + OP_EXPERIENCIA.map(function (o) {
+    return '<button type="button" class="opcion fila' + (actual === o[0] ? " on" : "") + '" ' + atributos + ' data-b="' + o[0] + '">' + o[1] + '</button>';
+  }).join("") + '</div>';
+}
 
 function hojaGenerador(reiniciar) {
   const p = estado.perfil;
@@ -2889,12 +2908,8 @@ function hojaGenerador(reiniciar) {
   let h = cabeceraHoja("Generar rutina", "Paso " + pasoGen + " de 3") +
     '<div class="pasos-gen">' + [1, 2, 3].map(function (n) { return '<i class="' + (n <= pasoGen ? "on" : "") + '"></i>'; }).join("") + '</div><div class="stack">';
   if (pasoGen === 1) {
-    h += '<h3>¿Qué quieres conseguir?</h3><div class="grid2 opciones-grandes">' + OP_OBJETIVO.map(function (o) {
-      return '<button class="opcion' + (g.objetivo === o[0] ? " on" : "") + '" data-act="gen-elegir" data-a="objetivo" data-b="' + o[0] + '"><span class="ico">' + OBJETIVO_INFO[o[0]][0] + '</span><b>' + OBJETIVO_INFO[o[0]][1] + '</b></button>';
-    }).join("") + '</div>' +
-      '<h3>¿Cuánta experiencia tienes?</h3><div class="stack tight">' + OP_EXPERIENCIA.map(function (o) {
-      return '<button class="opcion fila' + (g.nivel === o[0] ? " on" : "") + '" data-act="gen-elegir" data-a="nivel" data-b="' + o[0] + '">' + o[1] + '</button>';
-    }).join("") + '</div>';
+    h += '<h3>¿Qué quieres conseguir?</h3>' + botonesObjetivo(g.objetivo, 'data-act="gen-elegir" data-a="objetivo"') +
+      '<h3>¿Cuánta experiencia tienes?</h3>' + botonesNivel(g.nivel, 'data-act="gen-elegir" data-a="nivel"');
   }
   if (pasoGen === 2) {
     h += '<h3>¿Cuántos días a la semana?</h3><div class="chips grandes">' + [2, 3, 4, 5, 6].map(function (n) {
@@ -2926,21 +2941,24 @@ function hojaGenerador(reiniciar) {
 
 function hojaPropuesta() {
   const r = propuesta;
+  if (r.famosa) { hojaFamosa(); return; }
   const obj = objetivoVolumen(r.objetivo, r.nivel);
   const v = volumenSemanal(r);
-  const prob = avisosRutina(r);
+  // Perfil recién creado: solo los días y los ejercicios. Los detalles de series se ven al crear otra rutina
+  const simple = eligiendoRutina && !r.compartida;
+  const prob = simple ? [] : avisosRutina(r);
   let h = cabeceraHoja(r.compartida ? (r.autor ? esc(r.autor) + " te pasa su rutina" : "Te han pasado una rutina") : "Tu nueva rutina", esc(r.nombre)) + '<div class="stack">' +
     ((r.famosa || r.compartida) && cambiosFamosa.length ? '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>' : "") +
     '<div class="card resumen-rutina ' + (prob.length ? "aviso" : "ok") + '"><p class="big-num">' + (prob.length ? "⚠ Casi lista" : "✓ Lista para usar") + '</p>' +
     '<p class="small">' + r.dias.length + ' ' + plural(r.dias.length, "día", "días") + ' · ' + r.dias.reduce(function (t, d) { return t + d.ejercicios.length; }, 0) + ' ejercicios · ~' + Math.round(r.dias.reduce(function (t, d) { return t + duracionDia(d, r.factorDuracion); }, 0) / r.dias.length) + ' min por día</p>' +
-    (prob.length ? '<p class="muted small">' + prob.length + ' ' + plural(prob.length, "cosa", "cosas") + ' que mejorar, abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Todo bien: series, tiempo y descanso entre días.") + '</p>') + '</div>';
+    (prob.length ? '<p class="muted small">' + prob.length + ' ' + plural(prob.length, "cosa", "cosas") + ' que mejorar, abajo. Puedes usarla igual y ajustarla después.</p>' : '<p class="muted small">' + (r.famosa || simple ? "Puedes usarla tal cual y cambiar lo que quieras después." : "Todo bien: series, tiempo y descanso entre días.") + '</p>') + '</div>';
   r.dias.forEach(function (d) {
     const di = r.dias.indexOf(d);
     h += '<div class="card stack tight"><div class="row between"><div><p class="label">' + NOMBRES_DIAS_SEMANA[r.calendario[di]] + '</p><h3>' + esc(d.nombre) + '</h3></div><span class="muted small num">~' + duracionDia(d, r.factorDuracion) + ' min</span></div>';
     for (const o of d.ejercicios) h += '<div class="row between small"><span>' + esc(buscarEj(o.id).nombre) + (sesionesCon(o.id) ? ' <span class="muted">· lo haces</span>' : "") + '</span><span class="muted num" style="white-space:nowrap">' + o.series + ' × ' + o.repMin + '-' + o.repMax + '</span></div>';
     h += '</div>';
   });
-  const pr = prob;
+  const pr = prob, antesDeDetalles = h;
   let tipos = [["duracion", "Duración dentro de tu tiempo"], ["volumen-bajo", "Suficientes series por músculo"], ["volumen-alto", "Sin demasiadas series"], ["recuperacion", "Recuperación entre días"]];
   if (r.famosa) tipos = [["vacio", "Ejercicios en todos los días"]];
   h += '<div class="card stack tight"><h3>Comprobaciones de la rutina completa</h3>';
@@ -2957,10 +2975,11 @@ function hojaPropuesta() {
     const pct = Math.min(100, v[g] / obj * 100);
     h += '<div class="musculo"><span>' + GRUPOS[g] + '</span><div class="bar' + (v[g] < obj * 0.6 ? " fire" : "") + '"><i style="width:' + pct + '%"></i></div><span class="num muted" style="text-align:right">' + Math.round(v[g]) + '</span></div>';
   }
-  h += '<p class="muted small" style="margin-top:6px">Los músculos que solo ayudan cuentan media serie. En los minutos entran las series, los descansos, el calentamiento y cambiar de un ejercicio a otro.</p></div>' +
-    (estado.rutina && confirmar === "usar-propuesta" ? '<p class="small" style="color:var(--warn)"><b>Tu rutina actual «' + esc(estado.rutina.nombre) + '» se sustituirá.</b> Tus entrenos guardados no se borran.</p>' : "") +
+  h += '<p class="muted small" style="margin-top:6px">Los músculos que solo ayudan cuentan media serie. En los minutos entran las series, los descansos, el calentamiento y cambiar de un ejercicio a otro.</p></div>';
+  if (simple) h = antesDeDetalles;
+  h += (estado.rutina && confirmar === "usar-propuesta" ? '<p class="small" style="color:var(--warn)"><b>Tu rutina actual «' + esc(estado.rutina.nombre) + '» se sustituirá.</b> Tus entrenos guardados no se borran.</p>' : "") +
     '<button class="btn" data-act="usar-propuesta">' + (estado.rutina ? (confirmar === "usar-propuesta" ? "Sí, sustituir mi rutina" : "Usar esta rutina") : "Usar esta rutina") + '</button>' +
-    (r.compartida ? '</div>' : r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="abrir-generador">← Cambiar respuestas</button></div>');
+    (r.compartida ? '</div>' : r.famosa ? '<button class="btn-sec full" data-act="abrir-famosas">← Ver otras rutinas famosas</button></div>' : '<button class="btn-sec full" data-act="' + (eligiendoRutina ? 'elegir-rutina">← Volver' : 'abrir-generador">← Cambiar respuestas') + '</button></div>');
   abrirHoja(h);
 }
 
@@ -2994,14 +3013,81 @@ function revisarNovedades() {
 }
 
 // ---------- Rutinas famosas ----------
+// Solo una vez, al crear el perfil: con qué rutina empiezas. La recomendada ya está puesta, por si cierras sin elegir
+let eligiendoRutina = false;
+function hojaElegirRutina() {
+  const p = estado.perfil;
+  const objetivo = OP_OBJETIVO.find(function (o) { return o[0] === p.objetivo; })[1];
+  const op = [["elegir-recomendada", "⭐", "Rutina recomendada", "<span>La app te la hace con lo que has puesto:</span> <span>" + p.dias + plural(p.dias, " día", " días") + "</span> · <span>" + objetivo + "</span>"],
+    ["abrir-famosas", "🏆", "Rutina famosa", "5×5, PPL, torso y pierna… Te digo cuál te va mejor."],
+    ["elegir-crear", "✏️", "Crear mi rutina", "Tú eliges los ejercicios de cada día."]];
+  abrirHoja(cabeceraHoja("¿Con qué rutina empiezas?", "Tu perfil está listo") + '<div class="stack tight">' + op.map(function (o) {
+    return '<button class="accion-grande fila" data-act="' + o[0] + '"><span class="ico">' + o[1] + '</span><span><b>' + o[2] + '</b><span class="muted small" style="display:block">' + o[3] + '</span></span></button>'; }).join("") +
+    '<p class="muted small">Podrás cambiarla cuando quieras en Entrenar.</p></div>');
+}
+let filtroFamosas = "todas";
+const FILTROS_FAMOSAS = [["todas", "Todas"], ["2-3", "2-3 días"], ["4", "4 días"], ["5-6", "5-6 días"], ["casa", "Sin gimnasio"]];
+function textoVeces(k) { return vecesFamosa(k).slice().sort().join(" o ") + " días"; }
+function entraEnFiltro(k) {
+  if (filtroFamosas === "todas") return true;
+  if (filtroFamosas === "casa") return RUTINAS_FAMOSAS[k].lugar === "casa";
+  return vecesFamosa(k).some(function (v) { return filtroFamosas.split("-").some(function (x) { return +x === v; }); });
+}
+// Una foto por ejercicio, del primer día
+function fotosFamosa(k) {
+  return '<div class="fotos-famosa">' + RUTINAS_FAMOSAS[k].plantilla[0].ejercicios.slice(0, 5).map(function (o) {
+    return '<img src="' + fotosDe(o.id)[0] + '" alt="" loading="lazy">'; }).join("") + '</div>';
+}
+function tarjetaFamosa(x, destacada) {
+  const r = RUTINAS_FAMOSAS[x.k], puesta = estado.rutina && estado.rutina.famosa === x.k;
+  return '<button class="card famosa' + (destacada ? " para-ti" : "") + '" data-act="ver-famosa" data-a="' + x.k + '">' +
+    (destacada ? '<p class="label" style="color:var(--accent)">Para ti</p>' : "") +
+    '<div class="row between"><h3>' + esc(r.nombre) + '</h3>' + (puesta ? '<span class="pill keep">La tuya</span>' : "") + '</div>' +
+    '<p class="muted small"><span>' + textoVeces(x.k) + '</span> · <span>~' + r.duracion + ' min</span> · <span>' + r.nivel + '</span></p>' +
+    '<p class="small">' + esc(r.desc) + '</p>' +
+    (destacada ? '<div class="razones">' + x.razones.map(function (t) { return '<span class="small">✓ <span>' + t + '</span></span>'; }).join("") + '</div>' : "") +
+    fotosFamosa(x.k) + '</button>';
+}
 function hojaFamosas() {
-  let h = cabeceraHoja("Rutinas famosas", "Listas para usar") + '<div class="stack"><p class="muted small">Elige una y empieza. Si falta alguna máquina en tu gimnasio, se cambia sola por una parecida.</p>';
-  for (const k in RUTINAS_FAMOSAS) {
-    const r = RUTINAS_FAMOSAS[k];
-    h += '<button class="card famosa" data-act="ver-famosa" data-a="' + k + '"><div class="row between"><h3>' + esc(r.nombre) + '</h3><span class="pill ' + (r.nivel === "principiante" ? "up" : (r.nivel === "avanzado" ? "pr" : "keep")) + '">' + r.nivel + '</span></div>' +
-      '<p class="small">' + esc(r.desc) + '</p><p class="muted small">' + r.dias + ' días · ~' + r.duracion + ' min · ' + r.plantilla.map(function (dd) { return esc(dd.nombre); }).join(" / ") + '</p></button>';
-  }
-  abrirHoja(h + '</div>');
+  const orden = famosasParaTi();
+  const primera = filtroFamosas === "todas" && orden[0].razones.length >= 2 ? orden[0] : null;
+  const resto = orden.filter(function (x) { return x !== primera && entraEnFiltro(x.k); });
+  abrirHoja(cabeceraHoja("Rutinas famosas", "Listas para usar") + '<div class="stack">' +
+    '<div class="chips">' + FILTROS_FAMOSAS.map(function (f) {
+      return '<button class="chip' + (f[0] === filtroFamosas ? " on" : "") + '" data-act="filtro-famosas" data-a="' + f[0] + '">' + f[1] + '</button>'; }).join("") + '</div>' +
+    (primera ? tarjetaFamosa(primera, true) + '<p class="label" style="margin-top:4px">Las demás</p>' : "") +
+    resto.map(function (x) { return tarjetaFamosa(x, false); }).join("") +
+    '<p class="muted small">Si falta alguna máquina en tu gimnasio, se cambia sola por una parecida.</p>' +
+    (eligiendoRutina ? '<button class="btn-txt" data-act="elegir-rutina">← Volver</button>' : "") + '</div>');
+}
+// La ficha de una famosa: qué es, cuántos días, qué se hace cada día y el botón siempre a mano
+function hojaFamosa() {
+  const r = propuesta, k = r.famosa, p = RUTINAS_FAMOSAS[k], n = r.diasSemana, d = r.dias.length, veces = vecesFamosa(k);
+  const min = Math.round(r.dias.reduce(function (t, x) { return t + duracionDia(x, factorDuracion()); }, 0) / d);
+  const puesta = estado.rutina && estado.rutina.famosa === k && estado.rutina.diasSemana === n;
+  let h = cabeceraHoja(esc(r.nombre), "Rutina famosa") + '<div class="stack">' +
+    '<p>' + esc(p.desc) + '</p>' +
+    '<div class="grid3">' + [[n, "días/semana"], ["~" + min, "min por día"], [p.nivel.slice(0, 1).toUpperCase() + p.nivel.slice(1), "nivel"]].map(function (c, i) {
+      return '<div class="card dato-famosa"><p class="' + (i < 2 ? "big-num" : "dato-texto") + '">' + c[0] + '</p><p class="muted small">' + c[1] + '</p></div>'; }).join("") + '</div>';
+  if (veces.length > 1) h += '<div class="stack tight"><p class="label">¿Cuántos días puedes ir?</p><div class="seg">' + veces.slice().sort().map(function (v) {
+    return '<button class="' + (v === n ? "on" : "") + '" data-act="veces-famosa" data-a="' + v + '">' + v + ' días</button>'; }).join("") + '</div>' +
+    (n !== d ? '<p class="muted small">' + (n % d ? 'Los días se van turnando: una semana A-B-A y la siguiente B-A-B.' : 'Das dos vueltas a la semana: cada músculo, dos veces.') + '</p>' : "") + '</div>';
+  if (cambiosFamosa.length) h += '<div class="card" style="border-color:var(--warn)"><p class="small"><b>Adaptada a tu gimnasio:</b> ' + cambiosFamosa.map(esc).join(" · ") + '</p></div>';
+  r.dias.forEach(function (x, i) {
+    h += '<details class="card dia-plegado"' + (i === 0 ? " open" : "") + '><summary><div class="grow"><p class="label"><span>Día ' + (i + 1) + '</span> · <span>~' + duracionDia(x, factorDuracion()) + ' min</span></p><h3>' + esc(x.nombre) + '</h3></div><span class="muted small">' +
+      x.ejercicios.length + plural(x.ejercicios.length, ' ejercicio', ' ejercicios') + '</span><span class="flecha" aria-hidden="true">▾</span></summary><div class="stack tight" style="margin-top:10px">' +
+      x.ejercicios.map(function (o) {
+        return '<div class="row small ej-famosa"><img src="' + fotosDe(o.id)[0] + '" alt="" loading="lazy"><span class="grow">' + esc(buscarEj(o.id).nombre) + '</span><span class="muted num" style="white-space:nowrap">' + o.series + ' × ' + (o.repMin === o.repMax ? o.repMin : o.repMin + '-' + o.repMax) + '</span></div>'; }).join("") + '</div></details>';
+  });
+  const v = volumenSemanal(r), obj = objetivoVolumen(r.objetivo, r.nivel), tope = Math.max.apply(null, GRUPOS_PRINCIPALES.map(function (g) { return v[g] * n / d; }).concat(1));
+  h += '<details class="card dia-plegado"><summary><div class="grow"><h3>Series por semana</h3></div><span class="flecha" aria-hidden="true">▾</span></summary><div style="margin-top:10px">' +
+    GRUPOS_PRINCIPALES.map(function (g) { const s = Math.round(v[g] * n / d);
+      return '<div class="musculo"><span>' + GRUPOS[g] + '</span><div class="bar"><i style="width:' + s / tope * 100 + '%"></i></div><span class="num muted" style="text-align:right">' + s + '</span></div>'; }).join("") +
+    '<p class="muted small" style="margin-top:6px">Los músculos que solo ayudan cuentan media serie.</p></div></details>';
+  const pide = estado.rutina && confirmar === "usar-propuesta";
+  h += '<button class="btn-txt" data-act="abrir-famosas">← Ver otras rutinas</button><div class="pie-famosa">' + (pide ? '<p class="small"><b>Se cambiará por tu rutina actual.</b> Tus entrenos no se borran y podrás volver a la de antes.</p>' : "") +
+    '<button class="btn full" data-act="usar-propuesta"' + (puesta ? " disabled" : "") + '>' + (puesta ? "Ya es tu rutina" : pide ? "Sí, cambiar mi rutina" : "Usar esta rutina") + '</button></div></div>';
+  abrirHoja(h);
 }
 
 // ---------- Cambiar el orden arrastrando ----------
