@@ -497,6 +497,7 @@ const RESPUESTAS_AMISTAD = {
 async function solicitarAmistadNube(nombre) {
   nombre = String(nombre || "").trim().toLowerCase().replace(/^@/, "");
   if (!FORMATO_USUARIO.test(nombre)) return { ok: false, msg: "Escribe su nombre de usuario (3 a 20 letras minúsculas, números, puntos o guiones bajos)." };
+  if (Object.values(bloqueadosNube()).includes(nombre)) return { ok: false, msg: "Tienes bloqueado a este usuario. Desbloquéalo para añadirlo." };
   if (!(await tokenAlDia())) return { ok: false, msg: "Vuelve a iniciar sesión en la nube." };
   const r = await pedirNube("/rest/v1/rpc/solicitar_amistad", "POST", { nombre: nombre });
   if (!r.ok) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
@@ -561,7 +562,24 @@ function ocultarPost(id) {
   socialNube.posts = socialNube.posts.filter(postVisible);
   if (typeof postsAmigo !== "undefined") for (const k in postsAmigo) if (postsAmigo[k]) postsAmigo[k] = postsAmigo[k].filter(postVisible);
 }
-function postVisible(x) { return !(estado && Array.isArray(estado.social.ocultos) && estado.social.ocultos.includes(x.id)); }
+// Bloquear a un usuario: se guarda en tus datos (y en tu copia), así sigue bloqueado en otro móvil
+function bloqueadosNube() { return (estado && estado.social && estado.social.bloqueadosNube) || {}; }
+function estaBloqueado(id) { return Object.prototype.hasOwnProperty.call(bloqueadosNube(), id); }
+async function bloquearNube(id, usuario) {
+  const r = await borrarAmistadNube(id);                     // ya no sois amigos: deja de ver tus datos
+  if (!r.ok) return r;
+  const lista = Object.assign({}, bloqueadosNube()); lista[id] = String(usuario || "?").slice(0, 24);
+  estado.social.bloqueadosNube = lista;
+  socialNube.cargado = false; guardar();
+  return { ok: true };
+}
+function desbloquearNube(id) {
+  const lista = Object.assign({}, bloqueadosNube()); delete lista[id];
+  estado.social.bloqueadosNube = lista; socialNube.cargado = false; guardar();
+}
+// La denuncia de un usuario usa la misma tabla que la de una publicación, pero sin publicación
+async function denunciarUsuarioNube(id, usuario, motivo) { return denunciarNube(null, "Usuario @" + usuario + " (" + id + "): " + motivo); }
+function postVisible(x) { return !estaBloqueado(x.autorId || x.autor) && !(estado && Array.isArray(estado.social.ocultos) && estado.social.ocultos.includes(x.id)); }
 
 // ---------- Datos que vienen de otras personas ----------
 // La app siempre manda datos correctos, pero alguien podría enviarlos a mano con cualquier cosa dentro.
@@ -619,7 +637,7 @@ async function cargarPostsDe(idAmigo) {
 
 async function denunciarNube(id, motivo) {
   if (!(await tokenAlDia())) return { ok: false, msg: "Vuelve a iniciar sesión en la nube." };
-  const r = await pedirNube("/rest/v1/denuncias", "POST", { publicacion: id, motivo: String(motivo).slice(0, 300) }, { "Prefer": "return=minimal" });
+  const r = await pedirNube("/rest/v1/denuncias", "POST", id ? { publicacion: id, motivo: String(motivo).slice(0, 300) } : { motivo: String(motivo).slice(0, 300) }, { "Prefer": "return=minimal" });
   return r.ok ? { ok: true } : { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
 }
 
@@ -648,6 +666,7 @@ async function cargarSocialNube() {
     for (const x of am.datos) {
       const otro = x.de === yo ? x.a : x.de;
       const p = perfilDe(otro);
+      if (estaBloqueado(otro)) continue;
       const item = { id: otro, usuario: p ? p.nombre_usuario : null, perfil: p };
       if (x.aceptada) socialNube.amigos.push(item);
       else if (x.a === yo) socialNube.recibidas.push(item);

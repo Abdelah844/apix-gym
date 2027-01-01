@@ -2232,8 +2232,8 @@ function amigosNubeHtml() {
   if (carga) return h + carga;
   if (socialNube.recibidas.length) {
     h += '<div class="card"><h3>Solicitudes recibidas (' + socialNube.recibidas.length + ')</h3><div class="list">';
-    for (const s of socialNube.recibidas) h += '<div class="item">' + insignia(s.perfil ? s.perfil.rango : null, "sm") + '<div class="grow"><span class="name">\u200E@' + esc(s.usuario || "?") + '</span><span class="muted small">Quiere ser tu amigo</span></div>' +
-      '<button class="btn-sec small" data-act="social-aceptar" data-a="' + esc(s.id) + '">Aceptar</button><button class="btn-txt small" data-act="social-borrar" data-a="' + esc(s.id) + '">Rechazar</button></div>';
+    for (const s of socialNube.recibidas) h += '<div class="item" style="flex-wrap:wrap">' + insignia(s.perfil ? s.perfil.rango : null, "sm") + '<div class="grow"><span class="name">\u200E@' + esc(s.usuario || "?") + '</span><span class="muted small">Quiere ser tu amigo</span></div>' +
+      '<div class="row" style="width:100%;justify-content:flex-end"><button class="btn-sec small" data-act="social-aceptar" data-a="' + esc(s.id) + '">Aceptar</button><button class="btn-txt small" data-act="social-borrar" data-a="' + esc(s.id) + '">Rechazar</button><button class="btn-txt small" style="min-width:44px;justify-content:center" data-act="social-moderar" data-a="' + esc(s.id) + '" data-b="' + esc(s.usuario || "?") + '" aria-label="Denunciar o bloquear">⋯</button></div></div>';
     h += '</div></div>';
   }
   const ranking = rankingAmigos();
@@ -2251,6 +2251,12 @@ function amigosNubeHtml() {
     h += '<div class="card"><h3>Solicitudes enviadas</h3><div class="list">';
     for (const s of socialNube.enviadas) h += '<div class="item"><div class="grow"><span class="name">\u200E@' + esc(s.usuario || "…") + '</span><span class="muted small">Esperando a que acepte</span></div><button class="btn-txt small" data-act="social-borrar" data-a="' + esc(s.id) + '">Cancelar</button></div>';
     h += '</div></div>';
+  }
+  const bloq = bloqueadosNube();
+  if (Object.keys(bloq).length) {
+    h += '<div class="card"><h3>Usuarios bloqueados</h3><div class="list">' + Object.keys(bloq).map(function (id) {
+      return '<div class="item"><div class="grow"><span class="name" data-no-traducir>\u200E@' + esc(bloq[id]) + '</span></div><button class="btn-txt small" data-act="social-desbloquear" data-a="' + esc(id) + '">Desbloquear</button></div>';
+    }).join("") + '</div></div>';
   }
   if (estado.ajustes.privacidad === "privado") h += '<p class="muted small">Tu perfil es privado: nadie puede encontrarte ni ver tus datos. Cámbialo en Ajustes.</p>';
   return h;
@@ -2462,7 +2468,8 @@ function perfilSocialHtml(id) {
   else if (lista === null) h += '<p class="err small">No se han podido cargar. Prueba otra vez más tarde.</p>';
   else if (!lista.length) h += '<p class="muted small">' + (mio ? "Aún no has publicado entrenos. Se publican solos al terminar si tienes activado «Mostrar mis entrenos» en Ajustes." : "Todavía no ha compartido ningún entreno.") + '</p>';
   else h += '<div class="perfil-rejilla">' + lista.map(function (x) { return tarjetaEntreno(x, true); }).join("") + '</div>';
-  if (!mio) h += '<button class="btn-txt small btn-danger" data-act="social-quitar" data-a="' + esc(id) + '">' + (confirmar === "social-quitar" + id ? "¿Seguro?" : "Quitar de amigos") + '</button>';
+  if (!mio) h += '<button class="btn-txt small btn-danger" data-act="social-quitar" data-a="' + esc(id) + '">' + (confirmar === "social-quitar" + id ? "¿Seguro?" : "Quitar de amigos") + '</button>' +
+    '<button class="btn-txt small" data-act="social-moderar" data-a="' + esc(id) + '" data-b="' + esc(usuario) + '">Denunciar o bloquear</button>';
   if (!mio && lista === undefined) cargarPostsDe(id).then(function (r) {
     postsAmigo[id] = r;
     if (tab === "social" && vistaSocial === "perfil" && perfilSocial === id) pintarSocial();
@@ -3554,6 +3561,26 @@ function hojaRevisarOtraApp() {
 }
 
 // ---------- Denunciar una publicación ----------
+// Denunciar o bloquear a una persona (desde su perfil o desde su solicitud de amistad)
+function hojaModerar(id, usuario) {
+  const u = '<b data-no-traducir>\u200E@' + esc(usuario) + '</b>';
+  abrirHoja(cabeceraHoja("Denunciar o bloquear", "Seguridad") + '<div class="stack"><p>' + u + '</p>' +
+    '<div class="card stack tight"><h3>Bloquear</h3><p class="muted small">Dejáis de ser amigos, no verá tus datos y no te llegarán sus solicitudes. No se le avisa.</p>' +
+    '<button class="btn-sec full btn-danger" data-act="social-bloquear" data-a="' + esc(id) + '" data-b="' + esc(usuario) + '">Bloquear usuario</button></div>' +
+    '<div class="card stack tight"><h3>Denunciar</h3><p class="muted small">Cuéntanos qué pasa: un nombre, una foto o unos entrenos que no deberían estar aquí.</p>' +
+    '<button class="btn-sec full" data-act="social-denunciar-usuario" data-a="' + esc(id) + '" data-b="' + esc(usuario) + '">Denunciar usuario</button></div>' +
+    '<a class="muted small" href="privacidad.html#condiciones" target="_blank" rel="noopener">Ver las normas de la comunidad</a></div>');
+}
+function hojaDenunciaUsuario(id, usuario) {
+  let ops = "";
+  for (const k in MOTIVOS_DENUNCIA) ops += '<label class="check"><input type="radio" name="motivo" value="' + k + '">' + MOTIVOS_DENUNCIA[k] + '</label>';
+  abrirHoja(cabeceraHoja("Denunciar usuario", "Moderación") + '<div class="stack"><p><b data-no-traducir>\u200E@' + esc(usuario) + '</b></p><div class="stack tight">' + ops + '</div>' +
+    '<label class="f">Detalles (opcional)<textarea id="denDetalle" maxlength="200"></textarea></label>' +
+    '<label class="check"><input type="checkbox" id="denBloquear" checked>Bloquear también a este usuario</label>' +
+    '<p class="muted small">La denuncia llegará al equipo de Apix Gym para revisarla.</p>' +
+    '<p class="err" id="denError"></p><button class="btn" id="cBoton" data-act="social-enviar-denuncia-usuario" data-a="' + esc(id) + '" data-b="' + esc(usuario) + '">Enviar denuncia</button></div>');
+}
+
 function hojaDenunciaNube(postId) {
   let ops = "";
   for (const k in MOTIVOS_DENUNCIA) ops += '<label class="check"><input type="radio" name="motivo" value="' + k + '">' + MOTIVOS_DENUNCIA[k] + '</label>';
@@ -4251,7 +4278,9 @@ function hojaPoliticaNueva() {
   abrirHoja(cabeceraHoja("Política de privacidad actualizada", "Aviso") + '<div class="stack">' +
     '<p>Hemos actualizado la política de privacidad. Lo más importante:</p>' +
     '<ul class="small" style="padding-left:20px;margin:0">' +
-      '<li>La edad mínima para crear un perfil pasa a ser de 16 años. Si ya usabas la app, no pierdes nada.</li>' +
+      '<li>Hay normas para la parte social y ahora puedes bloquear y denunciar a otros usuarios.</li>' +
+      '<li>Explicamos mejor que, si tienes amigos, tus entrenos se comparten solos con ellos. Puedes apagarlo en Ajustes.</li>' +
+      (versionPrivacidadAceptada() >= 8 ? "" : '<li>La edad mínima para crear un perfil pasa a ser de 16 años. Si ya usabas la app, no pierdes nada.</li>') +
       (versionPrivacidadAceptada() >= 7 ? "" : '<li>Puedes poner una foto de perfil (opcional). Se guarda en la nube y solo la ven tus amigos. Puedes quitarla cuando quieras.</li>') +
     '</ul>' +
     '<p class="muted small">Tus datos se siguen usando igual: solo para que la app funcione.</p>' +
