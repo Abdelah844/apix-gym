@@ -1,7 +1,8 @@
 // =====================================================
 // FOTOS DE PROGRESO
 // Se guardan SOLO en este móvil (IndexedDB, una base de datos del navegador).
-// No se suben a la nube ni van en la copia de seguridad: son privadas.
+// No se suben a la nube: son privadas. Solo salen del móvil si tú las guardas en la galería
+// o las incluyes en la copia de seguridad en archivo.
 // Cada foto: { id, fecha, blob, lado: "frente" o "espalda" }
 // =====================================================
 
@@ -179,4 +180,45 @@ async function pedirBorrarFoto(id) {
   borrarFotoId = null;
   try { await borrarFotoBD(id); toast("Foto borrada", "ok"); } catch (e) { toast("No se ha podido borrar", "error"); }
   pintarFotos();
+}
+
+// ---------- Fotos en la copia de seguridad ----------
+let fotosCopia = null;                // las fotos ya convertidas en texto (null = todavía no)
+let esperaFotos = null;               // termina cuando están preparadas
+
+// La imagen → texto (base64), a trozos para que no se quede corto de memoria
+async function fotoATexto(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let texto = "";
+  for (let i = 0; i < bytes.length; i += 30000) texto += String.fromCharCode.apply(null, bytes.subarray(i, i + 30000));
+  return btoa(texto);
+}
+function textoAFoto(texto) {
+  const letras = atob(texto), bytes = new Uint8Array(letras.length);
+  for (let i = 0; i < letras.length; i++) bytes[i] = letras.charCodeAt(i);
+  return new Blob([bytes], { type: "image/jpeg" });
+}
+// Se preparan al abrir la pantalla de copias: el iPhone solo abre el menú de compartir justo al pulsar el botón
+async function prepararFotosCopia() {
+  fotosCopia = null;
+  const lista = [];
+  for (const f of await listarFotos()) lista.push({ fecha: f.fecha, lado: ladoDeFoto(f), jpg: await fotoATexto(f.blob) });
+  fotosCopia = lista;
+  const zona = $("copiaFotosZona");
+  if (!zona) return;
+  zona.hidden = !lista.length;
+  $("copiaFotosNum").textContent = lista.length;
+}
+// Añade las fotos de una copia a las que ya hay, sin repetir ninguna. Devuelve cuántas ha añadido
+async function restaurarFotos(lista) {
+  const clave = function (fecha, lado, blob) { return fecha + lado + blob.size; };
+  const hay = (await listarFotos()).map(function (f) { return clave(f.fecha, ladoDeFoto(f), f.blob); });
+  let nuevas = 0;
+  for (const f of lista) {
+    const blob = textoAFoto(f.jpg);
+    if (hay.includes(clave(f.fecha, f.lado, blob))) continue;
+    await operacionFotos("readwrite", function (al) { return al.add({ fecha: f.fecha, lado: f.lado, blob: blob }); });
+    nuevas++;
+  }
+  return nuevas;
 }

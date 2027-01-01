@@ -497,6 +497,16 @@ const PRUEBAS = [
     if (ids !== "r1,r2") return "Retos juntos: " + ids;
     return (retoSano(a.social.retos[0]) && !retoSano({ id: "x", tipo: "entrenos", meta: "<img src=x>", inicio: hoy(), fin: hoy() }) && !retoSano({ id: "x", tipo: "nada", meta: 3, inicio: hoy(), fin: hoy() })) || "No separa los retos dañados";
   }],
+  ["Copia", "La copia en archivo lleva las fotos de progreso y las dañadas se descartan", function () {
+    estadoPrueba();
+    const buena = { fecha: "2026-11-14", lado: "espalda", jpg: btoa("foto de prueba") };
+    const r = validarImport(exportarDatos([buena]));
+    if (!r.ok || r.fotos.length !== 1 || r.fotos[0].lado !== "espalda" || atob(r.fotos[0].jpg) !== "foto de prueba") return "No vuelve igual: " + JSON.stringify(r.fotos || r.msg);
+    const mal = validarImport(exportarDatos([buena, null, { fecha: "ayer", lado: "frente", jpg: "AAAA" }, { fecha: "2026-11-14", lado: "frente", jpg: "<img onerror=x>" }, { fecha: "2026-11-14", lado: "arriba", jpg: "AAAA" }]));
+    if (!mal.ok || mal.fotos.length !== 1) return "Deja pasar fotos dañadas: " + (mal.fotos || []).length;
+    const sin = validarImport(exportarDatos());
+    return (sin.ok && sin.fotos.length === 0 && exportarDatos().indexOf('"fotos"') < 0) || "Una copia sin fotos debe seguir valiendo";
+  }],
   ["Retos", "La mejora de un reto se calcula con datos reales", function () {
     estadoPrueba();
     sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]]]);

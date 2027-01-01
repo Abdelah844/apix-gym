@@ -4050,4 +4050,11 @@ TRADUCCIONES.ary = {
 "✓ Fotos descargadas": "✓ التصاور تيليشارجاو",
 "No se ha podido cambiar": "ما قدرش يتبدل",
 "Mueve la barra para ver el cambio": "حرك الشريط باش تشوف التغيير",
+"Incluir mis fotos de progreso": "زيد التصاور ديال التقدم",
+"Tus fotos no están en la nube.": "التصاور ديالك ماشي فالسحابة.",
+"El archivo las llevará dentro: guárdalo en un sitio privado.": "الملف غادي تكون فيه: سجلو فبلاصة خاصة.",
+"{n} foto": "{n} تصويرة",
+"{n} fotos": "{n} تصاور",
+"Tus fotos de progreso también están.": "حتى تصاور التقدم ديالك رجعو.",
+"Las fotos no se han podido guardar: no borres el archivo.": "التصاور ما قدروش يتسجلو: ما تمسحش الملف.",
 };

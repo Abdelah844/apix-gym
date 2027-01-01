@@ -3355,8 +3355,11 @@ function leerCorreccion() {
 }
 
 // ---------- Importar ----------
+let textoCopia = "";          // el archivo elegido. No se pone en la casilla: con fotos ocupa demasiado
 function hojaImportar() {
+  textoCopia = "";
   abrirHoja(cabeceraHoja("Restaurar copia", "Tus datos") + '<div class="stack"><p class="muted">Elige el archivo de copia (.json) o pega su texto. Sustituirá todos los datos de este móvil.</p>' +
+    '<p class="small" id="importResumen" hidden></p>' +
     '<label class="btn-sec full" style="text-align:center;cursor:pointer">📂 Elegir archivo de copia<input type="file" id="importArchivo" accept=".json,application/json,text/plain" hidden></label>' +
     '<textarea id="importTxt" style="min-height:200px;font-family:ui-monospace,monospace;font-size:.75rem" placeholder="{ ... }"></textarea>' +
     '<p class="err" id="importError"></p><button class="btn" data-act="importar">' + (confirmar === "importar" ? "Pulsa otra vez para sustituir tus datos" : "Importar") + '</button></div>');
@@ -3765,6 +3768,8 @@ function hojaAjustes(seccion) {
     h = cabeza("Exportar e importar datos") + '<div class="stack" data-ajustes>' +
       '<div class="card stack tight copia-ajustes"><h3>💾 Copia de seguridad</h3>' +
         '<p class="small">' + (diasCopia === null ? "<b>Aún no tienes ninguna copia.</b>" : "Última copia: <b>" + fechaBonita(a.ultimaCopia) + "</b> (hace " + diasCopia + " " + plural(diasCopia, "día", "días") + ").") + (conectado() ? ' Tus entrenos ya se guardan en la nube; esta copia es un extra por si acaso.' : ' Tus entrenos solo están en este móvil: si borras la app, se pierden.') + '</p>' +
+        '<div id="copiaFotosZona" class="stack tight" hidden><label class="check"><input type="checkbox" id="copiaFotos" checked><span><span>Incluir mis fotos de progreso</span> (<span id="copiaFotosNum"></span>)</span></label>' +
+          '<p class="muted small">Tus fotos no están en la nube. El archivo las llevará dentro: guárdalo en un sitio privado.</p></div>' +
         '<button class="btn full" data-act="hacer-copia">Hacer copia ahora</button>' +
         '<p class="muted small">Se crea un archivo. En el iPhone, elige «Guardar en Archivos», Drive o mándatelo por correo.</p>' +
         '<button class="btn-sec full" data-act="abrir-importar">Restaurar una copia</button>' +
@@ -3893,6 +3898,7 @@ function hojaAjustes(seccion) {
   }
   abrirHoja(h);
   pintarVersion();
+  if (seccionAjustes === "datos") esperaFotos = prepararFotosCopia().catch(function () { fotosCopia = []; });
 }
 
 // Escribe la versión al final de Ajustes: sirve para saber cuál tiene alguien cuando algo falla

@@ -1226,13 +1226,19 @@ const ACCIONES = {
     otraApp = null; cerrarHoja(); tab = "inicio"; pintar();
     mensaje("¡Entrenos importados!", r.sesiones.length === 1 ? "Se ha traído 1 entreno. Tus rangos, récords y racha ya lo tienen en cuenta." : "Se han traído " + r.sesiones.length + " entrenos. Tus rangos, récords y racha ya los tienen en cuenta.");
   },
-  "importar": function () {
-    const r = validarImport($("importTxt").value);
+  "importar": async function () {
+    const r = validarImport(textoCopia || $("importTxt").value);
     if (!r.ok) { $("importError").textContent = r.msg; return; }
     if (!pideConfirmar("importar", function () { $("hojaContenido").querySelector('[data-act="importar"]').textContent = "Pulsa otra vez para sustituir tus datos"; })) return;
     guardarRescate(estado, "sustituido");
     estado = r.datos; recalcularHistorial(); guardar(); cerrarHoja(); tab = "inicio"; pintar();
-    mensaje("Datos importados", estado.sesiones.length === 1 ? "Se ha importado 1 entreno." : "Se han importado " + estado.sesiones.length + " entrenos.");
+    textoCopia = "";
+    let fotos = "";
+    if (r.fotos.length) {
+      try { await restaurarFotos(r.fotos); fotos = " Tus fotos de progreso también están."; }
+      catch (e) { fotos = " Las fotos no se han podido guardar: no borres el archivo."; }
+    }
+    mensaje("Datos importados", (estado.sesiones.length === 1 ? "Se ha importado 1 entreno." : "Se han importado " + estado.sesiones.length + " entrenos.") + fotos);
   },
   "editar-sesion": function (id) { hojaEditarSesion(id); },
   "corr-tiempo": function (min) { leerCorreccion(); correccion.duracion = Math.min(600, Math.max(5, (correccion.duracion || 0) + Number(min))); pintarCorreccion(); },
@@ -1628,7 +1634,17 @@ document.addEventListener("change", function (ev) {
   if (d.cambio === "ej-grafica") { ejGrafica = t.value; diaTocado = ""; hojaEvolucion(); }
   if (t.id === "importArchivo" && t.files && t.files[0]) {
     const lector = new FileReader();
-    lector.onload = function () { $("importTxt").value = lector.result; toast("Archivo cargado. Pulsa «Importar» para restaurar."); };
+    lector.onload = function () {
+      const r = validarImport(lector.result), p = $("importResumen");
+      textoCopia = lector.result;
+      $("importTxt").value = ""; $("importTxt").hidden = true;
+      $("importError").textContent = r.ok ? "" : r.msg;
+      p.hidden = !r.ok;
+      if (!r.ok) return;
+      const n = r.datos.sesiones.length, f = r.fotos.length;
+      p.innerHTML = '✓ <span>' + n + " " + plural(n, "entreno", "entrenos") + '</span>' + (f ? ' · <span>' + f + " " + plural(f, "foto", "fotos") + '</span>' : "");
+      toast("Archivo cargado. Pulsa «Importar» para restaurar.");
+    };
     lector.readAsText(t.files[0]);
   }
   if (t.id === "otraAppArchivo" && t.files && t.files[0]) {
@@ -1857,9 +1873,11 @@ function registrarServiceWorker() {
 
 // Copia de seguridad en un archivo. En el móvil se abre el menú de compartir (Archivos, Drive, correo…);
 // si no se puede, se descarga el archivo.
-function hacerCopia() {
+async function hacerCopia() {
   const nombre = "apix-gym-copia-" + hoy() + ".json";
-  const texto = exportarDatos();
+  if (fotosCopia === null && esperaFotos) await esperaFotos;       // si pulsas antes de que estén listas, se espera
+  const conFotos = $("copiaFotos") && $("copiaFotos").checked && !$("copiaFotosZona").hidden;
+  const texto = exportarDatos(conFotos ? fotosCopia : []);
   const marcar = function () { estado.ajustes.ultimaCopia = hoy(); estado.ajustes.copiaPospuesta = ""; guardar(); pintar(); };
   let archivo = null;
   try { archivo = new File([texto], nombre, { type: "application/json" }); } catch (e) { }

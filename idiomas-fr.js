@@ -4050,4 +4050,11 @@ TRADUCCIONES.fr = {
 "✓ Fotos descargadas": "✓ Photos téléchargées",
 "No se ha podido cambiar": "Impossible de changer",
 "Mueve la barra para ver el cambio": "Déplace la barre pour voir le changement",
+"Incluir mis fotos de progreso": "Inclure mes photos de progression",
+"Tus fotos no están en la nube.": "Tes photos ne sont pas dans le cloud.",
+"El archivo las llevará dentro: guárdalo en un sitio privado.": "Le fichier les contiendra : garde-le dans un endroit privé.",
+"{n} foto": "{n} photo",
+"{n} fotos": "{n} photos",
+"Tus fotos de progreso también están.": "Tes photos de progression sont là aussi.",
+"Las fotos no se han podido guardar: no borres el archivo.": "Impossible d’enregistrer les photos : ne supprime pas le fichier.",
 };

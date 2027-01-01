@@ -4050,4 +4050,11 @@ TRADUCCIONES.en = {
 "✓ Fotos descargadas": "✓ Photos downloaded",
 "No se ha podido cambiar": "Couldn’t change it",
 "Mueve la barra para ver el cambio": "Move the bar to see the change",
+"Incluir mis fotos de progreso": "Include my progress photos",
+"Tus fotos no están en la nube.": "Your photos aren’t in the cloud.",
+"El archivo las llevará dentro: guárdalo en un sitio privado.": "The file will contain them: keep it somewhere private.",
+"{n} foto": "{n} photo",
+"{n} fotos": "{n} photos",
+"Tus fotos de progreso también están.": "Your progress photos are back too.",
+"Las fotos no se han podido guardar: no borres el archivo.": "The photos couldn’t be saved: don’t delete the file.",
 };

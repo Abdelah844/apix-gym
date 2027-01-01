@@ -437,8 +437,19 @@ function validarEsquema(d) {
 }
 
 // ---------- Exportar e importar (con versión) ----------
-function exportarDatos() {
-  return JSON.stringify({ formato: "apex-gym", version: VERSION_DATOS, exportado: new Date().toISOString(), datos: estado }, null, 1);
+// fotos (opcional): las de progreso, [{ fecha, lado, jpg }] con la imagen escrita como texto (base64)
+function exportarDatos(fotos) {
+  const copia = { formato: "apex-gym", version: VERSION_DATOS, exportado: new Date().toISOString(), datos: estado };
+  if (fotos && fotos.length) copia.fotos = fotos;
+  return JSON.stringify(copia, null, 1);
+}
+// Las fotos de una copia que están bien. Las dañadas se quedan fuera, pero la copia sigue valiendo
+function fotosSanas(lista) {
+  if (!Array.isArray(lista)) return [];
+  return lista.filter(function (f) {
+    return f && /^\d{4}-\d{2}-\d{2}$/.test(f.fecha) && (f.lado === "frente" || f.lado === "espalda") &&
+      typeof f.jpg === "string" && f.jpg.length < 4000000 && /^[A-Za-z0-9+/]+=*$/.test(f.jpg);
+  });
 }
 
 // Si la copia está tan estropeada que no se puede ni revisar, se avisa en vez de quedarse parada
@@ -446,10 +457,11 @@ function validarImport(texto) {
   try { return revisarImport(texto); } catch (e) { return { ok: false, msg: "La copia está dañada y no se puede usar. Tus datos siguen como estaban." }; }
 }
 function revisarImport(texto) {
-  let d;
+  let d, fotos = [];
   try { d = JSON.parse(texto); } catch (e) { return { ok: false, msg: "El texto no es un JSON válido." }; }
   if (d && d.formato === "apex-gym") {
     if (typeof d.version !== "number" || d.version > VERSION_DATOS) return { ok: false, msg: "La copia es de una versión más nueva de la app." };
+    fotos = fotosSanas(d.fotos);
     d = d.datos;
   }
   if (!datosValidos(d)) return { ok: false, msg: "Faltan el perfil o el historial de sesiones." };
@@ -457,7 +469,7 @@ function revisarImport(texto) {
   const errores = validarEsquema(d);
   if (errores.length) return { ok: false, msg: errores[0] + (errores.length > 1 ? " (y " + (errores.length - 1) + (errores.length === 2 ? " problema más)" : " problemas más)") : "") };
   d.activa = null;
-  return { ok: true, datos: d };
+  return { ok: true, datos: d, fotos: fotos };
 }
 
 // ---------- Gráficas ----------
