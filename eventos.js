@@ -366,11 +366,13 @@ const ACCIONES = {
   },
   "editar-dia": function (i) { confirmar = ""; hojaEditarDia(parseInt(i)); },
   "anadir-dia": function () {
+    if (!cabeOtroDia()) { toast(AVISO_7_DIAS); return; }
     estado.rutina.dias.push({ nombre: "Día " + (estado.rutina.dias.length + 1), ejercicios: [] });
     cuadrarCalendario(estado.rutina);
     guardar(); hojaEditarDia(estado.rutina.dias.length - 1);
   },
   "anadir-dia-postura": function () {
+    if (!cabeOtroDia()) { toast(AVISO_7_DIAS); return; }
     estado.rutina.dias.push(diaPostura());
     cuadrarCalendario(estado.rutina);
     guardar(); pintar(); hojaEditarDia(estado.rutina.dias.length - 1);
@@ -453,7 +455,7 @@ const ACCIONES = {
   "dia-sustituir": function (i, k) { hojaBiblioteca("sust-dia:" + i + ":" + k, estado.rutina.dias[i].ejercicios[k].id); },
   "dia-anadir": function (i) { hojaBiblioteca("dia:" + i); },
   "dia-duplicar": function (i) {
-    duplicarDiaRutina(parseInt(i));
+    if (!duplicarDiaRutina(parseInt(i))) { toast(AVISO_7_DIAS); return; }
     cuadrarCalendario(estado.rutina);
     guardar(); hojaEditarDia(parseInt(i) + 1);
   },
@@ -745,6 +747,7 @@ const ACCIONES = {
   },
   "guia-series": function () { mostrarGuia(0); },
   "guia-siguiente": function () {
+    if (!pasosGuia().length) { ocultarGuia(); return; }
     if (pasoGuia >= pasosGuia().length - 1) { estado.ajustes.guiaSeriesVista = true; guardar(); mostrarGuia(-1); toast("¡Listo! Ya sabes registrar tus series 💪", "ok"); return; }
     mostrarGuia(pasoGuia + 1);
   },
@@ -1008,7 +1011,7 @@ const ACCIONES = {
   "social-recargar": async function () { socialNube.error = ""; socialNube.cargado = false; pintarSocial(); },
   "social-solicitar": async function () {
     const r = await solicitarAmistadNube($("nombreAmigo").value);
-    if (!r.ok) { $("amigoError").textContent = r.msg; return; }
+    if (!r.ok) { ponError("amigoError", r.msg); return; }
     toast(r.msg, "ok"); await cargarSocialNube(); pintarSocial();
   },
   "social-invitar": function () {
@@ -1070,11 +1073,11 @@ const ACCIONES = {
   "social-denunciar": function (id) { hojaDenunciaNube(id); },
   "social-enviar-denuncia": async function (id) {
     const marcado = document.querySelector('input[name="motivo"]:checked');
-    if (!marcado) { $("denError").textContent = "Elige un motivo."; return; }
+    if (!marcado) { ponError("denError", "Elige un motivo."); return; }
     const motivo = MOTIVOS_DENUNCIA[marcado.value] + ($("denDetalle").value.trim() ? ": " + $("denDetalle").value.trim() : "");
     const r = await denunciarNube(id, motivo);
-    if (!r.ok) { $("denError").textContent = r.msg; return; }
-    socialNube.posts = socialNube.posts.filter(function (x) { return x.id !== id; });    // se oculta para ti
+    if (!r.ok) { ponError("denError", r.msg); return; }
+    ocultarPost(id); guardar();                                  // se oculta para ti, también la próxima vez
     cerrarHoja(); toast("✓ Denuncia enviada. Gracias.", "ok"); pintarSocial();
   },
   "like": function (id) {
@@ -1098,7 +1101,7 @@ const ACCIONES = {
   "enviar-denuncia": function (id) {
     const marcado = document.querySelector('input[name="motivo"]:checked');
     const r = denunciar(id, marcado ? marcado.value : "", $("denDetalle").value);
-    if (!r.ok) { $("denError").textContent = r.msg; return; }
+    if (!r.ok) { ponError("denError", r.msg); return; }
     guardar(); cerrarHoja(); pintarSocial();
   },
   "publicar-ultimo": function () {
@@ -1204,7 +1207,7 @@ const ACCIONES = {
     // Con cuenta en la nube, el usuario es único: se comprueba antes de cambiarlo
     if (conectado() && p.usuario !== estado.perfil.usuario) {
       const u = await ponerUsuarioNube(p.usuario);
-      if (!u.ok) { $("fError").textContent = u.msg; $("fError").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (!u.ok) { if (!$("fError")) return; $("fError").textContent = u.msg; $("fError").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     }
     if (p.peso !== estado.perfil.peso) {
       estado.pesoCorporal = estado.pesoCorporal.filter(function (x) { return x.fecha !== hoy(); });
@@ -1307,7 +1310,7 @@ const ACCIONES = {
   },
   "importar": async function () {
     const r = validarImport(textoCopia || $("importTxt").value);
-    if (!r.ok) { $("importError").textContent = r.msg; return; }
+    if (!r.ok) { ponError("importError", r.msg); return; }
     if (!pideConfirmar("importar", function () { $("hojaContenido").querySelector('[data-act="importar"]').textContent = "Pulsa otra vez para sustituir tus datos"; })) return;
     guardarRescate(estado, "sustituido");
     estado = r.datos; recalcularHistorial(); guardar(); cerrarHoja(); tab = "inicio"; pintar();
@@ -1510,6 +1513,7 @@ const ACCIONES = {
     const avisar = nuevaPorCodigo; nuevaPorCodigo = false;
     await sincronizarYAvisar(avisar);
   },
+  "enlace-entrar": async function () { if (vueltaEnEspera) { cerrarHoja(); await entrarConEnlace(); } },
   "nube-sync": function () { sincronizarYAvisar(true); },
   "nube-salir": async function () {
     await salirNube();
@@ -1530,7 +1534,7 @@ const ACCIONES = {
     copiaEnEspera = null; cerrarHoja();
     if (!r.ok) { mensaje("No se han podido juntar", r.msg); return; }
     pintar();
-    const s = await subirCopiaNube();
+    const s = await subirElegidoNube();
     if (s.ok) toast("✓ Juntados: " + estado.sesiones.length + " " + plural(estado.sesiones.length, "entreno", "entrenos"), "ok"); else mensaje("No se ha podido subir", s.msg);
   },
   "usar-rescate": function () {
@@ -1546,7 +1550,7 @@ const ACCIONES = {
     if (copiaEnEspera && datosValidos(copiaEnEspera.datos)) guardarRescate(copiaEnEspera.datos, "sustituido");      // lo que se va a pisar
     copiaEnEspera = null; cerrarHoja();
     toast("Subiendo los datos de este móvil…");
-    const r = await subirCopiaNube();
+    const r = await subirElegidoNube();
     if (r.ok) toast("✓ Guardado en la nube", "ok"); else mensaje("No se ha podido subir", r.msg);
   }
 };
@@ -1588,7 +1592,9 @@ function revisarCuenta(email, pass, nueva) {
   if (!pass) return "Escribe tu contraseña.";
   return "";
 }
-function errorCuenta(texto) { const e = $("cError"); if (e) e.textContent = texto; }
+function errorCuenta(texto) { ponError("cError", texto); }
+// Si mientras contestaba internet has cambiado de pantalla, el hueco del error ya no existe
+function ponError(id, texto) { const e = $(id); if (e) e.textContent = texto; }
 // Mientras se espera a internet, el botón se desactiva para no pulsarlo dos veces
 function ocupado(si, texto) { const b = $("cBoton"); if (b) { b.disabled = si; b.textContent = texto; } }
 
@@ -1627,9 +1633,23 @@ async function procesarVueltaCorreo() {
     pantallaVueltaCorreo("✓ Correo confirmado", "Tu cuenta ya está activada. Vuelve a la app Apix Gym e inicia sesión con tu correo y contraseña. Ya puedes cerrar esta pestaña.");
     return true;
   }
-  guardarSesionNube({ access_token: v.access_token, refresh_token: v.refresh_token, expires_in: v.expires_in });
-  const u = await datosUsuarioNube();
-  if (u) { nube.email = u.email; nube.id = u.id; guardarNube(); }
+  // Si en este móvil ya hay datos u otra cuenta, no se cambia sin preguntar: el enlace podría ser de otra persona
+  const u = await datosUsuarioNube(v.access_token);
+  if (!u) { mensaje("Enlace no válido", "El enlace ha caducado o ya se usó, o no hay conexión. Vuelve a pedirlo."); return true; }
+  vueltaEnEspera = { v: v, u: u };
+  if ((estado || nube) && !mismaCuenta(u.id)) { hojaEnlaceCuenta(u.email); return true; }
+  return entrarConEnlace();
+}
+let vueltaEnEspera = null;     // sesión que trae un enlace del correo, mientras el usuario decide si entra
+function hojaEnlaceCuenta(email) {
+  abrirHoja(cabeceraHoja("¿Entrar con esta cuenta?", "Enlace del correo") + '<div class="stack"><p><span>Este enlace es de la cuenta</span> <b data-no-traducir>' + esc(email) + '</b></p>' +
+    '<p class="muted small">Si no es tu correo, no entres: tus datos se guardarían en la cuenta de otra persona.</p>' +
+    '<button class="btn" data-act="enlace-entrar">Sí, es mi cuenta</button><button class="btn-sec" data-act="cerrar-hoja">No, dejarlo como está</button></div>');
+}
+async function entrarConEnlace() {
+  const v = vueltaEnEspera.v, u = vueltaEnEspera.u;
+  vueltaEnEspera = null;
+  guardarSesionNube({ access_token: v.access_token, refresh_token: v.refresh_token, expires_in: v.expires_in, user: u });
   if (v.tipo === "recovery") { hojaCuenta("nueva", "Escribe tu nueva contraseña."); return true; }
   toast("✓ Cuenta activada", "ok");
   await sincronizarYAvisar(true);
@@ -1717,7 +1737,7 @@ document.addEventListener("change", function (ev) {
       const r = validarImport(lector.result), p = $("importResumen");
       textoCopia = lector.result;
       $("importTxt").value = ""; $("importTxt").hidden = true;
-      $("importError").textContent = r.ok ? "" : r.msg;
+      ponError("importError", r.ok ? "" : r.msg);
       p.hidden = !r.ok;
       if (!r.ok) return;
       const n = r.datos.sesiones.length, f = r.fotos.length;
@@ -1942,10 +1962,14 @@ function registrarServiceWorker() {
     reg.update();                                                     // busca versión nueva al abrir
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update(); });
   }).catch(function () { /* si falla, la app sigue funcionando con internet */ });
-  // Cuando la versión nueva toma el control, recarga una vez (si no estás a mitad de escribir algo)
+  // Cuando la versión nueva toma el control, recarga una vez. No se recarga:
+  //  - la primera vez que se abre la app (ya es la última versión; si no, se perdería el registro a medio rellenar)
+  //  - si estás escribiendo, con una ventana abierta o en el formulario de registro: se verá al volver a abrir la app
+  const primeraVez = !navigator.serviceWorker.controller;
   let recargado = false;
   navigator.serviceWorker.addEventListener("controllerchange", function () {
-    if (recargado || !$("hoja").hidden) return;
+    const el = document.activeElement, escribiendo = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if (recargado || primeraVez || escribiendo || $("fNombre") || !$("hoja").hidden) return;
     recargado = true; location.reload();
   });
 }

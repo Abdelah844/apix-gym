@@ -4190,5 +4190,16 @@ TRADUCCIONES.en = {
 "Me lo guardo. Te lo recordaré algún día antes de entrenar.": "I'll keep it. I'll remind you some day before training.",
 "No te vamos a fallar: ni yo, ni tú.": "We won't let you down: not me, not you.",
 "Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "I'll remind you some day before training. And when you deliver, too.",
-"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "We made a deal today: we won't let you down. 💜"
+"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "We made a deal today: we won't let you down. 💜",
+"No se ha podido enviar el correo con el código. Inténtalo dentro de unos minutos.": "We couldn't send the email with the code. Try again in a few minutes.",
+"El enlace ha caducado o ya se usó, o no hay conexión. Vuelve a pedirlo.": "The link has expired or was already used, or there's no connection. Request it again.",
+"¿Entrar con esta cuenta?": "Sign in with this account?",
+"Enlace del correo": "Email link",
+"Este enlace es de la cuenta": "This link belongs to the account",
+"Si no es tu correo, no entres: tus datos se guardarían en la cuenta de otra persona.": "If it isn't your email, don't sign in: your data would be saved in someone else's account.",
+"Sí, es mi cuenta": "Yes, it's my account",
+"No, dejarlo como está": "No, leave it as it is",
+"Tu rutina ya tiene {n} días. Elimina uno para añadir otro.": "Your routine already has {n} days. Delete one to add another.",
+"¡Calentamiento hecho!": "Warm-up done!",
+"Ahora, a por las series de verdad.": "Now for the real sets.",
 };

@@ -119,6 +119,9 @@ function leerFechaOtraApp(t) {
   return null;
 }
 
+// ¿Existe ese día y no está en el futuro? (un entreno de 2028 estropearía la racha)
+function fechaReal(f) { return aTexto(new Date(f + "T12:00:00")) === f && f <= hoy() && f >= "1990"; }
+
 // Duración de Strong: "1h 5m", "45m" o segundos → minutos
 function leerDuracion(t) {
   t = String(t || "").trim();
@@ -170,7 +173,7 @@ function leerOtraApp(texto) {
     const f = filas[i];
     const cuando = leerFechaOtraApp(f[c.inicio]);
     const nombreEj = (f[c.ejercicio] || "").trim();
-    if (!cuando || !nombreEj) continue;
+    if (!cuando || !nombreEj || !fechaReal(cuando.fecha)) continue;
     const tipo = String(f[c.tipo] || "").trim().toLowerCase();
     // Calentamientos y temporizadores de descanso no son series de trabajo
     if (tipo === "warmup" || tipo === "w" || tipo.indexOf("rest") === 0) continue;

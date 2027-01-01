@@ -35,6 +35,8 @@ function guardarNube() {
   } catch (e) { }
 }
 function conectado() { return !!(nube && nube.token); }
+// Mientras el servidor contesta se puede cerrar sesión o entrar con otra cuenta: entonces esa respuesta ya no vale
+function mismaCuenta(id) { return !!nube && nube.id === id; }
 
 // ---------- Traducir los errores de Supabase a frases claras ----------
 function mensajeErrorNube(datos, status) {
@@ -59,20 +61,21 @@ async function pedirNube(ruta, metodo, cuerpo, extras, sinSesion) {
   const cabeceras = { "apikey": NUBE_CLAVE, "Content-Type": "application/json" };
   if (!sinSesion && nube && nube.token) cabeceras["Authorization"] = "Bearer " + nube.token;
   if (extras) for (const k in extras) cabeceras[k] = extras[k];
-  let r;
   // Con mala cobertura, una petición se puede quedar colgada minutos y bloquear las siguientes:
   // se corta y cuenta como «sin conexión». Si envía datos (la copia puede pesar 1 MB) se le da más tiempo.
   const control = new AbortController();
   const tCorte = setTimeout(function () { control.abort(); }, cuerpo ? 60000 : 20000);
+  let r, texto;
   try {
     r = await fetch(NUBE_URL + ruta, { method: metodo || "GET", headers: cabeceras, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: control.signal });
+    texto = await r.text();                            // el corte también vale si la respuesta se queda a medias
   } catch (e) {
     return { ok: false, status: 0, datos: null };
   } finally {
     clearTimeout(tCorte);
   }
   let datos = null;
-  try { const texto = await r.text(); datos = texto ? JSON.parse(texto) : null; } catch (e) { }
+  try { datos = texto ? JSON.parse(texto) : null; } catch (e) { }
   return { ok: r.ok, status: r.status, datos: datos };
 }
 
@@ -106,7 +109,9 @@ function tokenAlDia() {
 }
 
 async function renovarSesion() {
+  const yo = nube.id;
   const r = await pedirNube("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: nube.refresco }, null, true);
+  if (!mismaCuenta(yo)) return false;
   if (r.ok && r.datos && r.datos.access_token) {
     const pendiente = nube.pendiente;                  // renovar la sesión no es cambiar datos: se deja como estaba
     guardarSesionNube(r.datos);
@@ -132,8 +137,12 @@ async function usuarioLibreNube(nombre) {
 async function crearCuentaNube(email, contrasena, usuario) {
   const r = await pedirNube("/auth/v1/signup?redirect_to=" + encodeURIComponent(URL_APP), "POST",
     { email: email, password: contrasena, data: { usuario: usuario } }, null, true);
+  const error = String((r.datos && (r.datos.msg || r.datos.message)) || "").toLowerCase();
   // Si justo otra persona ha cogido el nombre, la base de datos rechaza la cuenta
-  if (!r.ok && r.status === 500) return { ok: false, msg: "Ese nombre de usuario ya está cogido. Prueba con otro." };
+  if (!r.ok && error.indexOf("database error saving") >= 0) return { ok: false, msg: "Ese nombre de usuario ya está cogido. Prueba con otro." };
+  if (!r.ok && error.indexOf("sending") >= 0) return { ok: false, msg: "No se ha podido enviar el correo con el código. Inténtalo dentro de unos minutos." };
+  // Con un correo que ya tiene cuenta, Supabase no da error ni envía nada: contesta con la lista «identities» vacía
+  if (r.ok && r.datos && Array.isArray(r.datos.identities) && !r.datos.identities.length) return { ok: false, msg: "Ya existe una cuenta con ese correo. Pulsa «Iniciar sesión»." };
   if (!r.ok) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
   if (r.datos && r.datos.access_token) { guardarSesionNube(r.datos); return { ok: true }; }
   return { ok: true, confirmar: true };                // Supabase pide confirmar el correo antes de entrar
@@ -222,6 +231,7 @@ async function borrarCuentaNube() {
   if (!(await tokenAlDia())) return { ok: false, msg: "Para borrar la cuenta de la nube, vuelve a iniciar sesión." };
   const r = await pedirNube("/rest/v1/rpc/borrar_mi_cuenta", "POST", {});
   if (!r.ok) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
+  clearTimeout(tSubida);
   nube = null; guardarNube();
   return { ok: true };
 }
@@ -234,6 +244,8 @@ async function leerCopiaNube() {
 }
 
 async function subirCopiaNube() {
+  const yo = nube ? nube.id : "";
+  if (!(await tokenAlDia()) || !mismaCuenta(yo)) return { ok: false, msg: nube && nube.ultimoError ? nube.ultimoError : "Sin conexión a internet." };
   const ahora = new Date().toISOString();
   // Se apunta antes de enviar: si sales de la app y se pierde la respuesta, al volver sabremos
   // que la copia de la nube es la nuestra y no preguntaremos «¿Qué datos usamos?»
@@ -242,6 +254,7 @@ async function subirCopiaNube() {
   const r = await pedirNube("/rest/v1/copias?on_conflict=usuario&select=actualizado", "POST",
     { usuario: nube.id, datos: estado, version: VERSION_DATOS, actualizado: ahora },
     { "Prefer": "resolution=merge-duplicates,return=representation" });
+  if (!mismaCuenta(yo)) return { ok: false, msg: "No has iniciado sesión." };
   if (!r.ok) return { ok: false, msg: mensajeErrorNube(r.datos, r.status) };
   nube.ultimaSync = (r.datos && r.datos[0] && r.datos[0].actualizado) || ahora;
   // Si cambiaste algo mientras se subía, esa copia ya no tiene lo último: sigue pendiente
@@ -305,17 +318,19 @@ async function sincronizarNube() {
   if (!conectado()) return { ok: false, msg: "No has iniciado sesión." };
   if (nubeOcupada) { otraVezNube = true; return { ok: true, hecho: "nada" }; }
   nubeOcupada = true;
+  const yo = nube.id;
   let salioBien = false;
   try {
     if (!(await tokenAlDia())) return { ok: false, msg: nube && nube.ultimoError ? nube.ultimoError : "Sin conexión a internet." };
     const leida = await leerCopiaNube();
+    if (!mismaCuenta(yo)) return { ok: false, msg: "No has iniciado sesión." };
     if (!leida.ok) { nube.ultimoError = leida.msg; guardarNube(); return { ok: false, msg: leida.msg }; }
     const hayLocal = !!(estado && estado.perfil && estado.modo !== "demo");
     let que = revisarBajada(decidirSync(hayLocal, leida.copia, nube), leida.copia);
     if (que === "bajar" && estado && estado.activa) que = "nada";      // nunca cambiamos los datos en mitad de un entreno
     if (que === "subir") {
       const s = await subirCopiaNube();
-      if (!s.ok) { nube.ultimoError = s.msg; guardarNube(); return { ok: false, msg: s.msg }; }
+      if (!s.ok) { if (mismaCuenta(yo)) { nube.ultimoError = s.msg; guardarNube(); } return { ok: false, msg: s.msg }; }
       if (typeof actualizarPerfilPublico === "function") await actualizarPerfilPublico();      // rango y racha para tus amigos
     }
     if (que === "bajar") {
@@ -333,6 +348,18 @@ async function sincronizarNube() {
       clearTimeout(tSubida);
       tSubida = setTimeout(function () { if (typeof sincronizarYAvisar === "function") sincronizarYAvisar(false); }, 2000);
     }
+  }
+}
+
+// Sube los datos de este móvil cuando el usuario lo elige en «¿Qué datos usamos?».
+// Espera a que acabe la sincronización que haya en marcha y no deja empezar otra hasta terminar
+// (si no, con internet lento, la otra vería la copia vieja y volvería a preguntar lo mismo).
+async function subirElegidoNube() {
+  for (let i = 0; nubeOcupada && i < 300; i++) await new Promise(function (ok) { setTimeout(ok, 200); });
+  nubeOcupada = true;
+  try { return await subirCopiaNube(); } finally {
+    nubeOcupada = false;
+    if (nube && nube.pendiente) nubeCambio();
   }
 }
 
@@ -367,15 +394,15 @@ function leerVueltaCorreo(hash) {
   const p = {};
   for (const trozo of hash.replace(/^#/, "").split("&")) {
     const i = trozo.indexOf("=");
-    if (i > 0) p[decodeURIComponent(trozo.slice(0, i))] = decodeURIComponent(trozo.slice(i + 1).replace(/\+/g, " "));
+    try { if (i > 0) p[decodeURIComponent(trozo.slice(0, i))] = decodeURIComponent(trozo.slice(i + 1).replace(/\+/g, " ")); } catch (e) { p.error = p.error || "enlace incompleto"; }
   }
   if (p.error || p.error_description) return { error: p.error_description || p.error };
   if (!p.access_token) return null;
   return { tipo: p.type || "", access_token: p.access_token, refresh_token: p.refresh_token, expires_in: parseInt(p.expires_in) || 3600 };
 }
 
-async function datosUsuarioNube() {
-  const r = await pedirNube("/auth/v1/user", "GET");
+async function datosUsuarioNube(token) {
+  const r = await pedirNube("/auth/v1/user", "GET", null, token ? { "Authorization": "Bearer " + token } : null);
   return r.ok ? r.datos : null;
 }
 
@@ -528,13 +555,55 @@ async function reaccionarNube(id, emoji) {
   return { ok: r.ok };
 }
 
+// Publicaciones que has denunciado: no se te vuelven a enseñar (se recuerdan las 200 últimas)
+function ocultarPost(id) {
+  estado.social.ocultos = (estado.social.ocultos || []).filter(function (x) { return x !== id; }).concat(id).slice(-200);
+  socialNube.posts = socialNube.posts.filter(postVisible);
+  if (typeof postsAmigo !== "undefined") for (const k in postsAmigo) if (postsAmigo[k]) postsAmigo[k] = postsAmigo[k].filter(postVisible);
+}
+function postVisible(x) { return !(estado && Array.isArray(estado.social.ocultos) && estado.social.ocultos.includes(x.id)); }
+
+// ---------- Datos que vienen de otras personas ----------
+// La app siempre manda datos correctos, pero alguien podría enviarlos a mano con cualquier cosa dentro.
+// Aquí se deja solo lo que tiene la forma esperada: así nunca pueden romper la pantalla de Social.
+function numeroDe(x, max) { return typeof x === "number" && isFinite(x) && x >= 0 ? Math.min(x, max) : 0; }
+function textoDe(x, largo) { return typeof x === "string" ? x.slice(0, largo) : ""; }
+function listaDe(x, largo) { return Array.isArray(x) ? x.filter(function (y) { return y && typeof y === "object"; }).slice(0, largo) : []; }
+function idValido(x) { return typeof x === "string" && x.length <= 60 && /^[a-z0-9-]+$/.test(x); }
+
+function perfilLimpio(p) {
+  return {
+    usuario: p.usuario, nombre_usuario: textoDe(p.nombre_usuario, 24) || "?",
+    rango: Number.isInteger(p.rango) && RANGOS[p.rango] ? p.rango : null,
+    puntos: numeroDe(p.puntos, 100), racha: Math.round(numeroDe(p.racha, 9999)), entrenos: Math.round(numeroDe(p.entrenos, 99999)),
+    marcas: listaDe(p.marcas, 3).filter(function (m) { return typeof m.n === "string" && typeof m.p === "number" && typeof m.r === "number"; })
+      .map(function (m) { return { n: m.n.slice(0, 80), p: numeroDe(m.p, 999), r: Math.round(numeroDe(m.r, 999)) }; }),
+    apix: etapaAmigo(p), bio: textoDe(p.bio, 80),
+    color: COLORES_PERFIL.includes(p.color) ? p.color : "", icono: ICONOS_PERFIL.includes(p.icono) ? p.icono : "", foto: fotoValida(p.foto) ? p.foto : "",
+    actualizado: p.actualizado
+  };
+}
+function detalleLimpio(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.e)) return null;
+  const serie = function (s) { return Array.isArray(s) && typeof s[0] === "number" && typeof s[1] === "number" && isFinite(s[0]) && isFinite(s[1]); };
+  return {
+    n: textoDe(d.n, 60) || "Entreno", d: Math.round(numeroDe(d.d, 1440)), v: numeroDe(d.v, 999999),
+    p: (Array.isArray(d.p) ? d.p : []).filter(idValido).slice(0, 20),
+    e: listaDe(d.e, 20).filter(function (e) { return idValido(e.i) && Array.isArray(e.s); }).map(function (e) {
+      return { i: e.i, s: e.s.filter(serie).slice(0, 12).map(function (s) { return [numeroDe(s[0], 999), Math.round(numeroDe(s[1], 999))]; }) };
+    }).filter(function (e) { return e.s.length; }),
+    c: listaDe(d.c, 6).filter(function (c) { return idValido(c[0]); }).map(function (c) { return [c[0], Math.round(numeroDe(c[1], 1440)), numeroDe(c[2], 999)]; })
+  };
+}
+
 // Convierte una publicación de la base de datos al formato de la app
 function postDeNube(x, perfilDe) {
   const yo = nube.id;
   const p = x.autor === yo ? null : perfilDe(x.autor);
-  const reacciones = (x.me_gusta || []).map(function (l) { return { u: l.usuario, r: l.reaccion || "♥" }; });
+  const reacciones = listaDe(x.me_gusta, 500).map(function (l) { return { u: l.usuario, r: REACCIONES.includes(l.reaccion) ? l.reaccion : "♥" }; });
+  const dia = new Date(x.creado);
   return { id: x.id, autorId: x.autor, mio: x.autor === yo, autor: x.autor === yo ? (estado ? estado.perfil.usuario : "") : (p ? p.nombre_usuario : "?"),
-    tipo: x.tipo, texto: x.texto, fecha: aTexto(new Date(x.creado)), detalle: x.detalle || null, reacciones: reacciones,
+    tipo: ["record", "rango"].includes(x.tipo) ? x.tipo : "entreno", texto: textoDe(x.texto, 280), fecha: isNaN(dia) ? hoy() : aTexto(dia), detalle: detalleLimpio(x.detalle), reacciones: reacciones,
     rango: p ? p.rango : null, apix: p ? (p.apix || 0) : 0 };       // rango y etapa de Apix del autor (para pintar su tarjeta)
 }
 const CAMPOS_POST = "id,autor,tipo,texto,creado,detalle,me_gusta(usuario,reaccion)";
@@ -545,7 +614,7 @@ async function cargarPostsDe(idAmigo) {
   const r = await pedirNube("/rest/v1/publicaciones?select=" + CAMPOS_POST + "&autor=eq." + encodeURIComponent(idAmigo) + "&order=creado.desc&limit=20", "GET");
   if (!r.ok) return null;
   const perfil = function (id) { const a = socialNube.amigos.find(function (x) { return x.id === id; }); return a ? a.perfil : null; };
-  return r.datos.map(function (x) { return postDeNube(x, perfil); });
+  return r.datos.filter(postVisible).map(function (x) { return postDeNube(x, perfil); });
 }
 
 async function denunciarNube(id, motivo) {
@@ -572,7 +641,7 @@ async function cargarSocialNube() {
     let perfiles = [];
     if (otros.length) {
       const pr = await pedirNube("/rest/v1/perfiles?select=usuario,nombre_usuario,rango,puntos,racha,entrenos,marcas,apix,bio,color,icono,foto,actualizado&usuario=in.(" + otros.join(",") + ")", "GET");
-      if (pr.ok) perfiles = pr.datos;
+      if (pr.ok) perfiles = listaDe(pr.datos, 500).map(perfilLimpio);
     }
     const perfilDe = function (id) { return perfiles.find(function (p) { return p.usuario === id; }) || null; };
     socialNube.amigos = []; socialNube.recibidas = []; socialNube.enviadas = [];
@@ -585,7 +654,7 @@ async function cargarSocialNube() {
       else socialNube.enviadas.push(item);
     }
     const po = await pedirNube("/rest/v1/publicaciones?select=" + CAMPOS_POST + "&order=creado.desc&limit=50", "GET");
-    socialNube.posts = po.ok ? po.datos.map(function (x) { return postDeNube(x, perfilDe); }) : [];
+    socialNube.posts = po.ok ? po.datos.filter(postVisible).map(function (x) { return postDeNube(x, perfilDe); }) : [];
     socialNube.error = ""; socialNube.cargado = true;
   } finally {
     socialNube.cargando = false;

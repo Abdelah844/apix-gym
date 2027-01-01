@@ -4190,5 +4190,16 @@ TRADUCCIONES.ary = {
 "Me lo guardo. Te lo recordaré algún día antes de entrenar.": "غادي نحتافظ بيها. غادي نفكرك شي نهار قبل التمرين.",
 "No te vamos a fallar: ni yo, ni tú.": "ما غاديش نخيبوك: لا أنا، لا نتا.",
 "Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "غادي نفكرك شي نهار قبل التمرين. وحتى ملي توفي.",
-"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "اليوم اتفقنا: ما غاديش نخيبوك. 💜"
+"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "اليوم اتفقنا: ما غاديش نخيبوك. 💜",
+"No se ha podido enviar el correo con el código. Inténtalo dentro de unos minutos.": "ما قدرناش نصيفطو الإيميل اللي فيه الكود. عاود جرّب من دابا شي دقايق.",
+"El enlace ha caducado o ya se usó, o no hay conexión. Vuelve a pedirlo.": "الرابط سالا ولا تّستعمل من قبل، ولا ما كايناش الكونيكسيون. عاود طلبو.",
+"¿Entrar con esta cuenta?": "تدخل بهاد الحساب؟",
+"Enlace del correo": "رابط الإيميل",
+"Este enlace es de la cuenta": "هاد الرابط ديال الحساب",
+"Si no es tu correo, no entres: tus datos se guardarían en la cuenta de otra persona.": "إلا ما كانش الإيميل ديالك، ما تدخلش: البيانات ديالك غادي تّسجّل فحساب ديال شي واحد آخر.",
+"Sí, es mi cuenta": "إيه، هادا حسابي",
+"No, dejarlo como está": "لا، خلّيه كيف ما هو",
+"Tu rutina ya tiene {n} días. Elimina uno para añadir otro.": "البرنامج ديالك فيه ديجا {n} أيام. مسح واحد باش تزيد واحد آخر.",
+"¡Calentamiento hecho!": "التسخين سالا!",
+"Ahora, a por las series de verdad.": "دابا السيريات الحقيقيين.",
 };

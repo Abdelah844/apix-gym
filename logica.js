@@ -133,20 +133,21 @@ function juntarDatos(a, b) {
   return base;
 }
 
+function escribirMovil(clave, texto) { try { localStorage.setItem(clave, texto); return true; } catch (e) { return false; } }
 function guardar() {
   let texto;
   traerDeOtraVentana();
   try { texto = JSON.stringify(estado); } catch (e) { errorGuardado = true; avisar(); return false; }
-  try {
-    localStorage.setItem(CLAVE, texto);
-    ultimoTexto = texto;
-    localStorage.setItem(CLAVE_COPIA, texto);
-    ultimoGuardado = new Date();
-    errorGuardado = false;
-    if (typeof nubeCambio === "function") nubeCambio();     // si hay cuenta en la nube, sube la copia (nube.js)
-  } catch (e) {
-    errorGuardado = true;      // memoria llena o almacenamiento bloqueado: los cambios siguen en memoria
+  // Memoria llena: primero sobran las copias de más, nunca los datos buenos
+  let bien = escribirMovil(CLAVE, texto);
+  for (const k of [CLAVE_COPIA, CLAVE_RESCATE]) {
+    if (bien) break;
+    try { localStorage.removeItem(k); } catch (e) { }
+    bien = escribirMovil(CLAVE, texto);
   }
+  if (bien) { ultimoTexto = texto; ultimoGuardado = new Date(); escribirMovil(CLAVE_COPIA, texto); }
+  errorGuardado = !bien;       // almacenamiento bloqueado o sin sitio: los cambios siguen en memoria
+  if (typeof nubeCambio === "function") nubeCambio();       // si hay cuenta en la nube, sube la copia (nube.js), también si aquí no cabe
   avisar();
   return !errorGuardado;
 }
@@ -985,11 +986,11 @@ function sesionesParaDesbloquear(n) {
 }
 
 // Mejor puntuación de cada sesión para un ejercicio: [{ fecha, puntos }]
-function puntosPorSesion(id, hastaFecha) {
+function puntosPorSesion(id, hastaFecha, desdeFecha) {
   const e = buscarEj(id);
   const lista = [];
   for (const s of estado.sesiones) {
-    if (hastaFecha && s.fecha > hastaFecha) continue;
+    if ((hastaFecha && s.fecha > hastaFecha) || (desdeFecha && s.fecha < desdeFecha)) continue;
     let mejor = null;
     for (const x of s.ejercicios) {
       if (x.id !== id) continue;
@@ -1006,12 +1007,15 @@ function puntosPorSesion(id, hastaFecha) {
 
 // Rendimiento representativo (sin tope): media de las 3 mejores sesiones en la ventana
 function rendimientoEjercicio(id, hastaFecha) {
-  const lista = puntosPorSesion(id, hastaFecha);
-  if (lista.length === 0) return null;
-  let ultima = lista[0].fecha;
-  for (const x of lista) if (x.fecha > ultima) ultima = x.fecha;
-  const desde = sumarDias(ultima, -VENTANA_DIAS);
-  const enVentana = lista.filter(function (x) { return x.fecha >= desde; }).map(function (x) { return x.puntos; });
+  // Primero se busca el último día (rápido) y solo se calculan los puntos de las semanas que cuentan:
+  // con años de entrenos, calcular todos hacía ir lenta la pantalla de Inicio
+  let ultima = "";
+  for (const s of estado.sesiones) {
+    if (s.fecha <= ultima || (hastaFecha && s.fecha > hastaFecha)) continue;
+    if (s.ejercicios.some(function (x) { return x.id === id && x.series.some(serieValida); })) ultima = s.fecha;
+  }
+  if (!ultima) return null;
+  const enVentana = puntosPorSesion(id, hastaFecha, sumarDias(ultima, -VENTANA_DIAS)).map(function (x) { return x.puntos; });
   enVentana.sort(function (a, b) { return b - a; });
   const mejores = enVentana.slice(0, MEJORES_SESIONES);
   return mejores.reduce(function (a, b) { return a + b; }, 0) / mejores.length;
@@ -1617,11 +1621,16 @@ function quitarDiaRutina(i) {
   estado.rutina.dias.splice(i, 1);
   for (const s of estado.sesiones) if (typeof s.diaIndex === "number") { if (s.diaIndex === i) s.diaIndex = null; else if (s.diaIndex > i) s.diaIndex--; }
 }
+// La semana tiene 7 días: una rutina más larga no cabe en el calendario y la copia de seguridad no la aceptaría
+const AVISO_7_DIAS = "Tu rutina ya tiene 7 días. Elimina uno para añadir otro.";
+function cabeOtroDia() { return !estado.rutina || estado.rutina.dias.length < 7; }
 function duplicarDiaRutina(i) {
+  if (!cabeOtroDia()) return false;
   const copia = JSON.parse(JSON.stringify(estado.rutina.dias[i]));
   copia.nombre = copia.nombre.slice(0, 32) + " (copia)";
   estado.rutina.dias.splice(i + 1, 0, copia);
   for (const s of estado.sesiones) if (s.diaIndex > i) s.diaIndex++;
+  return true;
 }
 function indiceSiguienteDia() {
   if (!estado.rutina || estado.rutina.dias.length === 0) return 0;

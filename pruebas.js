@@ -1974,6 +1974,8 @@ const PRUEBAS = [
     const r = sesionesDeOtraApp(b, { "Bench Press (Barbell)": "press-banca" }, true);
     const kg = r.sesiones[0].ejercicios[0].series[0].peso;
     if (Math.abs(kg - 102) > 0.5) return "225 lb deberían ser ~102 kg, salen " + kg;
+    const raro = leerOtraApp("Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\n2099-12-01 10:00:00,Push,1h,Bench Press (Barbell),1,60,8\n2025-02-30 10:00:00,Push,1h,Bench Press (Barbell),1,60,8\n2025-02-20 10:00:00,Push,1h,Bench Press (Barbell),1,60,8");
+    if (!raro.ok || raro.entrenos.length !== 1) return "Importa entrenos con fechas imposibles o del futuro";
     return leerOtraApp("hola,adios\n1,2").ok === false || "Acepta un CSV que no es de Hevy ni Strong";
   }],
   ["3.4 Cardio", "Un cardio se valida y solo guarda los datos que usa esa actividad", function () {
@@ -2973,6 +2975,12 @@ const PRUEBAS = [
     monta(); quitarDiaRutina(2); if (sig() !== "D") return "Al quitar C toca " + sig();
     monta(); quitarDiaRutina(3); if (sig() !== "A") return "Al quitar D toca " + sig();
     monta(); duplicarDiaRutina(0); return sig() === "D" || "Al duplicar A toca " + sig();
+  }],
+  ["Editar rutina", "Una rutina no puede pasar de 7 días (la copia de seguridad no se podría restaurar)", function () {
+    estadoPrueba(); estado.rutina = { nombre: "R", calendario: [0, 1, 2, 3, 4, 5, 6], dias: ["A", "B", "C", "D", "E", "F", "G"].map(function (n) { return { nombre: n, ejercicios: [] }; }) };
+    if (duplicarDiaRutina(0) !== false || estado.rutina.dias.length !== 7) return "Deja duplicar y quedan " + estado.rutina.dias.length;
+    if (cabeOtroDia()) return "Dice que cabe otro día";
+    estado.rutina.dias.pop(); return (cabeOtroDia() && duplicarDiaRutina(0) === true && estado.rutina.dias.length === 7) || "Con 6 días debería dejar";
   }],
   ["Generador", "Se pueden evitar varios ejercicios a la vez, con o sin tildes", function () {
     estadoPrueba();

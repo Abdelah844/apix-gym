@@ -92,6 +92,16 @@ const equis = fs.readFileSync(path.join(raiz, "app.js"), "utf8").match(/<button[
 const css = fs.readFileSync(path.join(raiz, "index.html"), "utf8");
 comprobar("Todos los botones ✕ tienen al menos 44 px de ancho", equis.every(function (b) { return b.includes("cerrar-x"); }) && /\.cerrar-x \{[^}]*min-width: 48px/.test(css), "falta la clase cerrar-x");
 
+// Apix dice «frase|detalle» en dos trozos y cada uno se traduce por separado: los dos tienen que estar en la lista
+(function () {
+  const mal = [];
+  for (const c of ["en", "fr", "ary"]) {
+    const t = fs.readFileSync(path.join(raiz, "idiomas-" + c + ".js"), "utf8");
+    for (const m of t.matchAll(/^"((?:[^"\\]|\\.)*\|(?:[^"\\]|\\.)*)":/gm)) for (const p of m[1].split("|")) if (!/\{/.test(p) && /[a-zñ]{3}/i.test(p) && t.indexOf('\n"' + p + '":') < 0) mal.push(c + ": " + p);
+  }
+  comprobar("Las frases de Apix en dos partes están traducidas", !mal.length, mal.join(" / "));
+})();
+
 // Pruebas que necesitan esperar (async): se hacen al final
 (async function () {
   // Las apps Apix comparten el espacio sin internet: al actualizarse, cada una borra solo lo suyo
@@ -102,6 +112,18 @@ comprobar("Todos los botones ✕ tienen al menos 44 px de ancho", equis.every(fu
     caches: { keys: async function () { return guardadas; }, delete: async function (n) { borradas.push(n); } } });
   let espera; funciones.activate({ waitUntil: function (p) { espera = p; } }); await espera;
   comprobar("Al actualizarse borra sus copias viejas y no toca las de Apix Study ni Apix Diet", borradas.join() === "apix-gym-1.0.0,apex-gym-1.0.0,apix-fotos-1", "ha borrado: " + borradas.join(", "));
+  // Quien usa la app en francés tiene guardado ese idioma: la versión nueva también tiene que guardarlo al instalarse
+  const almacenes = { "apix-gym-1.0.0": { "https://x/idiomas-fr.js": 1, "https://x/app.js": 1 }, "apex-study-5.0.0": { "https://x/otra/idiomas-en.js": 1 } }, fs2 = {};
+  const abrir = function (n) { const a = almacenes[n] = almacenes[n] || {}; return { keys: async function () { return Object.keys(a).map(function (u) { return { url: u }; }); }, put: async function (u) { a[u.url || u] = 1; }, match: async function () { return undefined; } }; };
+  const errorRed = { error: true };
+  vm.runInNewContext(sw, { self: { addEventListener: function (n, f) { fs2[n] = f; }, skipWaiting: function () {}, location: { origin: "https://x" }, clients: {} }, URL: URL, setTimeout: setTimeout, clearTimeout: clearTimeout,
+    Request: function (u) { this.url = u; }, Response: { error: function () { return errorRed; } },
+    fetch: async function (r) { if (typeof r === "object" && r.sinRed) throw new Error("sin red"); return { ok: true, clone: function () { return this; } }; },
+    caches: { open: async function (n) { return abrir(n); }, keys: async function () { return Object.keys(almacenes); }, match: async function (r) { return r === "./index.html" ? "portada" : undefined; } } });
+  fs2.install({ waitUntil: function (p) { espera = p; } }); await espera;
+  comprobar("Al actualizarse guarda también el idioma que usas (para abrir sin internet)", Object.keys(almacenes[version]).some(function (u) { return /idiomas-fr\.js$/.test(u); }) && !Object.keys(almacenes[version]).some(function (u) { return /idiomas-en/.test(u); }), Object.keys(almacenes[version]).join());
+  const pedir = async function (url, modo) { let p; fs2.fetch({ request: { method: "GET", url: url, mode: modo, sinRed: true }, respondWith: function (x) { p = x; } }); return p; };
+  comprobar("Sin internet, una página que no está guardada abre la portada, pero un archivo de código no recibe una página", (await pedir("https://x/otra.html", "navigate")) === "portada" && (await pedir("https://x/idiomas-en.js", "no-cors")) === errorRed, "revisa el final de fetch en sw.js");
   console.log("\nEnlaces");
   const r = await vm.runInContext(`(async function () {
     estadoPrueba();
@@ -117,6 +139,7 @@ comprobar("Todos los botones ✕ tienen al menos 44 px de ancho", equis.every(fu
   comprobar("La rutina del enlace corto se abre igual que la original", r.igual, "los días no coinciden");
   comprobar("Los enlaces antiguos (sin comprimir) se siguen abriendo", r.viejo, "no se abre el enlace viejo");
   comprobar("Un enlace corto roto no rompe la app", r.roto, "debería devolver null");
+  await require("./nube.js")(comprobar);
   console.log("\n" + (resultados.length - fallos) + " de " + resultados.length + " pruebas superadas en " + (Date.now() - inicio) + " ms");
   process.exit(fallos ? 1 : 0);
 })();

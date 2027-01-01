@@ -4190,5 +4190,16 @@ TRADUCCIONES.fr = {
 "Me lo guardo. Te lo recordaré algún día antes de entrenar.": "Je le garde. Je te le rappellerai un jour avant l'entraînement.",
 "No te vamos a fallar: ni yo, ni tú.": "On ne te laissera pas tomber : ni moi, ni toi.",
 "Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "Je te le rappellerai un jour avant l'entraînement. Et aussi quand tu auras tenu parole.",
-"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "On a conclu un marché aujourd'hui : on ne te laissera pas tomber. 💜"
+"Hoy hemos hecho un trato: no te vamos a fallar. 💜": "On a conclu un marché aujourd'hui : on ne te laissera pas tomber. 💜",
+"No se ha podido enviar el correo con el código. Inténtalo dentro de unos minutos.": "Impossible d'envoyer l'e-mail avec le code. Réessaie dans quelques minutes.",
+"El enlace ha caducado o ya se usó, o no hay conexión. Vuelve a pedirlo.": "Le lien a expiré ou a déjà été utilisé, ou il n'y a pas de connexion. Demande-le à nouveau.",
+"¿Entrar con esta cuenta?": "Se connecter avec ce compte ?",
+"Enlace del correo": "Lien de l'e-mail",
+"Este enlace es de la cuenta": "Ce lien est celui du compte",
+"Si no es tu correo, no entres: tus datos se guardarían en la cuenta de otra persona.": "Si ce n'est pas ton e-mail, ne te connecte pas : tes données seraient enregistrées dans le compte de quelqu'un d'autre.",
+"Sí, es mi cuenta": "Oui, c'est mon compte",
+"No, dejarlo como está": "Non, laisser comme c'est",
+"Tu rutina ya tiene {n} días. Elimina uno para añadir otro.": "Ta routine a déjà {n} jours. Supprimes-en un pour en ajouter un autre.",
+"¡Calentamiento hecho!": "Échauffement terminé !",
+"Ahora, a por las series de verdad.": "Maintenant, place aux vraies séries.",
 };

@@ -834,6 +834,8 @@ const ETIQUETA_TIPO = { drop: "↓", rp: "⏸" };
 let pasoGuia = -1;
 function pasosGuia() {
   const a = estado.activa;
+  // Sin entreno abierto o sin ejercicios no hay guía que enseñar (por ejemplo, si se cancela justo al empezar o se quitan todos)
+  if (!a || !a.ejercicios.length) return [];
   const ej = buscarEj(a.ejercicios[ejercicioActual()].id);
   // 4 pasos (antes eran 7): la tabla, qué apuntar, la ayuda para apuntar rápido y completar la serie
   return [
@@ -851,8 +853,7 @@ function ocultarGuia() {
 }
 function mostrarGuia(paso) {
   document.querySelectorAll(".guia-resalta").forEach(function (x) { x.classList.remove("guia-resalta"); });
-  // Sin entreno abierto no hay guía que enseñar (por ejemplo, si se cancela el entreno justo al empezarlo)
-  const pasos = estado.activa && estado.activa.ejercicios.length ? pasosGuia() : [];
+  const pasos = pasosGuia();
   if (paso < 0 || paso >= pasos.length) { $("guia").hidden = true; pasoGuia = -1; return; }
   pasoGuia = paso;
   const p = pasos[paso];

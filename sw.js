@@ -5,7 +5,7 @@
 // Si cambias algún archivo, sube el número de VERSION para que los móviles descarguen la nueva.
 // =====================================================
 
-const VERSION = "apix-gym-2.54.203";
+const VERSION = "apix-gym-2.54.204";
 
 // Archivos que se guardan nada más instalar la app
 const ARCHIVOS = [
@@ -18,8 +18,9 @@ const ARCHIVOS = [
 // 1. Instalar: descarga los archivos básicos SIEMPRE del servidor ("reload"),
 //    nunca de la memoria del navegador, para no guardar una versión vieja.
 self.addEventListener("install", function (evento) {
-  evento.waitUntil(caches.open(VERSION).then(function (cache) {
-    return Promise.all(ARCHIVOS.map(function (url) {
+  evento.waitUntil(Promise.all([caches.open(VERSION), idiomasGuardados()]).then(function (x) {
+    const cache = x[0];
+    return Promise.all(ARCHIVOS.concat(x[1]).map(function (url) {
       return fetch(new Request(url, { cache: "reload" })).then(function (r) {
         if (!r.ok) throw new Error("No se ha podido descargar " + url);
         return cache.put(url, sinRedireccion(r));
@@ -28,6 +29,22 @@ self.addEventListener("install", function (evento) {
   }));
   self.skipWaiting();
 });
+
+// Si la versión anterior tenía guardado un idioma (inglés, francés…), la nueva también lo guarda.
+// Si no, al abrir la app sin internet después de actualizarse saldría en español.
+function idiomasGuardados() {
+  return caches.keys().then(function (nombres) {
+    const mias = nombres.filter(function (n) { return n.indexOf("apix-gym-") === 0; });
+    return Promise.all(mias.map(function (n) { return caches.open(n).then(function (c) { return c.keys(); }); }));
+  }).then(function (listas) {
+    const idiomas = [];
+    for (const lista of listas) for (const p of lista) {
+      const m = p.url.match(/\/(idiomas-[a-z]+\.js)/);
+      if (m && idiomas.indexOf("./" + m[1]) < 0) idiomas.push("./" + m[1]);
+    }
+    return idiomas;
+  }).catch(function () { return []; });
+}
 
 // Algunos servidores mandan "index.html" a "/" (una redirección). El navegador no deja abrir una página
 // con una copia redirigida, así que se guarda una copia limpia con el mismo contenido.
@@ -96,7 +113,9 @@ self.addEventListener("fetch", function (evento) {
     // No está guardado (por ejemplo, el archivo de un idioma la primera vez): se pide a internet y se guarda
     return pedirConLimite(evento.request, 8000).catch(function () {
       return caches.match(evento.request, { ignoreSearch: true }).then(function (g) {
-        return g || fetch(evento.request).catch(function () { return caches.match("./index.html"); });
+        return g || fetch(evento.request).catch(function () {
+          return evento.request.mode === "navigate" ? caches.match("./index.html") : Response.error();      // un archivo de código nunca puede recibir una página
+        });
       });
     });
   }));
