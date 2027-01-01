@@ -1083,7 +1083,7 @@ const ACCIONES = {
     guardar(); pintarSocial();
   },
   "desbloquear": function (u) { estado.social.bloqueados = estado.social.bloqueados.filter(function (x) { return x !== u; }); guardar(); pintarSocial(); },
-  "nuevo-reto": function (todos) { hojaReto(todos === "todos"); },
+  "nuevo-reto": function (todos) { retoAnterior = ""; hojaReto(todos === "todos"); },
   "reto-elegir": function (i) { formReto = sugerenciasRetos()[Number(i)]; hojaAjustarReto(); },
   "reto-tipo": function (tipo) {
     if (tipo === "marca") {
@@ -1111,10 +1111,21 @@ const ACCIONES = {
   "crear-reto": function () {
     leerReto();
     if (revisarReto(formReto).error) { avisarReto(); return; }
-    estado.social.retos.unshift(prepararReto(formReto));
-    formReto = null;
+    if (formReto.id) {
+      // Cambiar la meta: se conserva lo que llevas y el día en que empezó
+      formReto.fin = finDelReto(formReto);
+      estado.social.retos = estado.social.retos.map(function (r) { return r.id === formReto.id ? formReto : r; });
+    } else {
+      estado.social.retos.unshift(prepararReto(formReto));
+      const viejo = estado.social.retos.find(function (r) { return r.id === retoAnterior; });
+      if (viejo) viejo.archivado = true;      // el conseguido pasa a «Retos terminados»
+    }
+    formReto = null; retoAnterior = ""; retoAbierto = "";
     guardar(); cerrarHoja(); ACCIONES["ir-retos"]();
   },
+  "reto-cambiar": function (id) { retoAnterior = ""; formReto = Object.assign({}, estado.social.retos.find(function (r) { return r.id === id; })); hojaAjustarReto(); },
+  "reto-siguiente": function (id) { retoAnterior = id; formReto = retoSiguiente(estado.social.retos.find(function (r) { return r.id === id; })); hojaAjustarReto(); },
+  "reto-pesarme": function () { subProgreso = "cuerpo"; pintar(); $("nuevoPeso").scrollIntoView({ block: "center" }); $("nuevoPeso").focus(); },
   "reto-menu": function (id) { retoAbierto = retoAbierto === id ? "" : id; confirmar = ""; pintar(); },
   "borrar-reto": function (id) {
     if (!pideConfirmar("reto-" + id, pintar)) return;

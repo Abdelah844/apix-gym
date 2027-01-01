@@ -384,7 +384,8 @@ const PRUEBAS = [
     const r = { tipo: "marca", ejercicio: "press-banca", meta: 45, reps: 5, desde: 40, inicio: fechaTexto(10), fin: sumarDias(hoy(), 17), semanas: 4 };
     if (progresoReto(r) !== 40 || pctReto(r) !== 0) return "Debería empezar en 40: " + progresoReto(r) + " " + pctReto(r);
     sesionPrueba(fechaTexto(5), [["press-banca", [[42.5, 6], [45, 4]]]]);
-    if (progresoReto(r) !== 42.5 || pctReto(r) !== 50) return "45 × 4 no vale para 45 × 5: " + progresoReto(r);
+    if (progresoReto(r) !== 42.5) return "45 × 4 no vale para 45 × 5: " + progresoReto(r);
+    if (!(pctReto(r) > 50 && pctReto(r) < 100)) return "La barra debería ir por encima de la mitad: " + pctReto(r);
     if (retoConseguido(r)) return "Aún no está conseguido";
     sesionPrueba(fechaTexto(1), [["press-banca", [[45, 6]]]]);
     return (retoConseguido(r) && pctReto(r) === 100 && nombreReto(r) === "Press de banca con barra: 45 kg × 5") || "Con 45 × 6 está conseguido: " + nombreReto(r);
@@ -506,6 +507,41 @@ const PRUEBAS = [
     if (!mal.ok || mal.fotos.length !== 1) return "Deja pasar fotos dañadas: " + (mal.fotos || []).length;
     const sin = validarImport(exportarDatos());
     return (sin.ok && sin.fotos.length === 0 && exportarDatos().indexOf('"fotos"') < 0) || "Una copia sin fotos debe seguir valiendo";
+  }],
+  ["Retos", "Hacer más repeticiones también acerca a la marca, y avisa cuando ya tienes la fuerza", function () {
+    estadoPrueba(); estado.sesiones = [];
+    sesionPrueba(fechaTexto(12), [["press-banca", [[40, 5]]]]);
+    const r = { tipo: "marca", ejercicio: "press-banca", meta: 42.5, reps: 5, desde: 40, inicio: fechaTexto(10), fin: sumarDias(hoy(), 17), semanas: 4 };
+    sesionPrueba(fechaTexto(5), [["press-banca", [[40, 6]]]]);
+    const seis = pctReto(r);
+    if (!(seis > 0 && seis < 99)) return "40 × 6 acerca a 42,5 × 5: " + seis;
+    sesionPrueba(fechaTexto(2), [["press-banca", [[40, 8]]]]);
+    if (retoConseguido(r) || pctReto(r) !== 99) return "40 × 8 no es 42,5 × 5, pero ya hay fuerza: " + pctReto(r);
+    return /prueba 42,5 kg × 5/.test(ritmoReto(r).texto) || ritmoReto(r).texto;
+  }],
+  ["Retos", "Al acabar un entreno salen los retos que avanzan, y el conseguido el primero", function () {
+    estadoPrueba(); estado.sesiones = [];
+    sesionPrueba(fechaTexto(12), [["press-banca", [[40, 5]]]]);
+    estado.social.retos = [
+      { id: "e", tipo: "entrenos", meta: 16, semanas: 4, inicio: fechaTexto(5), fin: sumarDias(hoy(), 22) },
+      { id: "c", tipo: "cardio", meta: 60, semanas: 4, inicio: fechaTexto(5), fin: sumarDias(hoy(), 22) },
+      { id: "m", tipo: "marca", ejercicio: "press-banca", meta: 42.5, reps: 5, desde: 40, semanas: 4, inicio: fechaTexto(5), fin: sumarDias(hoy(), 22) }];
+    sesionPrueba(hoy(), [["press-banca", [[42.5, 5]]]]);
+    const s = estado.sesiones[estado.sesiones.length - 1], n = estado.sesiones.length;
+    const l = retosDelEntreno(s).map(function (x) { return x.reto.id + (x.conseguido ? "!" : ""); }).join();
+    if (estado.sesiones.length !== n) return "Ha tocado los entrenos";
+    return l === "m!,e" || "Sale " + l;
+  }],
+  ["Retos", "Cambiar la meta conserva lo que llevas y no deja poner algo ya hecho ni ya pasado", function () {
+    estadoPrueba(); estado.sesiones = [];
+    sesionPrueba(fechaTexto(20), [["press-banca", [[40, 5]]]]);
+    const r = { id: "m", tipo: "marca", ejercicio: "press-banca", meta: 45, reps: 5, desde: 40, semanas: 4, inicio: fechaTexto(18), fin: sumarDias(hoy(), 9) };
+    estado.social.retos = [r];
+    sesionPrueba(fechaTexto(3), [["press-banca", [[42.5, 5]]]]);
+    const con = function (x) { return revisarReto(Object.assign({}, r, x)).error; };
+    if (con({ meta: 47.5 })) return "Subir la meta debería valer: " + con({ meta: 47.5 });
+    if (!con({ meta: 42.5 })) return "42,5 × 5 ya está hecho";
+    return !!con({ semanas: 2 }) || "Con 2 semanas el reto ya habría acabado";
   }],
   ["Retos", "El peso no se da por conseguido con un solo día", function () {
     estadoPrueba();

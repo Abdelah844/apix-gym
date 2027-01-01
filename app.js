@@ -1677,6 +1677,9 @@ function pintarProgreso() {
     return;
   }
   h += cifrasPeriodoHtml(ses, prev);
+  // Con retos en marcha van arriba; si no hay ninguno, al final
+  const conRetos = estado.social.retos.some(function (r) { return retoSano(r) && r.fin >= hoy() && !r.archivado; });
+  if (conRetos) h += retosHtml();
   h += resumenMesApixHtml();
   // La fatiga solo se enseña cuando hay que hacer algo con ella
   const fat = indiceFatiga();
@@ -1688,7 +1691,7 @@ function pintarProgreso() {
   h += mapaProgresoHtml(cuenta, semanas, olvidados);
   h += calendarioConstanciaHtml();
   h += cardioProgresoHtml(ses);
-  h += retosHtml();              // tus retos personales (antes estaban en Social)
+  if (!conRetos) h += retosHtml();
 
   $("app").innerHTML = h + '</div>';
 }
@@ -2632,8 +2635,8 @@ let retoAbierto = "";          // reto con el menú de los tres puntos abierto
 function retosHtml() {
   // Los retos antiguos con datos inventados se ignoran
   const retos = estado.social.retos.filter(retoSano);
-  const enCurso = retos.filter(function (r) { return r.fin >= hoy(); });
-  const terminados = retos.filter(function (r) { return r.fin < hoy(); });
+  const enCurso = retos.filter(function (r) { return r.fin >= hoy() && !r.archivado; });
+  const terminados = retos.filter(function (r) { return r.fin < hoy() || r.archivado; });
   let h = '<div class="card" id="misRetos"><p class="label">Mis retos</p>';
   if (!enCurso.length) h += '<p class="muted" style="margin:10px 0 14px">Ponte una meta y la app la cuenta sola con tus entrenos.</p>';
   h += enCurso.map(retoHtml).join("") + '<button class="btn-sec full" data-act="nuevo-reto">Nuevo reto</button>';
@@ -2653,25 +2656,48 @@ function tituloReto(r) {
 // Cada frase en su <span>: así el traductor las reconoce una a una
 function frasesSueltas(texto) { return '<span>' + texto.replace(/\. (?=[A-ZÁÉÍÓÚ])/g, '.</span> <span>') + '</span>'; }
 
+// "42,5 kg de 45 kg", "7 de 16", "60,8 kg → 62 kg"
+function cifraReto(r) {
+  const v = progresoReto(r), u = TIPOS_RETO[r.tipo].unidad, kilos = r.tipo === "marca" || r.tipo === "peso";
+  const meta = kilos ? kgTexto(r.meta) + " kg" : numero(r.meta) + (r.tipo === "entrenos" ? "" : " " + u);
+  // En una marca se enseña tu mejor serie entera: las repeticiones también son progreso
+  const s = r.tipo === "marca" ? mejorSerieDelReto(r) : null;
+  const ahora = s ? textoPesoReps(s.peso, s.reps) : kilos ? kgTexto(v) + " kg" : numero(v) + (u === "%" ? " %" : "");
+  if (r.tipo === "marca") return '<b>' + (s ? ahora : "—") + '</b> <span>' + (s ? "tu mejor serie" : "aún sin hacer") + '</span>';
+  return '<b>' + ahora + '</b> ' + (r.tipo === "peso" ? '<span dir="ltr">→</span> <span>' + meta + '</span>' : '<span>de ' + meta + '</span>');
+}
+
 // Un reto en marcha: qué es, cuánto llevas, la barra y si vas a tiempo
 function retoHtml(r) {
-  const conseguido = retoConseguido(r), v = progresoReto(r), u = TIPOS_RETO[r.tipo].unidad;
-  const kilos = r.tipo === "marca" || r.tipo === "peso";
-  const ahora = kilos ? kgTexto(v) + " kg" : numero(v) + (u === "%" ? " %" : "");
-  const meta = kilos ? kgTexto(r.meta) + " kg" : numero(r.meta) + (r.tipo === "entrenos" ? "" : " " + u);
+  const conseguido = retoConseguido(r), abierto = retoAbierto === r.id;
   const ritmo = conseguido ? { texto: "Conseguido", nivel: "bien" } : ritmoReto(r);
   const color = { bien: "var(--good)", justo: "var(--warn)" }[ritmo.nivel] || "var(--muted)";
+  let abajo = "";
+  if (conseguido && retoSiguiente(r)) abajo = '<button class="btn-sec full" data-act="reto-siguiente" data-a="' + r.id + '">' + (r.tipo === "marca" ? "Ir a por más" : "Repetir reto") + '</button>';
+  else if (r.tipo === "peso" && !conseguido && !pesadoHoy()) abajo = '<button class="btn-txt small" data-act="reto-pesarme">Apuntar mi peso de hoy</button>';
+  if (abierto) abajo = '<div class="reto-chips" style="grid-template-columns:1fr 1fr">' + (conseguido || !r.semanas ? "" : '<button data-act="reto-cambiar" data-a="' + r.id + '">Cambiar la meta</button>') +
+    '<button class="btn-danger" data-act="borrar-reto" data-a="' + r.id + '">' + (confirmar === "reto-" + r.id ? "Pulsa otra vez para eliminar" : "Eliminar reto") + '</button></div>';
   return '<div class="reto"><div class="row between"><h3>' + tituloReto(r) + '</h3>' +
-    '<button class="reto-menu" data-act="reto-menu" data-a="' + r.id + '" aria-label="Opciones del reto" aria-expanded="' + (retoAbierto === r.id) + '">⋯</button></div>' +
-    '<p class="reto-cifra num"><b>' + ahora + '</b> ' + (r.tipo === "peso" ? '<span dir="ltr">→</span> <span>' + meta + '</span>' : '<span>de ' + meta + '</span>') + '</p>' +
+    '<button class="reto-menu" data-act="reto-menu" data-a="' + r.id + '" aria-label="Opciones del reto" aria-expanded="' + abierto + '">⋯</button></div>' +
+    '<p class="reto-cifra num">' + cifraReto(r) + '</p>' +
     '<span class="barra-avance"><i style="width:' + pctReto(r) + '%"></i></span>' +
-    '<p class="small" style="color:' + color + '">' + frasesSueltas(ritmo.texto) + '</p>' +
-    (retoAbierto === r.id ? '<button class="btn-txt small btn-danger" data-act="borrar-reto" data-a="' + r.id + '">' + (confirmar === "reto-" + r.id ? "Pulsa otra vez para eliminar" : "Eliminar reto") + '</button>' : "") + '</div>';
+    '<p class="small" style="color:' + color + '">' + frasesSueltas(ritmo.texto) + '</p>' + abajo + '</div>';
+}
+function pesadoHoy() { return estado.pesoCorporal.some(function (x) { return x.fecha === hoy(); }); }
+
+// Al acabar un entreno: los retos que has hecho avanzar, primero los conseguidos
+function retosResumenHtml(s) {
+  const lista = retosDelEntreno(s);
+  if (!lista.length) return "";
+  return '<div class="card stack tight"><h3>Tus retos</h3>' + lista.map(function (x) {
+    return '<div class="reto-res"><p class="row between"><b>' + tituloReto(x.reto) + '</b>' + (x.conseguido ? '<span class="pill up">Conseguido</span>' : "") + '</p>' +
+      '<p class="small num">' + cifraReto(x.reto).replace(/<\/?b>/g, "") + '</p><span class="barra-avance"><i style="width:' + pctReto(x.reto) + '%"></i></span></div>';
+  }).join("") + '</div>';
 }
 
 function retoTerminadoHtml(r) {
   const si = retoConseguido(r);
-  return '<div class="row between small reto-fin"><span class="grow">' + tituloReto(r) + '</span><span class="pill ' + (si ? "up" : "keep") + '">' + (si ? "Conseguido" : "No conseguido") + '</span>' +
+  return '<div class="row between small reto-fin"><span class="grow">' + tituloReto(r) + (si || r.tipo === "marca" ? "" : '<br><span class="muted">' + cifraReto(r).replace(/<\/?b>/g, "") + '</span>') + '</span><span class="pill ' + (si ? "up" : "keep") + '">' + (si ? "Conseguido" : "No conseguido") + '</span>' +
     '<button class="reto-menu" data-act="borrar-reto" data-a="' + r.id + '" aria-label="Eliminar reto">' + (confirmar === "reto-" + r.id ? "¿Borrar?" : "✕") + '</button></div>';
 }
 
@@ -3510,6 +3536,7 @@ function hojaResumen(r) {
     h += '<div class="card evolucion">' + apixSVG("celebra", "", r.etapaNueva) + '<div><p class="label">¡Apix ha evolucionado!</p><h3>Ahora es ' + ETAPAS_APIX[r.etapaNueva].nombre + '</h3>' +
       '<p class="muted small">' + (ETAPAS_APIX[r.etapaNueva + 1] ? "Muy poca gente llega hasta aquí. Siguiente etapa: " + ETAPAS_APIX[r.etapaNueva + 1].nombre + "." : "Ha llegado a la etapa máxima. ¡Eres una leyenda!") + '</p></div></div>';
   }
+  h += retosResumenHtml(s);
   if (s.enRevision) h += '<div class="card" style="border-color:var(--warn)"><p class="small"><b>' + s.enRevision + ' ' + plural(s.enRevision, "serie", "series") + ' por confirmar.</b> El peso es muy raro. No cuenta para los rangos hasta que lo confirmes en el historial.</p></div>';
   if (s.prs.length) {
     h += '<div class="card"><h3>Récords</h3><div class="list">' + s.prs.map(function (id) { return '<div class="item"><span class="grow">' + esc(buscarEj(id).nombre) + '</span><span class="pill pr">Nuevo</span></div>'; }).join("") + '</div></div>';
@@ -3621,6 +3648,7 @@ function hojaComoRangos() {
 
 // ---------- Crear reto ----------
 let formReto = null;           // el reto que se está preparando: { tipo, meta, semanas… }
+let retoAnterior = "";         // el reto conseguido del que sale este («Ir a por más»)
 let metaPintada = 0;           // los kg exactos que había al abrir la hoja (en libras, lo que se ve está redondeado)
 
 // Paso 1: elegir. Primero los que propone la app con tus entrenos; con «Ver más retos», todos los tipos
@@ -3670,14 +3698,14 @@ function hojaAjustarReto() {
     }).join("") + '</div>';
   };
   const titulos = { marca: "Más peso en un ejercicio", peso: "Mi peso", entrenos: "Entrenos", constancia: "Semanas sin fallar", cardio: "Cardio", record: "Récords" };
-  let h = cabeceraHoja(titulos[f.tipo], "Nuevo reto") + '<div class="stack">';
+  let h = cabeceraHoja(titulos[f.tipo], f.id ? "Cambiar la meta" : "Nuevo reto") + '<div class="stack">';
   if (f.tipo === "marca") {
     const s = mejorSerieHecha(f.ejercicio);
-    h += '<label class="f">Ejercicio<select id="rEj">' + ejerciciosParaReto().map(function (id) { return '<option value="' + id + '"' + (id === f.ejercicio ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select></label>' +
-      '<p class="muted small">Tu mejor serie ahora: ' + textoPesoReps(s.peso, s.reps) + '</p>' +
+    h += f.id ? '<h3>' + esc(buscarEj(f.ejercicio).nombre) + '</h3>' : '<label class="f">Ejercicio<select id="rEj">' + ejerciciosParaReto().map(function (id) { return '<option value="' + id + '"' + (id === f.ejercicio ? " selected" : "") + '>' + esc(buscarEj(id).nombre) + '</option>'; }).join("") + '</select></label>';
+    h += '<p class="muted small">Tu mejor serie ahora: ' + textoPesoReps(s.peso, s.reps) + '</p>' +
       fila("rMeta", "Peso", pesoVista(f.meta), u, usaLibras() ? 5 : incrementoDe(buscarEj(f.ejercicio))) + fila("rReps", "Repeticiones", f.reps, "reps", 1);
   } else if (f.tipo === "peso") {
-    if (puedeBajarPeso()) h += elegir("reto-sentido", [["1", "Subir de peso"], ["-1", "Bajar de peso"]], f.meta >= f.desde ? "1" : "-1");
+    if (puedeBajarPeso() && !f.id) h += elegir("reto-sentido", [["1", "Subir de peso"], ["-1", "Bajar de peso"]], f.meta >= f.desde ? "1" : "-1");
     h += '<p class="muted small">Ahora pesas ' + kgTexto(f.desde) + ' kg</p>' + fila("rMeta", "Quiero llegar a", pesoVista(f.meta), u, usaLibras() ? 1 : 0.5);
   } else if (f.tipo === "constancia") {
     h += '<p class="muted">Llega cada semana al mínimo de tu racha: ' + minimoSemanal() + ' ' + plural(minimoSemanal(), "día", "días") + '.</p>';
@@ -3687,7 +3715,7 @@ function hojaAjustarReto() {
   }
   const semanas = f.tipo === "peso" || f.tipo === "constancia" ? [4, 8, 12] : [2, 4, 8];
   h += '<div class="stack tight"><p class="label">¿En cuánto tiempo?</p>' + elegir("reto-semanas", semanas.map(function (n) { return [String(n), n + " semanas"]; }), String(f.semanas)) +
-    '<p class="small" id="rAviso"></p></div><button class="btn full" data-act="crear-reto">Empezar reto</button>';
+    '<p class="small" id="rAviso"></p></div><button class="btn full" data-act="crear-reto">' + (f.id ? "Guardar" : "Empezar reto") + '</button>';
   if (f.tipo === "peso") h += '<p class="muted small">Pésate 2 o 3 veces por semana, por la mañana. Se cuenta la media de la semana, no un día suelto.</p>';
   abrirHoja(h + '</div>');
   avisarReto();
@@ -3699,7 +3727,7 @@ function leerReto() {
   if ($("rMeta")) f.meta = f.tipo === "marca" || f.tipo === "peso" ? pesoEscrito($("rMeta").value, $("rMeta").defaultValue, metaPintada) : Math.round(leerNumero($("rMeta").value));
   if ($("rReps")) {
     f.reps = Math.round(leerNumero($("rReps").value));
-    f.desde = f.reps > 0 ? mejorPesoCon(f.ejercicio, f.reps, "", hoy()) : 0;      // otras repeticiones, otro punto de partida
+    f.desde = f.reps > 0 ? mejorPesoCon(f.ejercicio, f.reps, "", f.id ? sumarDias(f.inicio, -1) : hoy()) : 0;      // otras repeticiones, otro punto de partida
   }
   if (f.tipo === "constancia") f.meta = f.semanas;
 }
@@ -3707,7 +3735,7 @@ function leerReto() {
 function avisarReto() {
   const p = $("rAviso"), v = revisarReto(formReto);
   if (!p) return;
-  const fin = "Hasta el " + fechaBonita(prepararReto(formReto).fin);
+  const fin = "Hasta el " + fechaBonita(formReto.id ? finDelReto(formReto) : prepararReto(formReto).fin);
   p.innerHTML = v.error ? frasesSueltas(v.error) : (v.aviso ? frasesSueltas(v.aviso) + ' ' : "") + '<span class="muted junto">' + fin + '</span>';
   p.style.color = v.error ? "var(--danger)" : ({ bien: "var(--good)", justo: "var(--warn)" }[v.nivel] || "var(--muted)");
 }
