@@ -507,6 +507,31 @@ const PRUEBAS = [
     const sin = validarImport(exportarDatos());
     return (sin.ok && sin.fotos.length === 0 && exportarDatos().indexOf('"fotos"') < 0) || "Una copia sin fotos debe seguir valiendo";
   }],
+  ["Retos", "El peso no se da por conseguido con un solo día", function () {
+    estadoPrueba();
+    const r = { tipo: "peso", meta: 62, desde: 60, inicio: fechaTexto(10), fin: sumarDias(hoy(), 45), semanas: 8 };
+    estado.pesoCorporal = [{ fecha: hoy(), kg: 62.5 }];
+    if (retoConseguido(r)) return "Un día suelto no vale";
+    estado.pesoCorporal = [{ fecha: fechaTexto(9), kg: 61 }, { fecha: hoy(), kg: 62.5 }];
+    if (retoConseguido(r)) return "La media de 61 y 62,5 no llega a 62: " + progresoReto(r);
+    estado.pesoCorporal = [{ fecha: fechaTexto(3), kg: 62 }, { fecha: hoy(), kg: 62.5 }];
+    return retoConseguido(r) || "Con dos días por encima sí: " + progresoReto(r);
+  }],
+  ["Retos", "No deja tener dos retos iguales ni crear uno que ya has hecho hoy", function () {
+    estadoPrueba(); estado.sesiones = []; estado.perfil.edad = 20; estado.pesoCorporal = [{ fecha: hoy(), kg: 70 }];
+    estado.social.retos = [{ id: "p", tipo: "peso", meta: 72, desde: 70, inicio: hoy(), fin: sumarDias(hoy(), 50), semanas: 8 }];
+    if (!revisarReto({ tipo: "peso", meta: 68, semanas: 8 }).error) return "Subir y bajar de peso a la vez";
+    if (revisarReto({ tipo: "peso", meta: 73, semanas: 8, id: "p" }).error) return "Cambiar el que ya tienes sí se puede";
+    guardarCardioSuelto(crearCardio("bici", "20", "", "", ""));
+    return !!revisarReto({ tipo: "cardio", meta: 15, semanas: 2 }).error || "15 min de cardio ya están hechos hoy";
+  }],
+  ["Retos", "Al cambiar las semanas, la meta va en proporción; y el singular está bien", function () {
+    if (metaParaSemanas({ tipo: "entrenos", meta: 16, semanas: 4 }, 8) !== 32) return "16 en 4 semanas son 32 en 8";
+    if (metaParaSemanas({ tipo: "cardio", meta: 60, semanas: 4 }, 2) !== 30) return "60 min en 4 son 30 en 2";
+    if (metaParaSemanas({ tipo: "peso", meta: 62, semanas: 8 }, 4) !== 62) return "El peso no cambia";
+    if (metaParaSemanas({ tipo: "entrenos", meta: 1, semanas: 8 }, 2) !== 1) return "Nunca menos de 1";
+    return (nombreReto({ tipo: "entrenos", meta: 1, semanas: 2 }) === "1 entreno en 2 semanas" && nombreReto({ tipo: "record", meta: 1, semanas: 2 }) === "1 récord en 2 semanas") || nombreReto({ tipo: "entrenos", meta: 1, semanas: 2 });
+  }],
   ["Retos", "La mejora de un reto se calcula con datos reales", function () {
     estadoPrueba();
     sesionPrueba("2026-01-01", [["press-banca", [[60, 8]]]]);

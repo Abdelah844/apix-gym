@@ -1086,7 +1086,10 @@ const ACCIONES = {
   "nuevo-reto": function (todos) { hojaReto(todos === "todos"); },
   "reto-elegir": function (i) { formReto = sugerenciasRetos()[Number(i)]; hojaAjustarReto(); },
   "reto-tipo": function (tipo) {
-    if (tipo === "marca") formReto = retoDeMarca(ejerciciosParaReto()[0]);
+    if (tipo === "marca") {
+      const lista = ejerciciosParaReto();      // el primero que no tenga ya un reto en marcha
+      formReto = retoDeMarca(lista.find(function (id) { return !revisarReto(retoDeMarca(id)).error; }) || lista[0]);
+    }
     else if (tipo === "peso") formReto = retoDePeso(sentidoPeso() || 1);
     else if (tipo === "entrenos") formReto = retoDeEntrenos();
     else if (tipo === "cardio") formReto = retoDeCardio();
@@ -1098,7 +1101,12 @@ const ACCIONES = {
     $(id).value = numero(Math.round(Math.max(id === "rReps" ? 1 : 0, Math.min(id === "rReps" ? 30 : 9999, n + Number(paso))) * 100) / 100);
     leerReto(); avisarReto();
   },
-  "reto-semanas": function (n) { leerReto(); formReto.semanas = Number(n); if (formReto.tipo === "constancia") formReto.meta = formReto.semanas; hojaAjustarReto(); },
+  "reto-semanas": function (n) {
+    leerReto();
+    formReto.meta = metaParaSemanas(formReto, Number(n));
+    formReto.semanas = Number(n);
+    hojaAjustarReto();
+  },
   "reto-sentido": function (s) { formReto = retoDePeso(Number(s)); hojaAjustarReto(); },
   "crear-reto": function () {
     leerReto();

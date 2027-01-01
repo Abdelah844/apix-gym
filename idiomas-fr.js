@@ -4057,4 +4057,10 @@ TRADUCCIONES.fr = {
 "{n} fotos": "{n} photos",
 "Tus fotos de progreso también están.": "Tes photos de progression sont là aussi.",
 "Las fotos no se han podido guardar: no borres el archivo.": "Impossible d’enregistrer les photos : ne supprime pas le fichier.",
+"{n} entreno en {n} semanas": "{n} séance en {n} semaines",
+"{n} récord en {n} semanas": "{n} record en {n} semaines",
+"Ya tienes un reto en marcha con este ejercicio.": "Tu as déjà un défi en cours avec cet exercice.",
+"Ya tienes un reto de este tipo en marcha.": "Tu as déjà un défi de ce type en cours.",
+"Eso ya lo has hecho hoy.": "Tu l’as déjà fait aujourd’hui.",
+"Pon una meta mayor.": "Mets un objectif plus grand.",
 };

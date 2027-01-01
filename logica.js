@@ -536,6 +536,8 @@ function ejeGrafica(min, max) {
 
 // ---------- Ejercicios y peso corporal ----------
 
+// Elige la palabra en singular o en plural según el número: plural(1, "récord", "récords") → "récord"
+function plural(n, singular, plural) { return n === 1 ? singular : plural; }
 function buscarEj(id) { return EJERCICIOS.find(function (e) { return e.id === id; }); }
 
 // ---------- Buscador de ejercicios (Academia y Mi gimnasio) ----------
@@ -2377,12 +2379,19 @@ function mejorPesoCon(id, reps, desde, hasta) {
   return mejor;
 }
 
-// Tu peso para un reto: la media de los 7 días que acaban en la última vez que te pesaste
+// Las veces que te has pesado durante el reto, de la más antigua a la última
+function pesadasDelReto(r) {
+  return estado.pesoCorporal.filter(function (x) { return x.fecha >= r.inicio && x.fecha <= r.fin; })
+    .sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+}
+// Tu peso para un reto: la media de los 7 días que acaban en la última vez que te pesaste.
+// Si en esos días solo te has pesado una vez, se junta con la anterior: un día suelto engaña
 function pesoDelReto(r) {
-  const lista = estado.pesoCorporal.filter(function (x) { return x.fecha >= r.inicio && x.fecha <= r.fin; });
+  const lista = pesadasDelReto(r);
   if (!lista.length) return r.desde;
-  const ultima = lista.reduce(function (f, x) { return x.fecha > f ? x.fecha : f; }, "");
-  const semana = lista.filter(function (x) { return x.fecha > sumarDias(ultima, -7); });
+  const ultima = lista[lista.length - 1];
+  let semana = lista.filter(function (x) { return x.fecha > sumarDias(ultima.fecha, -7); });
+  if (semana.length === 1) semana = [lista.length > 1 ? lista[lista.length - 2] : { kg: r.desde }, ultima];
   const suma = semana.reduce(function (t, x) { return t + x.kg; }, 0);
   return Math.round(suma / semana.length * 10) / 10;
 }
@@ -2429,6 +2438,7 @@ function retoPosible(r) {
 function esBajarPeso(r) { return r.tipo === "peso" && r.meta < r.desde; }
 function retoConseguido(r) {
   const v = progresoReto(r);
+  if (r.tipo === "peso" && pesadasDelReto(r).length < 2) return false;
   return esBajarPeso(r) ? v <= r.meta : v >= r.meta;
 }
 function faltaReto(r) {
@@ -2447,9 +2457,9 @@ function pctReto(r) {
 function nombreReto(r) {
   const plazo = r.semanas ? " en " + r.semanas + " semanas" : "";      // los antiguos llevan fechas sueltas
   if (r.tipo === "marca") return buscarEj(r.ejercicio).nombre + ": " + textoPesoReps(r.meta, r.reps);
-  if (r.tipo === "entrenos") return r.meta + " entrenos" + plazo;
+  if (r.tipo === "entrenos") return r.meta + " " + plural(r.meta, "entreno", "entrenos") + plazo;
   if (r.tipo === "cardio") return r.meta + " min de cardio" + plazo;
-  if (r.tipo === "record") return r.meta + " récords" + plazo;
+  if (r.tipo === "record") return r.meta + " " + plural(r.meta, "récord", "récords") + plazo;
   if (r.tipo === "constancia") return r.meta + " semanas sin fallar";
   if (r.tipo === "peso") return (esBajarPeso(r) ? "Bajar a " : "Subir a ") + kgTexto(r.meta) + " kg";
   if (r.tipo === "mejora") return "Mejorar un " + r.meta + " % en " + buscarEj(r.ejercicio).nombre;
@@ -2486,7 +2496,7 @@ function ritmoReto(r) {
   if (r.tipo === "entrenos") {
     if (!retoPosible(r)) return { texto: "Ya no da tiempo, pero cada entreno suma. " + quedan, nivel: "justo" };
     const porSemana = Math.ceil(falta / dias * 7);
-    const plan = Math.max(estado.perfil.dias || 3, Math.ceil(r.meta / (diasEntre(r.inicio, r.fin) + 1) * 7));
+    const plan = Math.max(diasDelPlan(), Math.ceil(r.meta / (diasEntre(r.inicio, r.fin) + 1) * 7));
     if (dias < 7) return { texto: (falta === 1 ? "Te falta 1. " : "Te faltan " + falta + ". ") + quedan, nivel: porSemana <= plan ? "bien" : "justo" };
     if (porSemana <= plan) return { texto: "Vas bien: con " + porSemana + " por semana llegas.", nivel: "bien" };
     return { texto: "Vas justo: te hacen falta " + porSemana + " por semana.", nivel: "justo" };
@@ -2506,6 +2516,12 @@ function revisarReto(r) {
   const ok = function (aviso, nivel) { return { error: "", aviso: aviso || "", nivel: nivel || "" }; };
   const mal = function (texto) { return { error: texto, aviso: "", nivel: "" }; };
   if (!(r.meta > 0) || !(r.semanas > 0)) return mal("Pon una meta mayor que 0.");
+  // Uno de cada tipo a la vez (las marcas, una por ejercicio). r.id solo lo lleva el que se está cambiando
+  const repetido = estado.social.retos.some(function (x) {
+    return retoSano(x) && x.id !== r.id && x.tipo === r.tipo && x.fin >= hoy() && !retoConseguido(x) && (r.tipo !== "marca" || x.ejercicio === r.ejercicio);
+  });
+  if (repetido) return mal(r.tipo === "marca" ? "Ya tienes un reto en marcha con este ejercicio." : "Ya tienes un reto de este tipo en marcha.");
+  if (!r.id && ["entrenos", "cardio", "record"].includes(r.tipo) && retoConseguido(prepararReto(r))) return mal("Eso ya lo has hecho hoy. Pon una meta mayor.");
   if (r.tipo === "marca") {
     const desde = r.desde || 0;
     if (!r.ejercicio) return mal("Elige un ejercicio.");
@@ -2540,6 +2556,13 @@ function revisarReto(r) {
     return ok(cuanto + "Es un buen ritmo.", "bien");
   }
   return ok();
+}
+
+// Al cambiar las semanas, la meta va en proporción: 16 entrenos en 4 semanas son 32 en 8
+function metaParaSemanas(r, semanas) {
+  if (r.tipo === "constancia") return semanas;
+  if (r.tipo === "marca" || r.tipo === "peso" || !(r.meta > 0)) return r.meta;
+  return Math.max(1, Math.round(r.meta * semanas / r.semanas));
 }
 
 // El reto listo para guardar, con sus fechas. «Semanas sin fallar» va de lunes a domingo
@@ -2580,7 +2603,8 @@ function retoDePeso(sentido) {
   const meta = actual + sentido * cambio;
   return { tipo: "peso", meta: usaLibras() ? pesoDesdeVista(Math.round(pesoVista(meta))) : Math.round(meta * 10) / 10, desde: actual, semanas: semanas };
 }
-function retoDeEntrenos() { return { tipo: "entrenos", meta: (estado.perfil.dias || 3) * 4, semanas: 4 }; }
+function diasDelPlan() { return (estado.rutina && estado.rutina.diasSemana) || estado.perfil.dias || 3; }
+function retoDeEntrenos() { return { tipo: "entrenos", meta: diasDelPlan() * 4, semanas: 4 }; }
 function cardioDelMes() {
   return cardioDeSesiones(sesionesValidas().filter(function (s) { return s.fecha > fechaTexto(28); })).min;
 }
@@ -2591,10 +2615,11 @@ function sugerenciasRetos() {
   const enMarcha = estado.social.retos.filter(function (r) { return r.fin >= hoy(); });
   const yaEsta = function (tipo, ejercicio) { return enMarcha.some(function (r) { return r.tipo === tipo && (!ejercicio || r.ejercicio === ejercicio); }); };
   const lista = [];
-  // La marca: el ejercicio que más días has hecho en las últimas 8 semanas (si empatan, el más completo)
+  // La marca: el ejercicio que más días has hecho en las últimas 8 semanas. Los completos (press, remo…) tienen ventaja
   const dias = function (id) { return new Set(seriesDe(id).filter(function (s) { return s.fecha > fechaTexto(56); }).map(function (s) { return s.fecha; })).size; };
   const candidatos = ejerciciosParaReto().filter(function (id) { return dias(id) >= 2 && !yaEsta("marca", id); });
-  candidatos.sort(function (a, b) { return dias(b) - dias(a) || (buscarEj(b).compuesto ? 1 : 0) - (buscarEj(a).compuesto ? 1 : 0); });
+  const puntos = function (id) { return dias(id) + (buscarEj(id).compuesto ? 3 : 0); };
+  candidatos.sort(function (a, b) { return puntos(b) - puntos(a); });
   if (candidatos.length) lista.push(retoDeMarca(candidatos[0]));
   if (sentidoPeso() && !yaEsta("peso")) lista.push(retoDePeso(sentidoPeso()));
   if (!yaEsta("entrenos")) lista.push(retoDeEntrenos());

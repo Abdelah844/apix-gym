@@ -817,8 +817,6 @@ let serieMarcada = "";          // "ei-si" de la última serie completada (para 
 let mensajeEntreno = "";        // frase corta de Apix durante el entreno
 
 function numero(n) { return String(n).replace(".", ","); }
-// Elige la palabra en singular o en plural según el número: plural(1, "récord", "récords") → "récord"
-function plural(n, singular, plural) { return n === 1 ? singular : plural; }
 const ETIQUETA_TIPO = { drop: "↓", rp: "⏸" };
 
 // Tiempo desde que empezó el entreno: 12:34 (o 1:05:20 si pasa de una hora)

@@ -4057,4 +4057,10 @@ TRADUCCIONES.en = {
 "{n} fotos": "{n} photos",
 "Tus fotos de progreso también están.": "Your progress photos are back too.",
 "Las fotos no se han podido guardar: no borres el archivo.": "The photos couldn’t be saved: don’t delete the file.",
+"{n} entreno en {n} semanas": "{n} workout in {n} weeks",
+"{n} récord en {n} semanas": "{n} record in {n} weeks",
+"Ya tienes un reto en marcha con este ejercicio.": "You already have a challenge in progress for this exercise.",
+"Ya tienes un reto de este tipo en marcha.": "You already have a challenge of this type in progress.",
+"Eso ya lo has hecho hoy.": "You’ve already done that today.",
+"Pon una meta mayor.": "Set a bigger goal.",
 };

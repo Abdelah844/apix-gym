@@ -4057,4 +4057,10 @@ TRADUCCIONES.ary = {
 "{n} fotos": "{n} تصاور",
 "Tus fotos de progreso también están.": "حتى تصاور التقدم ديالك رجعو.",
 "Las fotos no se han podido guardar: no borres el archivo.": "التصاور ما قدروش يتسجلو: ما تمسحش الملف.",
+"{n} entreno en {n} semanas": "{n} حصة ف {n} سيمانات",
+"{n} récord en {n} semanas": "{n} ريكور ف {n} سيمانات",
+"Ya tienes un reto en marcha con este ejercicio.": "ديجا عندك تحدي خدام بهاد التمرين.",
+"Ya tienes un reto de este tipo en marcha.": "ديجا عندك تحدي من هاد النوع خدام.",
+"Eso ya lo has hecho hoy.": "هادشي درتيه ديجا اليوم.",
+"Pon una meta mayor.": "حط هدف كبر.",
 };
