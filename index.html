@@ -1085,6 +1085,13 @@ img.foto-fallida { visibility: hidden; }
   .cardio-casillas .card { padding-inline: 10px; }
   .cardio-casillas .label { font-size: .64rem; letter-spacing: .02em; }
 }
+/* Móviles muy estrechos (o con la pantalla ampliada): en las tres tarjetas, las palabras largas se salían */
+@media (max-width: 350px) {
+  .grid3 { gap: 8px; }
+  .grid3 > .card { padding-left: 9px; padding-right: 6px; }
+  .grid3 > .card .label { font-size: .62rem; letter-spacing: .02em; }
+  .grid2 > .btn, .grid2 > .btn-sec { padding-inline: 6px; font-size: .88rem; letter-spacing: 0; }
+}
 </style>
 
 </head>

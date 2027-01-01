@@ -4333,8 +4333,9 @@ function reanudarDescanso() {
 }
 function ajustarDescanso(seg) {
   tFin = Math.max(Date.now() + 1000, tFin + seg * 1000);
+  const quedaban = tRest;
   tRest = Math.ceil((tFin - Date.now()) / 1000);
-  tTotal = Math.max(tTotal, tRest);
+  tTotal = descansoEntero(tTotal, quedaban, tRest);
   if (estado.activa) { estado.activa.descanso = { fin: tFin, total: tTotal }; guardar(); }
   pintarTimer();
 }

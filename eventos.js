@@ -600,14 +600,15 @@ const ACCIONES = {
     const e = ejercicioDelDescanso();
     if (!e) return;
     if (enDescansoPausa(e)) { toast("Este descanso corto es solo para el descanso-pausa"); return; }
-    e.objetivo.descanso = tTotal;
+    const seg = limitarDescanso(tTotal);
+    e.objetivo.descanso = seg;
     // También en la rutina, para las próximas veces
     if (a.diaIndex !== null && estado.rutina && estado.rutina.dias[a.diaIndex]) {
       const o = estado.rutina.dias[a.diaIndex].ejercicios.find(function (x) { return x.id === e.id; });
-      if (o) o.descanso = tTotal;
+      if (o) o.descanso = seg;
     }
     guardar(); pintarTimer();
-    toast("✓ Descanso de " + buscarEj(e.id).nombre + ": " + tTotal + " s", "ok");
+    toast("✓ Descanso de " + buscarEj(e.id).nombre + ": " + seg + " s", "ok");
   },
   "timer-fijo": function (seg) {
     seg = parseInt(seg);

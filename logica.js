@@ -2178,6 +2178,9 @@ function siguientePaso(ei) {
 // ---------- Descanso ----------
 // Segundos que tocan después de una serie
 function segundosDescanso(e) { return e.objetivo.descanso || estado.ajustes.descanso; }
+// Cuánto dura en total el descanso al alargarlo o acortarlo: lo que ya llevas más lo que queda
+function descansoEntero(total, quedabanAntes, quedanAhora) { return Math.max(0, total - quedabanAntes) + quedanAhora; }
+function limitarDescanso(seg) { return Math.max(15, Math.min(600, seg)); }      // los mismos límites que al editar la rutina
 // El ejercicio del que estás descansando: el de la última serie hecha (la pantalla ya puede ir por el siguiente)
 function ejercicioDelDescanso() {
   const a = estado.activa;

@@ -2795,6 +2795,10 @@ const PRUEBAS = [
     const s = l.entrenos[0].ejercicios[0].series;
     return (s[0].drop === false && s[1].drop === true) || JSON.stringify(s);
   }],
+  ["Descanso", "Al alargarlo, «Usar siempre» guarda todo el descanso de verdad (lo que llevas más lo que queda)", function () {
+    const r = [descansoEntero(120, 60, 90), descansoEntero(120, 120, 105), descansoEntero(60, 30, 1), descansoEntero(590, 590, 700)];
+    return r.join() === "150,105,31,700" && limitarDescanso(5) === 15 && limitarDescanso(700) === 600 || r.join();
+  }],
   ["Traductor", "Ninguna plantilla corta tapa a otra más concreta (salían frases a medias en español)", function () {
     const lista = patronesOrdenados(), mal = [];
     const reg = lista.map(function (p) { return new RegExp("^" + p[0].split("{x}").map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("(.+?)") + "$"); });
