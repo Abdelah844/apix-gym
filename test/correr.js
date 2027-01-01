@@ -92,6 +92,8 @@ const equis = fs.readFileSync(path.join(raiz, "app.js"), "utf8").match(/<button[
 const css = fs.readFileSync(path.join(raiz, "index.html"), "utf8");
 comprobar("Todos los botones ✕ tienen al menos 44 px de ancho", equis.every(function (b) { return b.includes("cerrar-x"); }) && /\.cerrar-x \{[^}]*min-width: 48px/.test(css), "falta la clase cerrar-x");
 
+comprobar("Los nombres largos de ejercicios no se salen de la ficha en móviles estrechos", /\.chip\[data-act="info-ej"\] \{[^}]*white-space: normal/.test(css), "falta permitir varias líneas");
+
 // Apix dice «frase|detalle» en dos trozos y cada uno se traduce por separado: los dos tienen que estar en la lista
 (function () {
   const mal = [];
