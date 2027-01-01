@@ -853,6 +853,19 @@ const FRASES_MOTIVACION = {
   antesMotivo: ["Acuérdate de por qué lo haces: «{x}». Vamos a entrenar.", "Me dijiste por qué entrenas: «{x}». Hoy toca demostrarlo."],
   despuesMotivo: ["Entreno hecho. Estás un paso más cerca: «{x}». 💜", "Lo de hoy también cuenta para esto: «{x}». 💜"]
 };
+// ¿Toca que Apix pregunte por qué entrenas? Una sola vez, si ya has hecho algún entreno y no estás entrenando
+function tocaPresentarMotivacion() {
+  return motivacionActiva() && estado.ajustes.mascota !== false && !estado.ajustes.motivacionVista && !estado.activa && sesionesValidas().length > 0;
+}
+// Lo que contesta Apix en cuanto se lo cuentas. campo: "motivo", "persona" o "los dos"
+function tratoApix(campo) {
+  const motivo = (estado.ajustes.motivo || "").trim().replace(/[.\s]+$/, ""), persona = (estado.ajustes.noDecepcionar || "").trim();
+  if (campo === "los dos") campo = !persona ? "motivo" : !motivo ? "persona" : campo;
+  const dePersona = esUnoMismo(persona) ? "No te vamos a fallar: ni yo, ni tú." : "No vamos a decepcionar a " + personaDicha(persona) + ".";
+  if (campo === "motivo") return ["«" + motivo + "»", "Me lo guardo. Te lo recordaré algún día antes de entrenar."];
+  if (campo === "persona") return [dePersona, "Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también."];
+  return [dePersona, "Y lo hacemos por esto: «" + motivo + "»."];
+}
 // ¿Esa persona eres tú? («A mí», «mí mismo», «myself», «moi-même»…)
 function esUnoMismo(t) { return /^(a )?(m[ií]( mism[oa])?|yo( mism[oa])?|me|myself|(à )?moi([- ]m[êe]me)?|راسي|لراسي)$/i.test(t); }
 // «a mi madre» → «tu madre»: lo escribes tú, pero lo dice Apix

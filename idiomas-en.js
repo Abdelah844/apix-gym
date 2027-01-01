@@ -4182,5 +4182,12 @@ TRADUCCIONES.en = {
 "Mi pareja": "My partner",
 "Mi familia": "My family",
 "Así te lo dirá": "This is how he'll say it",
-"🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.": "🔒 Only you see it: your friends don't. To remove it, delete the text."
+"🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.": "🔒 Only you see it: your friends don't. To remove it, delete the text.",
+"Tengo una pregunta para ti": "I have a question for you",
+"Solo son dos cosas, y solo las verás tú.": "Just two things, and only you will see them.",
+"Dime": "Go ahead",
+"Trato hecho": "It's a deal",
+"Me lo guardo. Te lo recordaré algún día antes de entrenar.": "I'll keep it. I'll remind you some day before training.",
+"No te vamos a fallar: ni yo, ni tú.": "We won't let you down: not me, not you.",
+"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "I'll remind you some day before training. And when you deliver, too."
 };

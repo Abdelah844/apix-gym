@@ -42,6 +42,8 @@ function cambiarIdioma(nuevo) {
 // Textos que tienen un trozo variable ({x}): nombres de ejercicios, de personas…
 // El trozo variable se traduce también si está en la lista.
 const PATRONES = [
+  ["No vamos a decepcionar a {x}.", "We won't let down {x}.", "On ne va pas décevoir {x}.", "ما غاديش نخيبو الظن ديال {x}."],
+  ["Y lo hacemos por esto: «{x}».", "And this is why: “{x}”.", "Et on le fait pour ça : « {x} ».", "وكنديروها على هادشي: «{x}»."],
   ["Hoy toca entrenar. Recuerda a quién no quieres decepcionar: {x}.", "Training day. Remember who you don't want to let down: {x}.", "Aujourd'hui, on s'entraîne. Souviens-toi de qui tu ne veux pas décevoir : {x}.", "اليوم تمرين. تفكر شكون ما بغيتيش تخيب ليه الظن: {x}."],
   ["¿Te acuerdas de lo que me dijiste? No quieres decepcionar a {x}. Vamos.", "Remember what you told me? You don't want to let down {x}. Let's go.", "Tu te souviens de ce que tu m'as dit ? Tu ne veux pas décevoir {x}. Allez.", "عقلتي على شنو قلتي ليا؟ ما بغيتيش تخيب الظن ديال {x}. يالله."],
   ["Entreno hecho. Hoy no has decepcionado a {x}. 💜", "Workout done. Today you didn't let down {x}. 💜", "Séance faite. Aujourd'hui, tu n'as pas déçu {x}. 💜", "التمرين سالا. اليوم ما خيبتيش الظن ديال {x}. 💜"],

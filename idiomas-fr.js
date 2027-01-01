@@ -4182,5 +4182,12 @@ TRADUCCIONES.fr = {
 "Mi pareja": "Ma moitié",
 "Mi familia": "Ma famille",
 "Así te lo dirá": "Voilà comment il te le dira",
-"🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.": "🔒 Toi seul le vois : pas tes amis. Pour l'enlever, efface le texte."
+"🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.": "🔒 Toi seul le vois : pas tes amis. Pour l'enlever, efface le texte.",
+"Tengo una pregunta para ti": "J'ai une question pour toi",
+"Solo son dos cosas, y solo las verás tú.": "Juste deux choses, et toi seul les verras.",
+"Dime": "Vas-y",
+"Trato hecho": "Marché conclu",
+"Me lo guardo. Te lo recordaré algún día antes de entrenar.": "Je le garde. Je te le rappellerai un jour avant l'entraînement.",
+"No te vamos a fallar: ni yo, ni tú.": "On ne te laissera pas tomber : ni moi, ni toi.",
+"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "Je te le rappellerai un jour avant l'entraînement. Et aussi quand tu auras tenu parole."
 };

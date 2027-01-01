@@ -2179,6 +2179,30 @@ const PRUEBAS = [
       return vistos === 8 || "En 4 semanas sale " + vistos + " veces";
     } finally { hoy = hoyReal; }
   }],
+  ["Apix mensajes", "Apix pregunta por qué entrenas una sola vez, y nunca a quien acaba de llegar o está entrenando", function () {
+    estadoPrueba();
+    sesionPrueba(hoy(), [["press-banca", [[50, 8]]]]);
+    if (tocaPresentarMotivacion()) return "Sale a todo el mundo";
+    estado.ajustes.proPrueba = true;
+    if (!tocaPresentarMotivacion()) return "No sale en el modo de prueba";
+    estado.activa = { ejercicios: [] };
+    if (tocaPresentarMotivacion()) return "Sale en mitad de un entreno";
+    estado.activa = null; estado.ajustes.motivacionVista = true;
+    if (tocaPresentarMotivacion()) return "Sale dos veces";
+    estadoPrueba(); estado.ajustes.proPrueba = true;
+    return !tocaPresentarMotivacion() || "Sale a quien aún no ha entrenado";
+  }],
+  ["Apix mensajes", "«Trato hecho»: Apix contesta con lo que le acabas de contar", function () {
+    estadoPrueba();
+    estado.ajustes.motivo = "Verme fuerte."; estado.ajustes.noDecepcionar = "Mi madre";
+    if (tratoApix("motivo")[0] !== "«Verme fuerte»") return tratoApix("motivo")[0];
+    if (tratoApix("persona")[0] !== "No vamos a decepcionar a tu madre.") return tratoApix("persona")[0];
+    if (!tratoApix("los dos").join(" ").includes("tu madre. Y lo hacemos por esto: «Verme fuerte»")) return tratoApix("los dos").join(" ");
+    estado.ajustes.noDecepcionar = "";
+    if (tratoApix("los dos")[0] !== "«Verme fuerte»") return "Solo con motivo: " + tratoApix("los dos")[0];
+    estado.ajustes.motivo = ""; estado.ajustes.noDecepcionar = "A mí";
+    return tratoApix("los dos")[0] === "No te vamos a fallar: ni yo, ni tú." || tratoApix("los dos")[0];
+  }],
   ["Apix mensajes", "El viernes no dice «último entreno de la semana» si esta semana aún no has entrenado", function () {
     const hoyReal = hoy;
     hoy = function () { return "2026-12-11"; };          // un viernes

@@ -4182,5 +4182,12 @@ TRADUCCIONES.ary = {
 "Mi pareja": "الشريك ديالي",
 "Mi familia": "العائلة ديالي",
 "Así te lo dirá": "هكا غادي يقولها ليك",
-"🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.": "🔒 غير نتا كتشوفها: صحابك لا. باش تحيدها، مسح النص."
+"🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.": "🔒 غير نتا كتشوفها: صحابك لا. باش تحيدها، مسح النص.",
+"Tengo una pregunta para ti": "عندي ليك سؤال",
+"Solo son dos cosas, y solo las verás tú.": "غير جوج حوايج، وغير نتا اللي غادي تشوفهم.",
+"Dime": "قول",
+"Trato hecho": "اتفقنا",
+"Me lo guardo. Te lo recordaré algún día antes de entrenar.": "غادي نحتافظ بيها. غادي نفكرك شي نهار قبل التمرين.",
+"No te vamos a fallar: ni yo, ni tú.": "ما غاديش نخيبوك: لا أنا، لا نتا.",
+"Te lo recordaré algún día antes de entrenar. Y cuando cumplas, también.": "غادي نفكرك شي نهار قبل التمرين. وحتى ملي توفي."
 };

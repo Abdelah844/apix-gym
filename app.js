@@ -4067,6 +4067,7 @@ function guardarAjustesPantalla() {
   if (marcado("aVibracion") !== null) a.vibracion = marcado("aVibracion");
   if (marcado("aMascota") !== null) a.mascota = marcado("aMascota");
   if (valor("aCaracter") !== null) a.apixCaracter = ["chulo", "entrenador"].includes(valor("aCaracter")) ? valor("aCaracter") : "amable";
+  const motivoAntes = a.motivo || "", personaAntes = a.noDecepcionar || "";
   if (valor("aMotivo") !== null) { a.motivo = valor("aMotivo").trim().slice(0, 60); a.noDecepcionar = valor("aPersona").trim().slice(0, 40); $("ejemploMotivacion").innerHTML = ejemploMotivacion(); }
   if (valor("aPrivacidad") !== null) a.privacidad = valor("aPrivacidad");
   if (marcado("aCompartir") !== null) a.compartir = marcado("aCompartir");
@@ -4078,6 +4079,9 @@ function guardarAjustesPantalla() {
   }
   guardar(); pintar();
   if ($("aOk")) $("aOk").textContent = tr("Guardado");
+  // Al contarle algo nuevo, Apix contesta
+  if (a.motivo && a.motivo !== motivoAntes) mensajeTrato("motivo");
+  else if (a.noDecepcionar && a.noDecepcionar !== personaAntes) mensajeTrato("persona");
 }
 
 // «Tu motivación» (Ajustes → Apix): dos preguntas opcionales. Apix lo recuerda una o dos veces por semana
@@ -4094,6 +4098,38 @@ function tarjetaMotivacion() {
     '<div class="stack tight"><label class="f">¿A quién no quieres decepcionar?<input id="aPersona" maxlength="40" autocomplete="off" placeholder="Escríbelo con tus palabras" value="' + esc(a.noDecepcionar || "") + '"></label>' + ideas("aPersona", IDEAS_PERSONA) + '</div>' +
     '<div id="ejemploMotivacion">' + ejemploMotivacion() + '</div>' +
     '<p class="muted small">🔒 Solo lo ves tú: tus amigos no. Para quitarlo, borra el texto.</p></div>';
+}
+// Apix pregunta por qué entrenas: se abre una sola vez al entrar en la app tras la actualización
+function presentarMotivacion() {
+  if (!estado || !estado.perfil || !tocaPresentarMotivacion()) return false;
+  if (!$("hoja").hidden || !$("celebra").hidden || !$("tutorial").hidden || !$("guia").hidden) return false;   // hay otra cosa en pantalla: otro día
+  estado.ajustes.motivacionVista = true;
+  guardar(); pantallaMotivacion(0);
+  return true;
+}
+function pantallaMotivacion(paso) {
+  const a = estado.ajustes;
+  const ideas = function (id, lista) {
+    return '<div class="chips ideas-motivo centrado">' + lista.map(function (x) { return '<button type="button" class="chip" data-act="motiva-idea" data-a="' + id + '">' + x + '</button>'; }).join("") + '</div>';
+  };
+  let h = "";
+  if (paso === 0) h = '<div class="apix-grande">' + apixSVG("contento") + '</div><h2>Tengo una pregunta para ti</h2><p class="muted">Solo son dos cosas, y solo las verás tú.</p>' +
+    '<button class="btn full" data-act="motiva-paso" data-a="1">Dime</button><button class="btn-txt" data-act="motiva-cerrar">Ahora no</button>';
+  if (paso === 1) h = '<div class="apix-medio">' + apixSVG("contento") + '</div><h2>¿Por qué lo haces?</h2>' +
+    '<input id="mMotivo" maxlength="60" autocomplete="off" placeholder="Escríbelo con tus palabras" value="' + esc(a.motivo || "") + '">' + ideas("mMotivo", IDEAS_MOTIVO) +
+    '<button class="btn full" data-act="motiva-paso" data-a="2">Siguiente</button><button class="btn-txt" data-act="motiva-paso" data-a="2" data-b="saltar">Prefiero no decirlo</button>';
+  if (paso === 2) h = '<div class="apix-medio">' + apixSVG("contento") + '</div><h2>¿A quién no quieres decepcionar?</h2>' +
+    '<input id="mPersona" maxlength="40" autocomplete="off" placeholder="Escríbelo con tus palabras" value="' + esc(a.noDecepcionar || "") + '">' + ideas("mPersona", IDEAS_PERSONA) +
+    '<button class="btn full" data-act="motiva-paso" data-a="3">Listo</button><button class="btn-txt" data-act="motiva-paso" data-a="3" data-b="saltar">Prefiero no decirlo</button>';
+  $("celebraMsg").innerHTML = '<div class="motiva">' + h + '</div>';
+  $("celebra").hidden = false;
+}
+// El mensaje de Apix al contárselo (aquí y en Ajustes → Apix)
+function mensajeTrato(campo) {
+  const t = tratoApix(campo);
+  $("celebraMsg").innerHTML = '<div class="motiva"><div class="apix-grande">' + apixSVG("orgulloso") + '</div><p class="label" style="color:var(--accent)">Trato hecho</p><h2>' + esc(t[0]) + '</h2><p class="muted">' + esc(t[1]) + '</p>' +
+    '<button class="btn full" data-act="motiva-cerrar">¡Vamos!</button></div>';
+  $("celebra").hidden = false;
 }
 // Cómo sonará: una frase de antes y otra de después con lo que acaba de escribir
 function ejemploMotivacion() {
@@ -4741,12 +4777,13 @@ function pintar() {
   $("tabs").hidden = false;
   for (const b of document.querySelectorAll("nav.tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
   // Medio segundo después de abrir Inicio, enseña UNA cosa pendiente (en este orden):
-  // una llama nueva o las novedades de la app
+  // una llama nueva, la pregunta de Apix o las novedades de la app
   if (tab === "inicio") {
     pintarInicio();
     setTimeout(function () {
       if (!estado) return;
       if (revisarLlamaNueva()) return;
+      if (presentarMotivacion()) return;
       revisarNovedades();
     }, 500);
   }

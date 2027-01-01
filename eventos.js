@@ -49,7 +49,9 @@ function ajustarAtras() {
   }
 }
 function cerrarCapa(capa) {
-  if (capa === "celebra") ACCIONES["ver-resumen"]();
+  // El resumen solo sale tras un entreno: la llama nueva y las preguntas de Apix se cierran sin más
+  if (capa === "celebra" && document.querySelector('#celebraMsg [data-act="ver-resumen"], #celebraMsg [data-act="celebra-sig"]')) ACCIONES["ver-resumen"]();
+  else if (capa === "celebra") { $("celebra").hidden = true; pintar(); }
   else if (capa === "tutorial") ACCIONES["tuto-saltar"]();
   else if (capa === "guia") ACCIONES["guia-saltar"]();
   else if (capa === "hoja") ACCIONES["cerrar-hoja"]();
@@ -200,6 +202,16 @@ const ACCIONES = {
   "ajustes-seccion": function (s) { confirmar = ""; hojaAjustes(s || ""); },
   // Modo de prueba de Apix Pro (oculto): 7 toques seguidos en el texto de Ajustes → Apix
   // Una idea de «Tu motivación»: se escribe en el campo (en el idioma que se ve) y se guarda
+  "motiva-idea": function (campo, b, c, boton) { $(campo).value = boton.textContent.trim(); },
+  "motiva-paso": function (paso, saltar) {
+    if ($("mMotivo")) estado.ajustes.motivo = saltar ? "" : $("mMotivo").value.trim().slice(0, 60);
+    if ($("mPersona")) estado.ajustes.noDecepcionar = saltar ? "" : $("mPersona").value.trim().slice(0, 40);
+    guardar();
+    if (paso !== "3") pantallaMotivacion(+paso);
+    else if (estado.ajustes.motivo || estado.ajustes.noDecepcionar) mensajeTrato("los dos");
+    else ACCIONES["motiva-cerrar"]();
+  },
+  "motiva-cerrar": function () { $("celebra").hidden = true; pintar(); },
   "idea-motivo": function (campo, b, c, boton) {
     $(campo).value = boton.textContent.trim();
     guardarAjustesPantalla();
