@@ -86,7 +86,7 @@ function refrescarFotos() {
   pintarFotos();
 }
 
-// Rellena la zona de fotos: la primera y la última de ese lado, y debajo las de en medio
+// Rellena la zona de fotos: el comparador de ese lado y debajo todas sus fotos
 async function pintarFotos() {
   const zona = $("zonaFotos");
   if (!zona) return;
@@ -112,14 +112,31 @@ async function pintarFotos() {
       '<button class="foto-borrar' + (pidiendo ? " pidiendo" : "") + '" data-act="borrar-foto" data-a="' + f.id + '" aria-label="Borrar foto">' + (pidiendo ? "¿Borrar?" : "✕") + '</button>' +
       (f.lado ? "" : '<button class="btn-txt small" data-act="foto-espalda" data-a="' + f.id + '">Es de espalda</button>') + '</figure>';
   }
-  let h = '<div class="fotos-dos">' + figura(0, fotos.length > 1 ? "Antes" : "") +
-    (fotos.length > 1 ? figura(fotos.length - 1, "Ahora") : '<div class="foto-hueco"><p class="muted small">Aquí irá la próxima</p></div>') + '</div>';
-  if (fotos.length > 2) {
-    h += '<div class="fotos-lista">';
-    for (let i = 1; i < fotos.length - 1; i++) h += figura(i, "");
-    h += '</div>';
+  let h = "";
+  if (fotos.length === 1) {
+    h = '<div class="fotos-dos">' + figura(0, "") + '<div class="foto-hueco"><p class="muted small">Aquí irá la próxima</p></div></div>';
+  } else {
+    // Comparador: la primera foto (antes) y la última (ahora), una encima de otra. La barra destapa una u otra
+    const ultima = fotos.length - 1;
+    h = '<div class="comparador"><img src="' + urlsFotos[ultima] + '" alt="Ahora">' +
+      '<div class="comparador-antes" id="comparadorAntes"><img src="' + urlsFotos[0] + '" alt="Antes"></div>' +
+      '<div class="comparador-linea" id="comparadorLinea"></div>' +
+      '<span class="comparador-etiqueta izq"><span>Antes</span> · <span>' + fechaBonita(fotos[0].fecha) + '</span></span>' +
+      '<span class="comparador-etiqueta der"><span>Ahora</span> · <span>' + fechaBonita(fotos[ultima].fecha) + '</span></span></div>' +
+      '<input type="range" min="0" max="100" value="50" data-comparar aria-label="Antes y después">' +
+      '<p class="muted small" style="text-align:center">Mueve la barra para ver el cambio</p>' +
+      '<div class="fotos-lista">' + fotos.map(function (f, k) { return figura(k, ""); }).join("") + '</div>';
   }
   zona.innerHTML = h;
+  moverComparador(50);
+}
+
+// Mueve la línea del comparador (0 = todo «ahora», 100 = todo «antes»)
+function moverComparador(valor) {
+  const antes = $("comparadorAntes"), linea = $("comparadorLinea");
+  if (!antes || !linea) return;
+  antes.style.clipPath = "inset(0 " + (100 - valor) + "% 0 0)";
+  linea.style.left = valor + "%";
 }
 
 // Abre el menú de compartir del móvil: ahí sale «Guardar imagen». Si no se puede, se descargan

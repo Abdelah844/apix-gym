@@ -2067,8 +2067,9 @@ comprobarRecordatorios();
 setInterval(comprobarRecordatorios, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") comprobarRecordatorios(); });
 
-// Nuevo reto: el aviso cambia mientras escribes la meta
+// Nuevo reto: el aviso cambia mientras escribes la meta. Fotos: la barra se mueve mientras deslizas
 document.addEventListener("input", function (ev) {
+  if (ev.target.hasAttribute && ev.target.hasAttribute("data-comparar")) moverComparador(parseInt(ev.target.value));
   if (ev.target.hasAttribute && ev.target.hasAttribute("data-reto")) { leerReto(); avisarReto(); }
 });
 

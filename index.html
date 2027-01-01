@@ -354,6 +354,13 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 700; paddi
 .cal-dia.hecho { background: var(--accent); }
 .cal-dia.futuro { background: transparent; }
 .cal-dia.hoy { outline: 2px solid var(--fg); outline-offset: -2px; }
+.comparador { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 4; background: var(--surface2); }
+.comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.comparador-antes { position: absolute; inset: 0; }
+.comparador-linea { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.5); }
+.comparador-etiqueta { position: absolute; bottom: 10px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; font-size: .74rem; font-weight: 700; }
+.comparador-etiqueta.izq { left: 10px; } .comparador-etiqueta.der { right: 10px; }
+input[data-comparar] { width: 100%; margin: 0; accent-color: var(--accent); }
 .fotos-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fotos-dos figure { position: relative; margin: 0; }
 .fotos-dos img, .foto-hueco { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; display: block; background: var(--surface2); }

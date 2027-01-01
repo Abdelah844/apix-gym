@@ -4049,4 +4049,5 @@ TRADUCCIONES.fr = {
 "No se han podido guardar. Prueba otra vez.": "Impossible de les enregistrer. Réessaie.",
 "✓ Fotos descargadas": "✓ Photos téléchargées",
 "No se ha podido cambiar": "Impossible de changer",
+"Mueve la barra para ver el cambio": "Déplace la barre pour voir le changement",
 };

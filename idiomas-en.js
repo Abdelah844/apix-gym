@@ -4049,4 +4049,5 @@ TRADUCCIONES.en = {
 "No se han podido guardar. Prueba otra vez.": "They couldn’t be saved. Try again.",
 "✓ Fotos descargadas": "✓ Photos downloaded",
 "No se ha podido cambiar": "Couldn’t change it",
+"Mueve la barra para ver el cambio": "Move the bar to see the change",
 };

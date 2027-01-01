@@ -4049,4 +4049,5 @@ TRADUCCIONES.ary = {
 "No se han podido guardar. Prueba otra vez.": "ما قدروش يتسجلو. عاود جرب.",
 "✓ Fotos descargadas": "✓ التصاور تيليشارجاو",
 "No se ha podido cambiar": "ما قدرش يتبدل",
+"Mueve la barra para ver el cambio": "حرك الشريط باش تشوف التغيير",
 };
