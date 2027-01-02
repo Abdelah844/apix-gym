@@ -259,7 +259,7 @@ function metricasVacias() {
 }
 
 // Versión de la política de privacidad (privacidad.html). Si se cambia la política, se sube este número.
-const VERSION_PRIVACIDAD = 9;
+const VERSION_PRIVACIDAD = 10;
 
 // Edad mínima para crear un perfil. Quien ya lo tenía con 14 o 15 años lo conserva: puede guardar
 // su perfil con su edad o una mayor, pero no bajarla.

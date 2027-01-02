@@ -5,11 +5,11 @@
 // La usan la app (nube.js) y la página borrar-cuenta.html.
 //
 // Está APAGADA mientras CLAVE_CAPTCHA esté vacía. Para encenderla, en este orden:
-//   1. poner aquí la «clave del sitio» de Cloudflare (es pública, se puede ver) y publicar la app
+//   1. (hecho el 2 de enero de 2027) poner aquí la «clave del sitio» de Cloudflare (es pública, se puede ver) y publicar la app
 //   2. esperar un par de días a que los móviles tengan esta versión
 //   3. activar el CAPTCHA en Supabase con la clave secreta (esa nunca se escribe aquí)
 // =====================================================
-let CLAVE_CAPTCHA = "";
+let CLAVE_CAPTCHA = "0x4AAAAAAHN91d3nlbS0_wkw";
 const URL_CAPTCHA = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let cargandoCaptcha = null, cancelarCaptcha = null;
 

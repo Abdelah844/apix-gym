@@ -4219,4 +4219,5 @@ TRADUCCIONES.en = {
 "Hay normas para la parte social y ahora puedes bloquear y denunciar a otros usuarios.": "There are rules for the social section, and you can now block and report other users.",
 "Explicamos mejor que, si tienes amigos, tus entrenos se comparten solos con ellos. Puedes apagarlo en Ajustes.": "We explain more clearly that, if you have friends, your workouts are shared with them automatically. You can turn it off in Settings.",
 "No hemos podido comprobar que no eres un robot. Prueba otra vez y, si usas un bloqueador de anuncios, desactívalo.": "We couldn't check that you're not a robot. Try again and, if you use an ad blocker, turn it off.",
+"Al crear una cuenta o iniciar sesión, Cloudflare comprueba que no eres un robot. No recibe tus entrenos ni tu contraseña.": "When you create an account or sign in, Cloudflare checks that you're not a robot. It doesn't receive your workouts or your password.",
 };

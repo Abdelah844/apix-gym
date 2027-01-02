@@ -4219,4 +4219,5 @@ TRADUCCIONES.ary = {
 "Hay normas para la parte social y ahora puedes bloquear y denunciar a otros usuarios.": "كاينين قوانين للجزء الاجتماعي، ودابا تقدر تبلوكي وتبلّغ على مستخدمين آخرين.",
 "Explicamos mejor que, si tienes amigos, tus entrenos se comparten solos con ellos. Puedes apagarlo en Ajustes.": "كنشرحو مزيان بلي إلا كانو عندك صحاب، التمارين ديالك كيتشاركو معاهم بوحدهم. تقدر تطفيها فالإعدادات.",
 "No hemos podido comprobar que no eres un robot. Prueba otra vez y, si usas un bloqueador de anuncios, desactívalo.": "ما قدرناش نتأكدو بلي ماشي روبو. عاود جرّب، وإلا كتستعمل شي مانع ديال الإشهارات طفيه.",
+"Al crear una cuenta o iniciar sesión, Cloudflare comprueba que no eres un robot. No recibe tus entrenos ni tu contraseña.": "ملي كتحل حساب ولا كتدخل، Cloudflare كيتأكد بلي ماشي روبو. ما كيوصلوهش التمارين ديالك ولا كلمة السر.",
 };

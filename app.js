@@ -4279,8 +4279,9 @@ function hojaPoliticaNueva() {
   abrirHoja(cabeceraHoja("Política de privacidad actualizada", "Aviso") + '<div class="stack">' +
     '<p>Hemos actualizado la política de privacidad. Lo más importante:</p>' +
     '<ul class="small" style="padding-left:20px;margin:0">' +
-      '<li>Hay normas para la parte social y ahora puedes bloquear y denunciar a otros usuarios.</li>' +
-      '<li>Explicamos mejor que, si tienes amigos, tus entrenos se comparten solos con ellos. Puedes apagarlo en Ajustes.</li>' +
+      '<li>Al crear una cuenta o iniciar sesión, Cloudflare comprueba que no eres un robot. No recibe tus entrenos ni tu contraseña.</li>' +
+      (versionPrivacidadAceptada() >= 9 ? "" : '<li>Hay normas para la parte social y ahora puedes bloquear y denunciar a otros usuarios.</li>' +
+        '<li>Explicamos mejor que, si tienes amigos, tus entrenos se comparten solos con ellos. Puedes apagarlo en Ajustes.</li>') +
       (versionPrivacidadAceptada() >= 8 ? "" : '<li>La edad mínima para crear un perfil pasa a ser de 16 años. Si ya usabas la app, no pierdes nada.</li>') +
       (versionPrivacidadAceptada() >= 7 ? "" : '<li>Puedes poner una foto de perfil (opcional). Se guarda en la nube y solo la ven tus amigos. Puedes quitarla cuando quieras.</li>') +
     '</ul>' +
