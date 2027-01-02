@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba · Apix Gym</title>
+<!-- Página temporal para comprobar que la protección contra robots funciona. No crea cuentas ni guarda nada. -->
+<style>
+body { margin: 0; background: #08080C; color: #F1EFF7; font: 17px/1.5 system-ui, sans-serif; color-scheme: dark; }
+main { max-width: 460px; margin: 0 auto; padding: 32px 20px; }
+button { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #9B7EFF; color: #0E0820; font: inherit; font-weight: 800; margin-top: 16px; }
+#resultado { margin-top: 18px; font-weight: 700; font-size: 1.15rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba de protección</h1>
+  <p>Pulsa el botón. Si sale una casilla, márcala.</p>
+  <div id="hueco"></div>
+  <button id="boton" type="button">Probar</button>
+  <p id="resultado" role="status" aria-live="polite"></p>
+</main>
+<script src="captcha.js"></script>
+<script>
+document.getElementById("boton").onclick = async function () {
+  const r = document.getElementById("resultado"), b = this;
+  b.disabled = true; r.textContent = "Comprobando…";
+  const p = await pedirCaptcha(document.getElementById("hueco"), "es", "dark");
+  b.disabled = false;
+  r.textContent = p.token ? "✅ Funciona" : "❌ No ha funcionado. Mándale una captura a Claude.";
+};
+</script>
+</body>
+</html>
